@@ -117,7 +117,7 @@ export function createAppRouter(): Router {
           },
         ],
       },
-      { path: "/", redirect: "/portal" },
+      { path: "/", redirect: "/admin/dashboard" },
       {
         path: "/:pathMatch(.*)*",
         name: "not-found",
