@@ -11,7 +11,7 @@
 <p align="center">
   <a href="https://github.com/tagtag-dev/ui/actions/workflows/ci.yml"><img src="https://github.com/tagtag-dev/ui/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D22.18-339933.svg" alt="Node >= 22.18" />
+  <img src="https://img.shields.io/badge/node-%3E%3D22.22-339933.svg" alt="Node >= 22.22" />
   <img src="https://img.shields.io/badge/status-0.x%20beta-orange.svg" alt="Status: 0.x beta" />
 </p>
 
@@ -33,7 +33,7 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
 
 ## 快速开始
 
-环境要求：**Node.js ≥ 22.18**、**pnpm 12**（仓库通过 `packageManager` 固定版本，推荐启用 Corepack）。
+环境要求：**Node.js ≥ 22.22**（推荐 24 LTS）、**pnpm 12**（仓库通过 `packageManager` 固定版本，推荐启用 Corepack）。
 
 ```bash
 pnpm install
