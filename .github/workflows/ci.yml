@@ -25,6 +25,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:libs
+      - run: pnpm --filter @tagtag/nuxt-example exec nuxt prepare
       - run: pnpm check
       - run: pnpm docs:check
       - run: pnpm --filter @tagtag/nuxt-example check
@@ -40,6 +41,7 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build:libs
       - run: pnpm test
       - run: pnpm --filter @tagtag/ui test:coverage
 
@@ -85,5 +87,6 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
+      - run: pnpm build:libs
       - run: pnpm exec playwright install --with-deps chromium webkit
       - run: pnpm test:e2e
