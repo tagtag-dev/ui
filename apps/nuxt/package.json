@@ -1,0 +1,33 @@
+{
+  "name": "@tagtag/nuxt-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TAGTAG UI 的 Nuxt 4 集成示例：完整管理后台 + SSR 验证",
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt build",
+    "preview": "nuxt preview",
+    "start": "node .output/server/index.mjs",
+    "postinstall": "nuxt prepare",
+    "check": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@nuxt/ui": "catalog:",
+    "@pinia/nuxt": "catalog:",
+    "@tagtag/core": "workspace:*",
+    "@tagtag/ui": "workspace:*",
+    "echarts": "catalog:",
+    "nuxt": "catalog:",
+    "pinia": "catalog:",
+    "uqr": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

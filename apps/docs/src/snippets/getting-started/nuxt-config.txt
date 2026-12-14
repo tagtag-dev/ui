@@ -1,0 +1,22 @@
+// nuxt.config.ts
+export default defineNuxtConfig({
+  // @tagtag/ui/nuxt 会负责安装并配置 @nuxt/ui（colorMode: false），
+  // 这里只需保留 @pinia/nuxt：主题与标签 Store 依赖 Pinia。
+  modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
+
+  // 存储前缀、配色与首屏脚本统一由模块写入；无需再手写运行时插件
+  tagtag: {
+    appName: "my-nuxt-app",
+    storagePrefix: "my-nuxt-app",
+    colors: { primary: "indigo", neutral: "slate" },
+
+    // 业务配置可直接声明，模块会合并后交给 configureTagTag
+    config: {
+      titleSuffix: " · MY APP",
+      apiBase: "/api",
+      demo: false,
+    },
+  },
+
+  css: ["~/assets/main.css"],
+});

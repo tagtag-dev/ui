@@ -1,0 +1,11 @@
+/** 反馈类组件：提示、对话框、抽屉、确认气泡、结果页与消息容器。 */
+export { default as Alert } from "../components/feedback/Alert.vue";
+export { default as Dialog } from "../components/feedback/Dialog.vue";
+export { default as Drawer } from "../components/feedback/Drawer.vue";
+export { default as ErrorBoundary } from "../components/feedback/ErrorBoundary.vue";
+export { default as LoadingOverlay } from "../components/feedback/LoadingOverlay.vue";
+export { default as Popconfirm } from "../components/feedback/Popconfirm.vue";
+export { default as Result } from "../components/feedback/Result.vue";
+export { default as MessageProvider } from "../components/feedback/MessageProvider.vue";
+
+export type { DialogTone, DialogSize } from "../ui";

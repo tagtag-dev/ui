@@ -1,0 +1,70 @@
+{
+  "name": "@tagtag/core",
+  "version": "0.0.1",
+  "description": "TagTag Core —— 框架运行时：配置、HTTP、鉴权、菜单、标签页、主题与路由",
+  "keywords": [
+    "admin",
+    "component-library",
+    "design-system",
+    "nuxt-ui",
+    "typescript",
+    "vite",
+    "vue",
+    "vue3"
+  ],
+  "homepage": "https://ui.tagtag.cn",
+  "bugs": {
+    "url": "https://github.com/tagtag-dev/ui/issues"
+  },
+  "license": "MIT",
+  "author": "WODEMA Team <tagtag@wodema.cn>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tagtag-dev/ui.git",
+    "directory": "packages/core"
+  },
+  "files": [
+    "dist",
+    "src",
+    "!src/__tests__",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "vp pack",
+    "check": "vp check",
+    "test": "vp test run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "ofetch": "catalog:",
+    "pinia": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "peerDependencies": {
+    "ofetch": "catalog:",
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

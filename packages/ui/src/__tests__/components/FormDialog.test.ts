@@ -1,0 +1,95 @@
+import { describe, expect, it, vi } from "vite-plus/test";
+import FormDialog from "../../components/form/FormDialog.vue";
+import {
+  bodyText,
+  clickBodyButton,
+  findBodyButton,
+  mountComponent,
+  settle,
+} from "../helpers/mount";
+
+async function openFormDialog(props: Record<string, unknown> = {}) {
+  const wrapper = mountComponent(FormDialog, {
+    props: { open: true, title: "编辑用户", state: {}, ...props },
+    slots: { default: "<p>表单正文</p>" },
+  });
+  await settle();
+  return wrapper;
+}
+
+describe("FormDialog", () => {
+  it("渲染标题、正文与默认操作按钮", async () => {
+    await openFormDialog({ description: "修改后立即生效" });
+
+    expect(bodyText()).toContain("编辑用户");
+    expect(bodyText()).toContain("修改后立即生效");
+    expect(bodyText()).toContain("表单正文");
+    expect(findBodyButton("保存")).toBeTruthy();
+    expect(findBodyButton("取消")).toBeTruthy();
+  });
+
+  it("未提供 onSubmit 时仅抛 submit，不关闭弹窗", async () => {
+    const wrapper = await openFormDialog();
+
+    await clickBodyButton("保存");
+    await settle(2);
+
+    expect(wrapper.emitted("submit")).toHaveLength(1);
+    expect(wrapper.emitted("success")).toBeUndefined();
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("onSubmit 成功后抛 success 并关闭弹窗", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const wrapper = await openFormDialog({ onSubmit });
+
+    await clickBodyButton("保存");
+    await settle(3);
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("success")).toHaveLength(1);
+    expect(wrapper.emitted("update:open")).toEqual([[false]]);
+  });
+
+  it("onSubmit 失败时抛 error 且保持打开", async () => {
+    const failure = new Error("校验失败");
+    const onSubmit = vi.fn().mockRejectedValue(failure);
+    const wrapper = await openFormDialog({ onSubmit });
+
+    await clickBodyButton("保存");
+    await settle(3);
+
+    expect(wrapper.emitted("error")?.at(-1)).toEqual([failure]);
+    expect(wrapper.emitted("success")).toBeUndefined();
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("closeOnSuccess=false 时成功后不关闭", async () => {
+    const wrapper = await openFormDialog({
+      onSubmit: vi.fn().mockResolvedValue(undefined),
+      closeOnSuccess: false,
+    });
+
+    await clickBodyButton("保存");
+    await settle(3);
+
+    expect(wrapper.emitted("success")).toHaveLength(1);
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("取消时抛 cancel 并请求关闭", async () => {
+    const wrapper = await openFormDialog();
+
+    await clickBodyButton("取消");
+
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
+    expect(wrapper.emitted("update:open")).toEqual([[false]]);
+  });
+
+  it("支持自定义提交与取消文案", async () => {
+    await openFormDialog({ submitLabel: "提交审核", cancelLabel: "稍后再说" });
+
+    expect(findBodyButton("提交审核")).toBeTruthy();
+    expect(findBodyButton("稍后再说")).toBeTruthy();
+  });
+});

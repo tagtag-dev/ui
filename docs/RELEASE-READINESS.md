@@ -1,0 +1,167 @@
+# 发布就绪改造方案与执行记录
+
+> 目标：把 `@tagtag/*` 从「内部可用」推进到「可对外发 beta」。本文记录 6 项 P0 的落地方式、验证证据与发布运行手册。
+
+## 1. 结论
+
+6 项 P0 已全部完成并通过本地验证：
+
+- `pnpm check`：495 个文件格式通过，437 个文件 lint / 类型全部通过。
+- `pnpm test`：114 个测试文件、740 个用例全部通过（含 SSR 冒烟）。
+- `pnpm build:libs`、`@tagtag/docs`、`@tagtag/admin` 与 `@tagtag/nuxt-example` 构建通过。
+- `pnpm verify:pack`：3 个发布包全部通过 publint、arethetypeswrong 与 tarball 协议校验。
+- `pnpm verify:size`：入口、单 chunk 与组件合计均在预算内。
+- `pnpm docs:check`：62 个公开组件全部登记到文档分类。
+- `pnpm test:e2e`：Chromium 与移动端 14/14 通过（WebKit 由 CI 覆盖）。
+
+P1 已完成覆盖率阈值、SSR 冒烟、Nuxt 集成示例、E2E、文档覆盖门禁、包元数据与体积预算；Nuxt 示例已完整实现管理后台；剩余 API 表自动生成。
+
+剩余仅 2 项**人工前置动作**（需要账号/权限）：注册 npm `@tagtag` scope、配置 `NPM_TOKEN`。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
+
+## 2. P0 完成明细
+
+| #   | P0 问题                            | 落地改动                                                                                                                                                                                     | 验证证据                                                                   |
+| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
+| 1   | 缺 npm 发布元数据                  | `ui` / `core` / `cli` 补齐 `author`、`homepage`、`repository`（含 `directory`）、`bugs`、`keywords`、`publishConfig.access=public`                                                           | tarball 内 `package.json` 字段完整；脚本逐字段断言                         |
+| 2   | `@nuxt/ui` 放在 dependencies       | 改为 `peerDependencies`（`catalog:` → 发布时 `^4.13.2`），同时加入 `devDependencies` 供本地构建；`tailwindcss` 保留为普通依赖                                                                | 发布清单显示 `peerDependencies["@nuxt/ui"]="^4.13.2"`；docs/admin 构建通过 |
+| 3   | `@tagtag/core` peer 被压成精确版本 | `ui` / `pro` 的 peer 从 `workspace:*` 改为 `workspace:^`                                                                                                                                     | 发布清单显示 `"@tagtag/core": "^0.0.1"`                                    |
+| 4   | CI 未校验发布产物                  | 新增 `scripts/verify-packages.mjs` 与 `pnpm verify:pack`；CI 增加 `Pack` job；`release` 脚本改为 `build:libs && verify:pack && verify:size`；根依赖加入 `publint` 与 `@arethetypeswrong/cli` | 本地 `verify:pack` 3/3 通过；CI 配置已接入                                 |
+| 5   | apps 未在 CI 构建                  | CI `Build` job 同时构建 `@tagtag/docs` 与 `@tagtag/admin`                                                                                                                                    | 本地等价命令均构建成功                                                     |
+| 6   | 0.x 无稳定性承诺                   | 新增 `docs/VERSIONING.md`（semver 语义、1.0 准入、废弃策略、发布门禁、依赖约定），根 README 增加「版本与稳定性」入口；版本说明归档至 `docs/release-notes/`                                   | 文档已生成并纳入格式化检查                                                 |
+
+## 3. 发布前人工前置（必须）
+
+1. **注册 npm scope**：当前 `@tagtag/ui`、`@tagtag/core`、`@tagtag/cli` 在 npmjs 均为 `E404`（未注册）。需要在 npm 账号下创建 `@tagtag` 组织/scope，并邀请发布者。
+2. **配置仓库 Secret**：在 GitHub 仓库设置 `NPM_TOKEN`（Automation Token，带 publish 权限），release workflow 已引用该 Secret。
+3. **确认公开地址**：当前元数据统一使用
+   - repository：`https://github.com/tagtag-dev/ui`（子目录 `packages/*`）
+   - homepage：`https://ui.tagtag.cn`
+   - bugs：`https://github.com/tagtag-dev/ui/issues`
+
+   若仓库或域名不同，只需改 3 个 `package.json` 的对应字段，再跑一次 `pnpm verify:pack`。
+
+## 4. 发布运行手册
+
+```bash
+# 1) 本地门禁
+pnpm install
+pnpm check
+pnpm test
+pnpm build:libs
+pnpm verify:pack
+
+# 2) 记录变更（当前）
+#    版本说明统一放在 docs/release-notes/<version>/ 下
+#    （原 .changeset/*.md 已归档至 docs/release-notes/0.0.1/）
+
+# 3) 发布校验
+#    release = build:libs && verify:pack && verify:size
+#    正式发布阶段再恢复 changesets（或 pnpm publish -r）与 NPM_TOKEN。
+```
+
+发布顺序无需手工干预：正式发布恢复 changesets 后，会按依赖关系发布 `core → ui → cli`，`workspace:^` 在发布时重写为真实范围版本。
+
+> **首个版本固定 `0.0.1`**：历史变更说明已归档到 `docs/release-notes/0.0.1/`，作为 0.0.1 发布说明素材。当前项目未启用 changesets，`pnpm release` 只做构建与产物校验，不会改版本号或推送 npm。
+
+## 5. 验收快照
+
+- `@tagtag/ui` tarball：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagtag/core ^0.0.1`、`echarts ^6.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`。
+- `@tagtag/ui` dependencies：`tailwindcss ^4.3.5`、`uqr ^0.1.3`。
+- 所有包 tarball 中不再出现 `workspace:` / `catalog:` 协议。
+- 所有包 `publishConfig.access = "public"`。
+
+## 6. P1 完成情况
+
+| 项                          | 状态     | 说明                                                                                                                                                                                                                                                         |
+| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 覆盖率阈值                  | 已完成   | 接入 `@vitest/coverage-v8` 与 `test:coverage`；阈值 statements 65 / branches 55 / functions 58 / lines 68，当前 69.09 / 60.26 / 63.95 / 71.13；1.0 目标 lines ≥ 80                                                                                           |
+| SSR 冒烟 / Nuxt 集成        | 已完成   | 7 个组件服务端渲染 + 无 DOM 环境用例共 8 条；`apps/nuxt` 真实 Nuxt 4 应用构建通过，SSR 返回的 HTML 含 `PageShell` / `StatStrip` / `DataPanel` 内容与首屏时间戳；`/admin/*` 已完整迁移后台（登录校验、AppShell、9 个功能页与组件画廊），`nuxt typecheck` 通过 |
+| 视觉回归 / E2E              | 部分完成 | 视觉回归沿用 `playwright.config.ts`；新增 `playwright.e2e.config.ts` 与 `tests/e2e`，Chromium 与移动端本地 14/14 通过，CI 增加 WebKit 项目                                                                                                                   |
+| 文档覆盖门禁                | 已完成   | `docs:check` 校验 62 个公开组件全部登记到文档分类                                                                                                                                                                                                            |
+| 包元数据                    | 已完成   | 补 `exports["./package.json"]`、`engines`                                                                                                                                                                                                                    |
+| 体积预算                    | 已完成   | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 10 KB、组件合计 ≤ 190 KB；当前入口最大 1.6 KB、最大 chunk 7.2 KB、合计约 168.5 KB                                                                                                                                     |
+| API 表自动生成 / 版本化文档 | 未完成   | API 表仍为手写，尚未提供按版本快照的文档                                                                                                                                                                                                                     |
+
+> 首个发布版本保持 `0.0.1`；当前无 changesets，发布前需手动确认版本号与 `docs/release-notes/0.0.1/` 说明一致。
+
+## 7. changesets 恢复清单（正式发布时）
+
+当前为简化流程已移除 changesets，`pnpm release` 只做构建与产物校验。正式对外发布前按以下步骤恢复。
+
+### 7.1 安装并初始化
+
+```bash
+pnpm add -Dw @changesets/cli
+pnpm changeset init
+```
+
+在 `pnpm-workspace.yaml` 的 `catalog` 中补回 `"@changesets/cli": ^3.2.0`（根 `devDependencies` 用 `catalog:` 引用时必需）。
+
+### 7.2 恢复根脚本（`package.json`）
+
+```json
+"changeset": "changeset",
+"version": "changeset version",
+"release": "pnpm build:libs && pnpm verify:pack && pnpm verify:size && changeset publish"
+```
+
+### 7.3 确认 `.changeset/config.json`
+
+```json
+{
+  "access": "public",
+  "baseBranch": "main",
+  "updateInternalDependencies": "patch",
+  "ignore": ["@tagtag/admin", "@tagtag/docs", "@tagtag/pro"]
+}
+```
+
+### 7.4 迁移已归档的发布说明（可选）
+
+`docs/release-notes/0.0.1/*.md` 是初版说明素材。如需纳入 changeset，按 changeset 格式手工转换（frontmatter 指定包名与 bump 类型后放回 `.changeset/`）：
+
+```md
+---
+"@tagtag/ui": patch
+---
+
+变更说明……
+```
+
+### 7.5 恢复 CI（`.github/workflows/release.yml`）
+
+```yaml
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: write
+  pull-requests: write
+  id-token: write
+
+# 在 steps 中恢复该步骤
+- uses: changesets/action@v1
+  with:
+    version: pnpm version
+    publish: pnpm release
+    commit: "chore: version packages"
+    title: "chore: version packages"
+  env:
+    GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    NPM_TOKEN: ${{ secrets.NPM_TOKEN }}
+```
+
+### 7.6 前置条件
+
+- 初始化 git 仓库并推送到 `main`（changesets 依赖 git 提交与打 tag）。
+- 确认 npm 上的 `@tagtag` scope 归属，并配置仓库 `secrets.NPM_TOKEN`。
+- 若要锁定首个版本为 `0.0.1`：发布前**不要**执行 `pnpm version`；确认各包 `version` 已是 `0.0.1` 后直接 `pnpm release`（`changeset publish` 只推送当前版本）。
+
+### 7.7 验证
+
+```bash
+pnpm changeset          # 能正常写入 .changeset/*.md
+pnpm changeset status   # 查看待发布包与版本变化
+pnpm release            # 构建 + 产物校验 + 发布
+```

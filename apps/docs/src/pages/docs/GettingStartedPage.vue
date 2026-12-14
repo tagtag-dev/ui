@@ -1,0 +1,239 @@
+<script setup lang="ts">
+import { computed } from "vue";
+import { Alert, PageShell } from "@tagtag/ui";
+import CodeBlock from "@/components/CodeBlock.vue";
+import installCode from "@/snippets/getting-started/install.txt?raw";
+import runtimeCode from "@/snippets/getting-started/main.txt?raw";
+import styleCode from "@/snippets/getting-started/styles.txt?raw";
+import usageCode from "@/snippets/getting-started/app.txt?raw";
+import viteCode from "@/snippets/getting-started/vite-config.txt?raw";
+import vueAppCode from "@/snippets/getting-started/vue-app.txt?raw";
+import nuxtInstallCode from "@/snippets/getting-started/nuxt-install.txt?raw";
+import nuxtConfigCode from "@/snippets/getting-started/nuxt-config.txt?raw";
+import nuxtStyleCode from "@/snippets/getting-started/nuxt-styles.txt?raw";
+import nuxtAppCode from "@/snippets/getting-started/nuxt-app.txt?raw";
+import nuxtPageCode from "@/snippets/getting-started/nuxt-page.txt?raw";
+import { isNuxtMode } from "@/composables/useDocsMode";
+
+const vueSteps = [
+  {
+    title: "安装依赖",
+    description:
+      "安装 @tagtag/ui 及宿主依赖：@nuxt/ui、tailwindcss、vue、vue-router、pinia、ofetch 与 @tagtag/core。@nuxt/ui 与 @tagtag/core 是 peer 依赖，pnpm / npm 会自动补齐，显式声明可以锁定版本并避免重复实例；ofetch 供 core 的 HTTP 客户端使用。",
+    code: installCode,
+    lang: "bash",
+    filename: "terminal",
+  },
+  {
+    title: "接入 Vite 插件",
+    description:
+      "ui() 内部组合了 @nuxt/ui/vite：Tailwind、组件与组合式 API 自动导入都走这一条管线；传 themeBoot 还能一并注入首屏防闪烁脚本。不要再单独添加 @nuxt/ui/vite 或第二个 unplugin-vue-components；需要跨文件解析 defineProps 类型时再启用 vueScriptFs。",
+    code: viteCode,
+    lang: "ts",
+    filename: "vite.config.ts",
+  },
+  {
+    title: "注册运行时插件",
+    description:
+      "configureTagTag 写入 appName、storagePrefix 等运行时配置；再装 pinia、app.use(ui)，后者安装 Nuxt UI 的图标与路由集成，并默认注册 v-permission。",
+    code: runtimeCode,
+    lang: "ts",
+    filename: "src/main.ts",
+  },
+  {
+    title: "引入样式入口",
+    description:
+      "这一行已按顺序引入 tailwindcss、@nuxt/ui 与 TAGTAG 设计令牌；再补一条 @source 让 Tailwind 扫描宿主自己的类名。非 Tailwind 工具链可改用显式的 @tagtag/ui/styles.css。",
+    code: styleCode,
+    lang: "css",
+    filename: "src/styles.css",
+  },
+  {
+    title: "应用根组件",
+    description:
+      "App.vue 只做根级装配：UApp 承接 Nuxt UI 的语言包与浮层上下文，RouterView 渲染路由页面；页面内部无需再包一层 UApp。",
+    code: vueAppCode,
+    lang: "vue",
+    filename: "src/App.vue",
+  },
+  {
+    title: "在页面中使用",
+    description:
+      "U* 来自 Nuxt UI，Tag* 与显式 import 都指向 @tagtag/ui 同一模块实例；业务页面直接组合 PageShell 等组件。",
+    code: usageCode,
+    lang: "vue",
+    filename: "src/pages/Dashboard.vue",
+  },
+];
+
+const nuxtSteps = [
+  {
+    title: "安装依赖",
+    description:
+      "在 Nuxt 4 项目里安装 @tagtag/ui 与 @tagtag/core；@nuxt/ui、@pinia/nuxt 是模块的运行时依赖，显式声明可以锁定版本。不需要额外的 Vite 插件。",
+    code: nuxtInstallCode,
+    lang: "bash",
+    filename: "terminal",
+  },
+  {
+    title: "注册 Nuxt 模块",
+    description:
+      "只需注册 @tagtag/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并把 appName、storagePrefix 与配色写入运行时和首屏脚本；业务字段如 titleSuffix、apiBase 放进 config 即可，模块会合并后交给 configureTagTag。",
+    code: nuxtConfigCode,
+    lang: "ts",
+    filename: "nuxt.config.ts",
+  },
+  {
+    title: "引入样式入口",
+    description:
+      "app/assets/main.css 按顺序引入 tailwindcss、@nuxt/ui 与 @tagtag/ui/tokens.css，再用 @source 扫描 app 目录，让 Tailwind 识别页面里用到的类名。",
+    code: nuxtStyleCode,
+    lang: "css",
+    filename: "app/assets/main.css",
+  },
+  {
+    title: "应用入口",
+    description:
+      "app/app.vue 用 UApp 包裹 NuxtLayout 与 NuxtPage。语言包从 @tagtag/ui/locale 取，首屏主题脚本由模块自动注入，无需 useHead。",
+    code: nuxtAppCode,
+    lang: "vue",
+    filename: "app/app.vue",
+  },
+  {
+    title: "在页面中使用",
+    description:
+      "Tag* 由模块注册为全局自动导入，页面模板里直接使用即可；也可以继续显式 import，两种写法指向同一个组件实例。",
+    code: nuxtPageCode,
+    lang: "vue",
+    filename: "app/pages/index.vue",
+  },
+];
+
+const vueFaqs = [
+  {
+    title: "生产构建出现 <ubutton> 等原生标签",
+    text: "说明 U* 没有被解析为导入。确认使用了 @tagtag/ui/vite 的 ui()，且没有额外注册 @nuxt/ui/vite 或第二个 unplugin-vue-components。",
+  },
+  {
+    title: "Tag* 自动导入不生效",
+    text: "确认组件已在 @tagtag/ui 的 src/index.ts 以 export { default as X } 形式导出，且没有把 components 设为 false。",
+  },
+  {
+    title: "需要图表能力",
+    text: "从 @tagtag/ui/chart 导入 Chart，并按需注册 echarts 的模块。echarts 是可选 peer，不安装不影响主入口。",
+  },
+];
+
+const nuxtFaqs = [
+  {
+    title: "还需要手写插件吗",
+    text: "@tagtag/ui/nuxt 已经生成运行时插件：注册 v-permission、调用 configureTagTag、在挂载前创建主题 Store，并按 storagePrefix 注入首屏脚本。只有菜单、鉴权等业务装配才需要自己的 app/plugins 文件。",
+  },
+  {
+    title: "业务配置写在哪里",
+    text: "tagtag.config 接受 TagTagConfig 的深部分字段，模块会与 appName、storagePrefix、colors 合并后交给 configureTagTag；菜单、鉴权等需要运行时装配的内容仍放在 app/plugins 中。",
+  },
+  {
+    title: "刷新后主题或标签跳变",
+    text: "tagtag.storagePrefix 会同时用于 configureTagTag 与首屏脚本，不要在别处再写一份不同的前缀；标签 Store 如自行恢复，请在 app:suspense:resolve 之后调用 restore()。",
+  },
+  {
+    title: "需要图表能力",
+    text: "从 @tagtag/ui/chart 导入 Chart，并按需注册 echarts 的模块。Nuxt 下建议把 uqr 等可选依赖加入 vite.optimizeDeps.include，避免运行时才发现新依赖。",
+  },
+];
+
+const steps = computed(() => (isNuxtMode.value ? nuxtSteps : vueSteps));
+const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
+</script>
+
+<template>
+  <PageShell
+    title="快速开始"
+    :description="
+      isNuxtMode
+        ? '把 @tagtag/ui 接入一个 Nuxt 4 项目：安装依赖、注册一个模块、引入样式，Tag* 即自动可用。'
+        : '把 @tagtag/ui 接入一个已有的 Vite+ / Vue 3 项目，只需要安装一个包、两处注册和一行样式。'
+    "
+    size="md"
+  >
+    <template #actions>
+      <UButton
+        to="/docs/theming"
+        color="neutral"
+        variant="soft"
+        icon="i-lucide-palette"
+        label="下一步：主题"
+      />
+    </template>
+
+    <Alert
+      tone="info"
+      title="先看结论"
+      :description="
+        isNuxtMode
+          ? '@tagtag/ui/nuxt 复用 Nuxt UI 的语义令牌与 ReKa UI 的交互原语，把 colorMode、Tag* 自动导入、首屏脚本与运行时装配收进一个模块。'
+          : '@tagtag/ui 不是一套独立的设计体系：它复用 Nuxt UI 的语义令牌与 ReKa UI 的交互原语，只补齐企业后台高频的组合组件。'
+      "
+    />
+
+    <div class="mt-6 space-y-8">
+      <section
+        v-for="(step, index) in steps"
+        :key="step.title"
+        class="grid gap-4 lg:grid-cols-[0.85fr_1.15fr] lg:gap-8"
+      >
+        <div class="min-w-0 lg:pt-1">
+          <div class="flex items-center gap-2">
+            <span
+              class="grid size-6 place-items-center rounded-full bg-primary/10 text-11 font-semibold text-primary"
+            >
+              {{ index + 1 }}
+            </span>
+            <h2 class="text-sm font-semibold text-highlighted">{{ step.title }}</h2>
+          </div>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{{ step.description }}</p>
+        </div>
+        <CodeBlock
+          :code="step.code"
+          :lang="step.lang"
+          :filename="step.filename"
+          bare
+          class="min-w-0"
+        />
+      </section>
+    </div>
+
+    <section class="mt-10 rounded-xl border border-default bg-default p-5">
+      <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+        <UIcon name="i-lucide-badge-help" class="size-4 text-primary" />
+        常见问题
+      </h2>
+      <div class="mt-3 divide-y divide-default">
+        <details v-for="faq in faqs" :key="faq.title" class="group py-3">
+          <summary
+            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+          >
+            {{ faq.title }}
+            <UIcon
+              name="i-lucide-chevron-down"
+              class="size-4 shrink-0 text-dimmed transition-transform group-open:rotate-180"
+            />
+          </summary>
+          <p class="mt-2 text-sm leading-relaxed text-muted">{{ faq.text }}</p>
+        </details>
+      </div>
+    </section>
+
+    <div class="mt-8 flex flex-wrap gap-2">
+      <UButton to="/docs/components" label="浏览组件" icon="i-lucide-layout-grid" />
+      <UButton
+        to="/docs/architecture"
+        color="neutral"
+        variant="soft"
+        label="了解架构"
+        icon="i-lucide-network"
+      />
+    </div>
+  </PageShell>
+</template>

@@ -1,0 +1,7 @@
+pnpm add @tagtag/ui @nuxt/ui @pinia/nuxt pinia tailwindcss ofetch @tagtag/core
+
+# 可选：需要图表时再安装
+pnpm add echarts
+
+# 可选：离线图标包，避免运行时从 Iconify 拉取
+pnpm add -D @iconify-json/lucide

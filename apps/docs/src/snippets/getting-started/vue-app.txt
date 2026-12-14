@@ -1,0 +1,10 @@
+<script setup lang="ts">
+import { zh_cn } from "@tagtag/ui/locale";
+import { RouterView } from "vue-router";
+</script>
+
+<template>
+  <UApp :locale="zh_cn">
+    <RouterView />
+  </UApp>
+</template>

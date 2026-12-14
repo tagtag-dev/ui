@@ -1,0 +1,364 @@
+/* 设计令牌与全局基础层（@theme / @layer）。
+   宿主只需 `@import "@tagtag/ui";`（或显式 `@tagtag/ui/styles.css`）：该入口已按顺序引入
+   `tailwindcss`、`@nuxt/ui` 与本文件。 */
+
+/* 让 Tailwind 扫描组件库自身的类名（本文件在 src/styles/ 下）。 */
+@source "../**/*.{vue,ts}";
+
+/* ===== 可缩放字号坡道 =====
+   --ui-font-scale 由主题引擎写入（1 = 基准）。间距 / 尺寸 / 圆角不参与缩放，
+   因此改字号不会让侧栏、栅格、卡片跟着放大。 */
+@theme {
+  --text-9: calc(11px * var(--ui-font-scale, 1));
+  --text-9--line-height: 1.2;
+  --text-10: calc(11px * var(--ui-font-scale, 1));
+  --text-10--line-height: 1.35;
+  --text-11: calc(12px * var(--ui-font-scale, 1));
+  --text-11--line-height: 1.45;
+
+  --text-xs: calc(0.75rem * var(--ui-font-scale, 1));
+  --text-xs--line-height: calc(1rem * var(--ui-font-scale, 1));
+  --text-sm: calc(0.875rem * var(--ui-font-scale, 1));
+  --text-sm--line-height: calc(1.25rem * var(--ui-font-scale, 1));
+  --text-base: calc(1rem * var(--ui-font-scale, 1));
+  --text-base--line-height: calc(1.5rem * var(--ui-font-scale, 1));
+  --text-lg: calc(1.125rem * var(--ui-font-scale, 1));
+  --text-lg--line-height: calc(1.75rem * var(--ui-font-scale, 1));
+  --text-xl: calc(1.25rem * var(--ui-font-scale, 1));
+  --text-xl--line-height: calc(1.75rem * var(--ui-font-scale, 1));
+  --text-2xl: calc(1.5rem * var(--ui-font-scale, 1));
+  --text-2xl--line-height: calc(2rem * var(--ui-font-scale, 1));
+  --text-3xl: calc(1.875rem * var(--ui-font-scale, 1));
+  --text-3xl--line-height: calc(2.25rem * var(--ui-font-scale, 1));
+  --text-4xl: calc(2.25rem * var(--ui-font-scale, 1));
+  --text-4xl--line-height: calc(2.5rem * var(--ui-font-scale, 1));
+
+  /* 主色 / 画布别名：让 text-primary / bg-primary / bg-canvas 跟随主题。 */
+  --color-primary: var(--ui-primary);
+  --color-canvas: var(--ui-canvas);
+
+  /* 统一动效曲线：路由入场、标签增删与位移共用同一条缓动。 */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+
+  /* 页面切换入场：Tailwind 动画令牌，组件里直接写 animate-page-enter。 */
+  --animate-page-enter: ui-enter 0.2s var(--ease-out-expo);
+  @keyframes ui-enter {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+}
+
+@layer base {
+  html {
+    color-scheme: light;
+  }
+  html.dark {
+    color-scheme: dark;
+  }
+
+  /* 首屏主题预设阶段（调色板尚未注入）用中性近黑兜底，避免深色模式闪白。
+     主题 Store 应用后会移除 data-theme-boot，交由 --ui-bg 接管。 */
+  html[data-theme-boot="dark"] {
+    background-color: #020617;
+  }
+
+  body {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not(:disabled),
+  [role="menuitem"]:not(:disabled),
+  [role="tab"]:not(:disabled),
+  label:has(> input[type="checkbox"]),
+  label:has(> input[type="radio"]) {
+    cursor: pointer;
+  }
+
+  ::selection {
+    background-color: color-mix(in oklab, var(--ui-primary) 24%, transparent);
+  }
+
+  :root {
+    --ui-canvas: color-mix(in oklab, var(--ui-bg-muted) 55%, var(--ui-bg));
+    --ui-sidebar-bg: var(--ui-bg);
+  }
+  .dark {
+    --ui-canvas: color-mix(in oklab, var(--ui-color-neutral-950) 72%, var(--ui-bg-muted));
+  }
+
+  /* 文字层级：Nuxt UI 默认的 dimmed / muted 偏淡，抬回 AA；toned / text 已达标不再覆写。 */
+  :root,
+  .light {
+    --ui-text-dimmed: color-mix(
+      in oklab,
+      var(--ui-color-neutral-500) 40%,
+      var(--ui-color-neutral-600)
+    );
+    --ui-text-muted: var(--ui-color-neutral-600);
+  }
+  .dark {
+    --ui-text-dimmed: color-mix(
+      in oklab,
+      var(--ui-color-neutral-500) 30%,
+      var(--ui-color-neutral-400)
+    );
+    --ui-text-muted: var(--ui-color-neutral-400);
+  }
+
+  /* 细滚动条（webkit），Firefox 走标准属性兜底。 */
+  *::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  *::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  *::-webkit-scrollbar-thumb {
+    background-color: var(--ui-border-accented);
+    border: 2px solid transparent;
+    background-clip: content-box;
+    border-radius: 9999px;
+  }
+  *::-webkit-scrollbar-thumb:hover {
+    background-color: var(--ui-text-dimmed);
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    * {
+      scrollbar-width: thin;
+      scrollbar-color: var(--ui-border-accented) transparent;
+    }
+  }
+
+  :where(a, button, input, textarea, select, [tabindex]):focus-visible {
+    outline: 2px solid var(--ui-primary);
+    outline-offset: 2px;
+  }
+
+  /* 只为交互控件与语义表面挂默认颜色过渡；不再把过渡强加给所有节点，
+     避免整棵 DOM 都创建过渡上下文。Tailwind 的 transition-* 工具类优先级更高，
+     组件自身的过渡仍然生效。 */
+  :where(
+    a,
+    button,
+    input,
+    select,
+    textarea,
+    label,
+    summary,
+    [role="button"],
+    [role="tab"],
+    [role="menuitem"],
+    [role="option"],
+    [data-slot],
+    .accent-tile,
+    .shell-aside
+  ) {
+    transition-property:
+      color, background-color, border-color, outline-color, text-decoration-color, fill, stroke;
+    transition-duration: 150ms;
+    transition-timing-function: ease;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      transition-duration: 0s !important;
+    }
+  }
+}
+
+/* 浅色下语义色文字统一降一档，保证在 5%/10% 同色底上达到 AA 4.5:1。
+   必须放在顶层 utilities 层：嵌进 base 会变成 base.utilities，被 Tailwind 的
+   `.text-*` 工具类反超。 */
+@layer utilities {
+  :root:not(.dark) .text-primary {
+    color: var(--ui-color-primary-600);
+  }
+  :root:not(.dark) .text-success {
+    color: var(--ui-color-success-800);
+  }
+  :root:not(.dark) .text-warning {
+    color: var(--ui-color-warning-800);
+  }
+  :root:not(.dark) .text-info {
+    color: var(--ui-color-info-700);
+  }
+  :root:not(.dark) .text-error {
+    color: var(--ui-color-error-700);
+  }
+}
+
+/* 弹层层级兜底：压过页面里后绘制的定位元素。 */
+[data-slot="overlay"],
+[data-slot="content"],
+[role="dialog"][data-state],
+[role="menu"][data-state],
+[role="listbox"][data-state],
+[data-reka-popper-content-wrapper] {
+  z-index: 60;
+}
+
+@layer components {
+  /* 页面顶部氛围光晕（随主题色变化）。 */
+  .page-glow {
+    background: radial-gradient(
+      ellipse 60% 220px at 50% -80px,
+      color-mix(in oklab, var(--ui-primary) 4%, transparent),
+      transparent
+    );
+  }
+
+  /* 应用色块：模块 key 的色相 -> 柔和底 + 主色字 + 细描边（统一用 OKLCH）。 */
+  .accent-tile {
+    --accent: oklch(52% 0.14 var(--accent-h));
+    --accent-soft: oklch(96% 0.04 var(--accent-h));
+    --accent-ring: oklch(89% 0.07 var(--accent-h));
+    background: var(--accent-soft);
+    color: var(--accent);
+    box-shadow:
+      inset 0 0 0 1px var(--accent-ring),
+      inset 0 1px 0 rgb(255 255 255 / 0.7),
+      0 1px 2px color-mix(in oklab, var(--accent) 20%, transparent);
+  }
+  .dark .accent-tile {
+    --accent: oklch(72% 0.15 var(--accent-h));
+    --accent-soft: oklch(24% 0.05 var(--accent-h));
+    --accent-ring: oklch(34% 0.08 var(--accent-h));
+    box-shadow:
+      inset 0 0 0 1px var(--accent-ring),
+      inset 0 1px 0 rgb(255 255 255 / 0.06);
+  }
+
+  /* 侧栏：默认纯色 + 一层极轻的主题渐变，避免纯白过于扁平；
+     接入背景图后由 data-sidebar-bg 覆盖。 */
+  .shell-aside {
+    background-color: var(--ui-sidebar-bg);
+    background-image: linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--ui-primary) 2%, transparent),
+      transparent 42%
+    );
+  }
+}
+
+/* 顶栏玻璃 + 主题薄染。 */
+[data-sidebar-bg] .shell-header {
+  isolation: isolate;
+  overflow: hidden;
+  background-color: color-mix(in oklab, var(--ui-canvas) 88%, transparent);
+  background-image: radial-gradient(
+    520px 260px at 0% 0%,
+    color-mix(in oklab, var(--ui-primary) 4%, transparent),
+    transparent 72%
+  );
+}
+html.dark[data-sidebar-bg] .shell-header {
+  background-image: radial-gradient(
+    520px 260px at 0% 0%,
+    color-mix(in oklab, var(--ui-primary) 8%, transparent),
+    transparent 72%
+  );
+}
+
+/* ===== 侧栏背景预设 =====
+   主流审美是「几乎看不见的空气感」：亮色 4–7%，暗色 8–12%，且只用单色相。
+   底色仍是 --ui-sidebar-bg，渐变只负责在边角加一点温度。
+   预设只声明色相 / 透明度变量，几何与合成规则统一复用，避免四套重复样式。 */
+html[data-sidebar-bg="forest"] {
+  --sb-glow: #10b981;
+  --sb-line: #064e3b;
+}
+html[data-sidebar-bg="dawn"] {
+  --sb-glow: #f472b6;
+  --sb-line: #fb923c;
+  --sb-glow-a: 5%;
+}
+html[data-sidebar-bg="sea"] {
+  --sb-glow: #06b6d4;
+  --sb-line: #0e7490;
+}
+html[data-sidebar-bg="night"] {
+  --sb-glow: #6366f1;
+  --sb-line: #312e81;
+}
+html.dark[data-sidebar-bg] {
+  --sb-glow-a: 10%;
+  --sb-line-a: 8%;
+}
+html.dark[data-sidebar-bg="dawn"] {
+  --sb-glow-a: 8%;
+  --sb-line: #9d174d;
+  --sb-line-a: 6%;
+}
+html.dark[data-sidebar-bg="night"] {
+  --sb-glow-a: 12%;
+  --sb-line: #1e1b4b;
+  --sb-line-a: 10%;
+}
+
+html[data-sidebar-bg] .shell-aside {
+  background-image:
+    radial-gradient(
+      120% 80% at 0% 0%,
+      color-mix(in oklab, var(--sb-glow) var(--sb-glow-a, 7%), transparent),
+      transparent 62%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--sb-line) var(--sb-line-a, 4%), transparent),
+      transparent 72%
+    );
+}
+html.dark[data-sidebar-bg] .shell-aside {
+  background-image:
+    radial-gradient(
+      120% 70% at 0% 0%,
+      color-mix(in oklab, var(--sb-glow) var(--sb-glow-a), transparent),
+      transparent 64%
+    ),
+    linear-gradient(
+      180deg,
+      color-mix(in oklab, var(--sb-line) var(--sb-line-a), transparent),
+      transparent 78%
+    );
+}
+
+/* ===== 关闭渐变色 =====
+   主题设置里的「渐变色」开关给 <html> 加 .no-gradients：保留纯色与层级，
+   只撤掉装饰性渐变——页面氛围光、侧栏/顶栏薄染、侧栏背景预设，
+   导航选中态回退为纯色块。 */
+html.no-gradients .page-glow,
+html.no-gradients .shell-aside,
+html.no-gradients[data-sidebar-bg] .shell-header {
+  background-image: none;
+}
+html.no-gradients .shell-aside [data-sidebar-active] {
+  background-image: none;
+  background-color: color-mix(in oklab, var(--ui-primary) 10%, transparent);
+}
+
+/* ===== 通用顶栏模板 =====
+   门户 / 后台、桌面 / 移动共用同一套顶栏底：一道底部细分隔线 + 玻璃底，无投影。
+   贴合态（.is-merged）与画布同底，只留分隔线，避免顶栏像一块独立色块。 */
+.shell-header {
+  border-bottom: 1px solid color-mix(in oklab, var(--ui-border) 60%, transparent);
+  background-color: color-mix(in oklab, var(--ui-bg) 85%, transparent);
+  -webkit-backdrop-filter: blur(12px);
+  backdrop-filter: blur(12px);
+  transition:
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+.shell-header.is-merged,
+html[data-sidebar-bg] .shell-header.is-merged {
+  background-color: transparent;
+  background-image: none;
+}

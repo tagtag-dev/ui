@@ -1,0 +1,104 @@
+import type { CommandPaletteGroup, CommandPaletteItem, ShellNavSection } from "@tagtag/ui";
+import { slugify } from "@/lib/slug";
+import { isNuxtMode } from "@/composables/useDocsMode";
+import { NUXT_START_SECTIONS, PAGE_SECTIONS } from "./search-sections";
+
+/** 取某页的章节标题；快速开始按当前框架模式选择对应步骤。 */
+function sectionsFor(path: string): string[] {
+  if (path === "/docs/getting-started" && isNuxtMode.value) return NUXT_START_SECTIONS;
+  return PAGE_SECTIONS[path] ?? [];
+}
+
+/** 顶部主导航。 */
+export const HEADER_LINKS = [
+  { label: "首页", to: "/", icon: "i-lucide-house" },
+  { label: "文档", to: "/docs", icon: "i-lucide-book-open" },
+  { label: "组件", to: "/docs/components", icon: "i-lucide-layout-grid" },
+  { label: "路线图", to: "/docs/roadmap", icon: "i-lucide-map" },
+] as const;
+
+/** 文档侧栏（ShellNavList 直接消费）。 */
+export const DOCS_NAV: ShellNavSection[] = [
+  {
+    key: "start",
+    title: "开始",
+    items: [
+      { label: "文档首页", to: "/docs", icon: "i-lucide-book-open" },
+      { label: "快速开始", to: "/docs/getting-started", icon: "i-lucide-rocket" },
+      { label: "主题与令牌", to: "/docs/theming", icon: "i-lucide-palette" },
+      { label: "文案与本地化", to: "/docs/i18n", icon: "i-lucide-languages" },
+    ],
+  },
+  {
+    key: "components",
+    title: "组件",
+    items: [
+      { label: "组件总览", to: "/docs/components", icon: "i-lucide-layout-grid" },
+      {
+        label: "设计系统",
+        to: "/docs/components/design-system",
+        icon: "i-lucide-panels-top-left",
+      },
+      { label: "表单", to: "/docs/components/form", icon: "i-lucide-square-pen" },
+      { label: "数据展示", to: "/docs/components/data", icon: "i-lucide-chart-column" },
+      { label: "反馈", to: "/docs/components/feedback", icon: "i-lucide-message-square" },
+      { label: "布局与导航", to: "/docs/components/layout", icon: "i-lucide-layout-dashboard" },
+      { label: "外壳与权限", to: "/docs/components/shell", icon: "i-lucide-layout-template" },
+    ],
+  },
+  {
+    key: "more",
+    title: "更多",
+    items: [
+      { label: "架构与约定", to: "/docs/architecture", icon: "i-lucide-network" },
+      { label: "路线图", to: "/docs/roadmap", icon: "i-lucide-map" },
+    ],
+  },
+];
+
+/** 面包屑用的标题映射。 */
+export const PAGE_TITLES: Record<string, string> = {
+  "/docs": "文档首页",
+  "/docs/getting-started": "快速开始",
+  "/docs/theming": "主题与令牌",
+  "/docs/i18n": "文案与本地化",
+  "/docs/components": "组件总览",
+  "/docs/components/design-system": "设计系统",
+  "/docs/components/form": "表单",
+  "/docs/components/data": "数据展示",
+  "/docs/components/feedback": "反馈",
+  "/docs/components/layout": "布局与导航",
+  "/docs/components/shell": "外壳与权限",
+  "/docs/architecture": "架构与约定",
+  "/docs/roadmap": "路线图",
+};
+
+/** 搜索面板：页面 + 章节，章节锚点与右侧 TOC 使用同一套 slug。 */
+export function buildSearchGroups(
+  onSelect: (to: string) => void,
+): CommandPaletteGroup<CommandPaletteItem>[] {
+  return DOCS_NAV.map((section) => ({
+    id: section.key,
+    label: section.title ?? "导航",
+    items: section.items.flatMap((item) => {
+      const page: CommandPaletteItem = {
+        id: item.to,
+        label: item.label,
+        icon: item.icon,
+        suffix: item.to,
+        onSelect: () => onSelect(item.to),
+      };
+      const sections = sectionsFor(item.to).map((label) => {
+        const hash = slugify(label);
+        return {
+          id: `${item.to}#${hash}`,
+          label,
+          icon: "i-lucide-hash",
+          suffix: item.label,
+          onSelect: () => onSelect(`${item.to}#${hash}`),
+        };
+      });
+      return [page, ...sections];
+    }),
+  }));
+}

@@ -1,0 +1,49 @@
+# 版本与稳定性策略
+
+本文说明 `@tagtag/*` 的版本语义、1.0 准入条件、废弃流程与发布门禁。目标用户是准备把 TagTag 引入生产环境的团队。
+
+## 1. 当前阶段
+
+- 最新阶段：`0.x`（对外 beta），首个发布版本固定为 `0.0.1`，在此之前不做版本号提升。
+- `0.x` 期间遵循语义化版本的「意图」，但允许在 **minor** 版本中调整公开 API；每次不兼容变更都会在 `CHANGELOG.md` 与 GitHub Release 中标注 **BREAKING**。
+- `patch` 只包含缺陷修复、可访问性修复、文档与内部实现调整，不新增破坏性行为。
+- 公开 API 的定义：`@tagtag/*` 各入口的显式导出、组件的 props / emits / slots、CSS 设计令牌名称与语义、`@tagtag/ui/vite` 插件选项。
+
+## 2. 1.0 准入条件
+
+达到以下全部条件后才发布 `1.0.0`，并承诺此后的 semver 稳定性：
+
+1. SSR / Nuxt 3 场景有可运行的冒烟示例，组件在服务端渲染与 hydration 下无警告与不匹配。
+2. 单元测试行覆盖率 ≥ 80%，并在 CI 中设置阈值；关键交互组件有 E2E（至少 Chromium + WebKit）。
+3. 公开 API 冻结清单落地，所有废弃项有替代方案；无未解决的 P0 / P1 缺陷。
+4. 发布产物校验（`publint`、`arethetypeswrong`、tarball 协议检查）在 CI 与发布流程中强制通过。
+5. 文档覆盖全部公开组件，并提供与版本对应的文档快照。
+6. 至少两个真实业务项目连续使用一个 minor 周期，无阻断性问题。
+
+## 3. 废弃策略
+
+- 通过 JSDoc `@deprecated` 标注，并在开发模式下输出一次性的 `console.warn`。
+- 废弃项至少保留 **两个 minor** 版本；在 `CHANGELOG` 中给出替代写法与迁移片段。
+- 仅在下一个 major（或 1.0 前约定的 breaking 窗口）移除废弃 API。
+
+## 4. 发布流程与门禁
+
+1. 变更说明：当前用 `docs/release-notes/<version>/` 下的条目记录版本变更（前言文件 `.changeset/*.md` 已归档至此）；正式发布阶段再恢复 `changesets`（`pnpm changeset`）或等价流程。
+2. CI 必须通过：`pnpm check`、`pnpm docs:check`、`pnpm test`、`pnpm --filter @tagtag/ui test:coverage`、`pnpm build:libs`、`pnpm build:docs`、`pnpm build:admin`、`pnpm verify:pack`、`pnpm verify:size`、`pnpm test:e2e`。
+3. `pnpm verify:pack` 会实际执行 `pnpm pack`，校验 tarball 中：
+   - 不含 `workspace:` / `catalog:` 协议残留；
+   - `repository` / `homepage` / `bugs` / `author` / `keywords` / `publishConfig` 完整；
+   - `publint` 与 `arethetypeswrong` 通过；
+   - 声明为 peer 的 `@tagtag/*` 使用 `^` 范围。
+4. 发布：当前 `pnpm release` 只做 `build:libs && verify:pack && verify:size`，不推送 npm；正式发布阶段再补充 `npm publish` / changesets 与凭据。
+5. 发布使用 npm 公共仓库，`publishConfig.access` 固定为 `public`。
+
+## 5. 依赖约定
+
+- `vue`、`vue-router`、`pinia`、`@tagtag/core`、`@nuxt/ui` 是 **peerDependencies**，由宿主提供，避免重复实例。
+- `echarts` 是可选 peer，仅在使用 `@tagtag/ui/chart` 时需要。
+- `tailwindcss` 作为普通依赖随包安装，版本与 `@nuxt/ui` 对齐；宿主可显式声明以锁定版本。
+
+## 6. 相关文档
+
+- 发布改造执行记录与运行手册：[RELEASE-READINESS.md](./RELEASE-READINESS.md)

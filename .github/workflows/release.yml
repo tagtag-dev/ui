@@ -1,0 +1,30 @@
+name: Release
+
+on:
+  workflow_dispatch:
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  release:
+    name: Release (build & verify)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: pnpm
+          registry-url: https://registry.npmjs.org
+      - run: pnpm install --frozen-lockfile
+      # 当前仅做构建与发布产物校验，不执行 npm publish。
+      # 正式发布时再恢复 changesets（或改用 pnpm publish -r）与 NPM_TOKEN 步骤。
+      - run: pnpm build:libs
+      - run: pnpm verify:pack
+      - run: pnpm verify:size

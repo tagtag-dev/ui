@@ -1,0 +1,40 @@
+{
+  "name": "@tagtag/pro",
+  "version": "0.0.1",
+  "private": true,
+  "description": "TagTag Pro —— 商业增强版：许可证、审计、高级主题与团队协作",
+  "license": "SEE LICENSE IN LICENSE.md",
+  "files": [
+    "dist",
+    "src",
+    "README.md",
+    "LICENSE.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "development": "./src/index.ts",
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "vp pack",
+    "check": "vp check",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@tagtag/core": "workspace:*",
+    "pinia": "catalog:",
+    "typescript": "catalog:",
+    "vite-plus": "catalog:",
+    "vue": "catalog:"
+  },
+  "peerDependencies": {
+    "@tagtag/core": "workspace:^",
+    "pinia": "catalog:",
+    "vue": "catalog:"
+  }
+}

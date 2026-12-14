@@ -1,0 +1,216 @@
+/**
+ * @tagtag/ui —— 设计令牌 + 组件导出。
+ *
+ * <p>宿主安装 `@tagtag/ui`，并显式声明 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagtag/core`；
+ * 1. `vite.config.ts` 用 `import ui from "@tagtag/ui/vite"`，`plugins: [vue(), ui()]`。
+ * 2. `main.ts` 用 `import ui from "@tagtag/ui/vue-plugin"` 并 `app.use(ui)`。
+ * 3. 样式入口 `@import "@tagtag/ui";`，再补 `@source` 扫描应用源码。
+ *
+ * <p>组件可直接 import，也可在 `Tag*` 前缀下自动导入（如 `<TagAppShell />`）。
+ */
+
+// 外壳
+export { default as AppShell } from "./components/AppShell.vue";
+export { default as AppLauncher } from "./components/AppLauncher.vue";
+export { default as BrandMark } from "./components/BrandMark.vue";
+export { default as BrandTile } from "./components/BrandTile.vue";
+export { default as NotificationBell } from "./components/NotificationBell.vue";
+export { default as ShellNavList } from "./components/ShellNavList.vue";
+export { default as ShellSearchPanel } from "./components/ShellSearchPanel.vue";
+export { default as ShellUserMenu } from "./components/ShellUserMenu.vue";
+export { default as TabsBar } from "./components/TabsBar.vue";
+export { default as ThemeSettingsButton } from "./components/ThemeSettingsButton.vue";
+export { default as UserAvatar } from "./components/UserAvatar.vue";
+
+// 设计系统
+export { default as PageHeader } from "./components/ui/PageHeader.vue";
+export { default as PageShell } from "./components/ui/PageShell.vue";
+export { default as PageTabs } from "./components/ui/PageTabs.vue";
+export { default as ToolbarBand } from "./components/ui/ToolbarBand.vue";
+export { default as StatStrip } from "./components/ui/StatStrip.vue";
+export { default as StatusDot } from "./components/ui/StatusDot.vue";
+export { default as DataPanel } from "./components/ui/DataPanel.vue";
+export { default as EmptyState } from "./components/ui/EmptyState.vue";
+export { default as LoadingSkeleton } from "./components/ui/LoadingSkeleton.vue";
+export { default as KeyValueGrid } from "./components/ui/KeyValueGrid.vue";
+export { default as ConfirmDialog } from "./components/ui/ConfirmDialog.vue";
+export { default as TablePagination } from "./components/ui/TablePagination.vue";
+export { default as DataTable } from "./components/ui/DataTable.vue";
+
+// 布局与导航
+export { default as Breadcrumb } from "./components/nav/Breadcrumb.vue";
+export { default as NavMenu } from "./components/nav/NavMenu.vue";
+export { default as SplitPane } from "./components/layout/SplitPane.vue";
+export { default as Stack } from "./components/layout/Stack.vue";
+export { default as Grid } from "./components/layout/Grid.vue";
+export { default as AuthLayout } from "./components/layout/AuthLayout.vue";
+export { default as ScrollArea } from "./components/layout/ScrollArea.vue";
+export { default as BackTop } from "./components/layout/BackTop.vue";
+export { default as Watermark } from "./components/layout/Watermark.vue";
+export {
+  buildWatermarkDataUrl,
+  buildWatermarkSvg,
+  escapeXml,
+  resolveWatermarkOptions,
+} from "./components/layout/watermark";
+export type { ResolvedWatermarkOptions, WatermarkOptions } from "./components/layout/watermark";
+
+// 反馈与表单
+export { default as Alert } from "./components/feedback/Alert.vue";
+export { default as Dialog } from "./components/feedback/Dialog.vue";
+export { default as Drawer } from "./components/feedback/Drawer.vue";
+export { default as ErrorBoundary } from "./components/feedback/ErrorBoundary.vue";
+export { default as LoadingOverlay } from "./components/feedback/LoadingOverlay.vue";
+export { default as Popconfirm } from "./components/feedback/Popconfirm.vue";
+export { default as Result } from "./components/feedback/Result.vue";
+export { default as MessageProvider } from "./components/feedback/MessageProvider.vue";
+export { default as Form } from "./components/form/Form.vue";
+export { default as FormDialog } from "./components/form/FormDialog.vue";
+export { default as FormItem } from "./components/form/FormItem.vue";
+export { default as SearchForm } from "./components/form/SearchForm.vue";
+export { default as AmountInput } from "./components/form/AmountInput.vue";
+export { default as NumberRangeInput } from "./components/form/NumberRangeInput.vue";
+export { default as RemoteSelect } from "./components/form/RemoteSelect.vue";
+export { default as FileUpload } from "./components/form/FileUpload.vue";
+export { default as SchemaForm } from "./components/form/SchemaForm.vue";
+export { default as PhoneInput } from "./components/form/PhoneInput.vue";
+export { default as DictSelect } from "./components/form/DictSelect.vue";
+
+// 数据展示
+export { default as Tree } from "./components/data/Tree.vue";
+export { default as Descriptions } from "./components/data/Descriptions.vue";
+export { default as Timeline } from "./components/data/Timeline.vue";
+export { default as Steps } from "./components/data/Steps.vue";
+export { default as Statistic } from "./components/data/Statistic.vue";
+export { default as CountTo } from "./components/data/CountTo.vue";
+export { default as Progress } from "./components/data/Progress.vue";
+export { default as JsonViewer } from "./components/data/JsonViewer.vue";
+export { default as QrCode } from "./components/data/QrCode.vue";
+export { buildQrMatrix, buildQrPath, buildQrSvg, escapeQrXml } from "./components/data/qrcode";
+export type {
+  QrCodeLevel,
+  QrCodeMatrix,
+  QrCodeOptions,
+  QrCodeSvgOptions,
+} from "./components/data/qrcode";
+export {
+  appendJsonPath,
+  buildJsonRows,
+  collectJsonPaths,
+  isJsonExpandable,
+  jsonKind,
+  jsonPreview,
+} from "./components/data/json";
+export type { BuildJsonRowsOptions, JsonNodeKind, JsonRow } from "./components/data/json";
+
+// 权限
+export { default as Can } from "./components/permission/Can.vue";
+
+// 封装工具与公共类型
+export { resolveUi } from "./ui";
+export type { ClassValue, UIProp } from "./ui";
+export { useServerTable } from "./composables/useServerTable";
+export { useSearchState } from "./composables/useSearchState";
+export type {
+  SearchStateQuery,
+  SearchStateQueryRaw,
+  SearchStateQueryValue,
+  UseSearchStateOptions,
+  UseSearchStateReturn,
+} from "./composables/useSearchState";
+export {
+  digitsOnly,
+  formatChinaPhone,
+  isChinaMobile,
+  normalizePhone,
+  PHONE_LENGTH,
+} from "./components/form/phone";
+export {
+  clearDicts,
+  getDict,
+  hasDict,
+  listDicts,
+  registerDict,
+  registerDicts,
+  resolveDict,
+} from "./components/form/dict";
+export type {
+  ServerTableQuery,
+  ServerTableResult,
+  ServerTableFetcher,
+  ServerTableFetcherContext,
+  UseServerTableOptions,
+  UseServerTableReturn,
+} from "./composables/useServerTable";
+export {
+  configureUi,
+  defaultUiLocale,
+  getUiLocale,
+  setUiLocale,
+  uiConfig,
+  uiLocales,
+} from "./config";
+export type { UiConfig, UiConfigPatch, UiLocale } from "./config";
+export { createThemeBootScript } from "./theme-boot";
+export type { ThemeBootOptions } from "./theme-boot";
+export type { DataTableModels, DataTableProps, FormDialogProps, SearchFormProps } from "./props";
+export type {
+  CommandPaletteGroup,
+  CommandPaletteItem,
+  ContextMenuItem,
+  DropdownMenuItem,
+} from "@nuxt/ui";
+export type {
+  ShellNavSection,
+  ShellSidebarConfig,
+  ShellSearchConfig,
+  LauncherConfig,
+  ShellUserConfig,
+  ShellUserPanelItem,
+} from "./types";
+export type { TagTagLinkTarget, TagTagModule, TagTagNavSection } from "./types";
+export type {
+  PortalLayoutMode,
+  PageTabItem,
+  StatItem,
+  KeyValueItem,
+  DescriptionsItem,
+  DataTableColumn,
+  DataTableDensity,
+  DataTableExpanded,
+  DataTableSubRows,
+  DataTableSort,
+  DataTablePinning,
+  DataTableCellEditor,
+  DataTableEditOption,
+  DataTableFilterKind,
+  BreadcrumbItem,
+  DialogTone,
+  DialogSize,
+  ControlSize,
+  ControlColor,
+  InputVariant,
+  NumberRange,
+  FileRejectReason,
+  TreeNode,
+  TimelineItem,
+  StepItem,
+  StatisticTone,
+  StatisticTrend,
+  FormFieldWidget,
+  FormFieldOption,
+  DictOption,
+  DictSource,
+  FormFieldVisibility,
+  FormFieldDisabled,
+  FormFieldValidator,
+  FormFieldSchema,
+  FieldError,
+  SpaceSize,
+  StackDirection,
+  StackAlign,
+  StackJustify,
+  GridAlign,
+  GridColumns,
+  NavMenuItem,
+} from "./ui";

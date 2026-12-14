@@ -1,0 +1,44 @@
+{
+  "name": "@tagtag/cli",
+  "version": "0.0.1",
+  "description": "TagTag CLI —— 脚手架与工程命令",
+  "keywords": [
+    "admin",
+    "component-library",
+    "design-system",
+    "nuxt-ui",
+    "typescript",
+    "vite",
+    "vue",
+    "vue3"
+  ],
+  "homepage": "https://ui.tagtag.cn",
+  "bugs": {
+    "url": "https://github.com/tagtag-dev/ui/issues"
+  },
+  "license": "MIT",
+  "author": "WODEMA Team <tagtag@wodema.cn>",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tagtag-dev/ui.git",
+    "directory": "packages/cli"
+  },
+  "bin": {
+    "tagtag": "./bin/tagtag.mjs"
+  },
+  "files": [
+    "bin",
+    "README.md"
+  ],
+  "type": "module",
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node --check bin/tagtag.mjs",
+    "check": "node --check bin/tagtag.mjs"
+  },
+  "engines": {
+    "node": ">=22.18.0"
+  }
+}

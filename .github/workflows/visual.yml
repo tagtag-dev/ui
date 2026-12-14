@@ -1,0 +1,47 @@
+name: Visual
+
+on:
+  pull_request:
+  workflow_dispatch:
+    inputs:
+      update_baselines:
+        description: "在 macOS 上重新生成视觉基线并上传产物"
+        type: boolean
+        default: false
+
+concurrency:
+  group: visual-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  visual:
+    name: Visual regression
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22.18.0
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm exec playwright install chromium
+      - run: pnpm test:visual${{ inputs.update_baselines && ':update' || '' }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: visual-test-results
+          path: |
+            test-results
+            tests/visual/**/*-actual.png
+            tests/visual/**/*-diff.png
+          retention-days: 7
+      - uses: actions/upload-artifact@v4
+        if: inputs.update_baselines
+        with:
+          name: visual-baselines
+          path: tests/visual/components.spec.ts-snapshots
+          retention-days: 7

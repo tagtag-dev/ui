@@ -1,2 +1,174 @@
-# ui
-基于 Vite+ / Vue 3 / Nuxt UI 的开源企业级前端框架：可复用的 AppShell、通用业务组件、门户与企业后台，内置鉴权、菜单、标签页、主题与设计令牌，开箱即用。
+<p align="center">
+  <img src="./docs/brand/tagtag-mascot.svg" alt="TAGTAG UI" width="112" />
+</p>
+
+<h1 align="center">TAGTAG UI</h1>
+
+<p align="center">
+  基于 <strong>Vite+ · Vue 3 · Nuxt UI</strong> 的开源企业级前端基座
+</p>
+
+<p align="center">
+  <a href="https://github.com/tagtag-dev/ui/actions/workflows/ci.yml"><img src="https://github.com/tagtag-dev/ui/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
+  <img src="https://img.shields.io/badge/node-%3E%3D22.18-339933.svg" alt="Node >= 22.18" />
+  <img src="https://img.shields.io/badge/status-0.x%20beta-orange.svg" alt="Status: 0.x beta" />
+</p>
+
+一套可复用的「外壳 + 组件 + 后台 + 文档」，让你从第一天就拥有可交付产品的骨架，而不是从零搭布局。
+
+- 开源地址：<https://github.com/tagtag-dev/ui>
+- 问题反馈：<https://github.com/tagtag-dev/ui/issues>
+
+```
+Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由）
+  ▲
+  ├── UI      ──  AppShell、通用业务组件与设计令牌
+  ├── Admin   ──  门户 + 企业后台（登录 / 工作台 / 看板 / 用户 / 角色 / 组织 / 设置）
+  ├── Nuxt    ──  Nuxt 4.1+ 真实集成示例（后台 + SSR）
+  ├── Docs    ──  官方站点与组件文档
+  ├── Pro     ──  商业增强（许可证 / 审计 / 协作 / SSO）
+  └── CLI     ──  脚手架与工程命令
+```
+
+## 快速开始
+
+环境要求：**Node.js ≥ 22.18**、**pnpm 12**（仓库通过 `packageManager` 固定版本，推荐启用 Corepack）。
+
+```bash
+pnpm install
+pnpm dev          # 启动 Admin（http://localhost:5173）
+pnpm dev:docs     # 启动文档站（http://localhost:5180）
+pnpm dev:nuxt     # 启动 Nuxt 4 集成示例
+pnpm build        # 递归构建所有包
+pnpm check        # 类型与代码检查
+pnpm test         # 单元测试
+```
+
+交互入口：`/portal` 为员工工作台（任务、应用、申请、公告），`/admin` 为企业后台，右上角一键互跳；门户支持「分栏 / 门户」两种版式。
+
+演示模式内置账号：`admin / admin123`（任意账号密码亦可登录）。关闭演示模式只需在 `configureTagTag` 中设置 `demo: false` 并配置后端 `/auth/*`。
+
+## 版本与稳定性
+
+当前 `@tagtag/*` 处于 `0.x`（对外 beta）阶段，允许在 minor 版本中调整 API；不兼容变更会标注 **BREAKING**。`1.0` 的准入条件、废弃策略与发布门禁见 [docs/VERSIONING.md](docs/VERSIONING.md)，本次发布改造记录与运行手册见 [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md)。
+
+## 目录结构
+
+```
+TagTag-Framework/
+├── apps/
+│   ├── admin/              # @tagtag/admin —— 门户 + 后台应用
+│   ├── nuxt/               # @tagtag/nuxt-example —— Nuxt 4 真实集成示例
+│   └── docs/               # @tagtag/docs  —— 官方站点 + 组件文档
+├── packages/
+│   ├── core/               # @tagtag/core  —— 框架运行时
+│   ├── ui/                 # @tagtag/ui    —— AppShell + 通用组件 + 设计令牌
+│   ├── pro/                # @tagtag/pro   —— 商业增强（骨架）
+│   └── cli/                # @tagtag/cli   —— 脚手架（骨架）
+├── docs/                   # 架构、接入、组件 API 与版本策略
+├── pnpm-workspace.yaml     # catalog 统一依赖版本
+└── tsconfig.base.json
+```
+
+## 包说明
+
+| 包                     | 职责                                                            | 许可 |
+| ---------------------- | --------------------------------------------------------------- | ---- |
+| `@tagtag/core`         | 配置、HTTP、鉴权 / 菜单 / 标签页 / 主题 Store、路由工厂         | MIT  |
+| `@tagtag/ui`           | `AppShell`、导航 / 标签 / 启动器 / 搜索、通用业务组件与设计令牌 | MIT  |
+| `@tagtag/admin`        | 门户工作台与企业后台页面、布局装配                              | MIT  |
+| `@tagtag/nuxt-example` | Nuxt 4 真实集成示例，覆盖后台、SSR 与模块接入                   | MIT  |
+| `@tagtag/docs`         | 官方站点与组件文档，全程使用 `@tagtag/ui` 构建                  | MIT  |
+| `@tagtag/pro`          | 许可证、审计、协作、SSO 等商业能力                              | 商业 |
+| `@tagtag/cli`          | `tagtag init / doctor`                                          | MIT  |
+
+## 技术栈
+
+- **Vite+**（`vite-plus`）统一 dev / build / check / fmt
+- **Vue 3** `<script setup>` + TypeScript strict
+- **Vue Router 5** / **Pinia 4**
+- **Nuxt 4.1+**（`@tagtag/ui/nuxt` 模块与 `apps/nuxt` 示例）
+- **Nuxt UI 4** + **Tailwind CSS 4**
+- **pnpm workspace** + `catalog:` 锁定版本
+- **Vitest + Playwright** 单元、视觉与 E2E 测试
+
+> 包同时提供 `development` 与 `import` 两个条件导出：开发期直接消费 `src`，构建产物消费 `dist`。`@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagtag/core` 是 `@tagtag/ui` 的 peer，需要在宿主中显式安装。
+
+## 在宿主项目中接入
+
+### Vite + Vue 3
+
+```ts
+// vite.config.ts
+import vue from "@vitejs/plugin-vue";
+import ui from "@tagtag/ui/vite";
+
+export default defineConfig({
+  // ui() 负责 @nuxt/ui、Tag* 自动导入，并在首屏注入主题脚本
+  plugins: [vue(), ui({ themeBoot: { storagePrefix: "my-app" } })],
+});
+```
+
+```ts
+// src/main.ts
+import { createApp } from "vue";
+import { createPinia } from "pinia";
+import { configureTagTag } from "@tagtag/core";
+import ui from "@tagtag/ui/vue-plugin";
+
+configureTagTag({ storagePrefix: "my-app" });
+
+const app = createApp(App);
+app.use(createPinia());
+// @nuxt/ui 运行时 + v-permission；需要关闭权限指令时用 createTagTagUi({ permission: false })
+app.use(ui);
+```
+
+### Nuxt 4
+
+```ts
+// nuxt.config.ts
+export default defineNuxtConfig({
+  modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
+  tagtag: {
+    appName: "my-app",
+    storagePrefix: "my-app",
+    colors: { primary: "indigo", neutral: "slate" },
+    // 业务字段合并进 configureTagTag（apiBase / titleSuffix / demo / footer 等）
+    config: { apiBase: "/api", titleSuffix: " · MY APP" },
+  },
+  css: ["~/assets/main.css"],
+});
+```
+
+模块会以 `colorMode: false` 安装 `@nuxt/ui`（含 `@nuxt/icon`、`@nuxt/fonts` 等依赖）、注册 `Tag*` 自动导入、生成运行时插件，并把 `appName`、`storagePrefix`、`colors` 与 `config` 一并注入，按 `tagtag.storagePrefix` 写入首屏主题脚本。可运行的完整示例见 `apps/nuxt`，完整步骤见 [docs/UI-INTEGRATION.md](./docs/UI-INTEGRATION.md)。
+
+## 构建与发布
+
+```bash
+pnpm build:libs   # 只构建 packages/*
+pnpm release      # 构建 + 校验发布产物（publint / arethetypeswrong / 体积）
+pnpm verify:pack
+pnpm verify:size
+```
+
+`Release` 工作流为手动触发，当前只做构建与产物校验，不执行 `npm publish`；正式发布前需配置 npm `@tagtag` scope 与 `NPM_TOKEN`。
+
+## 文档
+
+- [ARCHITECTURE.md](./ARCHITECTURE.md) —— 架构与关键设计
+- [docs/UI-INTEGRATION.md](./docs/UI-INTEGRATION.md) —— `@tagtag/ui` 接入指南
+- [docs/COMPONENT-API.md](./docs/COMPONENT-API.md) —— 组件 API 与审计修复记录
+- [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与 1.0 门禁
+- [BUSINESS-GOALS.md](./BUSINESS-GOALS.md) —— 商业模式与阶段目标
+
+## 贡献
+
+1. Fork 本仓库并从 `main` 创建分支。
+2. 提交前在本地通过 `pnpm check`、`pnpm test`，涉及视觉或交互的改动补充对应测试。
+3. 提交 Pull Request，CI 会执行类型检查、文档覆盖检查与测试。
+
+## 许可
+
+Core / UI / Admin / CLI 采用 MIT；Pro 采用商业许可，详见 `packages/pro/LICENSE.md`。

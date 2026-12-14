@@ -1,0 +1,9 @@
+<script setup lang="ts">
+import { PageShell } from "@tagtag/ui";
+</script>
+
+<template>
+  <PageShell title="仪表盘" description="页面骨架 + Nuxt UI 原语">
+    <UButton label="新建" icon="i-lucide-plus" />
+  </PageShell>
+</template>
