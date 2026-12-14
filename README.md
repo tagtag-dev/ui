@@ -25,11 +25,25 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
   ▲
   ├── UI      ──  AppShell、通用业务组件与设计令牌
   ├── Admin   ──  门户 + 企业后台（登录 / 工作台 / 看板 / 用户 / 角色 / 组织 / 设置）
-  ├── Nuxt    ──  Nuxt 4.1+ 真实集成示例（后台 + SSR）
+  ├── Nuxt    ──  Nuxt 4.1+ 真实集成示例（后台 + 纯静态产物）
   ├── Docs    ──  官方站点与组件文档
   ├── Pro     ──  商业增强（许可证 / 审计 / 协作 / SSO）
   └── CLI     ──  脚手架与工程命令
 ```
+
+## 界面预览
+
+同一套外壳，切换主题即换风格：浅色 Neutral / 深色 Ocean / 青绿 Mint / 深色 Iris（`apps/admin` 演示模式，1440 × 900）。
+
+<p align="center">
+  <img src="./docs/screenshots/portal-light.png" alt="门户工作台 · 浅色 Neutral" width="49%" />
+  <img src="./docs/screenshots/dashboard-dark.png" alt="数据看板 · 深色 Ocean" width="49%" />
+</p>
+
+<p align="center">
+  <img src="./docs/screenshots/users-mint.png" alt="用户管理 · 浅色 Mint" width="49%" />
+  <img src="./docs/screenshots/login-iris.png" alt="登录页 · 深色 Iris" width="49%" />
+</p>
 
 ## 快速开始
 
@@ -78,7 +92,7 @@ TagTag-Framework/
 | `@tagtag/core`         | 配置、HTTP、鉴权 / 菜单 / 标签页 / 主题 Store、路由工厂         | MIT  |
 | `@tagtag/ui`           | `AppShell`、导航 / 标签 / 启动器 / 搜索、通用业务组件与设计令牌 | MIT  |
 | `@tagtag/admin`        | 门户工作台与企业后台页面、布局装配                              | MIT  |
-| `@tagtag/nuxt-example` | Nuxt 4 真实集成示例，覆盖后台、SSR 与模块接入                   | MIT  |
+| `@tagtag/nuxt-example` | Nuxt 4 真实集成示例，覆盖后台、纯静态产物与模块接入             | MIT  |
 | `@tagtag/docs`         | 官方站点与组件文档，全程使用 `@tagtag/ui` 构建                  | MIT  |
 | `@tagtag/pro`          | 许可证、审计、协作、SSO 等商业能力                              | 商业 |
 | `@tagtag/cli`          | `tagtag init / doctor`                                          | MIT  |
@@ -161,6 +175,7 @@ pnpm verify:size
 - [docs/UI-INTEGRATION.md](./docs/UI-INTEGRATION.md) —— `@tagtag/ui` 接入指南
 - [docs/COMPONENT-API.md](./docs/COMPONENT-API.md) —— 组件 API 与审计修复记录
 - [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与 1.0 门禁
+- [docs/DEPLOY-CLOUDFLARE-PAGES.md](./docs/DEPLOY-CLOUDFLARE-PAGES.md) —— 用 Cloudflare Pages 部署 admin 与 nuxt
 - [BUSINESS-GOALS.md](./BUSINESS-GOALS.md) —— 商业模式与阶段目标
 
 ## 贡献

@@ -16,6 +16,7 @@ components.d.ts
 auto-imports.d.ts
 .playwright-cli/
 .tmp-cptest/
+.workbuddy/
 test-results/
 playwright-report/
 .env

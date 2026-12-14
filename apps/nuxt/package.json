@@ -2,13 +2,12 @@
   "name": "@tagtag/nuxt-example",
   "version": "0.1.0",
   "private": true,
-  "description": "TAGTAG UI 的 Nuxt 4 集成示例：完整管理后台 + SSR 验证",
+  "description": "TAGTAG UI 的 Nuxt 4 集成示例：完整管理后台，纯静态 SPA 产物",
   "type": "module",
   "scripts": {
     "dev": "nuxt dev",
-    "build": "nuxt build",
+    "build": "nuxt generate",
     "preview": "nuxt preview",
-    "start": "node .output/server/index.mjs",
     "postinstall": "node scripts/postinstall.mjs",
     "check": "nuxt typecheck"
   },

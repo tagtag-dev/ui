@@ -164,7 +164,7 @@ export default defineNuxtConfig({
 
 关闭某个能力时显式传 `false`，例如 `tagtag: { components: false }`。`config` 中的 `appName`、`storagePrefix`、`colors` 会被顶层选项覆盖，确保首屏脚本与运行时 Store 使用同一个存储前缀。模块默认关闭 `@nuxt/ui` 的 `colorMode`，交给 TagTag 主题 Store；如果确实需要 Nuxt UI 原生 color mode，可显式设置 `ui: { colorMode: true }`，但两套主题脚本会同时改写 `<html>`，不建议混用。
 
-`apps/nuxt` 是真实可运行示例：`/admin/*` 完整迁移了 `apps/admin` 的后台（登录、看板、用户、角色、组织、菜单、设置与组件画廊）。业务相关的菜单、鉴权与登录态仍放在 `app/plugins/tagtag.ts`，`app/middleware/auth.global.ts` 负责守卫，`app/layouts/admin.vue` 渲染 `AppShell`。`/integration` 是最小 SSR 页面。`nuxt build` 后由 Nitro 输出含组件内容的完整 HTML。
+`apps/nuxt` 是真实可运行示例：`/admin/*` 完整迁移了 `apps/admin` 的后台（登录、看板、用户、角色、组织、菜单、设置与组件画廊）。业务相关的菜单、鉴权与登录态仍放在 `app/plugins/tagtag.ts`，`app/middleware/auth.global.ts` 负责守卫，`app/layouts/admin.vue` 渲染 `AppShell`。`/integration` 是最小集成页，用于验证模块挂载。`nuxt generate` 输出纯静态 SPA（`ssr: false` + `nitro.preset: "static"`）到 `.output/public`，部署时开启 SPA 回退即可，不需要 Node 运行时。
 
 ## 5. 使用组件
 

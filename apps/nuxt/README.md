@@ -5,9 +5,11 @@
 - **管理后台**（`/admin/*`）：把 `apps/admin` 的后台功能原样迁移到 Nuxt 文件路由，
   使用 `@tagtag/core` 的 Pinia Store、`@tagtag/ui` 的 `AppShell` 与业务组件，
   覆盖登录、看板、用户、角色、组织、菜单、设置、插件与组件画廊。
-- **SSR 集成演示**（`/integration`）：最小页面，用于单独验证服务端渲染输出。
+- **集成演示**（`/integration`）：最小页面，用于验证 Nuxt 集成是否正常挂载。
 
-首屏由 Nitro 输出完整 HTML，样式、图标与组件结构不依赖客户端 JavaScript。
+构建产物是纯静态文件（`ssr: false` + `nitro.preset: "static"`），输出到
+`.output/public`，可托管在任意静态站点 / CDN / 对象存储，不需要 Node 运行时。
+首屏由浏览器执行 JavaScript 后渲染，深层链接依赖宿主的 SPA 回退（`index.html` / `200.html`）。
 
 ## 为什么是 Nuxt 4 而不是 Nuxt 3
 
@@ -19,23 +21,31 @@
 ```bash
 pnpm install
 pnpm --filter @tagtag/nuxt-example dev      # 开发服务器
-pnpm --filter @tagtag/nuxt-example build    # 生产构建
-pnpm --filter @tagtag/nuxt-example start    # node .output/server/index.mjs
+pnpm --filter @tagtag/nuxt-example build    # 生成静态产物 .output/public
+pnpm --filter @tagtag/nuxt-example preview  # 本地预览静态产物
 ```
 
-构建后验证 SSR 与后台：
+构建后验证静态产物与后台：
 
 ```bash
-pnpm --filter @tagtag/nuxt-example start &
-
-curl -s http://127.0.0.1:3000/ | grep "数据看板"           # 根路径 302 → /admin/dashboard
-curl -s http://127.0.0.1:3000/admin/dashboard | grep "系统管理员"
-curl -s http://127.0.0.1:3000/admin/users | grep "用户管理"
-curl -s http://127.0.0.1:3000/integration | grep "SSR 渲染快照"
+ls .output/public                            # index.html / 200.html / 404.html / _nuxt
+npx serve .output/public                     # 或任意静态服务器
 ```
 
 登录页为 `/login`。演示模式默认账号为 `admin / admin123`，也可直接点「演示账号快速进入」。
 登出后返回登录页；演示模式不会访问真实后端。
+
+## 部署到 Cloudflare Pages
+
+在 Pages 里连接本仓库（根目录填仓库根，不要填 `apps/nuxt`，否则 pnpm workspace 装不全）：
+
+| 配置项       | 值                                                                |
+| ------------ | ----------------------------------------------------------------- |
+| 构建命令     | `pnpm run build:libs && pnpm --filter @tagtag/nuxt-example build` |
+| 构建输出目录 | `apps/nuxt/.output/public`                                        |
+| 环境变量     | `NODE_VERSION=22.22.3`                                            |
+
+`public/_redirects` 会随构建复制到产物根目录，提供 SPA 深链回退。
 
 ## 目录结构
 
@@ -54,7 +64,7 @@ apps/nuxt/
 │  └─ pages/
 │     ├─ index.vue         # → /admin/dashboard
 │     ├─ login.vue
-│     ├─ integration.vue   # 原 SSR 演示
+│     ├─ integration.vue   # 集成演示
 │     └─ admin.vue         # 嵌套路由父级，指定 admin 布局
 │        └─ admin/
 │           ├─ index.vue   # → /admin/dashboard
@@ -123,5 +133,6 @@ apps/nuxt/
    import { PageShell, StatStrip, DataPanel } from "@tagtag/ui";
    ```
 
-6. 根节点用 `<UApp>` 包裹并注入中文 locale；`ssr: true` 与 Nitro node-server
-   均为默认生产形态。
+6. 根节点用 `<UApp>` 包裹并注入中文 locale；生产形态是纯静态 SPA
+   （`ssr: false` + `nitro.preset: "static"`）。部署时用 `public/_redirects`
+   把未命中的路径重写到 `index.html`（本仓库该文件已包含 `/* /index.html 200`）。

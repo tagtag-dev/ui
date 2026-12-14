@@ -5,7 +5,10 @@ import { APP_ENV } from "./app/config/env";
 export default defineNuxtConfig({
   compatibilityDate: "2025-12-01",
   devtools: { enabled: false },
-  ssr: true,
+  // 纯静态：关闭 SSR，构建产物是可托管的静态文件，不再需要 Node 运行时。
+  // 页面鉴权与主题都依赖 localStorage，服务端预渲染会写入错误的登录态，
+  // 因此用 SPA 形态（index.html + 静态资源）而不是 SSG 逐路由预渲染。
+  ssr: false,
   app: {
     head: {
       link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
@@ -32,8 +35,9 @@ export default defineNuxtConfig({
       chunkSizeWarningLimit: 1500,
     },
   },
-  // 默认即为 Nitro node-server 目标，生产构建输出 .output/server/index.mjs。
+  // 纯静态目标：输出 .output/public，可直接托管到任意静态站点 / CDN / 对象存储。
   nitro: {
+    preset: "static",
     hooks: {
       // Nitro 的 copyPublicAssets 用 fs.cp 逐个复制 public 资源，依赖 cp 自动创建
       // 目标父目录。在部分受限/被代理的 fs 环境里该行为会缺失，导致复制 public
