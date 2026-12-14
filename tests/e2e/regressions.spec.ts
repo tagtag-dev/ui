@@ -147,7 +147,7 @@ test("反馈页全局消息经 MessageProvider 渲染", async ({ page }) => {
   await page.goto("/docs/components/feedback", { waitUntil: "networkidle" });
 
   await page.getByRole("button", { name: "成功", exact: true }).click();
-  await expect(page.getByText("已保存")).toBeVisible();
+  await expect(page.getByText("已保存", { exact: true })).toBeVisible();
   await expect(page.getByText("数据已同步到服务端。", { exact: true })).toBeVisible();
 
   // 离线环境下 Iconify 图标请求会失败，只校验运行时异常。
