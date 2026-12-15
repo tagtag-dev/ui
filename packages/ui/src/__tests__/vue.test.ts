@@ -1,6 +1,7 @@
 import { useTagTagConfig } from "@tagjs/core";
 import { describe, expect, it } from "vite-plus/test";
 import { nextTick } from "vue";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { createTagTagApp } from "../vue";
 
 async function waitFor(assertion: () => void): Promise<void> {
@@ -34,6 +35,31 @@ describe("createTagTagApp", () => {
   it("无路由时也能创建", () => {
     const app = createTagTagApp({ appName: "no-router" });
     expect(app.version).toBeTruthy();
+    expect(app.pinia).toBeTruthy();
+    expect(app.router).toBeUndefined();
+  });
+
+  it("暴露 pinia 与生成的路由实例", () => {
+    const app = createTagTagApp({
+      appName: "router-app",
+      homeRouteName: "home",
+      routes: [{ path: "/", name: "home", component: { template: "<div />" } }],
+    });
+
+    expect(app.pinia).toBeTruthy();
+    expect(app.router).toBeTruthy();
+    expect(app.router?.hasRoute("home")).toBe(true);
+  });
+
+  it("接受外部创建的路由实例", () => {
+    const router = createRouter({
+      history: createMemoryHistory(),
+      routes: [{ path: "/", name: "home", component: { template: "<div />" } }],
+    });
+    const app = createTagTagApp({ appName: "custom-router", router });
+
+    expect(app.router).toBe(router);
+    expect(app.router?.hasRoute("home")).toBe(true);
   });
 
   it("挂载后渲染路由页面", async () => {
@@ -53,6 +79,7 @@ describe("createTagTagApp", () => {
       ],
     });
 
+    await app.router?.isReady();
     app.mount(host);
     await waitFor(() => expect(host.textContent).toContain("mounted-ok"));
 

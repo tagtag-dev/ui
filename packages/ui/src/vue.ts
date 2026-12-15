@@ -7,9 +7,9 @@ import {
   type TagTagConfig,
   type TagTagRouterOptions,
 } from "@tagjs/core";
-import { createPinia } from "pinia";
+import { createPinia, type Pinia } from "pinia";
 import { createApp, defineComponent, h, type App as VueApp, type Component } from "vue";
-import { RouterView } from "vue-router";
+import { RouterView, type Router } from "vue-router";
 import { createTagTagUi } from "./vue-plugin.ts";
 
 export { configureTagTag, createTagTagRouter, useTagTagConfig, useThemeStore } from "@tagjs/core";
@@ -23,6 +23,14 @@ const TagTagRoot = defineComponent({
   setup: () => () => h(UApp, null, { default: () => h(RouterView) }),
 });
 
+/** `createTagTagApp` 的返回值：标准 VueApp，额外挂上装配好的 `pinia` 与 `router`。 */
+export type TagTagApp = VueApp & {
+  /** 本次创建的 Pinia 实例；`createTagTagApp` 已在挂载前创建主题 Store。 */
+  pinia: Pinia;
+  /** 装配的路由实例；未传 `routes` / `router` 时为 `undefined`。 */
+  router?: Router;
+};
+
 export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
   /** 路由表；不传则不安装路由（纯组件预览 / 单页演示）。 */
   routes?: TagTagRouterOptions["routes"];
@@ -34,6 +42,12 @@ export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
   homeRouteName?: string;
   /** 后台路径前缀，透传给 `createTagTagRouter`。 */
   adminPrefix?: string;
+  /**
+   * 自行创建的路由实例（需要自定义 `scrollBehavior`、额外守卫时使用）。
+   *
+   * <p>传入后忽略 `routes` / `history` 等路由选项，直接 `app.use(router)`。
+   */
+  router?: Router;
   /** 是否注册 `v-permission` 指令，默认 `true`。 */
   permission?: boolean;
   /** 自定义根组件；默认 `UApp > RouterView`。 */
@@ -45,7 +59,8 @@ export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
  *
  * <p>等价于旧写法 `configureTagTag` + `createApp` + `createPinia` +
  * `app.use(ui)` + `useThemeStore` + `app.use(router)`，但不暴露装配顺序，
- * 避免主题在 Pinia 之前初始化之类的常见错误。
+ * 避免主题在 Pinia 之前初始化之类的常见错误。需要在挂载前做额外装配
+ * （鉴权、错误处理、`router.isReady()`）时，从返回值上取 `pinia` 与 `router`。
  *
  * @example
  * ```ts
@@ -55,14 +70,22 @@ export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
  *
  * createTagTagApp({ appName: "my-app", demo: true, routes }).mount("#app");
  * ```
+ *
+ * @example 自定义路由与挂载前装配
+ * ```ts
+ * const app = createTagTagApp({ appName: "my-app", router: createAppRouter() });
+ * await app.router?.isReady();
+ * app.mount("#app");
+ * ```
  */
-export function createTagTagApp(options: TagTagAppOptions = {}): VueApp {
+export function createTagTagApp(options: TagTagAppOptions = {}): TagTagApp {
   const {
     routes,
     history,
     loginRouteName,
     homeRouteName,
     adminPrefix,
+    router: customRouter,
     permission = true,
     root,
     ...config
@@ -70,16 +93,21 @@ export function createTagTagApp(options: TagTagAppOptions = {}): VueApp {
 
   configureTagTag(config);
 
-  const app = createApp(root ?? TagTagRoot);
+  const app = createApp(root ?? TagTagRoot) as TagTagApp;
   const pinia = createPinia();
   app.use(pinia);
   app.use(createTagTagUi({ permission }));
   // 主题 Store 在创建时立即应用一次，配合构建期的 themeBoot 脚本消除首屏闪烁。
   useThemeStore(pinia);
 
-  if (routes) {
-    app.use(createTagTagRouter({ routes, history, loginRouteName, homeRouteName, adminPrefix }));
-  }
+  const router =
+    customRouter ??
+    (routes
+      ? createTagTagRouter({ routes, history, loginRouteName, homeRouteName, adminPrefix })
+      : undefined);
+  if (router) app.use(router);
 
+  app.pinia = pinia;
+  app.router = router;
   return app;
 }

@@ -4,6 +4,14 @@ TagTag 企业级 Vue 3 组件库：AppShell 外壳、导航、标签栏、启动
 
 ## 快速接入
 
+新建项目推荐直接用 CLI 生成完整模板（Vue 3 / Nuxt 4 / blank）：
+
+```bash
+pnpm dlx @tagjs/cli init my-admin -t vue
+```
+
+向已有工程手动接入时：
+
 ```bash
 pnpm add @tagjs/ui @nuxt/ui tailwindcss vue vue-router pinia @tagjs/core
 ```
@@ -33,13 +41,24 @@ createTagTagApp({
 }).mount("#app");
 ```
 
-`createTagTagApp` 一次完成 `configureTagTag`、Pinia、主题 Store、Nuxt UI 运行时与路由；默认根组件是 `UApp > RouterView`。需要自定义根组件传 `root`，关闭权限指令传 `permission: false`。`@tagjs/ui/vue` 也 re-export `useTagTagConfig`、`useThemeStore`、`createTagTagRouter`。
+`createTagTagApp` 一次完成 `configureTagTag`、Pinia、主题 Store、Nuxt UI 运行时与路由；默认根组件是 `UApp > RouterView`。需要自定义根组件传 `root`，关闭权限指令传 `permission: false`。
+
+需要自定义 `scrollBehavior` / 额外守卫时传入现成的 `router`；返回值是标准 VueApp，并额外挂载 `pinia` 与 `router`，方便在挂载前做鉴权、错误处理与 `await app.router.isReady()`：
+
+```ts
+const router = createAppRouter();
+const app = createTagTagApp({ appName: "my-app", router });
+await router.isReady();
+app.mount("#app");
+```
+
+`@tagjs/ui/vue` 也 re-export `useTagTagConfig`、`useThemeStore`、`createTagTagRouter`。
 
 需要手工装配时使用 `@tagjs/ui/vue-plugin`，它安装 Nuxt UI 的运行时集成并默认注册 `v-permission`；关闭时用 `createTagTagUi({ permission: false })`。
 
 ```css
 /* src/styles.css */
-@import "@tagjs/ui";
+@import "@tagjs/ui/styles.css";
 @source "./**/*.{vue,ts}";
 ```
 
