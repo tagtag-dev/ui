@@ -7,11 +7,12 @@
 | 入口                   | 适用宿主     | 作用                                                              |
 | ---------------------- | ------------ | ----------------------------------------------------------------- |
 | `@tagjs/ui`            | 所有         | 组件、类型、设计令牌与工具函数；显式 import 与自动导入都指向这里  |
+| `@tagjs/ui/vue`        | Vite + Vue 3 | 一键创建应用：配置 + Pinia + 主题 Store + UI 插件 + 路由          |
 | `@tagjs/ui/vite`       | Vite + Vue 3 | 组合 `@nuxt/ui/vite`、注册 `Tag*` 自动导入，可选注入首屏主题脚本  |
 | `@tagjs/ui/vue-plugin` | Vite + Vue 3 | 运行时插件：安装 Nuxt UI 运行时与 `v-permission`                  |
 | `@tagjs/ui/nuxt`       | Nuxt 4.1+    | Nuxt 模块：安装 `@nuxt/ui`、注册 `Tag*`、生成运行时插件与首屏脚本 |
 
-Vue 宿主用 Vite 插件 + 运行时插件；Nuxt 宿主只用 `@tagjs/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
+Vue 宿主推荐 `createTagTagApp`；需要手工装配时再用 Vite 插件 + 运行时插件。Nuxt 宿主只用 `@tagjs/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
 
 ## 1. 安装
 
@@ -70,7 +71,47 @@ plugins: [vue({ script: { fs: vueScriptFs } }), ui()];
 
 `Tag*` 通过解析器合并进 Nuxt UI 自带的 `unplugin-vue-components`，只认领前缀，不会改写宿主自己组件目录的命名。
 
-## 3. 运行时插件
+## 3. 创建应用
+
+推荐用 `createTagTagApp` 完成装配，配置、Pinia、主题 Store、UI 插件与路由一次到位：
+
+```ts
+// src/main.ts
+import "./styles.css";
+import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./routes";
+
+createTagTagApp({
+  appName: "my-app",
+  storagePrefix: "my-app",
+  demo: true,
+  homeRouteName: "home",
+  routes,
+}).mount("#app");
+```
+
+路由表保持为纯数据，框架内部会调用 `createTagTagRouter`：
+
+```ts
+// src/routes.ts
+import type { RouteRecordRaw } from "vue-router";
+
+export const routes: RouteRecordRaw[] = [
+  { path: "/", name: "home", component: () => import("./pages/HomePage.vue") },
+];
+```
+
+- 通用配置（`appName`、`storagePrefix`、`demo`、`apiBase`、`adminTitle` 等）原样透传给 `configureTagTag`；
+- 路由相关字段：`routes`、`history`、`loginRouteName`、`homeRouteName`、`adminPrefix`；
+- `permission: false` 可关闭 `v-permission`；
+- 默认根组件是 `UApp > RouterView`，需要自定义时传 `root`；
+- 返回标准 `VueApp`，`mount` / 插件扩展照常使用。
+
+`@tagjs/ui/vue` 同时 re-export `configureTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入。
+
+### 手工装配
+
+需要完全控制安装顺序时，再回到 Vite 插件 + 运行时插件：
 
 ```ts
 // src/main.ts
@@ -91,12 +132,12 @@ createApp(App).use(createPinia()).use(ui).mount("#app");
 不需要权限指令时用工厂函数关闭：
 
 ```ts
-import ui, { createTagTagUi } from "@tagjs/ui/vue-plugin";
+import { createTagTagUi } from "@tagjs/ui/vue-plugin";
 
 app.use(createTagTagUi({ permission: false }));
 ```
 
-`ui` 就是 `createTagTagUi()` 的默认实例，两种写法只安装一次。
+`@tagjs/ui/vue-plugin` 的默认导出就是 `createTagTagUi()` 的实例，两种写法只安装一次。
 
 ## 4. 样式入口
 
@@ -129,10 +170,8 @@ export default defineNuxtConfig({
 ```
 
 ```css
-/* app/assets/main.css：入口顺序固定，宿主的类名仍需单独扫描 */
-@import "tailwindcss";
-@import "@nuxt/ui";
-@import "@tagjs/ui/tokens.css";
+/* app/assets/main.css：一条入口包含 Tailwind、@nuxt/ui 与设计令牌 */
+@import "@tagjs/ui/styles.css";
 
 @source "../app.vue";
 @source "../layouts/**/*.vue";
@@ -145,6 +184,7 @@ export default defineNuxtConfig({
 - 以 `colorMode: false` 安装并配置 `@nuxt/ui`，明暗统一交给 TagTag 主题 Store；
 - 通过 Nuxt 模块依赖声明 `@nuxt/ui`，`@nuxt/icon`、`@nuxt/fonts` 等会被一并安装，不会出现 `#build/nuxt-icon-svg` 缺失；
 - 注册 `Tag*` 自动导入（如 `<TagPageShell />`），范围严格等于 `@tagjs/ui` 的公开导出；
+- 自动导入 `@tagjs/core` 的 `useTagTagConfig`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore`、`useNotificationStore`、`useRequest`、`usePageTitle`（`autoImports: false` 可关闭）；
 - 生成运行时插件：`configureTagTag`、`v-permission`，并在挂载前创建主题 Store；
 - 按 `tagtag.storagePrefix` 把首屏防闪烁脚本注入 `<head>`；
 - 为工作区源码模式补充 `build.transpile`。

@@ -93,6 +93,11 @@
       "types": "./dist/vue-plugin.d.ts",
       "import": "./dist/vue-plugin.js"
     },
+    "./vue": {
+      "development": "./src/vue.ts",
+      "types": "./dist/vue.d.ts",
+      "import": "./dist/vue.js"
+    },
     "./nuxt": {
       "development": "./src/nuxt.ts",
       "types": "./dist/nuxt.d.ts",
@@ -154,6 +159,7 @@
     "@tagjs/core": "workspace:^",
     "echarts": "catalog:",
     "nuxt": "^4.1.0",
+    "pinia": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },

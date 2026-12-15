@@ -1,5 +1,6 @@
 import {
   addComponent,
+  addImportsSources,
   addPluginTemplate,
   defineNuxtModule,
   hasNuxtModule,
@@ -29,6 +30,8 @@ export interface TagTagNuxtOptions {
   components?: boolean;
   /** 是否注册 `v-permission` 指令，默认 `true`。 */
   permission?: boolean;
+  /** 是否自动导入 `@tagjs/core` 的配置、Store 与 composables，默认 `true`。 */
+  autoImports?: boolean;
   /** 是否注入首屏主题脚本，默认 `true`。 */
   themeBoot?: boolean;
   /** localStorage 前缀，必须与运行时配置一致，默认 `tagtag`。 */
@@ -71,6 +74,7 @@ export default defineNuxtModule<TagTagNuxtOptions>({
     components: true,
     permission: true,
     themeBoot: true,
+    autoImports: true,
     storagePrefix: DEFAULT_STORAGE_PREFIX,
     appName: DEFAULT_STORAGE_PREFIX,
   },
@@ -121,6 +125,23 @@ export default defineNuxtModule<TagTagNuxtOptions>({
           });
         }
       }
+    }
+
+    if (options.autoImports) {
+      // 页面里直接写 useTagTagConfig() / useThemeStore()，不必逐处 import。
+      addImportsSources({
+        from: "@tagjs/core",
+        imports: [
+          "useTagTagConfig",
+          "useThemeStore",
+          "useAuthStore",
+          "useMenuStore",
+          "useTagTabsStore",
+          "useNotificationStore",
+          "useRequest",
+          "usePageTitle",
+        ],
+      });
     }
 
     const hasPinia = hasNuxtModule("@pinia/nuxt");

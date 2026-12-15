@@ -14,25 +14,28 @@ import vue from "@vitejs/plugin-vue";
 import ui from "@tagjs/ui/vite";
 
 export default {
-  plugins: [vue(), ui()],
+  // themeBoot 注入首屏主题脚本，storagePrefix 与下面的应用配置保持一致
+  plugins: [vue(), ui({ themeBoot: { storagePrefix: "my-app" } })],
 };
 ```
 
 ```ts
 // src/main.ts
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import { configureTagTag } from "@tagjs/core";
-import ui from "@tagjs/ui/vue-plugin";
-import App from "./App.vue";
+import "./styles.css";
+import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./routes";
 
-// 与 themeBoot.storagePrefix 保持一致
-configureTagTag({ appName: "my-app", storagePrefix: "my-app" });
-
-createApp(App).use(createPinia()).use(ui).mount("#app");
+createTagTagApp({
+  appName: "my-app",
+  storagePrefix: "my-app",
+  homeRouteName: "home",
+  routes,
+}).mount("#app");
 ```
 
-`@tagjs/ui/vue-plugin` 安装 Nuxt UI 的运行时集成，并默认注册 `v-permission`；需要关闭时用 `createTagTagUi({ permission: false })`。
+`createTagTagApp` 一次完成 `configureTagTag`、Pinia、主题 Store、Nuxt UI 运行时与路由；默认根组件是 `UApp > RouterView`。需要自定义根组件传 `root`，关闭权限指令传 `permission: false`。`@tagjs/ui/vue` 也 re-export `useTagTagConfig`、`useThemeStore`、`createTagTagRouter`。
+
+需要手工装配时使用 `@tagjs/ui/vue-plugin`，它安装 Nuxt UI 的运行时集成并默认注册 `v-permission`；关闭时用 `createTagTagUi({ permission: false })`。
 
 ```css
 /* src/styles.css */
@@ -73,9 +76,7 @@ export default defineNuxtConfig({
 
 ```css
 /* app/assets/main.css */
-@import "tailwindcss";
-@import "@nuxt/ui";
-@import "@tagjs/ui/tokens.css";
+@import "@tagjs/ui/styles.css";
 
 @source "../app.vue";
 @source "../layouts/**/*.vue";
@@ -83,6 +84,6 @@ export default defineNuxtConfig({
 @source "../components/**/*.vue";
 ```
 
-模块会以 `colorMode: false` 安装 `@nuxt/ui`（其 `@nuxt/icon`、`@nuxt/fonts` 等依赖由 Nuxt 一并安装），注册 `Tag*` 自动导入，生成运行时插件（`configureTagTag` + `v-permission` + 主题 Store），并按 `tagtag.storagePrefix` 注入首屏主题脚本。选项：`prefix`、`components`、`permission`、`themeBoot`、`storagePrefix`、`appName`、`colors`、`config`（透传 `apiBase`、`titleSuffix`、`demo` 等业务配置）。
+模块会以 `colorMode: false` 安装 `@nuxt/ui`（其 `@nuxt/icon`、`@nuxt/fonts` 等依赖由 Nuxt 一并安装），注册 `Tag*` 自动导入，自动导入 `@tagjs/core` 的 `useTagTagConfig`、`useThemeStore` 等 Store 与 composables，生成运行时插件（`configureTagTag` + `v-permission` + 主题 Store），并按 `tagtag.storagePrefix` 注入首屏主题脚本。选项：`prefix`、`components`、`permission`、`autoImports`、`themeBoot`、`storagePrefix`、`appName`、`colors`、`config`（透传 `apiBase`、`titleSuffix`、`demo` 等业务配置）。
 
 完整说明见仓库 `docs/UI-INTEGRATION.md`。

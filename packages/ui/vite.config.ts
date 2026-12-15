@@ -73,6 +73,7 @@ export default defineConfig({
       permission: "src/entries/permission.ts",
       vite: "src/vite.ts",
       "vue-plugin": "src/vue-plugin.ts",
+      vue: "src/vue.ts",
       nuxt: "src/nuxt.ts",
       locale: "src/locale.ts",
       chart: "src/chart.ts",

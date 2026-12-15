@@ -20,6 +20,7 @@ const entryBudget = {
   "permission.js": 4,
   "vite.js": 8,
   "vue-plugin.js": 4,
+  "vue.js": 6,
   "locale.js": 4,
   "chart.js": 6,
 };
