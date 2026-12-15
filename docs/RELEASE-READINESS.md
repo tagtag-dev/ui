@@ -16,7 +16,7 @@
 
 P1 已完成覆盖率阈值、SSR 冒烟、Nuxt 集成示例、E2E、文档覆盖门禁、包元数据与体积预算；Nuxt 示例已完整实现管理后台；剩余 API 表自动生成。
 
-npm scope `@tagjs` 已注册，发布权限与仓库 Secret `NPM_TOKEN` 均已配置，`@tagjs/{core,ui,cli}` 的 `0.0.1` 已发布到 npm，三包当前版本为 `0.0.2`，变更说明已归档在 `docs/release-notes/0.0.2/`。剩余动作是提交并推送本轮改动后，触发 Release 工作流同步发布 `0.0.2`（见 §4）。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
+npm scope `@tagjs` 已注册，发布权限与仓库 Secret `NPM_TOKEN` 均已配置，`@tagjs/{core,ui,cli}` 的 `0.0.1`、`0.0.2` 已发布到 npm，三包当前版本为 `0.0.3`，变更说明已归档在 `docs/release-notes/0.0.3/`。剩余动作是提交并推送本轮改动后，触发 Release 工作流同步发布 `0.0.3`（见 §4）。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
 
 ## 2. P0 完成明细
 
@@ -64,13 +64,13 @@ pnpm release:beta
 
 发布顺序无需手工干预：`publish:libs` 固定按 `core → ui → cli` 顺序发布，`workspace:^` 在发布时重写为真实范围版本。GitHub Actions 使用 `Release` 工作流（`dry_run=false`）时，会在 npm 发布成功后自动创建并推送 `v<version>` tag，并用 `docs/release-notes/<version>/README.md` 创建同名 GitHub Release（已存在则跳过）。
 
-> **`0.0.1` 已发布，三包当前版本为 `0.0.2`**：历史变更说明归档在 `docs/release-notes/0.0.1/` 与 `docs/release-notes/0.0.2/`。`0.0.2` 含公开 API 破坏性调整（见 `docs/release-notes/0.0.2/README.md` 的 BREAKING 一节）。`pnpm release` 只推送当前版本、不会自动改版本号；版本号与 npm 上已有版本相同时，`pnpm publish` 会返回 `no new packages`。需要自动版本管理时再启用 changesets。
+> **`0.0.1` / `0.0.2` 已发布，三包当前版本为 `0.0.3`**：历史变更说明归档在 `docs/release-notes/0.0.1/`、`0.0.2/` 与 `0.0.3/`。`0.0.2` 含公开 API 破坏性调整（见 `docs/release-notes/0.0.2/README.md` 的 BREAKING 一节）；`0.0.3` 聚焦 CLI 五模板与跨平台修复。`pnpm release` 只推送当前版本、不会自动改版本号；版本号与 npm 上已有版本相同时，`pnpm publish` 会返回 `no new packages`。需要自动版本管理时再启用 changesets。
 
 ## 5. 验收快照
 
-- `@tagjs/ui` tarball（0.0.2）：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagjs/core ^0.0.2`、`echarts ^6.1.0`、`pinia ^4.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`；可选 peer 为 `nuxt ^4.1.0`、`@nuxt/kit ^4.7.1`、`tailwindcss ^4.3.5`。
+- `@tagjs/ui` tarball（0.0.3）：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagjs/core ^0.0.3`、`echarts ^6.1.0`、`pinia ^4.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`；可选 peer 为 `nuxt ^4.1.0`、`@nuxt/kit ^4.7.1`、`tailwindcss ^4.3.5`。
 - `@tagjs/ui` dependencies：`@internationalized/date ^3.12.4`、`uqr ^0.1.3`（`tailwindcss` 已改为可选 peer）。
-- `@tagjs/core` tarball（0.0.2）：`peerDependencies` = `ofetch ^1.5.1`、`pinia ^4.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`；新增 `./demo` 子入口。
+- `@tagjs/core` tarball（0.0.3）：`peerDependencies` = `ofetch ^1.5.1`、`pinia ^4.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`；保留 `./demo` 子入口。
 - 所有包 tarball 中不再出现 `workspace:` / `catalog:` 协议。
 - 所有包 `publishConfig.access = "public"`。
 
@@ -86,7 +86,7 @@ pnpm release:beta
 | 体积预算                    | 已完成 | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 10 KB、组件合计 ≤ 190 KB；当前入口最大 1.6 KB、最大 chunk 7.2 KB、102 个 chunk 合计 172.1 KB                                                                                                      |
 | API 表自动生成 / 版本化文档 | 未完成 | API 表仍为手写，尚未提供按版本快照的文档                                                                                                                                                                                                 |
 
-> 上表为 0.0.1 验收快照；0.0.2 的体积预算为 103 个 chunk 合计 172.8 KB / 190 KB（最大 chunk 7.2 KB / 10 KB），文档覆盖 62 个公开组件。`docs/release-notes/0.0.2/` 已与版本号对齐，0.0.2 已发布并创建 `v0.0.2` tag 与 GitHub Release。
+> 上表为 0.0.1 验收快照；0.0.2 的体积预算为 103 个 chunk 合计 172.8 KB / 190 KB（最大 chunk 7.2 KB / 10 KB），文档覆盖 62 个公开组件。`docs/release-notes/0.0.2/` 已与版本号对齐，0.0.2 已发布并创建 `v0.0.2` tag 与 GitHub Release。0.0.3 的体积预算与 0.0.2 持平（103 个 chunk、172.8 KB，最大 chunk 7.2 KB），发布说明已归档到 `docs/release-notes/0.0.3/`，提交推送后由 Release 工作流创建 `v0.0.3` tag 与 GitHub Release。
 
 ## 7. changesets 接入清单（可选）
 
@@ -160,7 +160,7 @@ permissions:
 
 - 初始化 git 仓库并推送到 `main`（changesets 依赖 git 提交与打 tag）。
 - 确认 npm 上的 `@tagjs` scope 归属，并配置仓库 `secrets.NPM_TOKEN`。
-- 首发 `0.0.1` 已发布、`0.0.2` 待发布；启用 changesets 后按常规流程 `changeset version` 升版本（`changeset publish` 只推送当前版本，不会自动跳号）。
+- `0.0.1`、`0.0.2` 已发布，当前版本为 `0.0.3`；启用 changesets 后按常规流程 `changeset version` 升版本（`changeset publish` 只推送当前版本，不会自动跳号）。
 
 ### 7.7 验证
 

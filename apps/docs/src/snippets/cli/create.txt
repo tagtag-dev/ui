@@ -1,9 +1,11 @@
 # 交互式选择模板（默认 blank）
 pnpm dlx @tagjs/cli init my-app
 
-# 直接指定模板：vue = Vue 3 后台，nuxt = Nuxt 4 后台
+# 直接指定模板：vue / nuxt = 轻量后台，vue-full / nuxt-full = 完整实例
 pnpm dlx @tagjs/cli init my-admin -t vue
 pnpm dlx @tagjs/cli init my-admin -t nuxt
+pnpm dlx @tagjs/cli init my-console -t vue-full
+pnpm dlx @tagjs/cli init my-nuxt-console -t nuxt-full
 
 # 在当前目录生成，或写进 monorepo 子目录
 pnpm dlx @tagjs/cli init .

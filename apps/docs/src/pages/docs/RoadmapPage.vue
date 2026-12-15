@@ -33,7 +33,7 @@ const milestones: TimelineItem[] = [
     date: "已完成",
     title: "工程化与发布",
     description:
-      "CLI 重写为 blank / vue / nuxt 三模板并内置 init 与 doctor；新增 @tagjs/ui/vue 的 createTagTagApp 与 Nuxt 4 静态集成示例；三个应用统一为 Cloudflare Workers 静态资源部署，CI 覆盖 check / test / build / pack / e2e / visual。",
+      "CLI 重写为 blank / vue / nuxt / vue-full / nuxt-full 多模板并内置 init 与 doctor；新增 @tagjs/ui/vue 的 createTagTagApp 与 Nuxt 4 静态集成示例；三个应用统一为 Cloudflare Workers 静态资源部署，CI 覆盖 check / test / build / pack / e2e / visual。",
     icon: "i-lucide-shield-check",
   },
   {
@@ -57,7 +57,7 @@ const columns = [
       "主题预设与持久化",
       "API 表与可复制示例",
       "i18n 与语言包切换",
-      "CLI 三模板与 doctor",
+      "CLI 多模板与 doctor",
       "createTagTagApp 一键接入",
       "Nuxt 4 静态集成示例",
       "命令面板与文档搜索",
@@ -66,13 +66,15 @@ const columns = [
       "Chart / DataTable 视觉基线",
       "主题面板键盘滚动与边界状态",
       "Cloudflare 三站部署",
+      "0.0.2 三包同步发布",
+      "0.0.3 五模板 CLI 与跨平台修复",
     ],
   },
   {
     title: "进行中",
     tone: "run" as const,
     icon: "i-lucide-loader",
-    items: ["0.0.2 三包同步发布"],
+    items: ["组件补齐与文档完善"],
   },
   {
     title: "计划中",

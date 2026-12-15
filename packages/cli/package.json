@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/cli",
-  "version": "0.0.2",
+  "version": "0.0.3",
   "description": "TagTag CLI —— 脚手架与工程命令",
   "keywords": [
     "admin",
@@ -29,6 +29,7 @@
   "files": [
     "bin",
     "src",
+    "templates",
     "README.md"
   ],
   "type": "module",
@@ -36,9 +37,10 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs",
-    "check": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs",
-    "test": "node --test test/"
+    "build": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check scripts/sync-templates.mjs",
+    "check": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check scripts/sync-templates.mjs && node scripts/sync-templates.mjs --check",
+    "sync:templates": "node scripts/sync-templates.mjs",
+    "test": "node --test test/*.test.mjs"
   },
   "engines": {
     "node": ">=22.22.3"

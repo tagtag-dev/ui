@@ -1,6 +1,7 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
+import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { doctor } from "../src/doctor.mjs";
@@ -13,10 +14,13 @@ import {
 } from "../src/templates.mjs";
 import {
   INSTALL_COMMANDS,
+  MIN_NODE,
   RUN_COMMANDS,
+  checkNodeVersion,
   detectPackageManager,
   dim,
   fail,
+  findWorkspaceRoot,
   hasCommand,
   hasGitIdentity,
   info,
@@ -52,8 +56,52 @@ const help = `TagTag CLI v${VERSION}
 示例:
   tagtag init my-app
   tagtag init apps/admin -t vue
+  tagtag init my-console -t vue-full    完整实例（同 apps/admin）
+  tagtag init my-nuxt -t nuxt-full      完整实例（同 apps/nuxt）
   tagtag init @acme/portal -t nuxt
-  tagtag init . --force`;
+  tagtag init . --force
+
+不带 -t 时在终端里交互选择模板；非交互环境（CI、管道）默认 blank。`;
+
+/** 交互式模板选择：文案来自模板自身的 prompt 字段，新增模板无需在这里同步。 */
+const PROMPT_TEMPLATES = TEMPLATE_NAMES.map((name) => [name, TEMPLATES[name].prompt]);
+
+async function chooseTemplate() {
+  // 非交互环境（CI / 管道 / 测试）保持原有默认值，避免命令阻塞。
+  if (!process.stdin.isTTY) return "blank";
+
+  const rl = createInterface({ input: process.stdin, output: process.stdout });
+  try {
+    console.log("\n请选择模板（直接回车 = 1 空白）：");
+    PROMPT_TEMPLATES.forEach(([key, label], index) =>
+      console.log(`  ${index + 1}) ${label} [${key}]`),
+    );
+    for (;;) {
+      let answer;
+      try {
+        answer = (await rl.question("> ")).trim();
+      } catch (error) {
+        // Ctrl+D / 关闭 stdin 时会抛 AbortError，给出可操作的提示而不是堆栈。
+        if (error instanceof Error && error.name === "AbortError") {
+          fail("已取消选择；可用 -t blank 等参数跳过交互");
+        }
+        throw error;
+      }
+      if (!answer) return "blank";
+
+      const index = Number(answer);
+      if (Number.isInteger(index) && index >= 1 && index <= PROMPT_TEMPLATES.length) {
+        return PROMPT_TEMPLATES[index - 1][0];
+      }
+      const named = PROMPT_TEMPLATES.find(([key]) => key === answer);
+      if (named) return named[0];
+      // 输错时重新提示，而不是直接退出丢掉整个 init。
+      warn(`无效选择：${answer}，请输入 1-${PROMPT_TEMPLATES.length} 或模板名`);
+    }
+  } finally {
+    rl.close();
+  }
+}
 
 function installDependencies(pm, target) {
   const args = INSTALL_COMMANDS[pm] ?? ["install"];
@@ -63,7 +111,9 @@ function installDependencies(pm, target) {
     ok("依赖安装完成");
     return true;
   }
-  warn(`依赖安装失败（${pm} 退出码 ${result.status ?? "unknown"}）`);
+  // ENOENT 等启动失败没有退出码，直接把底层原因告诉用户。
+  if (result.error) warn(`依赖安装失败：${result.error.message}`);
+  else warn(`依赖安装失败（${pm} 退出码 ${result.status ?? "unknown"}）`);
   return false;
 }
 
@@ -89,13 +139,17 @@ function initGit(target) {
     ok("已初始化 git 仓库（未配置 user.name/user.email，跳过首次提交）");
     return;
   }
-  const commit = run("git", ["commit", "-q", "-m", "chore: 由 @tagjs/cli 初始化"], quiet);
+  const commit = run(
+    "git",
+    ["commit", "-q", "-m", "chore: initialize project with @tagjs/cli"],
+    quiet,
+  );
   ok(commit.status === 0 ? "已初始化 git 仓库并提交" : "已初始化 git 仓库（首次提交未完成）");
 }
 
 function renderFiles(name, template, target, pm) {
   const factory = TEMPLATES[template];
-  const files = factory.files(name, VERSION, pm);
+  const files = factory.files(name, pm);
   for (const [relative, content] of Object.entries(files)) {
     const filePath = join(target, relative);
     mkdirSync(dirname(filePath), { recursive: true });
@@ -115,26 +169,44 @@ function printNextSteps(cdPath, pm, needInstall) {
 }
 
 function printFiles(paths) {
-  for (const relative of paths.toSorted()) dim(`  ${relative}`);
+  const sorted = paths.toSorted();
+  const limit = 20;
+  for (const relative of sorted.slice(0, limit)) dim(`  ${relative}`);
+  if (sorted.length > limit) dim(`  … 另有 ${sorted.length - limit} 个文件`);
 }
 
-function commandInit(positionals, options) {
-  const name = positionals[0];
+async function commandInit(positionals, options) {
+  const [name, ...extra] = positionals;
   if (!name) fail(`请提供项目名，例如：tagtag init my-admin\n\n${help}`);
+  // 多写的参数通常是路径被空格拆开，静默忽略会生成到错误目录。
+  if (extra.length) fail(`多余的参数：${extra.join(" ")}\n\n${help}`);
 
   const resolved = resolveProjectTarget(name, process.cwd());
-  if (resolved.error) fail(`${resolved.error}：${name}`);
+  if (resolved.error) {
+    // 校验信息本身已带出错的名称时不再重复拼接。
+    const trimmed = name.trim();
+    fail(resolved.error.includes(trimmed) ? resolved.error : `${resolved.error}：${name}`);
+  }
   const { target, pkgName, cdPath } = resolved;
 
-  const requested = options.template ?? "blank";
+  const requested = options.template ?? (await chooseTemplate());
   const template = resolveTemplate(requested);
   if (!template) {
     fail(`未知模板：${requested}（可选：${TEMPLATE_NAMES.join("、")}）`);
   }
 
   const pm = options.pm ?? detectPackageManager();
-  if (!INSTALL_COMMANDS[pm]) fail(`不支持的包管理器：${pm}（可选：pnpm、npm、yarn、bun）`);
+  if (!Object.hasOwn(INSTALL_COMMANDS, pm)) {
+    fail(`不支持的包管理器：${pm}（可选：pnpm、npm、yarn、bun）`);
+  }
+  if (!hasCommand(pm)) {
+    // 文件仍然能生成，只是后续安装会失败；提前提示比等 install 报错更清楚。
+    warn(`未检测到可用的 ${pm}，安装依赖前请先安装它（或改用 --pm pnpm）`);
+  }
 
+  if (existsSync(target) && !statSync(target).isDirectory()) {
+    fail(`目标已存在且不是目录：${target}`);
+  }
   if (!isDirEmpty(target) && !options.force) {
     fail(`目录非空：${target}\n如需覆盖已有文件，追加 --force`);
   }
@@ -142,14 +214,31 @@ function commandInit(positionals, options) {
   info(`创建 ${TEMPLATES[template].description} 项目 ${pkgName}`);
   info(`目标目录 ${target}`);
 
-  const written = renderFiles(pkgName, template, target, pm);
-  if (pm === "pnpm") {
-    writeFileSync(join(target, "pnpm-workspace.yaml"), pnpmWorkspaceYaml(), "utf8");
+  let written;
+  try {
+    written = renderFiles(pkgName, template, target, pm);
+    if (pm === "pnpm") {
+      const workspaceFile = join(target, "pnpm-workspace.yaml");
+      const workspaceRoot = findWorkspaceRoot(target);
+      if (existsSync(workspaceFile)) {
+        // 已有配置属于用户，--force 只覆盖模板生成的文件。
+        dim("保留已有的 pnpm-workspace.yaml（--force 不覆盖工作区配置）");
+      } else if (workspaceRoot) {
+        // 已有 workspace 时根配置就是唯一的，子包里再写一份会被 pnpm 忽略并污染目录。
+        dim(`已在 workspace（${workspaceRoot}）内，跳过 pnpm-workspace.yaml`);
+      } else {
+        writeFileSync(workspaceFile, pnpmWorkspaceYaml(), "utf8");
+        written.push("pnpm-workspace.yaml");
+      }
+    }
+  } catch (error) {
+    // 权限不足、父级是文件等写入失败不应抛堆栈，给出路径即可。
+    fail(`无法写入 ${target}：${error.message}`);
   }
   ok(`已生成 ${written.length} 个文件`);
   printFiles(written);
 
-  let installed = true;
+  let installed = false;
   if (options.install) {
     installed = installDependencies(pm, target);
   } else {
@@ -158,20 +247,36 @@ function commandInit(positionals, options) {
 
   if (options.git) initGit(target);
 
-  if (installed) ok(`项目已就绪：${pkgName}@${template}`);
+  if (installed) {
+    ok(`项目已就绪：${pkgName}@${template}`);
+  } else if (!options.install) {
+    info("依赖尚未安装，按下面的命令安装后再启动");
+  }
+  // 主动 --no-install 不算失败；安装命令仍出现在下一步提示里。
   printNextSteps(cdPath, pm, !installed);
-  if (!installed) process.exitCode = 1;
+  if (options.install && !installed) process.exitCode = 1;
 }
 
 function commandTemplates() {
-  for (const name of TEMPLATE_NAMES) {
-    const suffix = name === "blank" ? "（默认）" : "";
-    console.log(`  ${name.padEnd(8)} ${TEMPLATES[name].description}${suffix}`);
+  const width = Math.max(...TEMPLATE_NAMES.map((name) => name.length));
+  const groups = [
+    ["lite", "轻量骨架"],
+    ["full", "完整实例（与 apps/admin、apps/nuxt 一致，源码可直接改）"],
+  ];
+  for (const [kind, title] of groups) {
+    console.log(`\n${title}：`);
+    for (const name of TEMPLATE_NAMES) {
+      const template = TEMPLATES[name];
+      if (template.kind !== kind) continue;
+      const suffix = name === "blank" ? "（默认）" : "";
+      console.log(`  ${name.padEnd(width)} ${template.description}${suffix}`);
+    }
   }
   const aliases = Object.entries(TEMPLATE_ALIASES)
     .map(([alias, target]) => `${alias} → ${target}`)
     .join("，");
   console.log(`\n别名：${aliases}`);
+  console.log("\n用法：tagtag init my-app -t <模板名>（不带 -t 时在终端里交互选择）\n");
 }
 
 let parsed;
@@ -205,6 +310,9 @@ if (values.help) {
   console.log(help);
   process.exit(0);
 }
+if (!checkNodeVersion()) {
+  fail(`需要 Node ${MIN_NODE} 或更高版本，当前 ${process.versions.node}`);
+}
 
 const options = {
   template: values.template,
@@ -217,11 +325,13 @@ const options = {
 switch (command) {
   case "init":
   case "create":
-    commandInit(rest, options);
+    await commandInit(rest, options);
     break;
   case "doctor": {
+    if (rest.length > 1) fail(`doctor 只接受一个目录参数，收到：${rest.join(" ")}`);
     const target = rest[0] ? resolve(process.cwd(), rest[0]) : process.cwd();
     if (!existsSync(target)) fail(`目录不存在：${target}`);
+    if (!statSync(target).isDirectory()) fail(`不是目录：${target}`);
     process.exitCode = doctor(target, { json: Boolean(values.json) });
     break;
   }

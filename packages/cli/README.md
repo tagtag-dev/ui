@@ -1,17 +1,28 @@
 # @tagjs/cli
 
-TagTag Framework 的命令行工具：一条命令拉起可运行的项目骨架。
+TagTag Framework 的命令行工具：一条命令拉起可运行的项目骨架，或与官方示例一致的全量后台。
 
 ```bash
-# 空白脚手架：@tagjs/ui + 路由 + 主题
+# 交互式选择：轻量骨架 / 完整实例
 pnpm dlx @tagjs/cli init my-app
 
-# Vue 3 后台模板
+# 空白脚手架：欢迎页 + 特性卡片 + 路由 + 主题
+pnpm dlx @tagjs/cli init my-app -t blank
+
+# 轻量 Vue 3 后台（登录 + 概览 / 用户 / 部门 / 菜单 / 设置）
 pnpm dlx @tagjs/cli init my-vue-admin -t vue
 
-# Nuxt 4 后台模板（SPA + 静态产物）
+# 轻量 Nuxt 4 后台（SPA + 静态产物，登录 + 五个后台模块）
 pnpm dlx @tagjs/cli init my-nuxt-admin -t nuxt
+
+# 完整 Vue 3 实例：等同 apps/admin（登录 / 门户 / 看板 / 用户 / 角色 / 部门 / 菜单 / 组件 / 设置）
+pnpm dlx @tagjs/cli init my-console -t vue-full
+
+# 完整 Nuxt 4 实例：等同 apps/nuxt（后台全量页面，纯静态产物）
+pnpm dlx @tagjs/cli init my-nuxt-console -t nuxt-full
 ```
+
+不带 `-t` 时在终端里交互选择模板；非交互环境（CI、管道）保持默认 `blank`。
 
 `init` 默认自动安装依赖、初始化 git，并检测当前环境使用的包管理器（pnpm / npm / yarn / bun）。
 
@@ -37,23 +48,26 @@ tagtag init . --force         # 在当前目录生成
 
 ## init 选项
 
-| 选项                    | 说明                                      |
-| ----------------------- | ----------------------------------------- |
-| `-t, --template <name>` | 模板：`blank`（默认）/ `vue` / `nuxt`     |
-| `--pm <name>`           | 包管理器：`pnpm` / `npm` / `yarn` / `bun` |
-| `--no-install`          | 只生成文件，不安装依赖                    |
-| `--no-git`              | 不初始化 git 仓库                         |
-| `--force`               | 目标目录非空时仍然写入                    |
+| 选项                    | 说明                                                             |
+| ----------------------- | ---------------------------------------------------------------- |
+| `-t, --template <name>` | 模板：`blank`（默认）/ `vue` / `nuxt` / `vue-full` / `nuxt-full` |
+| `--pm <name>`           | 包管理器：`pnpm` / `npm` / `yarn` / `bun`                        |
+| `--no-install`          | 只生成文件，不安装依赖                                           |
+| `--no-git`              | 不初始化 git 仓库                                                |
+| `--force`               | 目标目录非空时仍然写入                                           |
 
 ## 模板
 
-| 模板    | 内容                                                   |
-| ------- | ------------------------------------------------------ |
-| `blank` | 空白脚手架：单页面 + 路由 + 主题，最小可运行           |
-| `vue`   | Vue 3 后台：侧栏 + 顶栏 + 概览/设置两页，`vp` 构建     |
-| `nuxt`  | Nuxt 4 后台：`@tagjs/ui/nuxt` 模块接入，SPA + 静态产物 |
+| 模板        | 内容                                                                   |
+| ----------- | ---------------------------------------------------------------------- |
+| `blank`     | 空白脚手架：欢迎页 + 三张特性卡 + 路由与主题，最小可运行               |
+| `vue`       | 轻量 Vue 3 后台：登录 + 概览 / 用户 / 部门 / 菜单 / 设置，`vp` 构建    |
+| `nuxt`      | 轻量 Nuxt 4 后台：`@tagjs/ui/nuxt` 模块接入，登录 + 五个后台模块       |
+| `vue-full`  | 完整 Vue 3 实例：同 `apps/admin`，登录 + 门户 + 后台全量页面，源码可改 |
+| `nuxt-full` | 完整 Nuxt 4 实例：同 `apps/nuxt`，后台全量页面，纯静态 SPA             |
 
-别名：`minimal`/`base` → `blank`，`admin`/`vue-admin` → `vue`，`nuxt-admin` → `nuxt`。
+别名：`minimal`/`base` → `blank`，`admin`/`vue-admin` → `vue`，`nuxt-admin` → `nuxt`，
+`full`/`full-vue`/`admin-full` → `vue-full`，`full-nuxt` → `nuxt-full`。
 
 ## 生成的项目
 
@@ -61,6 +75,19 @@ tagtag init . --force         # 在当前目录生成
 - Vue 模板用 `@tagjs/ui/vue` 的 `createTagTagApp` 一行完成配置、Pinia、主题与路由，`src/router.ts`（或 `src/routes.ts`）只保留路由表
 - Nuxt 模板通过 `@tagjs/ui/nuxt` 自动完成 `@nuxt/ui`、`Tag*` 自动导入、`@tagjs/core` composables 自动导入与主题注入
 - 两个框架的样式入口都收敛为 `@import "@tagjs/ui/styles.css"`，Vue 模板默认注入 `themeBoot` 防止首屏闪烁
-- pnpm 用户会得到 `pnpm-workspace.yaml`，放行 `vue-demi` 等依赖的安装脚本
+- 轻量 Vue 模板在 `vite.config.ts` 配置了图标扫描，`i-lucide-*` 会在构建时打包进产物，离线可用
+- 轻量 `vue` / `nuxt` 自带可运行的后台：本地 mock 鉴权（`admin/admin123`、`user/user123`）、登录守卫、用户 / 部门 / 菜单的增删改与筛选、系统设置表单；数据集中在 `data/admin.ts`，换成接口即可
+- 接入真实后端时删掉 `auth/mock.ts` 并去掉 `auth` 与 `demo: false`，即回落到默认 HTTP 登录（`POST /auth/login`）
+- pnpm 用户会得到 `pnpm-workspace.yaml`，放行 `vue-demi` 等依赖的安装脚本；在已有 workspace 内初始化时不再重复生成，`--force` 也不会覆盖已有配置
+- `package.json` 记录生成时的 `packageManager`，`.env` 默认被忽略，`init` 会先校验 Node 版本（≥ 22.22.3）
 - 生成的 README 使用实际包管理器的命令；git 仓库默认初始化为 `main` 分支，未配置 `user.name`/`user.email` 时跳过首次提交
 - `tagtag doctor` 可随时检查依赖缺失、插件未注册、入口文件（`index.html` 的 `#app` 与 `/src/main.ts`、Nuxt 的 `app/app.vue`）、样式未引入、Node 版本、`@tagjs` 版本一致性、重复 vue 副本；在 workspace 根目录会自动只做环境检查
+
+`vue-full` / `nuxt-full` 的文件是 `apps/admin`、`apps/nuxt` 与 `@tagjs/demo` 的快照，落在 `src/demo`（Vue）或 `app/demo`（Nuxt），可直接改名成业务代码。校验除了比对差异，还会确认快照里没有残留 `@tagjs/demo`、`../../packages`、`workspace:`、`catalog:` 等无法独立运行的仓库内写法。修改示例后需重新生成快照：
+
+```bash
+pnpm --filter @tagjs/cli sync:templates   # 重新生成 packages/cli/templates
+pnpm --filter @tagjs/cli check            # 校验快照是否与 apps/* 一致
+```
+
+发布时如果 `@tagjs/core` / `@tagjs/ui` 的版本变化，需要同步 `packages/cli/src/templates.mjs` 里的 `FRAMEWORK_VERSION`；`check` 会校验它与两个包的实际版本一致，避免只发 CLI 时脚手架指向不存在的版本。

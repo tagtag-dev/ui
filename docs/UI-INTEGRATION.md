@@ -19,11 +19,14 @@
 
 Vue 宿主推荐 `createTagTagApp`；需要手工装配时再用 Vite 插件 + 运行时插件。Nuxt 宿主只用 `@tagjs/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
 
-新建项目可以直接用 CLI 生成上述全部配置（`vue` / `nuxt` / `blank` 三个模板，含依赖安装、git 初始化与 README）：
+新建项目可以直接用 CLI 生成上述全部配置（交互式选择，或按模板名指定；含依赖安装、git 初始化与 README）：
 
 ```bash
-pnpm dlx @tagjs/cli init my-admin -t vue
-pnpm dlx @tagjs/cli init my-admin -t nuxt
+pnpm dlx @tagjs/cli init my-admin            # 交互选择：轻量骨架 / 完整实例
+pnpm dlx @tagjs/cli init my-admin -t vue     # 轻量 Vue 3 后台
+pnpm dlx @tagjs/cli init my-admin -t nuxt    # 轻量 Nuxt 4 后台
+pnpm dlx @tagjs/cli init my-console -t vue-full    # 完整实例（同 apps/admin）
+pnpm dlx @tagjs/cli init my-console -t nuxt-full   # 完整实例（同 apps/nuxt）
 pnpm dlx @tagjs/cli doctor my-admin
 ```
 

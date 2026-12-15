@@ -4,7 +4,7 @@ TagTag 企业级 Vue 3 组件库：AppShell 外壳、导航、标签栏、启动
 
 ## 快速接入
 
-新建项目推荐直接用 CLI 生成完整模板（Vue 3 / Nuxt 4 / blank）：
+新建项目推荐直接用 CLI 生成模板（blank / vue / nuxt / vue-full / nuxt-full）：
 
 ```bash
 pnpm dlx @tagjs/cli init my-admin -t vue

@@ -11,8 +11,7 @@
 <p align="center">
   <a href="https://github.com/tagtag-dev/ui/actions/workflows/ci.yml"><img src="https://github.com/tagtag-dev/ui/actions/workflows/ci.yml/badge.svg" alt="CI" /></a>
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-blue.svg" alt="License: MIT" /></a>
-  <img src="https://img.shields.io/badge/node-%3E%3D22.22-339933.svg" alt="Node >= 22.22" />
-  <img src="https://img.shields.io/badge/status-0.x%20beta-orange.svg" alt="Status: 0.x beta" />
+  <img src="https://img.shields.io/badge/node-%3E%3D22.22.3-339933.svg" alt="Node >= 22.22.3" />
 </p>
 
 一套可复用的「外壳 + 组件 + 后台 + 文档」，让你从第一天就拥有可交付产品的骨架，而不是从零搭布局。
@@ -25,7 +24,8 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
   ▲
   ├── UI      ──  AppShell、通用业务组件与设计令牌
   ├── Admin   ──  门户 + 企业后台（登录 / 工作台 / 看板 / 用户 / 角色 / 组织 / 设置）
-  ├── Nuxt    ──  Nuxt 4.1+ 真实集成示例（后台 + 纯静态产物）
+  ├── Nuxt    ──  Nuxt 4.7+ 真实集成示例（后台 + 纯静态产物）
+  ├── Demo    ──  admin / nuxt 共用的演示页面与数据
   ├── Docs    ──  官方站点与组件文档
   ├── Pro     ──  商业增强（许可证 / 审计 / 协作 / SSO）
   └── CLI     ──  脚手架与工程命令
@@ -47,7 +47,7 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
 
 ## 快速开始
 
-环境要求：**Node.js ≥ 22.22**（推荐 24 LTS）、**pnpm 12**（仓库通过 `packageManager` 固定版本，推荐启用 Corepack）。
+环境要求：**Node.js ≥ 22.22.3**（推荐 24 LTS）、**pnpm 12**（仓库通过 `packageManager` 固定版本，推荐启用 Corepack）。
 
 ```bash
 pnpm install
@@ -65,7 +65,7 @@ pnpm test         # 单元测试
 
 ## 版本与稳定性
 
-当前 `@tagjs/*` 处于 `0.x`（对外 beta）阶段，允许在 minor 版本中调整 API；不兼容变更会标注 **BREAKING**。`1.0` 的准入条件、废弃策略与发布门禁见 [docs/VERSIONING.md](docs/VERSIONING.md)，本次发布改造记录与运行手册见 [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md)。
+当前 `@tagjs/*` 仍在快速迭代，允许在 minor 版本中调整 API；不兼容变更会标注 **BREAKING**。正式版的准入条件、废弃策略与发布门禁见 [docs/VERSIONING.md](docs/VERSIONING.md)，本次发布改造记录与运行手册见 [docs/RELEASE-READINESS.md](docs/RELEASE-READINESS.md)。
 
 ## 目录结构
 
@@ -78,8 +78,9 @@ TagTag-Framework/
 ├── packages/
 │   ├── core/               # @tagjs/core  —— 框架运行时
 │   ├── ui/                 # @tagjs/ui    —— AppShell + 通用组件 + 设计令牌
+│   ├── demo/               # @tagjs/demo  —— admin / nuxt 共用的演示页面与数据
 │   ├── pro/                # @tagjs/pro   —— 商业增强（骨架）
-│   └── cli/                # @tagjs/cli   —— 脚手架（init 三模板 / doctor）
+│   └── cli/                # @tagjs/cli   —— 脚手架（init 多模板 / doctor）
 ├── docs/                   # 架构、接入、组件 API 与版本策略
 ├── pnpm-workspace.yaml     # catalog 统一依赖版本
 └── tsconfig.base.json
@@ -91,6 +92,7 @@ TagTag-Framework/
 | --------------------- | --------------------------------------------------------------- | ---- |
 | `@tagjs/core`         | 配置、HTTP、鉴权 / 菜单 / 标签页 / 主题 Store、路由工厂         | MIT  |
 | `@tagjs/ui`           | `AppShell`、导航 / 标签 / 启动器 / 搜索、通用业务组件与设计令牌 | MIT  |
+| `@tagjs/demo`         | 门户 / 后台演示页面、外壳与演示数据（admin、nuxt 示例共用）     | 内部 |
 | `@tagjs/admin`        | 门户工作台与企业后台页面、布局装配                              | MIT  |
 | `@tagjs/nuxt-example` | Nuxt 4 真实集成示例，覆盖后台、纯静态产物与模块接入             | MIT  |
 | `@tagjs/docs`         | 官方站点与组件文档，全程使用 `@tagjs/ui` 构建                   | MIT  |
@@ -102,7 +104,7 @@ TagTag-Framework/
 - **Vite+**（`vite-plus`）统一 dev / build / check / fmt
 - **Vue 3** `<script setup>` + TypeScript strict
 - **Vue Router 5** / **Pinia 4**
-- **Nuxt 4.1+**（`@tagjs/ui/nuxt` 模块与 `apps/nuxt` 示例）
+- **Nuxt 4.7+**（`@tagjs/ui/nuxt` 模块与 `apps/nuxt` 示例）
 - **Nuxt UI 4** + **Tailwind CSS 4**
 - **pnpm workspace** + `catalog:` 锁定版本
 - **Vitest + Playwright** 单元、视觉与 E2E 测试
@@ -114,10 +116,12 @@ TagTag-Framework/
 ### 用 CLI 创建新项目
 
 ```bash
-pnpm dlx @tagjs/cli init my-admin -t vue    # Vue 3 后台
-pnpm dlx @tagjs/cli init my-admin -t nuxt   # Nuxt 4 后台
-pnpm dlx @tagjs/cli init my-app             # blank 空白脚手架
-pnpm dlx @tagjs/cli doctor my-admin         # 检查依赖 / 插件 / 入口文件
+pnpm dlx @tagjs/cli init my-admin -t vue        # Vue 3 后台骨架
+pnpm dlx @tagjs/cli init my-admin -t nuxt       # Nuxt 4 后台骨架
+pnpm dlx @tagjs/cli init my-admin -t vue-full   # Vue 3 完整实例
+pnpm dlx @tagjs/cli init my-admin -t nuxt-full  # Nuxt 4 完整实例
+pnpm dlx @tagjs/cli init my-app                 # blank 空白脚手架
+pnpm dlx @tagjs/cli doctor my-admin             # 检查依赖 / 插件 / 入口文件
 ```
 
 生成的工程已包含 Vite / Nuxt 配置、`createTagTagApp` 入口、路由表、样式入口与 README，并默认安装依赖、初始化 `main` 分支。下面的两节适用于向已有工程手动接入或理解装配细节。
@@ -176,20 +180,22 @@ export default defineNuxtConfig({
 ```bash
 pnpm build:libs    # 只构建 packages/*
 pnpm release       # 构建 + 校验 + 发布到 npm（core → ui → cli，latest）
-pnpm release:beta  # 同上，但打 beta dist-tag（首个 0.0.1 使用）
+pnpm release:beta  # 同上，但打 beta dist-tag
 pnpm publish:libs  # 只执行发布，不重复构建
 pnpm verify:pack
 pnpm verify:size
 ```
 
-`Release` 工作流为手动触发，`dry_run` 输入默认开启（只做构建、打包校验与 `publish --dry-run`），关闭后才真正推送到 npm；发布 scope 为 `@tagjs`，需配置仓库 Secret `NPM_TOKEN`（对 `@tagjs` 有写权限），或改用 npm Trusted Publishing（OIDC）。首发 0.0.1 以 `beta` 标签发布，验收后执行 `npm dist-tag add @tagjs/ui@0.0.1 latest`（core、cli 同理）再切到 `latest`。
+`Release` 工作流为手动触发，`dry_run` 输入默认开启（只做构建、打包校验与 `publish --dry-run`），关闭后才真正推送到 npm；发布 scope 为 `@tagjs`，需配置仓库 Secret `NPM_TOKEN`（对 `@tagjs` 有写权限），或改用 npm Trusted Publishing（OIDC）。首发以 `beta` 标签发布，验收后执行 `npm dist-tag add` 将对应版本切到 `latest`（core、cli 同理）。
 
 ## 文档
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) —— 架构与关键设计
 - [docs/UI-INTEGRATION.md](./docs/UI-INTEGRATION.md) —— `@tagjs/ui` 接入指南
 - [docs/COMPONENT-API.md](./docs/COMPONENT-API.md) —— 组件 API 与审计修复记录
-- [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与 1.0 门禁
+- [docs/COMPONENT-ROADMAP.md](./docs/COMPONENT-ROADMAP.md) —— 组件补齐路线图
+- [docs/BUILD-AND-BOOTSTRAP.md](./docs/BUILD-AND-BOOTSTRAP.md) —— 构建与启动流程
+- [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与发布门禁
 - [docs/DEPLOY-CLOUDFLARE.md](./docs/DEPLOY-CLOUDFLARE.md) —— 用 Cloudflare Workers 部署 admin、nuxt 与 docs
 - [BUSINESS-GOALS.md](./BUSINESS-GOALS.md) —— 商业模式与阶段目标
 
@@ -201,4 +207,4 @@ pnpm verify:size
 
 ## 许可
 
-Core / UI / Admin / CLI 采用 MIT；Pro 采用商业许可，详见 `packages/pro/LICENSE.md`。
+Core / UI / Admin / Nuxt / Docs / CLI 采用 MIT；`@tagjs/demo` 为内部私有包；Pro 采用商业许可，详见 `packages/pro/LICENSE.md`。

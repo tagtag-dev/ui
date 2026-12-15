@@ -24,6 +24,54 @@ const releases: Release[] = [
     date: "2026-12-15",
     latest: true,
     summary:
+      "脚手架与跨平台体验版本：CLI 扩展到五个模板，轻量模板补齐可登录后台；集中修复 Windows / macOS 初始化、pnpm 构建审批与 doctor 自检问题。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.3",
+    groups: [
+      {
+        title: "新增",
+        icon: "i-lucide-sparkles",
+        items: [
+          "@tagjs/cli 新增 vue-full / nuxt-full 完整实例模板，分别等同 apps/admin 与 apps/nuxt，生成后可直接运行。",
+          "轻量 vue / nuxt 模板升级为可登录后台：概览、用户、部门、菜单、系统设置，内置本地鉴权与演示数据。",
+          "init 支持交互式模板选择（非 TTY 默认 blank）；doctor 支持 --json 与指定目录，检查入口 / 样式 / 插件 / 挂载点 / 版本一致性。",
+          "生成项目写入 packageManager 与 pnpm-workspace.yaml（含 allowBuilds），默认忽略 .env。",
+        ],
+      },
+      {
+        title: "改进",
+        icon: "i-lucide-sliders-horizontal",
+        items: [
+          "路径统一改用 fileURLToPath（apps/admin、apps/docs、scripts/clean.mjs），修复 Windows 盘符与百分号编码路径。",
+          "初始化校验 Node ≥ 22.22.3；生成依赖范围由 FRAMEWORK_VERSION 统一为 ^0.0.3，模板快照由 sync-templates 校验。",
+          "apps/admin 与 apps/nuxt 样式入口补扫 @tagjs/demo，修复仪表盘图表类名未生成导致的透明柱。",
+          "CLI 目标路径校验更严格：Windows 保留名、尾部点、文件冲突与 workspace 子目录均给出可读处理。",
+        ],
+      },
+      {
+        title: "修复",
+        icon: "i-lucide-wrench",
+        items: [
+          "Windows 初始化白屏：路径解析与 Tailwind @source 重写改为跨平台写法。",
+          "pnpm 11+ 的 ERR_PNPM_IGNORED_BUILDS（vue-demi）：生成的 pnpm-workspace.yaml 放行 vue-demi 与 esbuild。",
+          "--no-install 的下一步补回安装命令，主动跳过安装不再以失败退出；生成的 package.json 键顺序符合 oxfmt。",
+          "doctor 不再误报 workspace 提升依赖，已安装 peer 不要求重复声明；不可读文件报告问题而非崩溃。",
+          "拒绝 Windows 保留名、node_modules 与尾部点；--pm / -t 传入 constructor 等原型链名称时正确报错。",
+        ],
+      },
+      {
+        title: "文档",
+        icon: "i-lucide-book-open",
+        items: [
+          "CLI 文档与 README 同步五个模板、交互选择与 doctor --json；示例输出对齐 0.0.3。",
+          "文档站更新日志、路线图与搜索索引同步；发布说明归档到 docs/release-notes/0.0.3。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.2",
+    date: "2026-12-15",
+    summary:
       "架构级重构：应用运行时上下文、外壳与列表页组合式、共享演示包与可注入适配器；CLI 重写三模板并补齐 doctor 自检。本版本含公开 API 破坏性调整，详见版本说明。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.2",
     groups: [

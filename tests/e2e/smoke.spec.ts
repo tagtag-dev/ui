@@ -21,7 +21,7 @@ for (const path of routes) {
 test("CLI 页面列出模板与 init 选项", async ({ page }) => {
   await page.goto("/docs/cli");
   await expect(page.getByRole("heading", { name: "CLI 脚手架", level: 1 })).toBeVisible();
-  await expect(page.getByRole("heading", { name: "三个模板" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "五个模板" })).toBeVisible();
   await expect(page.locator("table tbody tr")).toHaveCount(5);
 });
 

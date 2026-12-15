@@ -49,7 +49,7 @@ jobs:
           fi
 
       - name: Build & verify
-        run: pnpm build:libs && pnpm verify:pack && pnpm verify:size
+        run: pnpm build:libs && pnpm --filter @tagjs/cli check && pnpm verify:pack && pnpm verify:size
 
       - name: Publish (dry run)
         if: inputs.dry_run

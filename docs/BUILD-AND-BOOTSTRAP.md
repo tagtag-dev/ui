@@ -141,10 +141,13 @@ apps/admin/
 `apps/admin/vite.config.ts` 最终只保留"接线"：
 
 ```ts
+import { fileURLToPath } from "node:url";
 import { defineConfig } from "vite-plus";
 import { createAppConfig, loadAppEnv } from "./build";
 
-const root = decodeURIComponent(new URL(".", import.meta.url).pathname);
+// Windows 上 URL.pathname 会得到 /C:/... 这种带盘符前缀的路径；
+// fileURLToPath 会正确处理盘符、百分号编码与含空格 / 中文的路径。
+const root = fileURLToPath(new URL(".", import.meta.url));
 
 export default defineConfig((env) => createAppConfig(loadAppEnv(env, root)));
 ```

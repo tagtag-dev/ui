@@ -25,19 +25,36 @@ const templates = computed(() => [
     name: "vue",
     alias: "admin / vue-admin",
     title: "Vue 3 后台",
-    description: "AppShell 侧栏外壳 + 概览/设置两页，预置 themeBoot 首屏脚本与 Pinia 自动装配。",
+    description:
+      "可运行的后台骨架：本地 mock 登录 + 概览 / 用户 / 部门 / 菜单 / 设置，含侧栏外壳、themeBoot 首屏脚本与路由守卫。",
   },
   {
     name: "nuxt",
     alias: "nuxt-admin",
     title: "Nuxt 4 后台",
     description:
-      "注册 @tagjs/ui/nuxt，Tag* 与 core composables 自动导入；SPA 形态，构建产物可直接静态托管。",
+      "注册 @tagjs/ui/nuxt，Tag* 与 core composables 自动导入；同样带 mock 登录与五个后台模块，SPA 产物可直接静态托管。",
+  },
+  {
+    name: "vue-full",
+    alias: "full / admin-full",
+    title: "Vue 3 完整实例",
+    description:
+      "等同 apps/admin：登录、门户、看板、用户 / 角色 / 部门 / 菜单 / 设置等全量页面，源码可直接改成业务代码。",
+  },
+  {
+    name: "nuxt-full",
+    alias: "full-nuxt",
+    title: "Nuxt 4 完整实例",
+    description: "等同 apps/nuxt：后台全量页面 + 纯静态 SPA 产物，开箱即用的完整对照。",
   },
 ]);
 
 const options = [
-  { flag: "-t, --template <name>", text: "模板：blank | vue | nuxt，默认 blank（也接受别名）" },
+  {
+    flag: "-t, --template <name>",
+    text: "模板：blank | vue | nuxt | vue-full | nuxt-full，默认 blank（也接受别名）",
+  },
   { flag: "--pm <name>", text: "包管理器：pnpm | npm | yarn | bun，默认自动检测；README 命令跟随" },
   { flag: "--no-install", text: "只生成文件，不安装依赖" },
   { flag: "--no-git", text: "不初始化 git 仓库（默认 git init + 首次提交）" },
@@ -47,7 +64,7 @@ const options = [
 const faqs = [
   {
     title: "生成的项目锁定哪个 @tagjs 版本",
-    text: "CLI 会把自身版本写进模板依赖，保证「CLI x.y.z → @tagjs/* x.y.z」两个版本号一致。升级脚手架请直接升级 @tagjs/cli，之后重新生成或手动对齐版本。",
+    text: "生成项目里的 `@tagjs/core` / `@tagjs/ui` 版本跟随框架的发布版本（而非 `@tagjs/cli` 自身），由 CLI 内置的 `FRAMEWORK_VERSION` 决定并随每次发布同步，确保脚手架不会指向不存在的依赖版本。",
   },
   {
     title: "可以在已有项目里用吗",
@@ -87,7 +104,7 @@ const faqs = [
         用 <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">npx</code>，yarn 用
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">yarn dlx</code
         >）直接运行。
-        交互式会列出三个模板；加
+        交互式会列出五个模板；加
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">-t</code>
         跳过选择。默认安装依赖并初始化 git（<code
           class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
@@ -99,11 +116,11 @@ const faqs = [
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">三个模板</h2>
+      <h2 class="text-base font-semibold tracking-tight text-highlighted">五个模板</h2>
       <p class="text-sm leading-relaxed text-muted">
-        三个模板共用同一套运行时与样式入口，区别只在外壳与页面多少；别名可以让习惯旧命令的脚本继续工作。
+        五个模板共用同一套运行时与样式入口，区别只在外壳与页面多少；别名可以让习惯旧命令的脚本继续工作。
       </p>
-      <Grid :columns="1" :md="3" :gap="4">
+      <Grid :columns="1" :md="2" :gap="4">
         <DataPanel v-for="template in templates" :key="template.name" padding="md">
           <div class="flex items-center justify-between gap-2">
             <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">

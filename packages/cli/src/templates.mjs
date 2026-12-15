@@ -1,8 +1,18 @@
-/** 模板清单：`blank`（空白脚手架）、`vue` / `nuxt`（后台骨架）。 */
-import { INSTALL_COMMANDS, RUN_COMMANDS, pascalCase } from "./utils.mjs";
+/** 模板清单：`blank`（空白脚手架）、`vue` / `nuxt`（后台骨架）、`vue-full` / `nuxt-full`（完整实例）。 */
+import { readFileSync, readdirSync, statSync } from "node:fs";
+import { join, relative } from "node:path";
+import { fileURLToPath } from "node:url";
+import { INSTALL_COMMANDS, RUN_COMMANDS, commandVersion, pascalCase } from "./utils.mjs";
+
+/**
+ * 生成项目里 `@tagjs/core` / `@tagjs/ui` 的版本范围。
+ *
+ * <p>必须跟 core/ui 的发布版本同步，而不是跟随 `@tagjs/cli` 自身版本：
+ * 只发 CLI 时若用 CLI 版本，脚手架会指向不存在的依赖版本（ETARGET）。
+ */
+export const FRAMEWORK_VERSION = "^0.0.3";
 
 const VERSIONS = {
-  tagjs: (version) => `^${version}`,
   nuxtUi: "^4.13.2",
   tailwindcss: "^4.3.5",
   iconifyLucide: "^1.2.165",
@@ -14,18 +24,74 @@ const VERSIONS = {
   vueRouter: "^5.6.1",
   pinia: "^4.1.0",
   ofetch: "^1.5.1",
+  echarts: "^6.1.0",
+  uqr: "^0.1.3",
+  typeNode: "^26.6.12",
   nuxt: "^4.7.1",
   piniaNuxt: "^1.0.3",
   vueTsc: "^3.4.1",
 };
 
-function packageJson(name, version) {
+/** 完整实例模板目录：由 `scripts/sync-templates.mjs` 从 apps/* 与 @tagjs/demo 生成。 */
+const TEMPLATE_ROOT = fileURLToPath(new URL("../templates/", import.meta.url));
+const NAME_TOKEN = "__TAGTAG_APP_NAME__";
+const PREFIX_TOKEN = "__TAGTAG_APP_PREFIX__";
+
+/** 存储前缀要能安全进入 localStorage key：作用域包名去掉 @ 并把分隔符折叠成 -。 */
+function storagePrefix(name) {
+  return (
+    name
+      .toLowerCase()
+      .replace(/^@/, "")
+      .replace(/[^a-z0-9._-]+/g, "-")
+      .replace(/^[-._]+|[-._]+$/g, "") || "tagtag-app"
+  );
+}
+
+/** 页面标题只取包名末段：`@acme/portal` → `Portal`，而不是整段 scoped 名。 */
+function displayName(name) {
+  return pascalCase(name.split("/").pop() ?? name) || storagePrefix(name);
+}
+
+/**
+ * `packageManager` 字段固定生成时使用的版本，便于 corepack 复现安装环境。
+ *
+ * <p>版本号必须像 `1.2.3`，取不到或不合法时省略该字段，而不是写一段猜的字符串。
+ */
+function packageManagerField(pm) {
+  const matched = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/.exec(commandVersion(pm)?.trim() ?? "");
+  return matched ? { packageManager: `${pm}@${matched[1]}` } : {};
+}
+
+/** 读取模板目录并替换应用名占位符；快照里不含 package.json / README / .gitignore。 */
+function readTemplateDir(dirName, name) {
+  const base = join(TEMPLATE_ROOT, dirName);
+  const files = {};
+  const walk = (dir) => {
+    for (const entry of readdirSync(dir).sort()) {
+      // 打包/本地浏览产生的系统文件不该混进生成项目。
+      if (entry === ".DS_Store") continue;
+      const full = join(dir, entry);
+      if (statSync(full).isDirectory()) walk(full);
+      else {
+        const rel = relative(base, full).split("\\").join("/");
+        files[rel] = readFileSync(full, "utf8")
+          .replaceAll(NAME_TOKEN, name)
+          .replaceAll(PREFIX_TOKEN, storagePrefix(name));
+      }
+    }
+  };
+  walk(base);
+  return files;
+}
+
+function packageJson(name, pm = "pnpm") {
   return (
     JSON.stringify(
       {
         name,
-        private: true,
         version: "0.1.0",
+        private: true,
         type: "module",
         scripts: {
           dev: "vp dev",
@@ -34,8 +100,8 @@ function packageJson(name, version) {
           check: "vp check",
         },
         dependencies: {
-          "@tagjs/core": VERSIONS.tagjs(version),
-          "@tagjs/ui": VERSIONS.tagjs(version),
+          "@tagjs/core": FRAMEWORK_VERSION,
+          "@tagjs/ui": FRAMEWORK_VERSION,
           ofetch: VERSIONS.ofetch,
           pinia: VERSIONS.pinia,
           vue: VERSIONS.vue,
@@ -51,6 +117,8 @@ function packageJson(name, version) {
           "vite-plus": VERSIONS.vitePlus,
         },
         engines: { node: ">=22.22.3" },
+        // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
+        ...packageManagerField(pm),
       },
       null,
       2,
@@ -58,13 +126,13 @@ function packageJson(name, version) {
   );
 }
 
-function nuxtPackageJson(name, version) {
+function nuxtPackageJson(name, pm = "pnpm") {
   return (
     JSON.stringify(
       {
         name,
-        private: true,
         version: "0.1.0",
+        private: true,
         type: "module",
         scripts: {
           dev: "nuxt dev",
@@ -76,20 +144,182 @@ function nuxtPackageJson(name, version) {
         dependencies: {
           "@nuxt/ui": VERSIONS.nuxtUi,
           "@pinia/nuxt": VERSIONS.piniaNuxt,
-          "@tagjs/core": VERSIONS.tagjs(version),
-          "@tagjs/ui": VERSIONS.tagjs(version),
+          "@tagjs/core": FRAMEWORK_VERSION,
+          "@tagjs/ui": FRAMEWORK_VERSION,
           nuxt: VERSIONS.nuxt,
+          ofetch: VERSIONS.ofetch,
           pinia: VERSIONS.pinia,
           vue: VERSIONS.vue,
           "vue-router": VERSIONS.vueRouter,
         },
         devDependencies: {
           "@iconify-json/lucide": VERSIONS.iconifyLucide,
+          "@types/node": VERSIONS.typeNode,
           tailwindcss: VERSIONS.tailwindcss,
           typescript: VERSIONS.typescript,
           "vue-tsc": VERSIONS.vueTsc,
         },
         engines: { node: ">=22.22.3" },
+        // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
+        ...packageManagerField(pm),
+      },
+      null,
+      2,
+    ) + "\n"
+  );
+}
+
+function nuxtConfig(name) {
+  return `export default defineNuxtConfig({
+  compatibilityDate: "2025-12-01",
+  devtools: { enabled: false },
+  // 纯静态 SPA：登录态与主题都依赖 localStorage，关闭 SSR 后产物可直接托管。
+  ssr: false,
+  modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
+  // @tagjs/ui/nuxt 会安装 @nuxt/ui（colorMode 关闭）、注册 Tag* 自动导入、
+  // 创建应用上下文并注入首屏主题脚本，无需再手写 plugin。
+  tagtag: {
+    appName: "${name}",
+    storagePrefix: "${storagePrefix(name)}",
+    config: {
+      adminTitle: "TAGTAG ADMIN",
+      adminSubtitle: "企业级管理后台",
+      // 关闭 demo：登录走 app/auth/mock.ts 的本地适配器（见 app/app.vue）。
+      demo: false,
+    },
+  },
+  css: ["~/assets/main.css"],
+  // 纯静态产物：可直接托管到任意静态站点 / CDN / 对象存储。
+  nitro: {
+    preset: "static",
+    hooks: {
+      // 受限文件系统里 Nitro 复制 public 资源不会自动建父目录，先补一层 mkdir（幂等）。
+      "build:before": async (nitro: {
+        options: { output: { publicDir: string }; publicAssets: Array<{ baseURL?: string }> };
+      }) => {
+        const { mkdir } = await import("node:fs/promises");
+        const { join } = await import("node:path");
+        await Promise.all(
+          nitro.options.publicAssets.map((asset) =>
+            mkdir(join(nitro.options.output.publicDir, asset.baseURL ?? "/"), { recursive: true }),
+          ),
+        );
+      },
+    },
+  },
+  typescript: { strict: true, typeCheck: false },
+});
+`;
+}
+
+function nuxtReadme(name, pm) {
+  return projectReadme(
+    name,
+    pm,
+    [
+      [scriptCommand(pm, "dev"), "启动 Nuxt 开发服务器"],
+      [scriptCommand(pm, "build"), "静态构建（输出 .output/public）"],
+      [scriptCommand(pm, "preview"), "预览构建产物"],
+      [scriptCommand(pm, "check"), "Nuxt 类型检查"],
+    ],
+    [
+      "## 演示账号",
+      "- 管理员：`admin` / `admin123`（全部权限）\n- 普通成员：`user` / `user123`（验证非管理员登录；轻量模板未做按钮级权限拦截）",
+      "## 目录",
+      [
+        "- `app/pages/`：页面即路由（登录、概览、用户、部门、菜单、设置）",
+        "- `app/layouts/admin.vue`：后台外壳（侧栏 + 顶栏 + 用户菜单）",
+        "- `app/middleware/auth.global.ts`：登录守卫，未登录跳 `/login`",
+        "- `app/auth/mock.ts`：本地鉴权适配器，接入后端时删除",
+        "- `app/data/admin.ts`：用户 / 部门 / 菜单演示数据",
+        "- `nuxt.config.ts` 的 `tagtag` 字段：应用名、存储前缀与业务配置",
+      ].join("\n"),
+      "## 接入后端",
+      "删除 `app/auth/mock.ts`，去掉 `app/app.vue` 里的适配器赋值，默认就走 HTTP 登录（`POST /auth/login`、`GET /auth/me`、`POST /auth/logout`）。",
+    ],
+  );
+}
+
+function vueFullPackageJson(name, pm = "pnpm") {
+  return (
+    JSON.stringify(
+      {
+        name,
+        version: "0.1.0",
+        private: true,
+        type: "module",
+        scripts: {
+          dev: "vp dev",
+          build: "vp build",
+          preview: "vp preview",
+          check: "vp check",
+        },
+        dependencies: {
+          "@tagjs/core": FRAMEWORK_VERSION,
+          "@tagjs/ui": FRAMEWORK_VERSION,
+          echarts: VERSIONS.echarts,
+          ofetch: VERSIONS.ofetch,
+          pinia: VERSIONS.pinia,
+          vue: VERSIONS.vue,
+          "vue-router": VERSIONS.vueRouter,
+        },
+        devDependencies: {
+          "@iconify-json/lucide": VERSIONS.iconifyLucide,
+          "@nuxt/ui": VERSIONS.nuxtUi,
+          "@vitejs/plugin-vue": VERSIONS.pluginVue,
+          tailwindcss: VERSIONS.tailwindcss,
+          typescript: VERSIONS.typescript,
+          vite: VERSIONS.vite,
+          "vite-plus": VERSIONS.vitePlus,
+        },
+        engines: { node: ">=22.22.3" },
+        // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
+        ...packageManagerField(pm),
+      },
+      null,
+      2,
+    ) + "\n"
+  );
+}
+
+function nuxtFullPackageJson(name, pm = "pnpm") {
+  return (
+    JSON.stringify(
+      {
+        name,
+        version: "0.1.0",
+        private: true,
+        type: "module",
+        scripts: {
+          dev: "nuxt dev",
+          build: "nuxt generate",
+          preview: "nuxt preview",
+          postinstall: "nuxt prepare",
+          check: "nuxt typecheck",
+        },
+        dependencies: {
+          "@nuxt/ui": VERSIONS.nuxtUi,
+          "@pinia/nuxt": VERSIONS.piniaNuxt,
+          "@tagjs/core": FRAMEWORK_VERSION,
+          "@tagjs/ui": FRAMEWORK_VERSION,
+          echarts: VERSIONS.echarts,
+          nuxt: VERSIONS.nuxt,
+          ofetch: VERSIONS.ofetch,
+          pinia: VERSIONS.pinia,
+          uqr: VERSIONS.uqr,
+          vue: VERSIONS.vue,
+          "vue-router": VERSIONS.vueRouter,
+        },
+        devDependencies: {
+          "@iconify-json/lucide": VERSIONS.iconifyLucide,
+          "@types/node": VERSIONS.typeNode,
+          tailwindcss: VERSIONS.tailwindcss,
+          typescript: VERSIONS.typescript,
+          "vue-tsc": VERSIONS.vueTsc,
+        },
+        engines: { node: ">=22.22.3" },
+        // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
+        ...packageManagerField(pm),
       },
       null,
       2,
@@ -104,7 +334,25 @@ import ui from "@tagjs/ui/vite";
 
 export default defineConfig({
   // themeBoot 在 HTML 里注入首屏主题脚本，避免 JS 加载前出现明暗闪烁。
-  plugins: [vue(), ui({ themeBoot: { storagePrefix: "${name}" } })],
+  plugins: [
+    vue(),
+    ui({
+      themeBoot: { storagePrefix: "${storagePrefix(name)}" },
+      // 扫描应用与 @tagjs/ui 源码里的 i-lucide-* 图标，构建时打包进产物（离线可用）。
+      icon: {
+        clientBundle: {
+          scan: {
+            globInclude: [
+              "src/**/*.{vue,ts,jsx,tsx,md}",
+              "node_modules/@tagjs/ui/src/**/*.{vue,ts}",
+              "node_modules/@tagjs/core/src/**/*.{vue,ts}",
+            ],
+            globExclude: ["dist", "coverage", "test", "tests", ".*"],
+          },
+        },
+      },
+    }),
+  ],
   // @tagjs/ui 与宿主可能各带一份 vue/vue-router，去重避免两套路由注入。
   resolve: { dedupe: ["vue", "vue-router"] },
   server: { port: 5173 },
@@ -148,9 +396,27 @@ function envDts() {
 }
 
 function gitignore(extra = []) {
-  const lines = ["node_modules", ...extra, "dist", ".output", ".vite", "*.local", ".DS_Store"];
+  // `.env` 里通常放接口地址与密钥，所有模板默认忽略；extra 与默认项去重。
+  const lines = [
+    "node_modules",
+    ...new Set([".env", ...extra]),
+    "dist",
+    ".output",
+    ".vite",
+    "*.local",
+    ".DS_Store",
+  ];
   lines.push("npm-debug.log*", "pnpm-debug.log*");
   return `${lines.join("\n")}\n`;
+}
+
+/** 构建期产物与包管理器改写的文件不参与格式校验，避免 `vp check` 无谓失败。 */
+function prettierIgnore() {
+  return `# 自动生成的声明与包管理器写入的配置不参与格式化
+auto-imports.d.ts
+components.d.ts
+pnpm-workspace.yaml
+`;
 }
 
 function styles() {
@@ -179,7 +445,7 @@ function indexHtml(name) {
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${pascalCase(name)}</title>
+    <title>${displayName(name)}</title>
   </head>
   <body>
     <div id="app"></div>
@@ -198,6 +464,33 @@ function scriptCommand(pm, script) {
   return (RUN_COMMANDS[pm] ?? RUN_COMMANDS.pnpm)(script).join(" ");
 }
 
+/** 终端表格按显示宽度对齐：中日韩字符占两列，与 oxfmt 的 markdown 表格一致。 */
+function displayWidth(text) {
+  let width = 0;
+  for (const char of text) {
+    width +=
+      /[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\ufe30-\ufe4f\uff00-\uff60\uffe0-\uffe6]/.test(
+        char,
+      )
+        ? 2
+        : 1;
+  }
+  return width;
+}
+
+function markdownTable(head, rows) {
+  const widths = head.map((cell, index) =>
+    Math.max(displayWidth(cell), ...rows.map((row) => displayWidth(row[index]))),
+  );
+  const line = (cells) =>
+    `| ${cells.map((cell, index) => cell + " ".repeat(widths[index] - displayWidth(cell))).join(" | ")} |`;
+  return [
+    line(head),
+    `| ${widths.map((width) => "-".repeat(width)).join(" | ")} |`,
+    ...rows.map(line),
+  ].join("\n");
+}
+
 function projectReadme(name, pm, commands, notes = []) {
   return `# ${name}
 
@@ -208,9 +501,10 @@ ${installCommand(pm)}
 ${scriptCommand(pm, "dev")}
 \`\`\`
 
-| 命令 | 说明 |
-| --- | --- |
-${commands.map(([command, text]) => `| \`${command}\` | ${text} |`).join("\n")}
+${markdownTable(
+  ["命令", "说明"],
+  commands.map(([command, text]) => [`\`${command}\``, text]),
+)}
 
 文档：https://ui.tagtag.cn
 ${notes.length ? `\n${notes.join("\n\n")}\n` : ""}`;
@@ -227,27 +521,37 @@ function vueReadme(name, pm, routesFile = "src/routes.ts") {
       [scriptCommand(pm, "check"), "类型与规范检查"],
     ],
     [
+      "## 演示账号",
+      "- 管理员：`admin` / `admin123`（全部权限）\n- 普通成员：`user` / `user123`（验证非管理员登录；轻量模板未做按钮级权限拦截）",
       "## 目录",
       [
         "- `src/main.ts`：`createTagTagApp` 装配入口（配置、Pinia、主题、路由）",
         `- \`${routesFile}\`：路由表，新增页面时在这里注册`,
-        "- `src/pages/`：页面组件",
+        "- `src/layouts/AdminLayout.vue`：后台外壳（侧栏 + 顶栏 + 用户菜单）",
+        "- `src/pages/`：登录、概览、用户、部门、菜单、设置页面",
+        "- `src/auth/mock.ts`：本地鉴权适配器，接入后端时删除",
+        "- `src/data/admin.ts`：用户 / 部门 / 菜单演示数据",
         "- `src/styles.css`：Tailwind 与 `@tagjs/ui` 样式入口",
       ].join("\n"),
+      "## 接入后端",
+      "删除 `src/auth/mock.ts` 与 `src/main.ts` 里的 `auth`、`demo: false`，默认就走 HTTP 登录（`POST /auth/login`、`GET /auth/me`、`POST /auth/logout`）。",
     ],
   );
 }
 
 const blank = {
-  description: "空白脚手架（@tagjs/ui + 路由 + 主题，最小可运行）",
-  files(name, version, pm = "pnpm") {
+  kind: "lite",
+  description: "空白脚手架（欢迎页 + 特性卡片 + 路由 + 主题）",
+  prompt: "轻量 · 空白（欢迎页 + 特性卡片）",
+  files(name, pm = "pnpm") {
     return {
-      "package.json": packageJson(name, version),
+      "package.json": packageJson(name, pm),
       "index.html": indexHtml(name),
       "vite.config.ts": viteConfig(name),
       "tsconfig.json": tsconfig(),
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
+      ".prettierignore": prettierIgnore(),
       "README.md": vueReadme(name, pm),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
@@ -256,7 +560,7 @@ import { routes } from "./routes";
 
 createTagTagApp({
   appName: "${name}",
-  storagePrefix: "${name}",
+  storagePrefix: "${storagePrefix(name)}",
   demo: true,
   homeRouteName: "home",
   routes,
@@ -275,168 +579,88 @@ export const routes: RouteRecordRaw[] = [
 `,
       "src/pages/HomePage.vue": `<script setup lang="ts">
 import { BrandMark, PageShell } from "@tagjs/ui";
-</script>
 
-<template>
-  <PageShell title="TagTag 项目已就绪" description="编辑 src/pages/HomePage.vue 开始构建。">
-    <div class="flex items-center gap-3 rounded-lg border border-default bg-default p-6">
-      <span class="accent-tile grid size-10 place-items-center rounded-xl" style="--accent-h: 243">
-        <BrandMark class="size-5" />
-      </span>
-      <div>
-        <p class="text-lg font-bold text-highlighted">Hello TagTag</p>
-        <p class="text-sm text-muted">组件、主题与路由均已接通。</p>
-      </div>
-    </div>
-  </PageShell>
-</template>
-`,
-    };
-  },
-};
-
-const vue = {
-  description: "Vue 3 后台模板（侧栏 + 概览/设置两页）",
-  files(name, version, pm = "pnpm") {
-    return {
-      "package.json": packageJson(name, version),
-      "index.html": indexHtml(name),
-      "vite.config.ts": viteConfig(name),
-      "tsconfig.json": tsconfig(),
-      "env.d.ts": envDts(),
-      ".gitignore": gitignore(),
-      "README.md": vueReadme(name, pm, "src/router.ts"),
-      "src/styles.css": styles(),
-      "src/main.ts": `import "./styles.css";
-import { createTagTagApp } from "@tagjs/ui/vue";
-import { routes } from "./router";
-
-createTagTagApp({
-  appName: "${name}",
-  storagePrefix: "${name}",
-  adminTitle: "TAGTAG ADMIN",
-  adminSubtitle: "企业级管理后台",
-  demo: true,
-  homeRouteName: "dashboard",
-  routes,
-}).mount("#app");
-`,
-      "src/router.ts": `import type { RouteRecordRaw } from "vue-router";
-import AdminLayout from "./layouts/AdminLayout.vue";
-
-export const routes: RouteRecordRaw[] = [
+const features = [
   {
-    path: "/",
-    component: AdminLayout,
-    children: [
-      {
-        path: "",
-        name: "dashboard",
-        component: () => import("./pages/DashboardPage.vue"),
-        meta: { title: "概览", keepAlive: true },
-      },
-      {
-        path: "settings",
-        name: "settings",
-        component: () => import("./pages/SettingsPage.vue"),
-        meta: { title: "设置" },
-      },
-    ],
+    icon: "i-lucide-palette",
+    title: "主题与暗色模式",
+    description: "设计令牌、明暗切换与首屏防闪烁都已接好。",
+  },
+  {
+    icon: "i-lucide-route",
+    title: "路由与页面",
+    description: "在 src/routes.ts 注册页面，刷新即可访问。",
+  },
+  {
+    icon: "i-lucide-boxes",
+    title: "组件自动导入",
+    description: "Tag* 与 U* 组件无需手写 import，直接使用。",
   },
 ];
-`,
-      "src/layouts/AdminLayout.vue": `<script setup lang="ts">
-import { BrandMark, ThemeSettingsButton } from "@tagjs/ui";
-import { useTagTagConfig } from "@tagjs/core";
 
-const config = useTagTagConfig();
-const nav = [
-  { label: "概览", to: "/" },
-  { label: "设置", to: "/settings" },
+const nextSteps = [
+  "编辑 src/pages/HomePage.vue，保存后立即热更新。",
+  "在 src/routes.ts 注册新页面，路由表即应用的导航。",
+  "用 Tag*（业务组件）或 U*（基础组件）拼装界面。",
 ];
 </script>
 
 <template>
-  <div class="flex min-h-dvh bg-canvas">
-    <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-default bg-elevated/60 p-3 md:flex">
-      <div class="mb-3 flex items-center gap-2 px-2 py-1">
-        <BrandMark class="size-6" />
-        <span class="truncate text-sm font-bold text-highlighted">{{ config.adminTitle }}</span>
+  <PageShell title="欢迎使用 TagTag" description="项目已就绪：主题、路由与组件均已接通。">
+    <section
+      class="relative overflow-hidden rounded-xl border border-default bg-elevated/50 p-6 sm:p-8"
+    >
+      <div class="flex flex-col gap-6 md:flex-row md:items-center md:justify-between">
+        <div class="max-w-xl space-y-3">
+          <div class="flex items-center gap-2 text-sm font-medium text-muted">
+            <BrandMark class="size-6" />
+            <span>TagTag Framework</span>
+          </div>
+          <h2 class="text-2xl font-bold text-highlighted sm:text-3xl">从这里开始构建你的应用</h2>
+          <p class="text-sm leading-6 text-muted">
+            这是一个可运行的最小项目。改代码、加页面、换主题，剩下的交给 TagTag。
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <UButton to="https://ui.tagtag.cn" target="_blank" label="查看组件文档" />
+            <UButton
+              to="https://github.com/tagtag-dev/ui"
+              target="_blank"
+              color="neutral"
+              variant="subtle"
+              label="GitHub"
+            />
+          </div>
+        </div>
+        <span class="accent-tile hidden size-28 shrink-0 place-items-center rounded-2xl md:grid">
+          <BrandMark class="size-12" />
+        </span>
       </div>
-      <RouterLink
-        v-for="item in nav"
-        :key="item.to"
-        :to="item.to"
-        class="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-elevated hover:text-highlighted"
-        active-class="bg-elevated font-medium text-highlighted"
-      >
-        {{ item.label }}
-      </RouterLink>
-    </aside>
+    </section>
 
-    <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex h-14 items-center justify-between border-b border-default px-4 sm:px-6">
-        <span class="text-sm font-medium text-highlighted md:hidden">{{ config.adminTitle }}</span>
-        <span class="hidden text-sm text-muted md:inline">{{ config.adminSubtitle }}</span>
-        <ThemeSettingsButton />
-      </header>
-      <main class="min-w-0 flex-1 p-4 sm:p-6">
-        <RouterView />
-      </main>
-    </div>
-  </div>
-</template>
-`,
-      "src/pages/DashboardPage.vue": `<script setup lang="ts">
-import { PageShell } from "@tagjs/ui";
-
-const stats = [
-  { label: "今日访问", value: "1,284" },
-  { label: "待办任务", value: "12" },
-  { label: "在线用户", value: "36" },
-  { label: "异常告警", value: "0" },
-];
-</script>
-
-<template>
-  <PageShell title="概览" description="TagTag 后台骨架已就绪，从路由开始接入业务页面。">
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <UCard v-for="item in stats" :key="item.label">
-        <p class="text-sm text-muted">{{ item.label }}</p>
-        <p class="mt-1 text-2xl font-semibold text-highlighted">{{ item.value }}</p>
+    <div class="grid gap-4 sm:grid-cols-3">
+      <UCard v-for="item in features" :key="item.title">
+        <div class="flex items-start gap-3">
+          <span class="accent-tile grid size-9 shrink-0 place-items-center rounded-lg">
+            <UIcon :name="item.icon" class="size-5" />
+          </span>
+          <div>
+            <p class="font-medium text-highlighted">{{ item.title }}</p>
+            <p class="mt-1 text-sm leading-5 text-muted">{{ item.description }}</p>
+          </div>
+        </div>
       </UCard>
     </div>
-  </PageShell>
-</template>
-`,
-      "src/pages/SettingsPage.vue": `<script setup lang="ts">
-import { PageShell } from "@tagjs/ui";
-import { useTagTagConfig } from "@tagjs/core";
 
-const config = useTagTagConfig();
-</script>
-
-<template>
-  <PageShell title="设置" description="示例页面：读取框架配置并展示。">
     <UCard>
-      <dl class="grid gap-3 sm:grid-cols-2">
-        <div>
-          <dt class="text-sm text-muted">appName</dt>
-          <dd class="text-sm text-highlighted">{{ config.appName }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">storagePrefix</dt>
-          <dd class="text-sm text-highlighted">{{ config.storagePrefix }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">apiBase</dt>
-          <dd class="text-sm text-highlighted">{{ config.apiBase }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">demo</dt>
-          <dd class="text-sm text-highlighted">{{ config.demo ? "开启" : "关闭" }}</dd>
-        </div>
-      </dl>
+      <template #header>
+        <p class="font-medium text-highlighted">接下来做什么</p>
+      </template>
+      <ol class="space-y-2 text-sm text-muted">
+        <li v-for="(step, index) in nextSteps" :key="step" class="flex gap-2">
+          <span class="font-mono text-primary">{{ index + 1 }}.</span>
+          <span>{{ step }}</span>
+        </li>
+      </ol>
     </UCard>
   </PageShell>
 </template>
@@ -445,52 +669,91 @@ const config = useTagTagConfig();
   },
 };
 
-const nuxt = {
-  description: "Nuxt 4 后台模板（SPA + 静态产物，侧栏 + 两页）",
-  files(name, version, pm = "pnpm") {
+const vue = {
+  kind: "lite",
+  description: "Vue 3 后台模板（登录 + 用户 / 部门 / 菜单 / 系统设置）",
+  prompt: "轻量 · Vue 3 后台（登录 + 用户/部门/菜单/设置）",
+  files(name, pm = "pnpm") {
     return {
-      "package.json": nuxtPackageJson(name, version),
-      "nuxt.config.ts": `export default defineNuxtConfig({
-  compatibilityDate: "2025-12-01",
-  devtools: { enabled: false },
-  // 纯静态 SPA：登录态与主题都依赖 localStorage，关闭 SSR 后产物可直接托管。
-  ssr: false,
-  modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
-  // @tagjs/ui/nuxt 会安装 @nuxt/ui（colorMode 关闭）、注册 Tag* 自动导入、
-  // 创建应用上下文并注入首屏主题脚本，无需再手写 plugin。
-  tagtag: {
-    appName: "${name}",
-    storagePrefix: "${name}",
-    config: {
-      adminTitle: "TAGTAG ADMIN",
-      adminSubtitle: "企业级管理后台",
-      demo: true,
-    },
+      ...readTemplateDir("vue-lite", name),
+      "package.json": packageJson(name, pm),
+      "index.html": indexHtml(name),
+      "vite.config.ts": viteConfig(name),
+      "tsconfig.json": tsconfig(),
+      "env.d.ts": envDts(),
+      ".gitignore": gitignore(),
+      ".prettierignore": prettierIgnore(),
+      "README.md": vueReadme(name, pm, "src/router.ts"),
+      "src/styles.css": styles(),
+    };
   },
-  css: ["~/assets/main.css"],
-  // 纯静态产物：可直接托管到任意静态站点 / CDN / 对象存储。
-  nitro: {
-    preset: "static",
-    hooks: {
-      // 受限文件系统里 Nitro 复制 public 资源不会自动建父目录，先补一层 mkdir（幂等）。
-      "build:before": async (nitro: {
-        options: { output: { publicDir: string }; publicAssets: Array<{ baseURL?: string }> };
-      }) => {
-        const { mkdir } = await import("node:fs/promises");
-        const { join } = await import("node:path");
-        await Promise.all(
-          nitro.options.publicAssets.map((asset) =>
-            mkdir(join(nitro.options.output.publicDir, asset.baseURL ?? "/"), { recursive: true }),
-          ),
-        );
-      },
-    },
-  },
-  typescript: { strict: true, typeCheck: false },
-});
-`,
+};
+
+const nuxt = {
+  kind: "lite",
+  description: "Nuxt 4 后台模板（登录 + 用户 / 部门 / 菜单 / 系统设置，纯静态 SPA）",
+  prompt: "轻量 · Nuxt 4 后台（登录 + 用户/部门/菜单/设置）",
+  files(name, pm = "pnpm") {
+    return {
+      ...readTemplateDir("nuxt-lite", name),
+      "package.json": nuxtPackageJson(name, pm),
+      "nuxt.config.ts": nuxtConfig(name),
       "tsconfig.json": nuxtTsconfig(),
       ".gitignore": gitignore([".nuxt"]),
+      ".prettierignore": prettierIgnore(),
+      "README.md": nuxtReadme(name, pm),
+      "app/assets/main.css": nuxtStyles(),
+    };
+  },
+};
+
+const vueFull = {
+  kind: "full",
+  description: "完整 Vue 3 实例（同 apps/admin：登录 + 门户 + 看板/用户/角色/部门/菜单/组件/设置）",
+  prompt: "完整 · Vue 3 全量实例（同 apps/admin）",
+  files(name, pm = "pnpm") {
+    return {
+      ...readTemplateDir("vue-full", name),
+      "package.json": vueFullPackageJson(name, pm),
+      ".gitignore": gitignore([".env"]),
+      ".prettierignore": prettierIgnore(),
+      "README.md": projectReadme(
+        name,
+        pm,
+        [
+          [scriptCommand(pm, "dev"), "启动开发服务器"],
+          [scriptCommand(pm, "build"), "生产构建"],
+          [scriptCommand(pm, "preview"), "预览构建产物"],
+          [scriptCommand(pm, "check"), "类型与规范检查"],
+        ],
+        [
+          "## 目录",
+          [
+            "- `src/main.ts`：入口，`bootstrap()` 按顺序完成装配",
+            "- `src/bootstrap/`：错误处理、演示菜单、401 跳转与挂载",
+            "- `src/router/index.ts`：登录 / 门户 / 后台三层路由，`meta.keepAlive` 控制标签缓存",
+            "- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）",
+            "- `build/`：Vite 构建配置（图标白名单、分包、接口代理、HTML 标题）",
+            "- `src/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
+          ].join("\n"),
+          "## 环境变量",
+          "复制 `.env.example` 为 `.env` 调整标题、配色、接口地址；保持 `VITE_DEMO=true` 时不请求后端。",
+        ],
+      ),
+    };
+  },
+};
+
+const nuxtFull = {
+  kind: "full",
+  description: "完整 Nuxt 4 实例（同 apps/nuxt：登录 + 后台全量页面，纯静态 SPA）",
+  prompt: "完整 · Nuxt 4 全量实例（同 apps/nuxt）",
+  files(name, pm = "pnpm") {
+    return {
+      ...readTemplateDir("nuxt-full", name),
+      "package.json": nuxtFullPackageJson(name, pm),
+      ".gitignore": gitignore([".nuxt", ".env"]),
+      ".prettierignore": prettierIgnore(),
       "README.md": projectReadme(
         name,
         pm,
@@ -503,158 +766,56 @@ const nuxt = {
         [
           "## 目录",
           [
-            "- `app/pages/`：页面即路由",
-            "- `app/layouts/`：布局组件",
-            "- `app/assets/main.css`：Tailwind 与 `@tagjs/ui` 样式入口",
-            "- `nuxt.config.ts` 的 `tagtag` 字段：应用名、存储前缀与业务配置",
-            "`useTagTagConfig`、`useThemeStore` 等由 `@tagjs/ui/nuxt` 自动导入。",
+            "- `nuxt.config.ts`：`@tagjs/ui/nuxt` 模块、`tagtag` 配置与 Nitro static 产物",
+            "- `app/pages/`：页面即路由，`admin/*` 对应后台页面",
+            "- `app/layouts/admin.vue`：后台布局（侧栏 + 顶栏 + 标签页）",
+            "- `app/middleware/auth.global.ts`：登录守卫",
+            "- `app/config/`：应用名、存储前缀与业务配置",
+            "- `app/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
           ].join("\n"),
+          "## 说明",
+          "`ssr: false` + Nitro static：产物是纯静态文件，可直接托管到 CDN 或对象存储。",
         ],
       ),
-      "app/assets/main.css": nuxtStyles(),
-      "app/app.vue": `<script setup lang="ts">
-import { MessageProvider } from "@tagjs/ui";
-import { zh_cn } from "@tagjs/ui/locale";
-
-// 首屏防闪烁脚本由 @tagjs/ui/nuxt 根据 tagtag.storagePrefix 自动注入。
-</script>
-
-<template>
-  <UApp :locale="zh_cn">
-    <NuxtLayout>
-      <NuxtPage />
-    </NuxtLayout>
-    <MessageProvider />
-  </UApp>
-</template>
-`,
-      "app/layouts/admin.vue": `<script setup lang="ts">
-import { BrandMark, ThemeSettingsButton } from "@tagjs/ui";
-
-// useTagTagConfig / useThemeStore 等由 @tagjs/ui/nuxt 自动导入，无需手写 import。
-const config = useTagTagConfig();
-const route = useRoute();
-const nav = [
-  { label: "概览", to: "/" },
-  { label: "设置", to: "/settings" },
-];
-
-function isActive(to: string): boolean {
-  return to === "/" ? route.path === "/" : route.path.startsWith(to);
-}
-</script>
-
-<template>
-  <div class="flex min-h-dvh bg-canvas">
-    <aside class="hidden w-56 shrink-0 flex-col gap-1 border-r border-default bg-elevated/60 p-3 md:flex">
-      <div class="mb-3 flex items-center gap-2 px-2 py-1">
-        <BrandMark class="size-6" />
-        <span class="truncate text-sm font-bold text-highlighted">{{ config.adminTitle }}</span>
-      </div>
-      <NuxtLink
-        v-for="item in nav"
-        :key="item.to"
-        :to="item.to"
-        class="rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-elevated hover:text-highlighted"
-        :class="isActive(item.to) ? 'bg-elevated font-medium text-highlighted' : ''"
-      >
-        {{ item.label }}
-      </NuxtLink>
-    </aside>
-
-    <div class="flex min-w-0 flex-1 flex-col">
-      <header class="flex h-14 items-center justify-between border-b border-default px-4 sm:px-6">
-        <span class="text-sm font-medium text-highlighted md:hidden">{{ config.adminTitle }}</span>
-        <span class="hidden text-sm text-muted md:inline">{{ config.adminSubtitle }}</span>
-        <ThemeSettingsButton />
-      </header>
-      <main class="min-w-0 flex-1 p-4 sm:p-6">
-        <slot />
-      </main>
-    </div>
-  </div>
-</template>
-`,
-      "app/pages/index.vue": `<script setup lang="ts">
-import { PageShell } from "@tagjs/ui";
-
-definePageMeta({ layout: "admin" });
-
-const stats = [
-  { label: "今日访问", value: "1,284" },
-  { label: "待办任务", value: "12" },
-  { label: "在线用户", value: "36" },
-  { label: "异常告警", value: "0" },
-];
-</script>
-
-<template>
-  <PageShell title="概览" description="Nuxt 后台模板已就绪，页面即路由。">
-    <div class="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-      <UCard v-for="item in stats" :key="item.label">
-        <p class="text-sm text-muted">{{ item.label }}</p>
-        <p class="mt-1 text-2xl font-semibold text-highlighted">{{ item.value }}</p>
-      </UCard>
-    </div>
-  </PageShell>
-</template>
-`,
-      "app/pages/settings.vue": `<script setup lang="ts">
-import { PageShell } from "@tagjs/ui";
-
-definePageMeta({ layout: "admin" });
-
-const config = useTagTagConfig();
-</script>
-
-<template>
-  <PageShell title="设置" description="示例页面：读取框架配置并展示。">
-    <UCard>
-      <dl class="grid gap-3 sm:grid-cols-2">
-        <div>
-          <dt class="text-sm text-muted">appName</dt>
-          <dd class="text-sm text-highlighted">{{ config.appName }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">storagePrefix</dt>
-          <dd class="text-sm text-highlighted">{{ config.storagePrefix }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">apiBase</dt>
-          <dd class="text-sm text-highlighted">{{ config.apiBase }}</dd>
-        </div>
-        <div>
-          <dt class="text-sm text-muted">demo</dt>
-          <dd class="text-sm text-highlighted">{{ config.demo ? "开启" : "关闭" }}</dd>
-        </div>
-      </dl>
-    </UCard>
-  </PageShell>
-</template>
-`,
     };
   },
 };
 
-export const TEMPLATES = { blank, vue, nuxt };
+// 无原型对象：`-t constructor` 之类的输入不能命中 Object.prototype 上的成员。
+export const TEMPLATES = Object.assign(Object.create(null), {
+  blank,
+  vue,
+  nuxt,
+  "vue-full": vueFull,
+  "nuxt-full": nuxtFull,
+});
 
 export const TEMPLATE_NAMES = Object.keys(TEMPLATES);
 
-export const TEMPLATE_ALIASES = {
+export const TEMPLATE_ALIASES = Object.assign(Object.create(null), {
   minimal: "blank",
   base: "blank",
   admin: "vue",
   "vue-admin": "vue",
   "nuxt-admin": "nuxt",
-};
+  full: "vue-full",
+  "full-vue": "vue-full",
+  "admin-full": "vue-full",
+  "vue-admin-full": "vue-full",
+  "full-nuxt": "nuxt-full",
+  "nuxt-admin-full": "nuxt-full",
+});
 
 export function resolveTemplate(name) {
   const key = TEMPLATE_ALIASES[name] ?? name;
-  return TEMPLATES[key] ? key : undefined;
+  return Object.hasOwn(TEMPLATES, key) ? key : undefined;
 }
 
 export function pnpmWorkspaceYaml() {
-  return `# pnpm 11+ 默认阻止依赖的安装脚本，vue-demi 需要放行才能完成安装。
+  return `# 单包项目也要写 packages，否则 pnpm 9/10 会报 "packages field missing or empty"。
+packages: []
+
+# pnpm 11+ 默认阻止依赖的安装脚本，vue-demi 需要放行才能完成安装。
 allowBuilds:
   vue-demi: true
   esbuild: true

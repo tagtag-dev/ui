@@ -1,9 +1,10 @@
+import { fileURLToPath } from "node:url";
 import vue from "@vitejs/plugin-vue";
 import ui from "@tagjs/ui/vite";
 import { defineConfig, loadEnv, type ConfigEnv, type UserConfig } from "vite-plus";
 import uiPkg from "../../packages/ui/package.json";
 
-const root = decodeURIComponent(new URL(".", import.meta.url).pathname);
+const root = fileURLToPath(new URL(".", import.meta.url));
 
 /** 站点展示的版本号直接取组件库版本，避免与发布版本漂移。 */
 const LIB_VERSION = uiPkg.version;
@@ -36,7 +37,7 @@ function createConfig(configEnv: ConfigEnv): UserConfig {
     },
     resolve: {
       alias: {
-        "@": `${root}src`,
+        "@": fileURLToPath(new URL("./src", import.meta.url)),
       },
       dedupe: ["vue", "vue-router"],
     },

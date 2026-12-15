@@ -27,6 +27,7 @@ jobs:
       - run: pnpm build:libs
       - run: pnpm --filter @tagjs/nuxt-example exec nuxt prepare
       - run: pnpm check
+      - run: pnpm --filter @tagjs/cli check
       - run: pnpm docs:check
       - run: pnpm --filter @tagjs/nuxt-example check
 

@@ -1,3 +1,4 @@
+import { join } from "node:path";
 import { loadEnv, type ConfigEnv } from "vite-plus";
 import adminPkg from "../package.json";
 
@@ -24,7 +25,7 @@ export function loadAppEnv(configEnv: ConfigEnv, root: string): AppBuildEnv {
     mode: configEnv.mode,
     isProduction: configEnv.mode === "production",
     root,
-    srcDir: `${root}src`,
+    srcDir: join(root, "src"),
     base: env.VITE_BASE_URL || "/",
     devHost: env.VITE_DEV_HOST || "localhost",
     devPort: Number(env.VITE_DEV_PORT) || 5173,

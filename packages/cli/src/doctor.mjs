@@ -1,19 +1,17 @@
 /** `tagtag doctor`：检查运行环境与当前项目的关键依赖。 */
-import { existsSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { existsSync, readFileSync, readdirSync, realpathSync, statSync } from "node:fs";
+import { join, relative, resolve } from "node:path";
 import {
+  MIN_NODE,
+  checkNodeVersion,
   commandVersion,
+  createPrinter,
   detectPackageManager,
-  dim,
-  hasCommand,
-  info,
+  findWorkspaceRoot,
   installedVersion,
-  ok,
   readJson,
-  warn,
+  satisfiesVersion,
 } from "./utils.mjs";
-
-const MIN_NODE = "22.22.3";
 
 const REQUIRED = [
   ["@tagjs/core", "运行时（框架状态与路由）"],
@@ -40,46 +38,64 @@ const NUXT_REQUIRED = [
   ["@pinia/nuxt", "Pinia 的 Nuxt 集成"],
 ];
 
-function parseVersion(value) {
-  return value
-    .replace(/^[^\d]*/, "")
-    .split(/[.-]/)
-    .slice(0, 3)
-    .map((part) => Number(part) || 0);
-}
-
-function compareVersion(left, right) {
-  const a = parseVersion(left);
-  const b = parseVersion(right);
-  for (let index = 0; index < 3; index += 1) {
-    if ((a[index] ?? 0) > (b[index] ?? 0)) return 1;
-    if ((a[index] ?? 0) < (b[index] ?? 0)) return -1;
-  }
-  return 0;
-}
-
-function checkNode() {
+function checkNode(printer) {
   const current = process.versions.node;
-  if (compareVersion(current, MIN_NODE) >= 0) {
-    ok(`Node ${current}`);
+  if (checkNodeVersion(current)) {
+    printer.ok(`Node ${current}`);
     return [];
   }
-  warn(`Node ${current} 低于要求的 ${MIN_NODE}`);
+  printer.warn(`Node ${current} 低于要求的 ${MIN_NODE}`);
   return [`Node 版本过低，请升级到 ${MIN_NODE} 以上`];
 }
 
-function checkPackageManager() {
-  const detected = detectPackageManager();
+/** 只在目标目录探测一次，避免在不同目录/重复调用时得出不一致的结果。 */
+function checkPackageManager(cwd, printer) {
+  const detected = detectPackageManager(cwd);
   const version = commandVersion(detected);
   if (version) {
-    ok(`${detected} ${version}`);
+    printer.ok(`${detected} ${version}`);
     return [];
   }
-  warn(`未检测到 ${detected}，请安装后重试（pnpm 推荐：corepack enable）`);
+  printer.warn(`未检测到 ${detected}，请安装后重试（pnpm 推荐：corepack enable）`);
   return [`${detected} 不可用`];
 }
 
-function checkConfig(cwd) {
+/** 读不出来的文件（断链符号链接、同名目录、权限不足）不应让 doctor 直接崩掉。 */
+function readText(file) {
+  try {
+    return readFileSync(file, "utf8");
+  } catch {
+    return undefined;
+  }
+}
+
+/** 汇总构建配置：vite.config.* 常只是入口，插件与 dedupe 会拆到 build/ 下。 */
+function configSources(cwd, entry) {
+  const files = [entry];
+  const buildDir = join(cwd, "build");
+  if (existsSync(buildDir)) {
+    const walk = (dir) => {
+      for (const name of readdirSync(dir).sort()) {
+        const full = join(dir, name);
+        let isDirectory = false;
+        try {
+          isDirectory = statSync(full).isDirectory();
+        } catch {
+          continue;
+        }
+        if (isDirectory) walk(full);
+        else if (/\.[cm]?[jt]s$/u.test(name)) files.push(relative(cwd, full).split("\\").join("/"));
+      }
+    };
+    walk(buildDir);
+  }
+  const sources = files
+    .map((file) => ({ file, text: readText(join(cwd, file)) }))
+    .filter((source) => source.text !== undefined);
+  return { sources, text: sources.map((source) => source.text).join("\n") };
+}
+
+function checkConfig(cwd, printer) {
   const problems = [];
   const nuxtConfig = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].find((file) =>
     existsSync(join(cwd, file)),
@@ -89,27 +105,33 @@ function checkConfig(cwd) {
   );
 
   if (nuxtConfig) {
-    const source = readFileSync(join(cwd, nuxtConfig), "utf8");
+    const source = readText(join(cwd, nuxtConfig)) ?? "";
     if (source.includes("@tagjs/ui/nuxt")) {
-      ok(`${nuxtConfig} 已启用 @tagjs/ui/nuxt`);
+      printer.ok(`${nuxtConfig} 已启用 @tagjs/ui/nuxt`);
     } else {
-      warn(`${nuxtConfig} 的 modules 未包含 @tagjs/ui/nuxt`);
+      printer.warn(`${nuxtConfig} 的 modules 未包含 @tagjs/ui/nuxt`);
+      problems.push(`缺少 @tagjs/ui/nuxt 模块注册`);
     }
     if (!source.includes("@pinia/nuxt")) {
-      warn(`${nuxtConfig} 未启用 @pinia/nuxt（主题与标签 Store 依赖 Pinia）`);
+      printer.warn(`${nuxtConfig} 未启用 @pinia/nuxt（主题与标签 Store 依赖 Pinia）`);
+      problems.push("缺少 @pinia/nuxt 模块注册");
     }
   } else if (!viteConfig) {
-    warn("未找到 vite.config.* 或 nuxt.config.*");
+    printer.warn("未找到 vite.config.* 或 nuxt.config.*");
     problems.push("缺少构建配置");
   } else {
-    const source = readFileSync(join(cwd, viteConfig), "utf8");
-    if (!source.includes("@tagjs/ui/vite")) {
-      warn(`${viteConfig} 未注册 @tagjs/ui/vite 插件`);
+    const { sources, text } = configSources(cwd, viteConfig);
+    if (text.includes("@tagjs/ui/vite")) {
+      const where = sources
+        .filter((source) => source.text.includes("@tagjs/ui/vite"))
+        .map((source) => source.file);
+      printer.ok(`${where.join("、")} 已注册 @tagjs/ui/vite`);
     } else {
-      ok(`${viteConfig} 已注册 @tagjs/ui/vite`);
+      printer.warn(`${viteConfig} 未注册 @tagjs/ui/vite 插件`);
+      problems.push("未注册 @tagjs/ui/vite 插件");
     }
-    if (!source.includes("dedupe")) {
-      dim("  建议在 resolve.dedupe 中列出 vue、vue-router，避免双份运行时报错");
+    if (!text.includes("dedupe")) {
+      printer.dim("  建议在 resolve.dedupe 中列出 vue、vue-router，避免双份运行时报错");
     }
   }
 
@@ -119,48 +141,60 @@ function checkConfig(cwd) {
     "app/assets/main.css",
     "assets/css/main.css",
   ].find((file) => existsSync(join(cwd, file)));
+  const css = styles ? readText(join(cwd, styles)) : undefined;
   if (!styles) {
-    warn("未找到样式入口（src/styles.css 或 app/assets/main.css）");
-  } else if (!readFileSync(join(cwd, styles), "utf8").includes("@tagjs/ui")) {
-    warn(`${styles} 未引入 @tagjs/ui`);
+    printer.warn("未找到样式入口（src/styles.css 或 app/assets/main.css）");
+    problems.push("缺少样式入口");
+  } else if (css === undefined) {
+    printer.warn(`${styles} 无法读取`);
+    problems.push(`${styles} 无法读取`);
+  } else if (!css.includes("@tagjs/ui")) {
+    printer.warn(`${styles} 未引入 @tagjs/ui`);
+    problems.push(`${styles} 未引入 @tagjs/ui`);
   } else {
-    ok(`${styles} 已引入 @tagjs/ui`);
+    printer.ok(`${styles} 已引入 @tagjs/ui`);
   }
   return problems;
 }
 
-function checkEntry(cwd, isNuxt) {
+function checkEntry(cwd, isNuxt, printer) {
   const problems = [];
 
   if (isNuxt) {
     const appFile = ["app/app.vue", "app.vue"].find((file) => existsSync(join(cwd, file)));
     if (!appFile) {
-      warn("未找到 app/app.vue（Nuxt 的页面挂载入口）");
+      printer.warn("未找到 app/app.vue（Nuxt 的页面挂载入口）");
       problems.push("缺少 app/app.vue");
     } else {
-      ok(`${appFile} 存在`);
+      printer.ok(`${appFile} 存在`);
     }
     return problems;
   }
 
   const indexFile = join(cwd, "index.html");
   if (!existsSync(indexFile)) {
-    warn("未找到 index.html（Vite 入口页面）");
+    printer.warn("未找到 index.html（Vite 入口页面）");
     problems.push("缺少 index.html");
     return problems;
   }
 
-  const source = readFileSync(indexFile, "utf8");
+  const source = readText(indexFile);
+  if (source === undefined) {
+    printer.warn("index.html 无法读取");
+    problems.push("index.html 无法读取");
+    return problems;
+  }
   if (/\bid=["']app["']/u.test(source)) {
-    ok('index.html 包含 id="app" 挂载节点');
+    printer.ok('index.html 包含 id="app" 挂载节点');
   } else {
-    warn('index.html 缺少 id="app" 的挂载节点，createTagTagApp().mount("#app") 会失败');
+    printer.warn('index.html 缺少 id="app" 的挂载节点，createTagTagApp().mount("#app") 会失败');
+    problems.push('index.html 缺少 id="app" 挂载节点');
   }
 
   if (/src=["'][^"']*\/src\/[^"']+["']/u.test(source)) {
-    ok("index.html 已引用 /src 入口脚本");
+    printer.ok("index.html 已引用 /src 入口脚本");
   } else {
-    warn("index.html 未引用 /src 入口脚本（如 /src/main.ts）");
+    printer.warn("index.html 未引用 /src 入口脚本（如 /src/main.ts）");
     problems.push("index.html 未引用 /src/main.ts");
   }
 
@@ -168,20 +202,20 @@ function checkEntry(cwd, isNuxt) {
     existsSync(join(cwd, file)),
   );
   if (!mainFile) {
-    dim("  未找到 src/main.ts，若入口改名请同步 index.html");
+    printer.dim("  未找到 src/main.ts，若入口改名请同步 index.html");
   }
   return problems;
 }
 
-function checkEngines(pkg) {
+function checkEngines(pkg, printer) {
   const range = pkg?.engines?.node;
   if (!range) return [];
-  if (compareVersion(process.versions.node, range) >= 0) return [];
-  warn(`package.json 要求 Node ${range}，当前 ${process.versions.node}`);
+  if (satisfiesVersion(process.versions.node, range)) return [];
+  printer.warn(`package.json 要求 Node ${range}，当前 ${process.versions.node}`);
   return [`Node 版本低于 package.json 要求（${range}）`];
 }
 
-function checkTagjsVersions(cwd, pkg) {
+function checkTagjsVersions(cwd, pkg, printer) {
   const declared = { ...pkg.dependencies, ...pkg.devDependencies };
   const names = ["@tagjs/core", "@tagjs/ui"].filter((name) => declared[name]);
   if (names.length < 2) return [];
@@ -195,14 +229,22 @@ function checkTagjsVersions(cwd, pkg) {
   });
 
   if (new Set(versions).size <= 1) return [];
-  warn(
+  printer.warn(
     `@tagjs 包版本不一致：${names.map((name, index) => `${name}@${versions[index]}`).join("、")}`,
   );
   return ["@tagjs 包版本不一致"];
 }
 
-function checkDependencies(cwd, isNuxt) {
-  const pkg = readJson(join(cwd, "package.json"));
+/** workspace 里同一个 vue 会经由符号链接出现在多处，只有解析到不同实体才算重复。 */
+function sameRealpath(left, right) {
+  try {
+    return realpathSync(left) === realpathSync(right);
+  } catch {
+    return false;
+  }
+}
+
+function checkDependencies(cwd, isNuxt, pkg, printer) {
   const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
   const problems = [];
   const required = isNuxt ? NUXT_REQUIRED : [...REQUIRED, ...REQUIRED_DEV];
@@ -210,105 +252,100 @@ function checkDependencies(cwd, isNuxt) {
   for (const [name, role] of required) {
     const installed = installedVersion(cwd, name);
     if (!declared[name]) {
-      warn(`未声明 ${name}（${role}）`);
-      problems.push(`缺少依赖 ${name}`);
+      if (installed) {
+        // 由宿主包的 peer 依赖或 pnpm 提升提供，不必重复声明。
+        printer.dim(`  ${name} ${installed}（由依赖间接提供，无需重复声明）`);
+      } else {
+        printer.warn(`未声明 ${name}（${role}）`);
+        problems.push(`缺少依赖 ${name}`);
+      }
     } else if (!installed) {
-      warn(`已声明但未安装 ${name}（执行安装命令后生效）`);
+      printer.warn(`已声明但未安装 ${name}（执行安装命令后生效）`);
       problems.push(`未安装 ${name}`);
     } else {
-      ok(`${name} ${installed}`);
+      printer.ok(`${name} ${installed}`);
     }
   }
 
   for (const host of ["@tagjs/ui", "@tagjs/core"]) {
-    if (existsSync(join(cwd, "node_modules", ...host.split("/"), "node_modules", "vue"))) {
-      warn(`${host} 下存在独立的 vue 副本，检查是否漏配 resolve.dedupe`);
+    const nested = join(cwd, "node_modules", ...host.split("/"), "node_modules", "vue");
+    const top = join(cwd, "node_modules", "vue");
+    if (existsSync(nested) && existsSync(top) && !sameRealpath(nested, top)) {
+      printer.warn(`${host} 下存在独立的 vue 副本，检查是否漏配 resolve.dedupe`);
     }
   }
 
   if (isNuxt && !declared["vue-tsc"]) {
-    dim("  Nuxt 项目建议安装 vue-tsc，pnpm check 才能做类型检查");
+    printer.dim("  Nuxt 项目建议安装 vue-tsc，pnpm check 才能做类型检查");
   }
 
   if (!existsSync(join(cwd, "node_modules"))) {
-    dim("  尚未安装依赖，运行安装命令后会得到更完整的检查结果");
+    printer.dim("  尚未安装依赖，运行安装命令后会得到更完整的检查结果");
   }
   return problems;
 }
 
-function runDoctor(cwd = process.cwd()) {
-  info(`工作目录 ${cwd}`);
-  const problems = [...checkNode(), ...checkPackageManager()];
+function runDoctor(cwd, printer) {
+  printer.info(`工作目录 ${cwd}`);
+  const problems = [...checkNode(printer), ...checkPackageManager(cwd, printer)];
   const pkgFile = join(cwd, "package.json");
 
   if (!existsSync(pkgFile)) {
-    warn("当前目录没有 package.json，跳过项目检查");
+    printer.warn("当前目录没有 package.json，跳过项目检查");
   } else {
-    const pkg = readJson(pkgFile);
-    const workspaceFile = join(cwd, "pnpm-workspace.yaml");
-    const isWorkspaceRoot =
-      pkg.private &&
-      existsSync(workspaceFile) &&
-      /^packages:/m.test(readFileSync(workspaceFile, "utf8"));
-    if (isWorkspaceRoot) {
-      dim("检测到 workspace 根目录，仅检查环境；请进入具体应用目录再运行 doctor。");
-    } else {
-      const isNuxt = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].some((file) =>
-        existsSync(join(cwd, file)),
-      );
-      problems.push(...checkConfig(cwd));
-      problems.push(...checkEntry(cwd, isNuxt));
-      problems.push(...checkEngines(pkg));
-      problems.push(...checkTagjsVersions(cwd, pkg));
-      problems.push(...checkDependencies(cwd, isNuxt));
+    let pkg;
+    try {
+      pkg = readJson(pkgFile);
+    } catch (error) {
+      printer.warn(`package.json 无法解析：${error.message}`);
+      problems.push("package.json 无法解析");
+    }
+
+    if (pkg) {
+      if (findWorkspaceRoot(cwd) === resolve(cwd)) {
+        printer.dim("检测到 workspace 根目录，仅检查环境；请进入具体应用目录再运行 doctor。");
+      } else {
+        const isNuxt = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].some((file) =>
+          existsSync(join(cwd, file)),
+        );
+        problems.push(...checkConfig(cwd, printer));
+        problems.push(...checkEntry(cwd, isNuxt, printer));
+        problems.push(...checkEngines(pkg, printer));
+        problems.push(...checkTagjsVersions(cwd, pkg, printer));
+        problems.push(...checkDependencies(cwd, isNuxt, pkg, printer));
+      }
     }
   }
 
   if (problems.length) {
-    console.log(`\n发现 ${problems.length} 个问题：`);
-    for (const problem of problems) console.log(`  - ${problem}`);
-    return 1;
+    printer.line(`\n发现 ${problems.length} 个问题：`);
+    for (const problem of problems) printer.line(`  - ${problem}`);
+    return { code: 1, problems };
   }
 
-  console.log("");
-  if (hasCommand(detectPackageManager())) ok("环境与项目检查通过");
-  return 0;
+  printer.line("");
+  printer.ok("环境与项目检查通过");
+  return { code: 0, problems };
 }
 
 // eslint-disable-next-line no-control-regex -- 仅用于去除 JSON 输出里的 ANSI 颜色码
 const ANSI_PATTERN = /\u001B\[[0-9;]*m/g;
 
-/** 捕获文本输出，转换为结构化结果（JSON 模式与文本模式共用同一套检查逻辑）。 */
-function collect(cwd) {
-  const lines = [];
-  const original = console.log;
-  console.log = (...args) => lines.push(args.map(String).join(" "));
-  let code;
-  try {
-    code = runDoctor(cwd);
-  } finally {
-    console.log = original;
-  }
-  const plainLines = lines.map((line) => line.replace(ANSI_PATTERN, ""));
-  const problems = [];
-  let inSummary = false;
-  for (const line of plainLines) {
-    const trimmed = line.trimStart();
-    if (trimmed.startsWith("发现") && trimmed.includes("个问题")) {
-      inSummary = true;
-      continue;
-    }
-    if (inSummary && trimmed.startsWith("- ")) problems.push(trimmed.slice(2));
-  }
-  return { code, lines: plainLines, problems };
-}
-
 export function doctor(cwd = process.cwd(), options = {}) {
-  if (!options.json) return runDoctor(cwd);
-  const { code, lines, problems } = collect(cwd);
+  if (!options.json) return runDoctor(cwd, createPrinter()).code;
+
+  const lines = [];
+  const printer = createPrinter((line) => lines.push(line));
+  const { code, problems } = runDoctor(cwd, printer);
   console.log(
     JSON.stringify(
-      { cwd, node: process.versions.node, ok: code === 0, problems, checks: lines },
+      {
+        cwd,
+        node: process.versions.node,
+        ok: code === 0,
+        problems,
+        checks: lines.map((line) => line.replace(ANSI_PATTERN, "")),
+      },
       null,
       2,
     ),

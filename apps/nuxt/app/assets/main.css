@@ -6,3 +6,5 @@
 @source "../layouts/**/*.vue";
 @source "../pages/**/*.vue";
 @source "../components/**/*.vue";
+/* 页面与外壳来自共享工作区包 @tagjs/demo，也需要纳入 Tailwind 扫描。 */
+@source "../../../../packages/demo/src/**/*.{vue,ts}";
