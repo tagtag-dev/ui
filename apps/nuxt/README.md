@@ -54,7 +54,7 @@ apps/nuxt/
 ├─ nuxt.config.ts          # @pinia/nuxt + @tagjs/ui/nuxt（安装 @nuxt/ui、Tag* 自动导入、首屏脚本）
 ├─ app/
 │  ├─ app.vue              # UApp + NuxtLayout + MessageProvider
-│  ├─ assets/main.css      # Tailwind + Nuxt UI + @tagjs/ui/tokens.css
+│  ├─ assets/main.css      # 一条 @import "@tagjs/ui/styles.css"
 │  ├─ plugins/tagtag.ts    # 业务配置补丁 / 演示菜单 / ensureUser
 │  ├─ middleware/auth.global.ts
 │  ├─ layouts/admin.vue    # AppShell 后台外壳
@@ -96,12 +96,12 @@ apps/nuxt/
 
    不需要再添加 `@nuxt/ui` 或手动配置 `build.transpile`。
 
-2. `assets/main.css` 复用 Nuxt UI 的 Tailwind 入口，再叠加组件库令牌，避免重复引入 Tailwind：
+2. `assets/main.css` 用一条入口引入 Tailwind、Nuxt UI 与组件库令牌，再用 `@source`
+   让 Tailwind 扫描自身页面，避免重复引入：
 
    ```css
-   @import "tailwindcss";
-   @import "@nuxt/ui";
-   @import "@tagjs/ui/tokens.css";
+   @import "@tagjs/ui/styles.css";
+
    @source "../layouts/**/*.vue";
    @source "../pages/**/*.vue";
    ```

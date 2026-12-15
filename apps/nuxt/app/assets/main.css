@@ -1,8 +1,7 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
-@import "@tagjs/ui/tokens.css";
+/* 一条入口包含 Tailwind、@nuxt/ui 与 TagTag 设计令牌。 */
+@import "@tagjs/ui/styles.css";
 
-/* 扫描示例应用自身的类名（组件库内部由 @tagjs/ui/tokens.css 负责扫描）。 */
+/* 扫描示例应用自身的类名（组件库内部由 @tagjs/ui 样式入口负责）。 */
 @source "../app.vue";
 @source "../layouts/**/*.vue";
 @source "../pages/**/*.vue";
