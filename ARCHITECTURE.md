@@ -47,11 +47,14 @@
 
 ## 3. 运行时配置
 
-`configureTagTag()` 在创建 Pinia / 路由之前调用一次，写入响应式单例：应用名、标题、接口基址、存储前缀、演示模式、配色、侧栏尺寸、页脚。所有 Store 从这里读取，避免散落的常量。Nuxt 侧无需手写这次调用：`tagtag.appName`、`storagePrefix`、`colors` 与 `tagtag.config` 会在模块生成的运行时插件中合并后统一注入。
+`createTagTag()` 创建一个应用级运行时上下文（配置、HTTP 客户端、拦截器、消息总线、i18n、请求缓存、401 订阅、鉴权 / 菜单适配器与固定标签），`install(app)` 会把上下文 provide 给组件、并绑定到对应的 Pinia 实例；Pinia Store 通过 `useTagTag()` 取当前应用上下文，多实例 / SSR / 测试互不污染。`configureTagTag()`、`http`、`message` 等模块级 API 保留为「默认上下文」的兼容门面。
+
+Nuxt 侧无需手写：`tagtag.appName`、`storagePrefix`、`colors`、`config` 与 `affix` 会在模块生成的运行时插件中组装为 `createTagTag({ config, affix, pinia })` 并安装。
 
 ## 4. 鉴权与路由
 
-- `useAuthStore`：用户、角色、权限、`canAccessAdmin`、`hasPermission/hasRole`。
+- `useAuthStore`：用户、角色、权限、`canAccessAdmin`、`hasPermission/hasRole`；登录 / 会话 / 登出协议由鉴权适配器提供（`createDemoAuthAdapter`、`httpAuthAdapter`，可在 `createTagTag({ auth })` 替换）。
+- `useMenuStore`：菜单树与导航分组，支持 `ensureLoaded()` 从 `createTagTag({ menus })` 的适配器拉取，演示菜单迁至 `@tagjs/core/demo` 子入口。
 - `createTagTagRouter()`：`createWebHistory` + 全局守卫。
   - 公共路由（`meta.public`）直接放行；
   - 非演示模式校验 token，调用 `ensureUser()`；
@@ -62,7 +65,9 @@
 
 ## 5. 外壳（AppShell）
 
-`AppShell` 是可折叠侧栏 + 顶栏 + 标签页的容器，自身不关心数据来源，通过 props 接收：
+`AppShell` 是可折叠侧栏 + 顶栏 + 标签页的容器，自身不关心数据来源，通过 props 接收。门户与后台共同的外壳装配（导航分组、激活判定、启动器、标签登记、用户菜单、搜索分组、侧栏存储键与历史键迁移）收敛在 `@tagjs/ui` 的 `useShellLayout()`，布局只声明差异（面包屑、面板快捷入口、顶部导航版式）；侧栏键统一为 `${storagePrefix}:shell:${scope}:sidebar-*`。
+
+`AppShell` 通过 props 接收：
 
 | Prop                             | 说明                             |
 | -------------------------------- | -------------------------------- |
@@ -78,7 +83,7 @@
 
 ## 6. 双壳：门户与后台
 
-同一个 `AppShell` 承载两种产品形态，差异集中在布局装配层：
+同一个 `AppShell` 承载两种产品形态，差异集中在布局装配层的少量声明；具体的外壳与演示页面位于私有工作区包 `@tagjs/demo`，`apps/admin` 只保留路由 / 启动 / 环境配置，`apps/nuxt` 的页面与布局是对同一批组件的薄包装（不再复制页面代码）。
 
 | 布局           | 菜单来源         | 标签作用域 | 形态                                                      |
 | -------------- | ---------------- | ---------- | --------------------------------------------------------- |
@@ -89,7 +94,7 @@
 
 ## 7. 通用组件层
 
-`@tagjs/ui` 除外壳外还导出一层与业务无关的页面组件，Admin 与门户共用，避免每页重写表格、筛选与空态：
+`@tagjs/ui` 除外壳外还导出一层与业务无关的页面组件，Admin 与门户共用，避免每页重写表格、筛选与空态；列表页的取数 / 筛选草稿 / URL 同步 / 首屏取数 / 详情与删除选择由 `useListPage` 组合成一份声明（内部复用 `useServerTable` 与 `useSearchState`，`UsersPage` 已迁移）。组件与公开导出由 `packages/ui/src/components-manifest.ts` 单一真源声明，`pnpm gen:ui-entries` 生成根入口与 `entries/*`；`Tag*` 自动导入解析器与 Nuxt 模块直接读取该清单，不再正则解析源码：
 
 | 组件                       | 用途                                       |
 | -------------------------- | ------------------------------------------ |
@@ -128,6 +133,7 @@ Nuxt UI 的配色声明位于 `@layer theme`，未分层的行内变量天然优
 
 ## 11. 构建与发版
 
-- `pnpm -r build`：各包 `vp build`（CLI 走 `node --check`）；
+- `pnpm build`（`vp run -r build`）：各包 `vp build`（CLI 走 `node --check`）；
 - `pnpm check`：`vp check` 统一类型与代码规范；
-- 各库包 `files` 仅包含 `dist / src / README`；`exports` 同时提供 `development`（源码）与 `import`（产物）条件，宿主按环境自动选择。
+- 各库包 `files` 仅包含 `dist / src / README`；`exports` 同时提供 `development`（源码）与 `import`（产物）条件，宿主按环境自动选择；`@tagjs/core/demo` 单独承载演示菜单数据。
+- 新增 / 调整 `@tagjs/ui` 公开导出：改 `components-manifest.ts` 后执行 `pnpm gen:ui-entries`。

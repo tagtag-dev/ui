@@ -1,4 +1,5 @@
 /** 表单与查询：布局、校验、查询条、文件上传、字典与手机号控件。 */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as Form } from "../components/form/Form.vue";
 export { default as FormDialog } from "../components/form/FormDialog.vue";
 export { default as FormItem } from "../components/form/FormItem.vue";
@@ -19,7 +20,6 @@ export type {
   UseSearchStateOptions,
   UseSearchStateReturn,
 } from "../composables/useSearchState";
-
 export {
   digitsOnly,
   formatChinaPhone,
@@ -36,7 +36,6 @@ export {
   registerDicts,
   resolveDict,
 } from "../components/form/dict";
-
 export type {
   ControlSize,
   ControlColor,

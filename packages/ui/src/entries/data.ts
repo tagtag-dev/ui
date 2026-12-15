@@ -1,4 +1,5 @@
 /** 数据展示：树、描述列表、时间线、步骤条、统计值、进度、JSON 与二维码。 */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as Tree } from "../components/data/Tree.vue";
 export { default as Descriptions } from "../components/data/Descriptions.vue";
 export { default as Timeline } from "../components/data/Timeline.vue";
@@ -25,7 +26,6 @@ export {
   jsonPreview,
 } from "../components/data/json";
 export type { BuildJsonRowsOptions, JsonNodeKind, JsonRow } from "../components/data/json";
-
 export type {
   TreeNode,
   TimelineItem,

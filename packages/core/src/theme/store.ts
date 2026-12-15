@@ -1,7 +1,8 @@
 import { computed, ref, watch } from "vue";
 import { defineStore, skipHydrate } from "pinia";
-import { useTagTagConfig } from "../config";
-import { readStorage, writeStorage } from "../storage";
+import type { TagTagConfig } from "../config";
+import { createPersistedState, storageKey } from "../persisted";
+import { useTagTag } from "../runtime";
 import { resolvePalette, type ThemeMode } from "./palettes";
 import { findPreset, FALLBACK_PRESET } from "./presets";
 import {
@@ -33,12 +34,7 @@ export interface ThemeSettings {
   gradients: boolean;
 }
 
-function resolveStorageKey(): string {
-  return `${useTagTagConfig().storagePrefix}:theme`;
-}
-
-function defaultSettings(): ThemeSettings {
-  const config = useTagTagConfig();
+function defaultSettings(config: TagTagConfig): ThemeSettings {
   const preset = FALLBACK_PRESET;
   return {
     mode: "system",
@@ -86,17 +82,6 @@ function normalizeStored(
   };
 }
 
-function loadSettings(): ThemeSettings {
-  const base = defaultSettings();
-  try {
-    const raw = readStorage(resolveStorageKey());
-    if (!raw) return base;
-    return normalizeStored(JSON.parse(raw) as StoredThemeSettings, base);
-  } catch {
-    return base;
-  }
-}
-
 /** 状态与预设不一致（微调过）—— 面板据此显示「自定义」徽标。 */
 export function isThemeCustomized(state: ThemeState): boolean {
   const preset = findPreset(state.preset) ?? FALLBACK_PRESET;
@@ -122,7 +107,21 @@ function stateForPreset(id: string): ThemeState {
  * 通过覆盖 Nuxt UI 的 CSS 变量即时生效，无需重新构建。
  */
 export const useThemeStore = defineStore("tagtag-theme", () => {
-  const settings = ref<ThemeSettings>(loadSettings());
+  const ctx = useTagTag();
+  const persisted = createPersistedState<ThemeSettings>({
+    key: () => storageKey(ctx.config.storagePrefix, "theme"),
+    defaultValue: () => defaultSettings(ctx.config),
+    parse: (raw, fallback) => {
+      try {
+        return normalizeStored(JSON.parse(raw) as StoredThemeSettings, fallback());
+      } catch {
+        return fallback();
+      }
+    },
+    syncTabs: true,
+  });
+
+  const settings = persisted.state;
   const resolvedMode = ref<"light" | "dark">("light");
 
   function systemPrefersDark(): boolean {
@@ -182,35 +181,6 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
     delete root.dataset.themeBoot;
   }
 
-  function persist(): void {
-    try {
-      const key = resolveStorageKey();
-      const raw = JSON.stringify(settings.value);
-      // 写回前比对：跨标签同步时另一端已写入相同内容，跳过以避免 storage 事件回环。
-      if (readStorage(key) === raw) return;
-      writeStorage(key, raw);
-    } catch {
-      // 隐私模式下存储不可用：本次会话内仍然生效，只是刷新后回落默认
-    }
-  }
-
-  /** 其它标签页修改了主题：同步设置并重新应用（storage 事件不会在本标签触发）。 */
-  function syncFromStorage(event: StorageEvent): void {
-    if (event.key !== resolveStorageKey()) return;
-    if (event.newValue === null) {
-      settings.value = defaultSettings();
-      return;
-    }
-    try {
-      settings.value = normalizeStored(
-        JSON.parse(event.newValue) as StoredThemeSettings,
-        defaultSettings(),
-      );
-    } catch {
-      // 另一端写入了无法解析的数据：保持当前设置不变
-    }
-  }
-
   /** 一键套用整套预设（配色 + 中性色 + 圆角）。 */
   function applyPreset(id: string): void {
     const next = stateForPreset(id);
@@ -259,14 +229,14 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
 
   /** 恢复默认主题（预设 + 字号 + 侧栏背景 + 外观模式全部还原）。 */
   function reset(): void {
-    settings.value = defaultSettings();
+    settings.value = defaultSettings(ctx.config);
   }
 
   watch(
     [settings, isDark],
     () => {
       apply();
-      persist();
+      persisted.persist();
     },
     { deep: true, immediate: true },
   );
@@ -276,7 +246,6 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
     media.addEventListener("change", (event) => {
       systemDark.value = event.matches;
     });
-    window.addEventListener("storage", syncFromStorage);
   }
 
   /** 圆角的可读文案。 */

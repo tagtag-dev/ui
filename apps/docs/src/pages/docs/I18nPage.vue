@@ -47,25 +47,30 @@ setUiLocale(bundle);
 // getUiLocale() === "custom"`;
 
 const appCodeVue = `<script setup lang="ts">
+import { MessageProvider } from "@tagjs/ui";
 import { zh_cn } from "@tagjs/ui/locale";
 import { RouterView } from "vue-router";
 
-// 两套语言互不干扰：
+// createTagTagApp 的默认根组件 TagTagRoot 已内置 UApp + 语言包 + MessageProvider；
+// 手动装配时按下面写法挂载：
 // - zh_cn 交给 Nuxt UI 的 UApp，控制 Nuxt UI 内置组件
-// - setUiLocale 控制 TagTag UI 自己的组件文案
+// - setUiLocale 控制 TagTag UI 自己的组件文案，并同步 @tagjs/core 的 i18n 语言
 </${"script"}>
 
 <template>
   <UApp :locale="zh_cn">
     <RouterView />
+    <MessageProvider />
   </UApp>
 </template>`;
 
 const appCodeNuxt = `<script setup lang="ts">
+import { MessageProvider } from "@tagjs/ui";
 import { zh_cn } from "@tagjs/ui/locale";
 
 // 与 Vue 一致：UApp 只负责 Nuxt UI 内置组件的语言包；
-// TagTag UI 的文案仍由 setUiLocale 控制。
+// TagTag UI 的文案由 setUiLocale 控制，并同步 @tagjs/core 的 i18n 语言。
+// MessageProvider 让 message 命令可展示；不要在此再包一层 RouterView。
 </${"script"}>
 
 <template>
@@ -73,6 +78,7 @@ import { zh_cn } from "@tagjs/ui/locale";
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <MessageProvider />
   </UApp>
 </template>`;
 
@@ -241,7 +247,7 @@ const apiRows = [
 
     <DocsSection
       title="与 Nuxt UI locale 的关系"
-      description="TagTag UI 的文案与 Nuxt UI 内置组件的语言包相互独立：前者由 setUiLocale 控制，后者仍交给 UApp 的 locale；Vue 用 RouterView，Nuxt 用 NuxtPage。"
+      description="内置根组件 TagTagRoot 会按 getUiLocale() 自动把语言包注入 UApp 并挂载 MessageProvider；手动装配时才需要自行给 UApp 传 locale。setUiLocale 同时切换 @tagjs/core 的 i18n，两套文案共用一个语言入口。"
     >
       <CodeBlock
         :code="appCodeVue"

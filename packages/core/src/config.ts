@@ -36,7 +36,7 @@ export type DeepPartial<T> = {
   [K in keyof T]?: T[K] extends Record<string, unknown> ? DeepPartial<T[K]> : T[K];
 };
 
-const DEFAULTS: TagTagConfig = {
+export const DEFAULTS: TagTagConfig = {
   appName: "tagtag",
   titleSuffix: "TAGTAG",
   portalTitle: "TAGTAG WORKSPACE",
@@ -72,6 +72,18 @@ function merge(target: Record<string, unknown>, source: Record<string, unknown>)
   }
 }
 
+/** 把补丁深度合并进目标配置（跳过 `undefined`，普通对象递归合并）。 */
+export function mergeTagTagConfig(target: TagTagConfig, patch: DeepPartial<TagTagConfig>): void {
+  merge(target as unknown as Record<string, unknown>, patch as Record<string, unknown>);
+}
+
+/** 基于默认值生成一份独立配置对象（多实例上下文使用）。 */
+export function resolveTagTagConfig(patch?: DeepPartial<TagTagConfig>): TagTagConfig {
+  const config = structuredClone(DEFAULTS);
+  if (patch) mergeTagTagConfig(config, patch);
+  return config;
+}
+
 /**
  * 配置框架。应在创建 pinia 与路由之前调用一次。
  *
@@ -79,7 +91,7 @@ function merge(target: Record<string, unknown>, source: Record<string, unknown>)
  * configureTagTag({ appName: "tagtag-bpm", adminTitle: "TAGTAG BPM", apiBase: "/api" });
  */
 export function configureTagTag(patch: DeepPartial<TagTagConfig>): void {
-  merge(state as unknown as Record<string, unknown>, patch as Record<string, unknown>);
+  mergeTagTagConfig(state, patch);
 }
 
 /** 读取当前配置（响应式）。 */

@@ -498,7 +498,7 @@ const related = [
 
     <DocsSection
       title="API 参考"
-      description="以下为外壳组件的常用属性；权限判定逻辑通过 configureTagTag 注入，不在组件内硬编码。"
+      description="以下为外壳组件的常用属性；菜单、鉴权与权限数据由应用上下文（菜单 / 鉴权适配器）提供，不在组件内硬编码。"
     >
       <ApiTable title="常用属性" :rows="apiRows" />
     </DocsSection>

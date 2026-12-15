@@ -6,17 +6,17 @@
 
 6 项 P0 已全部完成并通过本地验证：
 
-- `pnpm check`：495 个文件格式通过，437 个文件 lint / 类型全部通过。
-- `pnpm test`：114 个测试文件、740 个用例全部通过（含 SSR 冒烟）。
+- `pnpm check`：510 个文件格式通过，447 个文件 lint / 类型检查 0 errors（18 个 `unbound-method` warning）。
+- `pnpm test`：3 个库包全部通过（`@tagjs/core` 87、`@tagjs/ui` 668、`@tagjs/cli` 30），`@tagjs/ui` 覆盖率门禁通过。
 - `pnpm build:libs`、`@tagjs/docs`、`@tagjs/admin` 与 `@tagjs/nuxt-example` 构建通过。
 - `pnpm verify:pack`：3 个发布包全部通过 publint、arethetypeswrong 与 tarball 协议校验。
 - `pnpm verify:size`：入口、单 chunk 与组件合计均在预算内。
 - `pnpm docs:check`：62 个公开组件全部登记到文档分类。
-- `pnpm test:e2e`：Chromium 与移动端 14/14 通过（WebKit 由 CI 覆盖）。
+- `pnpm test:e2e`：`tests/e2e` 共 15 个用例，按 Chromium / WebKit / Pixel 7 三套 project 各跑一遍；本地 Chromium + 移动端 30/30 通过（WebKit 需先 `playwright install webkit`，CI 已覆盖）。
 
 P1 已完成覆盖率阈值、SSR 冒烟、Nuxt 集成示例、E2E、文档覆盖门禁、包元数据与体积预算；Nuxt 示例已完整实现管理后台；剩余 API 表自动生成。
 
-npm scope 已注册（组织 `tagtagjs`，`wodema` 为 owner），剩余 1 项**人工前置动作**：配置 `NPM_TOKEN` 或 npm Trusted Publishing。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
+npm scope `@tagjs` 已注册，发布权限与仓库 Secret `NPM_TOKEN` 均已配置，`@tagjs/{core,ui,cli}` 的 `0.0.1` 已发布到 npm，三包当前版本为 `0.0.2`，变更说明已归档在 `docs/release-notes/0.0.2/`。剩余动作是提交并推送本轮改动后，触发 Release 工作流同步发布 `0.0.2`（见 §4）。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
 
 ## 2. P0 完成明细
 
@@ -26,12 +26,12 @@ npm scope 已注册（组织 `tagtagjs`，`wodema` 为 owner），剩余 1 项**
 | 2   | `@nuxt/ui` 放在 dependencies      | 改为 `peerDependencies`（`catalog:` → 发布时 `^4.13.2`），同时加入 `devDependencies` 供本地构建；`tailwindcss` 保留为普通依赖                                                                                | 发布清单显示 `peerDependencies["@nuxt/ui"]="^4.13.2"`；docs/admin 构建通过 |
 | 3   | `@tagjs/core` peer 被压成精确版本 | `ui` / `pro` 的 peer 从 `workspace:*` 改为 `workspace:^`                                                                                                                                                     | 发布清单显示 `"@tagjs/core": "^0.0.1"`                                     |
 | 4   | CI 未校验发布产物                 | 新增 `scripts/verify-packages.mjs` 与 `pnpm verify:pack`；CI 增加 `Pack` job；`release` 脚本改为 `build:libs && verify:pack && verify:size && publish:libs`；根依赖加入 `publint` 与 `@arethetypeswrong/cli` | 本地 `verify:pack` 3/3 通过；CI 配置已接入                                 |
-| 5   | apps 未在 CI 构建                 | CI `Build` job 同时构建 `@tagjs/docs` 与 `@tagjs/admin`                                                                                                                                                      | 本地等价命令均构建成功                                                     |
+| 5   | apps 未在 CI 构建                 | CI `Build` job 同时构建 `@tagjs/docs`、`@tagjs/admin` 与 `@tagjs/nuxt-example`                                                                                                                               | 本地等价命令均构建成功                                                     |
 | 6   | 0.x 无稳定性承诺                  | 新增 `docs/VERSIONING.md`（semver 语义、1.0 准入、废弃策略、发布门禁、依赖约定），根 README 增加「版本与稳定性」入口；版本说明归档至 `docs/release-notes/`                                                   | 文档已生成并纳入格式化检查                                                 |
 
 ## 3. 发布前人工前置（必须）
 
-1. **注册 npm scope（已完成）**：npm 组织 `tagjs` 已创建，发布 scope 为 `@tagjs`（`wodema` 为 owner）；`@tagtag` 与 `@tagtag-dev` 已被他人占用。
+1. **注册 npm scope（已完成）**：npm 组织已创建，发布 scope 为 `@tagjs`（维护者账号不在文档中记录）；`@tagtag` 与 `@tagtag-dev` 已被他人占用。
 2. **配置仓库 Secret**：在 GitHub 仓库设置 `NPM_TOKEN`（Granular Access Token，对 `@tagjs` 有读写权限），release workflow 已引用该 Secret；也可改用 npm Trusted Publishing（OIDC）后移除该变量。
 3. **确认公开地址**：当前元数据统一使用
    - repository：`https://github.com/tagtag-dev/ui`（子目录 `packages/*`）
@@ -64,28 +64,29 @@ pnpm release:beta
 
 发布顺序无需手工干预：`publish:libs` 固定按 `core → ui → cli` 顺序发布，`workspace:^` 在发布时重写为真实范围版本。
 
-> **首个版本固定 `0.0.1`**：历史变更说明已归档到 `docs/release-notes/0.0.1/`，作为 0.0.1 发布说明素材。`pnpm release` 会推送当前版本到 npm，但不会自动改版本号；需要自动版本管理时再启用 changesets。
+> **`0.0.1` 已发布，三包当前版本为 `0.0.2`**：历史变更说明归档在 `docs/release-notes/0.0.1/` 与 `docs/release-notes/0.0.2/`。`0.0.2` 含公开 API 破坏性调整（见 `docs/release-notes/0.0.2/README.md` 的 BREAKING 一节）。`pnpm release` 只推送当前版本、不会自动改版本号；版本号与 npm 上已有版本相同时，`pnpm publish` 会返回 `no new packages`。需要自动版本管理时再启用 changesets。
 
 ## 5. 验收快照
 
-- `@tagjs/ui` tarball：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagjs/core ^0.0.1`、`echarts ^6.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`。
-- `@tagjs/ui` dependencies：`tailwindcss ^4.3.5`、`uqr ^0.1.3`。
+- `@tagjs/ui` tarball（0.0.2）：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagjs/core ^0.0.2`、`echarts ^6.1.0`、`pinia ^4.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`；可选 peer 为 `nuxt ^4.1.0`、`@nuxt/kit ^4.7.1`、`tailwindcss ^4.3.5`。
+- `@tagjs/ui` dependencies：`@internationalized/date ^3.12.4`、`uqr ^0.1.3`（`tailwindcss` 已改为可选 peer）。
+- `@tagjs/core` tarball（0.0.2）：`peerDependencies` = `ofetch ^1.5.1`、`pinia ^4.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`；新增 `./demo` 子入口。
 - 所有包 tarball 中不再出现 `workspace:` / `catalog:` 协议。
 - 所有包 `publishConfig.access = "public"`。
 
 ## 6. P1 完成情况
 
-| 项                          | 状态     | 说明                                                                                                                                                                                                                                                         |
-| --------------------------- | -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 覆盖率阈值                  | 已完成   | 接入 `@vitest/coverage-v8` 与 `test:coverage`；阈值 statements 65 / branches 55 / functions 58 / lines 68，当前 69.09 / 60.26 / 63.95 / 71.13；1.0 目标 lines ≥ 80                                                                                           |
-| SSR 冒烟 / Nuxt 集成        | 已完成   | 7 个组件服务端渲染 + 无 DOM 环境用例共 8 条；`apps/nuxt` 真实 Nuxt 4 应用构建通过，SSR 返回的 HTML 含 `PageShell` / `StatStrip` / `DataPanel` 内容与首屏时间戳；`/admin/*` 已完整迁移后台（登录校验、AppShell、9 个功能页与组件画廊），`nuxt typecheck` 通过 |
-| 视觉回归 / E2E              | 部分完成 | 视觉回归沿用 `playwright.config.ts`；新增 `playwright.e2e.config.ts` 与 `tests/e2e`，Chromium 与移动端本地 14/14 通过，CI 增加 WebKit 项目                                                                                                                   |
-| 文档覆盖门禁                | 已完成   | `docs:check` 校验 62 个公开组件全部登记到文档分类                                                                                                                                                                                                            |
-| 包元数据                    | 已完成   | 补 `exports["./package.json"]`、`engines`                                                                                                                                                                                                                    |
-| 体积预算                    | 已完成   | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 10 KB、组件合计 ≤ 190 KB；当前入口最大 1.6 KB、最大 chunk 7.2 KB、合计约 168.5 KB                                                                                                                                     |
-| API 表自动生成 / 版本化文档 | 未完成   | API 表仍为手写，尚未提供按版本快照的文档                                                                                                                                                                                                                     |
+| 项                          | 状态   | 说明                                                                                                                                                                                                                                     |
+| --------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 覆盖率阈值                  | 已完成 | 接入 `@vitest/coverage-v8` 与 `test:coverage`；阈值 statements 65 / branches 55 / functions 58 / lines 68，当前 69.09 / 60.26 / 63.95 / 71.13；1.0 目标 lines ≥ 80                                                                       |
+| SSR 冒烟 / Nuxt 集成        | 已完成 | 7 个组件服务端渲染 + 无 DOM 环境用例共 8 条；`apps/nuxt` 真实 Nuxt 4 应用构建通过，以 `ssr: false` + `nitro.preset: static` 产出纯静态 SPA（`/admin/*` 已完整迁移后台：登录校验、AppShell、9 个功能页与组件画廊），`nuxt typecheck` 通过 |
+| 视觉回归 / E2E              | 已完成 | 视觉回归由 `playwright.config.ts` + `.github/workflows/visual.yml`（`macos-latest`，基线为 `*-darwin.png`）承担；E2E 走 `playwright.e2e.config.ts` 与 `tests/e2e`，CI 覆盖 Chromium 与 WebKit                                            |
+| 文档覆盖门禁                | 已完成 | `docs:check` 校验 62 个公开组件全部登记到文档分类                                                                                                                                                                                        |
+| 包元数据                    | 已完成 | 补 `exports["./package.json"]`、`engines`                                                                                                                                                                                                |
+| 体积预算                    | 已完成 | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 10 KB、组件合计 ≤ 190 KB；当前入口最大 1.6 KB、最大 chunk 7.2 KB、102 个 chunk 合计 172.1 KB                                                                                                      |
+| API 表自动生成 / 版本化文档 | 未完成 | API 表仍为手写，尚未提供按版本快照的文档                                                                                                                                                                                                 |
 
-> 首个发布版本保持 `0.0.1`；当前无 changesets，发布前需手动确认版本号与 `docs/release-notes/0.0.1/` 说明一致。
+> 上表为 0.0.1 验收快照；0.0.2 的体积预算为 103 个 chunk 合计 172.8 KB / 190 KB（最大 chunk 7.2 KB / 10 KB），文档覆盖 62 个公开组件。`docs/release-notes/0.0.2/` 已与版本号对齐，待提交推送后发布。
 
 ## 7. changesets 接入清单（可选）
 
@@ -158,8 +159,8 @@ permissions:
 ### 7.6 前置条件
 
 - 初始化 git 仓库并推送到 `main`（changesets 依赖 git 提交与打 tag）。
-- 确认 npm 上的 `@tagtag` scope 归属，并配置仓库 `secrets.NPM_TOKEN`。
-- 若要锁定首个版本为 `0.0.1`：发布前**不要**执行 `pnpm version`；确认各包 `version` 已是 `0.0.1` 后直接 `pnpm release`（`changeset publish` 只推送当前版本）。
+- 确认 npm 上的 `@tagjs` scope 归属，并配置仓库 `secrets.NPM_TOKEN`。
+- 首发 `0.0.1` 已发布、`0.0.2` 待发布；启用 changesets 后按常规流程 `changeset version` 升版本（`changeset publish` 只推送当前版本，不会自动跳号）。
 
 ### 7.7 验证
 

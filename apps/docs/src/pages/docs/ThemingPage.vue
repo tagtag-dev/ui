@@ -249,8 +249,8 @@ theme.setMode(&quot;dark&quot;);`"
         title="两个存储前缀必须一致"
         :description="
           isNuxtMode
-            ? 'tagtag.storagePrefix 同时驱动 configureTagTag 与首屏脚本，模块会保证两者一致；只有关闭 themeBoot 自行注入时，才需要手动对齐两个前缀。'
-            : 'configureTagTag 的 storagePrefix 与 themeBoot 的 storagePrefix 必须相同，否则首屏脚本与运行时 Store 会读写不同的 key，导致明暗模式跳变。'
+            ? 'tagtag.storagePrefix 同时驱动运行时上下文与首屏脚本，模块会保证两者一致；只有关闭 themeBoot 自行注入时，才需要手动对齐两个前缀。'
+            : 'createTagTagApp（或 configureTagTag）的 storagePrefix 与 themeBoot 的 storagePrefix 必须相同，否则首屏脚本与运行时 Store 会读写不同的 key，导致明暗模式跳变。'
         "
       />
     </section>

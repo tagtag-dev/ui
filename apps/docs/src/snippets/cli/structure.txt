@@ -1,7 +1,7 @@
 my-admin/
 ├─ index.html            # Vite 入口，含 #app 挂载节点
 ├─ src/
-│  ├─ main.ts            # createTagTagApp 装配配置、Pinia、主题与路由
+│  ├─ main.ts            # createTagTagApp 装配应用上下文、Pinia、主题与路由
 │  ├─ routes.ts          # 纯路由表（vue 模板为 router.ts）
 │  ├─ pages/             # 概览、设置两个示例页面
 │  ├─ layouts/           # AdminLayout：AppShell 侧栏外壳

@@ -5,7 +5,7 @@ export const APP_STORAGE_PREFIX = "tagtag-docs";
 export const SITE = {
   name: "TAGTAG UI",
   packageName: "@tagjs/ui",
-  version: "0.0.1",
+  version: __APP_VERSION__,
   repoUrl: "https://github.com/tagtag-dev/ui",
   issuesUrl: "https://github.com/tagtag-dev/ui/issues",
   title: "TAGTAG UI · 企业级 Vue 3 / Nuxt 组件库",
@@ -39,10 +39,10 @@ export const EXAMPLE_SITES: ExampleSite[] = [
     key: "nuxt",
     label: "Nuxt 4 示例",
     host: "nuxt.tagtag.cn",
-    description: "Nuxt 4 SSR 与自动导入示例，演示模块注册、首屏主题脚本与部署方式。",
+    description: "Nuxt 4 自动导入与静态部署示例，演示模块注册、首屏主题脚本与部署方式。",
     url: "https://nuxt.tagtag.cn",
     icon: "i-lucide-layers",
-    badge: "SSR",
+    badge: "静态",
   },
 ];
 

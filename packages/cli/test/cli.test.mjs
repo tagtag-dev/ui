@@ -148,6 +148,10 @@ describe("init", () => {
     assert.match(config, /@pinia\/nuxt/);
     assert.match(config, /ssr: false/);
 
+    const app = readFileSync(join(dir, "app/app.vue"), "utf8");
+    assert.match(app, /zh_cn/);
+    assert.match(app, /MessageProvider/);
+
     const styles = readFileSync(join(dir, "app/assets/main.css"), "utf8");
     assert.match(styles, /@import "@tagjs\/ui\/styles\.css"/);
     const layout = readFileSync(join(dir, "app/layouts/admin.vue"), "utf8");

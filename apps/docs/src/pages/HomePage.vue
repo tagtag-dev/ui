@@ -134,7 +134,7 @@ const quickStartSteps = computed(() =>
 const heroStats: StatItem[] = [
   { label: "组件", value: `${TOTAL_COMPONENTS}`, icon: "i-lucide-blocks", tone: "primary" },
   { label: "组件域", value: `${COMPONENT_CATEGORIES.length}`, icon: "i-lucide-layers" },
-  { label: "单元测试", value: "660+", icon: "i-lucide-flask-conical", tone: "success" },
+  { label: "单元测试", value: "700+", icon: "i-lucide-flask-conical", tone: "success" },
   { label: "许可", value: "MIT", icon: "i-lucide-scale" },
 ];
 
@@ -177,7 +177,7 @@ const features = [
     title: "生产级数据表",
     description:
       "服务端分页、排序、列筛选、行选择、树表、内联编辑、虚拟滚动与 CSV 导出，全部由列配置驱动。",
-    tags: ["DataTable", "useServerTable", "useSearchState"],
+    tags: ["DataTable", "useListPage", "useServerTable", "useSearchState"],
     to: "/docs/components/data",
   },
   {

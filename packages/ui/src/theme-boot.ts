@@ -7,12 +7,12 @@ import type { Plugin } from "vite-plus";
 const THEME_STORAGE_SUFFIX = ":theme";
 
 /** 默认存储前缀，仅在宿主未显式传入时兜底。 */
-const DEFAULT_STORAGE_PREFIX = "tagtag-admin";
+const DEFAULT_STORAGE_PREFIX = "tagtag";
 
 export interface ThemeBootOptions {
   /**
    * 与 `TagTagConfig.storagePrefix` 相同，例如 `tagtag-admin`。
-   * 默认 `tagtag-admin`；宿主应显式传入自身配置，避免与运行时 Store 不一致。
+   * 默认 `tagtag`（与 `@tagjs/core` 的 `TagTagConfig` 兜底值一致）；宿主应显式传入自身配置。
    */
   storagePrefix?: string;
 }

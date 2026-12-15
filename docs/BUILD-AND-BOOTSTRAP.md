@@ -1,6 +1,6 @@
 # 构建与启动方案（Vite 配置 + 应用引导）
 
-> 状态：方案讨论稿，未落地代码。范围仅 `apps/admin` 的构建配置与运行时引导，不改 `@tagjs/core` / `@tagjs/ui` 的公开 API。
+> 状态：**已落地**。`apps/admin/vite.config.ts` 现为 `createAppConfig(loadAppEnv(...))` 一行，构建配置拆到 `apps/admin/build/*`，引导与配置分别落在 `apps/admin/src/bootstrap/*`、`apps/admin/src/config/*`。第 1–3 节保留方案讨论时的原文与行号，仅作背景参考。
 
 ## 0. 结论摘要
 
@@ -22,29 +22,31 @@
 
 ---
 
-## 1. 现状诊断
+## 1. 重构前诊断（历史记录）
+
+> 本节记录的是重构前的代码形态，行号已失效、统一改为文件/符号级描述，仅作决策背景。当前结构见第 4 节与第 10 节。
 
 ### 1.1 `apps/admin/vite.config.ts`
 
-| 位置                                      | 问题                                                                            | 影响                                                                                   |
-| ----------------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
-| `vite.config.ts:5-67`                     | 60+ 个图标手写清单                                                              | 配置噪音；菜单/主题新增图标容易漏；与 `packages/core` 的菜单数据脱节                   |
-| `vite.config.ts:78-83` + `src/main.ts:28` | 主题色写了两遍                                                                  | 双源，改一处漏一处                                                                     |
-| `vite.config.ts:95-103`                   | `port`、`proxy.target` 写死                                                     | 多环境（本地 / 联调 / 预发）无法只靠环境变量切换                                       |
-| `vite.config.ts:71-73`                    | `new URL(...).pathname`                                                         | Windows、含空格或中文的路径会得到错误路径（缺 `decodeURIComponent` / `fileURLToPath`） |
-| 整体                                      | 没有 `base`、`build.target`、`sourcemap`、`define`（版本/构建时间）、chunk 策略 | 生产构建缺少可运营信息；排查线上问题没有版本锚点                                       |
-| 整体                                      | 没有按 `mode` 区分 dev / prod                                                   | 预览、灰度、生产只能同一套策略                                                         |
+| 重构前位置                       | 问题                                                                            | 影响                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------- |
+| `vite.config.ts`                 | 60+ 个图标手写清单                                                              | 配置噪音；菜单/主题新增图标容易漏；与 `packages/core` 的菜单数据脱节                   |
+| `vite.config.ts` + `src/main.ts` | 主题色写了两遍                                                                  | 双源，改一处漏一处                                                                     |
+| `vite.config.ts`                 | `port`、`proxy.target` 写死                                                     | 多环境（本地 / 联调 / 预发）无法只靠环境变量切换                                       |
+| `vite.config.ts`                 | `new URL(...).pathname`                                                         | Windows、含空格或中文的路径会得到错误路径（缺 `decodeURIComponent` / `fileURLToPath`） |
+| 整体                             | 没有 `base`、`build.target`、`sourcemap`、`define`（版本/构建时间）、chunk 策略 | 生产构建缺少可运营信息；排查线上问题没有版本锚点                                       |
+| 整体                             | 没有按 `mode` 区分 dev / prod                                                   | 预览、灰度、生产只能同一套策略                                                         |
 
 ### 1.2 `apps/admin/src/main.ts`
 
-| 位置                           | 问题                                                       | 影响                                                                                                   |
-| ------------------------------ | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `main.ts:17` + `main.ts:20`    | `import router` 先于 `configureTagTag()` 执行              | 与 `ARCHITECTURE.md §3` 的"先配置再建路由"相反；当前仅因配置是 `reactive` 单例才没炸，属于**隐式契约** |
-| `main.ts:19-57`                | 入口同时承担组合根、框架配置、主题、演示数据、401 会话策略 | 任何一项变化都要改入口；无法单测、无法复用                                                             |
-| `main.ts:44-45` + `main.ts:51` | `DEMO_ADMIN_MENU` 在入口写死，401 时又重复 seed            | 业务/演示数据污染入口；seed 与 reset 逻辑重复                                                          |
-| `main.ts:48-55`                | 401 处理直接操作 3 个 store + router                       | 会话清理没有单一出口，后面加 store 容易漏                                                              |
-| `main.ts:57`                   | 直接 `app.mount`                                           | 没有全局错误处理、没有首屏导航完成时机控制                                                             |
-| 整体                           | 没有异步引导                                               | 未来接运行期配置（`/config.json`）、鉴权预热、i18n 时会继续堆进入口                                    |
+| 位置                  | 问题                                                       | 影响                                                                                                   |
+| --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| `main.ts` 顶部 import | `import router` 先于 `configureTagTag()` 执行              | 与 `ARCHITECTURE.md §3` 的"先配置再建路由"相反；当前仅因配置是 `reactive` 单例才没炸，属于**隐式契约** |
+| `main.ts` 入口主体    | 入口同时承担组合根、框架配置、主题、演示数据、401 会话策略 | 任何一项变化都要改入口；无法单测、无法复用                                                             |
+| `main.ts` demo seed   | `DEMO_ADMIN_MENU` 在入口写死，401 时又重复 seed            | 业务/演示数据污染入口；seed 与 reset 逻辑重复                                                          |
+| `main.ts` 401 处理    | 直接操作 3 个 store + router                               | 会话清理没有单一出口，后面加 store 容易漏                                                              |
+| `main.ts` 挂载        | 直接 `app.mount`                                           | 没有全局错误处理、没有首屏导航完成时机控制                                                             |
+| 整体                  | 没有异步引导                                               | 未来接运行期配置（`/config.json`）、鉴权预热、i18n 时会继续堆进入口                                    |
 
 > 一句话：这两个文件现在是"能跑"，但不是"可演进"。
 
@@ -77,7 +79,7 @@
 
 ### 2.5 横向对比
 
-| 能力         | Vben   | Soybean       | Umi       | Nuxt     | TagTag 现状      |
+| 能力         | Vben   | Soybean       | Umi       | Nuxt     | TagTag 重构前    |
 | ------------ | ------ | ------------- | --------- | -------- | ---------------- |
 | 构建配置复用 | 内部包 | `build/` 目录 | `config/` | 框架内置 | 单文件内联       |
 | env 类型化   | 有     | 有            | 有        | 有       | 无               |
@@ -85,6 +87,8 @@
 | 运行期配置   | 有     | 部分          | 有        | 有       | 无               |
 | 演示数据隔离 | 有     | 有            | mock 层   | 有       | 入口写死         |
 | 全局错误处理 | 有     | 有            | 有        | 有       | 无               |
+
+> 「TagTag 重构前」是方案 B 落地前的状态；当前实现（build/ 分层、env 类型化、bootstrap 顺序编排、`createAppRouter` 工厂、`installErrorHandlers`）见第 10 节。
 
 ---
 
@@ -200,42 +204,47 @@ export const APP_ENV = {
 
 进阶（可选）：用 `zod` / 手写 `assertEnv` 在启动时校验必填项，失败直接给出可读错误，而不是运行到一半白屏。
 
-### 5.3 引导顺序（显式）
+### 5.3 引导顺序（已落地）
+
+`apps/admin/src/bootstrap/index.ts` 的当前实现（入口只做编排，装配细节在 `createTagTagApp` 内部）：
 
 ```ts
 export async function bootstrap(): Promise<void> {
-  configureTagTag(resolveAppConfig(APP_ENV)); // 1. 配置（无副作用）
-  const app = createApp(App);
-  const pinia = createAppPinia();
-  const router = createRouter(); // 2. 配置之后建路由（工厂）
+  loadBrandOverrides({ ... }); // 1. 品牌覆盖（demo / 租户等，默认值来自 APP_ENV）
 
-  installPlugins(app, pinia, router); // 3. ui / permission / pinia / router
-  installErrorHandlers(app, router); // 4. 可观测
-  applyTheme(pinia); // 5. 首屏前主题
-  seedDemoData(pinia); // 6. 仅 demo
-  onUnauthorized(() => resetSession(pinia, router)); // 7. 单一会话出口
+  const router = createAppRouter(); // 2. 路由工厂，不作为模块副作用
+  const app = createTagTagApp({
+    ...resolveAppConfig(APP_ENV), // 3. 环境配置 → TagTagConfig
+    router,
+    affix: { admin: ..., portal: ... }, // 固定标签由应用声明
+  }); // ↑ 内部按序完成应用上下文（createTagTag）/ Pinia / 主题 Store / UI 插件 / router 安装
 
-  await router.isReady(); // 8. 首屏导航完成（可讨论）
+  installErrorHandlers(app, router); // 4. 全局错误与路由错误
+  seedMenus(app.pinia); // 5. 仅 demo 注入菜单
+  onUnauthorized(() => resetSession(app.pinia, router)); // 6. 401 单一出口
+
+  await router.isReady(); // 7. 首屏导航完成
   app.mount("#app");
 }
 ```
 
-| 步骤              | 必须在前            | 原因                 |
-| ----------------- | ------------------- | -------------------- |
-| `configureTagTag` | 所有 store / router | 配置是单例，后读     |
-| `createRouter`    | `app.use(router)`   | 守卫需要配置与 store |
-| `applyTheme`      | `mount`             | 避免首屏闪默认色     |
-| `seedDemoData`    | 首次导航            | 导航要读菜单         |
-| `onUnauthorized`  | 任何请求前          | 401 统一清态         |
-| `mount`           | 最后                | —                    |
+| 步骤                                       | 必须在前            | 原因                                     |
+| ------------------------------------------ | ------------------- | ---------------------------------------- |
+| `loadBrandOverrides`                       | `createTagTagApp`   | 覆盖项要在配置装配前写入                 |
+| `createAppRouter`                          | `createTagTagApp`   | 路由作为选项注入，不依赖 import 顺序     |
+| `createTagTagApp`（上下文 / Pinia / 主题） | 所有 store 与 mount | 应用上下文绑定 Pinia；主题要早于首屏渲染 |
+| `installErrorHandlers`                     | 首次导航            | 尽早接管渲染与路由错误                   |
+| `seedMenus`                                | 首次导航            | 导航要读菜单                             |
+| `onUnauthorized`                           | 任何请求前          | 401 统一清态                             |
+| `mount`                                    | 最后                | —                                        |
 
 ### 5.4 配置三级模型
 
-| 级别       | 来源                                        | 可变性       | 例子                   |
-| ---------- | ------------------------------------------- | ------------ | ---------------------- |
-| 构建期常量 | `import.meta.env` / `define`                | 打包后不可变 | API base、主题色、版本 |
-| 运行期配置 | `window.__TAGTAG_CONFIG__` / `/config.json` | 部署后可改   | 网关地址、租户、开关   |
-| 框架配置   | `configureTagTag()`                         | 进程内单例   | 标题、侧栏尺寸、footer |
+| 级别       | 来源                                                              | 可变性           | 例子                   |
+| ---------- | ----------------------------------------------------------------- | ---------------- | ---------------------- |
+| 构建期常量 | `import.meta.env` / `define`                                      | 打包后不可变     | API base、主题色、版本 |
+| 运行期配置 | `window.__TAGTAG_CONFIG__` / `/config.json`                       | 部署后可改       | 网关地址、租户、开关   |
+| 框架配置   | `createTagTag({ config })` 上下文配置（兼容 `configureTagTag()`） | 应用级响应式对象 | 标题、侧栏尺寸、footer |
 
 推荐：先做前两级（构建期 + 框架配置）；需要容器化多环境时再加运行期配置，避免过早引入 `/config.json` 的加载时序问题。
 
@@ -268,14 +277,11 @@ router.onError((error) => {
 
 配合 `define` 注入 `__APP_VERSION__` / `__BUILD_TIME__`，线上问题可定位到具体构建。
 
-### 5.7 顺序陷阱（必须解决）
+### 5.7 顺序陷阱（已解决）
 
-`main.ts` 里 `import router from "./router"` 会让 `router/index.ts` 的顶层 `createTagTagRouter()` 在 `configureTagTag()` **之前**执行。当前不出错的原因：
+重构前入口用 `import router from "./router"`，`router/index.ts` 顶层的 `createTagTagRouter()` 会在 `configureTagTag()` **之前**求值；当时没出问题只是因为 `createTagTagRouter` 内部拿到的是响应式配置单例引用，守卫到导航时才读。
 
-- `createTagTagRouter` 内部 `const config = useTagTagConfig()` 拿到的是响应式单例引用；
-- 守卫/标题在导航时才读 `config`，此时已被 merge。
-
-一旦未来在创建期读取 `config`（例如 `base`、`history`、`adminPrefix`），就会踩坑。**正确做法**：router 改为 `createRouter()` 工厂，在 `configureTagTag` 之后调用；或在入口最顶部先 `import "./config/setup"` 再 `import router`（仍不如工厂显式）。
+现在路由改为 `createAppRouter()` 工厂，由 `bootstrap` 创建后作为 `router` 选项传给 `createTagTagApp`，配置在该函数内部先于路由安装执行，入口不再 import 路由单例。改动时仍需遵守：**任何 store / 路由读取配置前，`createTagTagApp`（内部创建并安装 `createTagTag` 应用上下文）必须已经执行**。
 
 > 顺带：Soybean 用 `vite-plugin-vue-transition-root-validator` 在构建期拦截"`<Transition>` 根节点非元素"，可作为后续质量门禁参考。
 
@@ -295,6 +301,8 @@ router.onError((error) => {
 
 ## 7. 迁移步骤
 
+> 状态：P0–P2 已完成（见第 10 节落地记录），P3 运行期配置未做。
+
 | 阶段      | 动作                                                                                                         | 验收                                                     | 回滚                        |
 | --------- | ------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------- | --------------------------- |
 | P0 基线   | 加 `.env.example`、`env.d.ts` 类型；入口补 `errorHandler`；修正 alias 的 `decodeURIComponent`                | dev/build 正常，无新警告                                 | 单文件回滚                  |
@@ -308,12 +316,12 @@ router.onError((error) => {
 
 ## 8. 验收清单
 
-- [ ] `vp check` 0 错误；`vp run -r build` 通过。
-- [ ] `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` / `VITE_PRIMARY_COLOR` 改动后**无需改代码**即可生效。
-- [ ] `configureTagTag` 与 `createRouter` 的先后由代码结构保证，不依赖 import 顺序。
-- [ ] 401 只有 `resetSession()` 一个出口；demo seed 只有 `seedDemoData()` 一个出口。
-- [ ] 图标对比：dev 全量页面无 `Failed to resolve` / 图标空块；生产产物包含全部用到的图标。
-- [ ] 首屏无主题闪烁；全局错误可被捕获。
+- [x] `vp check` 0 错误；`vp run -r build` 通过。
+- [x] `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` / `VITE_PRIMARY_COLOR` 改动后**无需改代码**即可生效。
+- [x] `configureTagTag` 与 `createAppRouter` 的先后由代码结构保证，不依赖 import 顺序。
+- [x] 401 只有 `resetSession()` 一个出口；demo seed 只有 `seedMenus()` 一个出口。
+- [x] 图标对比：dev 全量页面无 `Failed to resolve` / 图标空块；生产产物包含全部用到的图标。
+- [x] 首屏无主题闪烁；全局错误可被捕获。
 
 ---
 
@@ -333,7 +341,7 @@ router.onError((error) => {
 - 图标：`scripts/gen-icon-safelist.mjs` + `pnpm gen:icons` 从 `packages/core` 生成动态图标白名单；静态图标由 `scan.globInclude` 自动收集。
 - 配置层：`src/config/env.ts`（`import.meta.env` 类型化）→ `src/config/app.ts`（`DeepPartial<TagTagConfig>`）。
 - 引导层：`src/bootstrap/index.ts` 顺序编排；`session.ts` 收敛 demo seed 与 401 清理；`errors.ts` 全局错误；`router` 改为 `createAppRouter()` 工厂。
-- 校验：`pnpm check` 236 文件 0 错；`pnpm run build` 6/6 成功；`apps/admin` 独立 `vp check` 与 `vp build` 均通过。
+- 校验：`pnpm check` 508 个文件 0 错；`pnpm run build` 全部包构建成功（7 个 workspace 包 + 嵌套 `build:libs` 共 11 个任务）；`apps/admin` 独立 `vp check` 与 `vp build` 均通过。
 
 ## 附录：参考来源
 

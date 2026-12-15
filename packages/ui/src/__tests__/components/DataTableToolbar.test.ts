@@ -33,7 +33,7 @@ function mountToolbar(
   const Harness = defineComponent({
     render: () =>
       h(UApp, null, {
-        default: () => h(DataTableToolbar, { ...baseProps, ...props }, slots),
+        default: () => h(DataTableToolbar, { ...baseProps, ...props } as never, slots),
       }),
   });
   const wrapper = mountComponent(Harness);

@@ -47,7 +47,7 @@ const options = [
 const faqs = [
   {
     title: "生成的项目锁定哪个 @tagjs 版本",
-    text: "CLI 会把自身版本写进模板依赖，保证「CLI 0.0.2 → @tagjs/* 0.0.2」。升级脚手架请直接升级 @tagjs/cli，之后重新生成或手动对齐版本。",
+    text: "CLI 会把自身版本写进模板依赖，保证「CLI x.y.z → @tagjs/* x.y.z」两个版本号一致。升级脚手架请直接升级 @tagjs/cli，之后重新生成或手动对齐版本。",
   },
   {
     title: "可以在已有项目里用吗",

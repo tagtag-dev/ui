@@ -1,6 +1,5 @@
 import "./styles.css";
 import { createTagTagApp } from "@tagjs/ui/vue";
-import App from "@/App.vue";
 import { createAppRouter } from "@/router";
 import { APP_STORAGE_PREFIX, SITE } from "@/config/site";
 
@@ -20,7 +19,6 @@ async function bootstrap(): Promise<void> {
     },
     permission: false,
     router,
-    root: App,
   });
 
   // 主题 Store 在创建应用时已初始化，等首屏路由解析完再挂载即可。

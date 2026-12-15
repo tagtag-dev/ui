@@ -1,10 +1,7 @@
 <script setup lang="ts">
-import { zh_cn } from "@tagjs/ui/locale";
-import { RouterView } from "vue-router";
+import { TagTagRoot } from "@tagjs/ui/vue";
 </script>
 
 <template>
-  <UApp :locale="zh_cn">
-    <RouterView />
-  </UApp>
+  <TagTagRoot />
 </template>

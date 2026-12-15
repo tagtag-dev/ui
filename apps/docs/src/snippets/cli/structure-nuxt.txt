@@ -1,7 +1,7 @@
 my-admin/
 ├─ nuxt.config.ts        # modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"] + tagtag
 ├─ app/
-│  ├─ app.vue            # UApp > NuxtLayout > NuxtPage
+│  ├─ app.vue            # UApp(zh_cn) + NuxtLayout + NuxtPage + MessageProvider
 │  ├─ layouts/admin.vue  # AppShell 侧栏外壳
 │  ├─ pages/             # index.vue、settings.vue
 │  └─ assets/main.css    # @import "@tagjs/ui/styles.css"

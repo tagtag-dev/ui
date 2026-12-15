@@ -457,7 +457,7 @@ const nuxt = {
   ssr: false,
   modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
   // @tagjs/ui/nuxt 会安装 @nuxt/ui（colorMode 关闭）、注册 Tag* 自动导入、
-  // 注入运行时配置与首屏主题脚本，无需再手写 plugin。
+  // 创建应用上下文并注入首屏主题脚本，无需再手写 plugin。
   tagtag: {
     appName: "${name}",
     storagePrefix: "${name}",
@@ -512,11 +512,19 @@ const nuxt = {
         ],
       ),
       "app/assets/main.css": nuxtStyles(),
-      "app/app.vue": `<template>
-  <UApp>
+      "app/app.vue": `<script setup lang="ts">
+import { MessageProvider } from "@tagjs/ui";
+import { zh_cn } from "@tagjs/ui/locale";
+
+// 首屏防闪烁脚本由 @tagjs/ui/nuxt 根据 tagtag.storagePrefix 自动注入。
+</script>
+
+<template>
+  <UApp :locale="zh_cn">
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <MessageProvider />
   </UApp>
 </template>
 `,

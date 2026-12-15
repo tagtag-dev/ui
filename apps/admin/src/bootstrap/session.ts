@@ -1,13 +1,7 @@
 import type { Pinia } from "pinia";
 import type { Router } from "vue-router";
-import {
-  DEMO_ADMIN_MENU,
-  DEMO_PORTAL_MENU,
-  cloneMenuTree,
-  useAuthStore,
-  useMenuStore,
-  useTagTabsStore,
-} from "@tagjs/core";
+import { cloneMenuTree, useAuthStore, useMenuStore, useTagTabsStore } from "@tagjs/core";
+import { DEMO_ADMIN_MENU, DEMO_PORTAL_MENU } from "@tagjs/core/demo";
 import { APP_ENV } from "@/config/env";
 
 export function seedMenus(pinia: Pinia): void {

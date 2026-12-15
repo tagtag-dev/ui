@@ -41,7 +41,7 @@ createTagTagApp({
 }).mount("#app");
 ```
 
-`createTagTagApp` 一次完成 `configureTagTag`、Pinia、主题 Store、Nuxt UI 运行时与路由；默认根组件是 `UApp > RouterView`。需要自定义根组件传 `root`，关闭权限指令传 `permission: false`。
+`createTagTagApp` 一次完成应用运行时上下文（`createTagTag`：配置、HTTP、消息、鉴权 / 菜单适配器与固定标签）、Pinia、主题 Store、Nuxt UI 运行时与路由；默认根组件是 `TagTagRoot`（`UApp` + 自动语言包 + `RouterView` + `MessageProvider`）。需要自定义根组件传 `root`，关闭权限指令传 `permission: false`；`auth`、`menus`、`affix`、`locale` 等可作为选项传入。
 
 需要自定义 `scrollBehavior` / 额外守卫时传入现成的 `router`；返回值是标准 VueApp，并额外挂载 `pinia` 与 `router`，方便在挂载前做鉴权、错误处理与 `await app.router.isReady()`：
 
@@ -52,7 +52,7 @@ await router.isReady();
 app.mount("#app");
 ```
 
-`@tagjs/ui/vue` 也 re-export `useTagTagConfig`、`useThemeStore`、`createTagTagRouter`。
+`@tagjs/ui/vue` 也 re-export `createTagTag`、`useTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter` 与相关类型。
 
 需要手工装配时使用 `@tagjs/ui/vue-plugin`，它安装 Nuxt UI 的运行时集成并默认注册 `v-permission`；关闭时用 `createTagTagUi({ permission: false })`。
 
@@ -75,6 +75,8 @@ ui({ themeBoot: { storagePrefix: "my-app" } });
 需要跨文件解析 `defineProps` 类型时，再从 `@tagjs/ui/vite` 引入 `vueScriptFs`，写成 `vue({ script: { fs: vueScriptFs } })`。
 
 安装后可以同时使用 Nuxt UI 的 `U*` 和 TagTag 的 `Tag*`（或显式 `import { PageShell } from "@tagjs/ui"`）。语言包从 `@tagjs/ui/locale` 获取。
+
+列表页与外壳装配提供两份组合式：`useListPage` 把服务端列表的取数、筛选草稿、URL 同步、详情与删除选择收成一份声明；`useShellLayout` 收敛门户与后台共用的导航、激活判定、启动器、标签登记与用户菜单装配。
 
 ## Nuxt 4
 
@@ -103,6 +105,6 @@ export default defineNuxtConfig({
 @source "../components/**/*.vue";
 ```
 
-模块会以 `colorMode: false` 安装 `@nuxt/ui`（其 `@nuxt/icon`、`@nuxt/fonts` 等依赖由 Nuxt 一并安装），注册 `Tag*` 自动导入，自动导入 `@tagjs/core` 的 `useTagTagConfig`、`useThemeStore` 等 Store 与 composables，生成运行时插件（`configureTagTag` + `v-permission` + 主题 Store），并按 `tagtag.storagePrefix` 注入首屏主题脚本。选项：`prefix`、`components`、`permission`、`autoImports`、`themeBoot`、`storagePrefix`、`appName`、`colors`、`config`（透传 `apiBase`、`titleSuffix`、`demo` 等业务配置）。
+模块会以 `colorMode: false` 安装 `@nuxt/ui`（其 `@nuxt/icon`、`@nuxt/fonts` 等依赖由 Nuxt 一并安装），注册 `Tag*` 自动导入，自动导入 `@tagjs/core` 的 `useTagTag`、`useTagTagConfig`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore` 等 Store 与 composables，生成运行时插件（通过 `createTagTag` 创建并安装应用上下文、绑定 Pinia、注册 `v-permission` 并初始化主题 Store），并按 `tagtag.storagePrefix` 注入首屏主题脚本。选项：`prefix`、`components`、`permission`、`autoImports`、`themeBoot`、`storagePrefix`、`appName`、`colors`、`config`（透传 `apiBase`、`titleSuffix`、`demo` 等业务配置）、`affix`（各外壳固定标签）。
 
 完整说明见仓库 `docs/UI-INTEGRATION.md`。

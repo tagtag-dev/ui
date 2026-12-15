@@ -2,9 +2,9 @@
 
 真实 Nuxt 应用中的完整集成示例，包含两套页面：
 
-- **管理后台**（`/admin/*`）：把 `apps/admin` 的后台功能原样迁移到 Nuxt 文件路由，
-  使用 `@tagjs/core` 的 Pinia Store、`@tagjs/ui` 的 `AppShell` 与业务组件，
-  覆盖登录、看板、用户、角色、组织、菜单、设置、插件与组件画廊。
+- **管理后台**（`/admin/*`）：与 `apps/admin` 共用 `@tagjs/demo` 的页面与外壳（基于
+  `@tagjs/core` Store 与 `@tagjs/ui` 组件），Nuxt 侧只保留文件路由与薄包装，
+  覆盖登录、看板、用户、角色、组织、菜单、设置与组件画廊。
 - **集成演示**（`/integration`）：最小页面，用于验证 Nuxt 集成是否正常挂载。
 
 构建产物是纯静态文件（`ssr: false` + `nitro.preset: "static"`），输出到
@@ -35,43 +35,45 @@ npx serve .output/public                     # 或任意静态服务器
 登录页为 `/login`。演示模式默认账号为 `admin / admin123`，也可直接点「演示账号快速进入」。
 登出后返回登录页；演示模式不会访问真实后端。
 
-## 部署到 Cloudflare Pages
+## 部署到 Cloudflare
 
-在 Pages 里连接本仓库（根目录填仓库根，不要填 `apps/nuxt`，否则 pnpm workspace 装不全）：
+新版控制台按「Worker + 静态资源」部署（旧的 Pages 项目同样可用）。连接本仓库时根目录填仓库根，不要填 `apps/nuxt`，否则 pnpm workspace 装不全：
 
 | 配置项       | 值                                                               |
 | ------------ | ---------------------------------------------------------------- |
 | 构建命令     | `pnpm run build:libs && pnpm --filter @tagjs/nuxt-example build` |
+| 部署命令     | `npx wrangler deploy -c apps/nuxt/wrangler.jsonc`                |
 | 构建输出目录 | `apps/nuxt/.output/public`                                       |
 | 环境变量     | `NODE_VERSION=22.22.3`                                           |
 
-`public/_redirects` 会随构建复制到产物根目录，提供 SPA 深链回退。
+SPA 深链回退由 `apps/nuxt/wrangler.jsonc` 的 `assets.not_found_handling: "single-page-application"` 提供，仓库不再依赖 `public/_redirects`。
 
 ## 目录结构
 
 ```text
 apps/nuxt/
-├─ nuxt.config.ts          # @pinia/nuxt + @tagjs/ui/nuxt（安装 @nuxt/ui、Tag* 自动导入、首屏脚本）
+├─ nuxt.config.ts          # @pinia/nuxt + @tagjs/ui/nuxt（@nuxt/ui、Tag* 自动导入、首屏脚本、affix）
+│                          # build.transpile: ["@tagjs/demo"]（共享工作区包以源码消费）
 ├─ app/
-│  ├─ app.vue              # UApp + NuxtLayout + MessageProvider
+│  ├─ app.vue              # UApp(zh_cn) + NuxtLayout + NuxtPage + MessageProvider
 │  ├─ assets/main.css      # 一条 @import "@tagjs/ui/styles.css"
-│  ├─ plugins/tagtag.ts    # 业务配置补丁 / 演示菜单 / ensureUser
+│  ├─ plugins/tagtag.ts    # 品牌覆盖 / 演示菜单（@tagjs/core/demo）/ ensureUser / 401
 │  ├─ middleware/auth.global.ts
-│  ├─ layouts/admin.vue    # AppShell 后台外壳
-│  ├─ config/              # 应用配置与品牌覆盖（迁移自 admin）
-│  ├─ composables/         # useDetail / useFlash / usePagedList / useTreeSelection
-│  ├─ components/          # FlashBanner + 组件画廊
+│  ├─ layouts/admin.vue    # 薄包装：AdminShell（@tagjs/demo）包 <slot />
+│  ├─ config/              # 应用环境配置（env / app）
 │  └─ pages/
 │     ├─ index.vue         # → /admin/dashboard
-│     ├─ login.vue
+│     ├─ login.vue         # LoginPage（@tagjs/demo），版本号由 runtimeConfig 注入
 │     ├─ integration.vue   # 集成演示
-│     └─ admin.vue         # 嵌套路由父级，指定 admin 布局
-│        └─ admin/
-│           ├─ index.vue   # → /admin/dashboard
-│           ├─ dashboard.vue  profile.vue  users.vue  roles.vue
-│           ├─ departments.vue  menus.vue  settings.vue  plugins.vue
-│           └─ components/[category].vue
+│     └─ admin/            # 每页 definePageMeta({ layout: "admin" }) + @tagjs/demo 页面薄包装
+│        ├─ index.vue      # → /admin/dashboard
+│        ├─ dashboard.vue  profile.vue  users.vue  roles.vue
+│        ├─ departments.vue  menus.vue  settings.vue
+│        └─ components/[category].vue
 └─ error.vue               # 404
+
+页面、外壳、画廊、演示数据与状态统一位于工作区包 `packages/demo`（`@tagjs/demo`），
+`apps/admin` 与 `apps/nuxt` 共用同一份实现；Nuxt 侧只保留文件路由、薄包装与业务插件。
 ```
 
 ## 接入要点
@@ -87,14 +89,21 @@ apps/nuxt/
        appName: APP_NAME,
        storagePrefix: APP_STORAGE_PREFIX,
        colors: { primary: APP_ENV.primary, neutral: APP_ENV.neutral },
-       // 业务字段一次声明，运行时插件不再重复 configureTagTag
+       // 业务字段一次声明，写入 createTagTag 应用上下文
        config: resolveAppConfig(APP_ENV),
+       // 各外壳固定标签由应用声明，核心不内置具体页面
+       affix: {
+         admin: { path: "/admin/dashboard", title: "数据看板", icon: "i-lucide-layout-dashboard" },
+         portal: { path: "/portal", title: "工作台", icon: "i-lucide-layout-dashboard" },
+       },
      },
+     // 共享演示包是源码形式的工作区包，需要 Nuxt 构建器编译其中的 .vue
+     build: { transpile: ["@tagjs/demo"] },
      css: ["~/assets/main.css"],
    });
    ```
 
-   不需要再添加 `@nuxt/ui` 或手动配置 `build.transpile`。
+   不需要再添加 `@nuxt/ui`；`@tagjs/demo` 因以源码消费才需要列入 `build.transpile`。
 
 2. `assets/main.css` 用一条入口引入 Tailwind、Nuxt UI 与组件库令牌，再用 `@source`
    让 Tailwind 扫描自身页面，避免重复引入：
@@ -106,19 +115,25 @@ apps/nuxt/
    @source "../pages/**/*.vue";
    ```
 
-3. 业务插件只补应用自身装配：配置、`v-permission`、主题 Store 与首屏脚本
-   已由模块完成，这里不再重复注册：
+3. 业务插件只补应用自身装配：运行时上下文（`createTagTag`）、`v-permission`、
+   主题 Store 与首屏脚本已由模块完成，这里不再重复注册（实际实现见
+   `app/plugins/tagtag.ts`）：
 
    ```ts
+   import { cloneMenuTree, useAuthStore, useMenuStore } from "@tagjs/core";
+   import { DEMO_ADMIN_MENU } from "@tagjs/core/demo";
+
    export default defineNuxtPlugin(async (nuxtApp) => {
-     useMenuStore(nuxtApp.$pinia).setTrees(cloneMenuTree(DEMO_ADMIN_MENU), []);
-     await useAuthStore(nuxtApp.$pinia).ensureUser();
+     if (APP_ENV.demo) {
+       useMenuStore(nuxtApp.$pinia).setTrees(cloneMenuTree(DEMO_ADMIN_MENU), []);
+       await useAuthStore(nuxtApp.$pinia).ensureUser();
+     }
    });
    ```
 
 4. 路由守卫与布局：`middleware/auth.global.ts` 负责登录校验；`layouts/admin.vue`
-   渲染 `AppShell`，`pages/admin.vue` 用 `definePageMeta({ layout: "admin" })`
-   让整棵 `/admin` 子树共用后台外壳。
+   只把页面出口交给 `@tagjs/demo` 的 `AdminShell`，`pages/admin/*.vue` 用
+   `definePageMeta({ layout: "admin" })` 让整棵 `/admin` 子树共用后台外壳。
 
 5. `Tag*` 由模块注册为全局自动导入，页面模板直接使用即可；需要显式导入时也指向
    同一个包入口：
@@ -133,6 +148,6 @@ apps/nuxt/
    import { PageShell, StatStrip, DataPanel } from "@tagjs/ui";
    ```
 
-6. 根节点用 `<UApp>` 包裹并注入中文 locale；生产形态是纯静态 SPA
-   （`ssr: false` + `nitro.preset: "static"`）。部署时用 `public/_redirects`
-   把未命中的路径重写到 `index.html`（本仓库该文件已包含 `/* /index.html 200`）。
+6. 根节点用 `<UApp :locale="zh_cn">` 包裹并挂载一次 `<MessageProvider />`；生产形态是纯静态 SPA
+   （`ssr: false` + `nitro.preset: "static"`）。部署时由 `wrangler.jsonc` 的
+   `assets.not_found_handling` 把未命中的路径重写到 `index.html`；只有切回旧版 Pages 才需要 `public/_redirects`。

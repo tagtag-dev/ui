@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/ui",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "TagTag UI —— 企业级组件库：AppShell 外壳、导航、标签栏、启动器与设计令牌",
   "keywords": [
     "admin",
@@ -18,7 +18,7 @@
     "url": "https://github.com/tagtag-dev/ui/issues"
   },
   "license": "MIT",
-  "author": "WODEMA Team <tagtag@wodema.cn>",
+  "author": "TAGTAG UI Contributors",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tagtag-dev/ui.git",
@@ -129,12 +129,11 @@
   },
   "dependencies": {
     "@internationalized/date": "catalog:",
-    "@nuxt/kit": "catalog:",
-    "tailwindcss": "catalog:",
     "uqr": "catalog:"
   },
   "devDependencies": {
     "@arethetypeswrong/core": "catalog:",
+    "@nuxt/kit": "catalog:",
     "@nuxt/ui": "catalog:",
     "@tagjs/core": "workspace:*",
     "@vitejs/plugin-vue": "catalog:",
@@ -145,6 +144,7 @@
     "happy-dom": "catalog:",
     "pinia": "catalog:",
     "publint": "catalog:",
+    "tailwindcss": "catalog:",
     "typescript": "catalog:",
     "unplugin-vue": "catalog:",
     "unplugin-vue-components": "catalog:",
@@ -155,11 +155,13 @@
     "vue-tsc": "catalog:"
   },
   "peerDependencies": {
+    "@nuxt/kit": "catalog:",
     "@nuxt/ui": "catalog:",
     "@tagjs/core": "workspace:^",
     "echarts": "catalog:",
     "nuxt": "^4.1.0",
     "pinia": "catalog:",
+    "tailwindcss": "catalog:",
     "vue": "catalog:",
     "vue-router": "catalog:"
   },
@@ -168,6 +170,12 @@
       "optional": true
     },
     "nuxt": {
+      "optional": true
+    },
+    "@nuxt/kit": {
+      "optional": true
+    },
+    "tailwindcss": {
       "optional": true
     }
   },

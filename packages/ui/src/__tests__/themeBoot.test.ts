@@ -40,7 +40,7 @@ function runBoot(env: BootEnv) {
     },
   };
 
-  const prefix = env.prefix ?? "tagtag-admin";
+  const prefix = env.prefix ?? "tagtag";
   const store = new Map<string, string>();
   if (env.raw !== undefined) store.set(`${prefix}:theme`, env.raw);
   else if (env.mode !== undefined || env.gradients !== undefined) {
@@ -129,6 +129,6 @@ describe("themeBoot 插件", () => {
     const plugin = themeBoot();
     const transform = plugin.transformIndexHtml as unknown as () => { children?: string }[];
 
-    expect(transform()[0]?.children).toContain("tagtag-admin:theme");
+    expect(transform()[0]?.children).toContain("tagtag:theme");
   });
 });

@@ -127,7 +127,7 @@ const messageCode = vueSfc(
 </div>`,
   `import { message } from "@tagjs/core";
 
-// 在应用根组件挂载一次，toast 视口由 UApp 提供：
+// 默认根组件 TagTagRoot 已内置 MessageProvider；手动装配时在 UApp 内挂载一次：
 // <UApp><RouterView /><MessageProvider /></UApp>
 
 function save(): void {
@@ -390,8 +390,11 @@ const related = [
       description="MessageProvider 把 @tagjs/core 的 message 命令桥接为 Nuxt UI toast：业务代码只调用 message.success / warning / error / promise，不直接依赖具体 UI，组件外（拦截器、路由守卫、插件）也能展示。"
     >
       <DocsCallout title="挂载一次即可" tone="neutral">
-        在应用根组件的 <code>UApp</code> 内挂载一次 <code>&lt;MessageProvider /&gt;</code>，toast
-        视口由 UApp 提供；此后任意位置都可以调用 <code>message</code>，不必再包一层 Provider。
+        在应用根组件的 <code>UApp</code> 内挂载一次 <code>&lt;MessageProvider /&gt;</code>（<code
+          >createTagTagApp</code
+        >
+        的默认根组件 <code>TagTagRoot</code> 已内置，无需重复挂载），toast 视口由 UApp
+        提供；此后任意位置都可以调用 <code>message</code>，不必再包一层 Provider。
       </DocsCallout>
       <DemoCard
         title="MessageProvider / message"

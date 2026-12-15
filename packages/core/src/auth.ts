@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
-import { useTagTagConfig } from "./config";
-import { getToken, http, setToken } from "./http";
+import { DEMO_TOKEN, resolveAuthAdapter, type TagTagAuthAdapter } from "./auth-adapter";
+import { useTagTag } from "./runtime";
 
 export interface TagTagUser {
   id: string;
@@ -30,24 +30,15 @@ export interface TagTagLoginResult {
   permissions: string[];
 }
 
-const DEMO_USER: TagTagUser = {
-  id: "u-1",
-  username: "admin",
-  displayName: "系统管理员",
-  email: "admin@tagtag.cn",
-  phone: "13800138000",
-  department: "平台研发",
-};
-
-const ADMIN_ROLES = ["ADMIN", "SUPER_ADMIN"];
-
 /**
  * 鉴权 Store。
  *
- * <p>`demo` 模式下内置管理员账号与通配权限，便于无后端跑通框架；
- * 接入真实后端时把 `demo` 置为 false，登录 / 用户信息走 `/auth/*`。
+ * <p>协议细节交给鉴权适配器：演示模式走内置演示账号，远端模式默认走
+ * `/auth/login`、`/auth/me`、`/auth/logout`；Store 自身只维护会话状态。
+ * 适配器可在 `createTagTag({ auth })` 注入。
  */
 export const useAuthStore = defineStore("tagtag-auth", () => {
+  const ctx = useTagTag();
   const user = ref<TagTagUser | null>(null);
   const roles = ref<string[]>([]);
   const permissions = ref<string[]>([]);
@@ -56,40 +47,30 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
 
   const isAuthenticated = computed(() => Boolean(user.value));
   const canAccessAdmin = computed(
-    () => roles.value.some((role) => ADMIN_ROLES.includes(role)) || permissions.value.includes("*"),
+    () =>
+      roles.value.some((role) => role === "ADMIN" || role === "SUPER_ADMIN") ||
+      permissions.value.includes("*"),
   );
   const displayName = computed(() => user.value?.displayName || user.value?.username || "用户");
   const roleLabel = computed(() => (roles.value.length ? roles.value.join(" · ") : "普通用户"));
   const initials = computed(() => displayName.value.trim().charAt(0).toUpperCase());
 
+  function adapter(): TagTagAuthAdapter {
+    return resolveAuthAdapter(ctx.config.demo, ctx.auth);
+  }
+
   function applySession(result: TagTagLoginResult): void {
-    setToken(result.token);
+    if (result.token) ctx.setToken(result.token);
     user.value = result.user;
     roles.value = result.roles;
     permissions.value = result.permissions;
     ready.value = true;
   }
 
-  function applyDemo(): void {
-    setToken("demo-token");
-    user.value = DEMO_USER;
-    roles.value = ["ADMIN"];
-    permissions.value = ["*"];
-    ready.value = true;
-  }
-
   async function login(credentials: TagTagCredentials): Promise<void> {
     loading.value = true;
     try {
-      if (useTagTagConfig().demo) {
-        applyDemo();
-        return;
-      }
-      const result = await http<TagTagLoginResult>("/auth/login", {
-        method: "POST",
-        body: credentials,
-      });
-      applySession(result);
+      applySession(await adapter().login(credentials, ctx.http));
     } finally {
       loading.value = false;
     }
@@ -98,20 +79,16 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
   /** 刷新页面后恢复登录态；已登录时幂等返回。 */
   async function ensureUser(): Promise<void> {
     if (user.value) return;
-    if (!useTagTagConfig().demo && !getToken()) return;
+    const current = adapter();
+    if (!current.demo && !ctx.getToken()) return;
     loading.value = true;
     try {
-      if (useTagTagConfig().demo) {
-        applyDemo();
-        return;
-      }
-      const result = await http<{ user: TagTagUser; roles: string[]; permissions: string[] }>(
-        "/auth/me",
-      );
-      user.value = result.user;
-      roles.value = result.roles;
-      permissions.value = result.permissions;
+      const session = await current.fetchSession(ctx.http);
+      user.value = session.user;
+      roles.value = session.roles;
+      permissions.value = session.permissions;
       ready.value = true;
+      if (current.demo) ctx.setToken(DEMO_TOKEN);
     } catch {
       // 由 HTTP 层的 401 处理器统一清态，这里不重复处理
     } finally {
@@ -127,10 +104,20 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
     return roles.value.includes(role);
   }
 
-  /** 更新当前用户资料；真实后端接入时由调用方替换为接口请求。 */
+  /** 更新当前用户资料；配置了适配器时同步远端，失败静默保持本地更新。 */
   function updateProfile(patch: TagTagUserProfilePatch): void {
     if (!user.value) return;
     user.value = { ...user.value, ...patch };
+    const current = adapter();
+    if (!current.updateProfile) return;
+    void current
+      .updateProfile(patch, ctx.http)
+      .then((updated) => {
+        if (updated && user.value) user.value = { ...user.value, ...updated };
+      })
+      .catch(() => {
+        // 远端失败：保留本地乐观更新
+      });
   }
 
   function reset(): void {
@@ -142,12 +129,12 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
 
   async function logout(): Promise<void> {
     try {
-      if (!useTagTagConfig().demo) await http("/auth/logout", { method: "POST" });
+      if (!ctx.config.demo) await adapter().logout?.(ctx.http);
     } catch {
       // 后端不可用也要能登出本地
     }
     reset();
-    setToken(null);
+    ctx.setToken(null);
   }
 
   return {

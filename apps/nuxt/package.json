@@ -15,6 +15,7 @@
     "@nuxt/ui": "catalog:",
     "@pinia/nuxt": "catalog:",
     "@tagjs/core": "workspace:*",
+    "@tagjs/demo": "workspace:*",
     "@tagjs/ui": "workspace:*",
     "echarts": "catalog:",
     "nuxt": "catalog:",

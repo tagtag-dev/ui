@@ -17,8 +17,7 @@ permissions:
   id-token: write
 
 env:
-  # 优先使用 NPM_TOKEN；兼容已配置的随机命名 secret。
-  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_BJ9AZ0X2SWGYVKRT3RDAAURYN3S7UK0JWLNK }}
+  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
 
 jobs:
   release:

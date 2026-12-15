@@ -7,8 +7,8 @@ import {
   logger,
 } from "@nuxt/kit";
 import type { DeepPartial, TagTagConfig } from "@tagjs/core";
+import { COMPONENTS } from "./components-manifest.ts";
 import { createThemeBootScript } from "./theme-boot.ts";
-import { nodeFs, nodePath, nodeUrl } from "./node-runtime.ts";
 
 /** 发布包名：自动导入统一走包入口，由宿主的条件导出选择源码或产物。 */
 const PACKAGE_NAME = "@tagjs/ui";
@@ -18,10 +18,6 @@ const DEFAULT_PREFIX = "Tag";
 
 /** 默认存储前缀，与 `@tagjs/core` 的 `TagTagConfig` 兜底值一致。 */
 const DEFAULT_STORAGE_PREFIX = "tagtag";
-
-/** 从 `index.ts` 读取公开组件导出：`export { default as X } from "./....vue"`。 */
-const COMPONENT_EXPORT_RE =
-  /export\s*\{\s*default\s+as\s+([\w$]+)\s*\}\s*from\s*["']\.{1,2}\/[^"']+\.vue["']/g;
 
 export interface TagTagNuxtOptions {
   /** `Tag*` 自动导入前缀，默认 `Tag`。 */
@@ -47,14 +43,8 @@ export interface TagTagNuxtOptions {
    * 与运行时 Store 使用不同的存储前缀。
    */
   config?: DeepPartial<TagTagConfig>;
-}
-
-/** 定位包入口：源码运行时是 `src/index.ts`，构建产物运行时是 `../src/index.ts`。 */
-function resolveIndexFile(): string | undefined {
-  const dir = nodePath.dirname(nodeUrl.fileURLToPath(new URL(import.meta.url)));
-  return [nodePath.join(dir, "index.ts"), nodePath.join(dir, "..", "src", "index.ts")].find(
-    (file) => nodeFs.existsSync(file),
-  );
+  /** 各外壳的固定标签（不可关闭的锚点页）；应用层声明，核心不内置。 */
+  affix?: Partial<Record<"admin" | "portal", { path: string; title: string; icon?: string }>>;
 }
 
 /**
@@ -108,22 +98,15 @@ export default defineNuxtModule<TagTagNuxtOptions>({
     }
 
     if (options.components) {
-      const indexFile = resolveIndexFile();
-      if (!indexFile) {
-        logger.warn("[tagtag/ui] 未找到组件入口，已跳过 Tag* 自动导入。");
-      } else {
-        const source = nodeFs.readFileSync(indexFile, "utf-8");
-        for (const [, name] of source.matchAll(COMPONENT_EXPORT_RE)) {
-          if (!name) continue;
-          // 关键：filePath 使用包名而非工作区源码路径。生成代码与类型声明都指向
-          // `@tagjs/ui` 的公开入口，宿主的 typecheck 不会把 packages/ui/src 卷进来；
-          // 开发态由 `development` 条件取源码，生产态取 dist。
-          addComponent({
-            name: `${prefix}${name}`,
-            export: name,
-            filePath: PACKAGE_NAME,
-          });
-        }
+      for (const entry of COMPONENTS) {
+        // 关键：filePath 使用包名而非工作区源码路径。生成代码与类型声明都指向
+        // `@tagjs/ui` 的公开入口，宿主的 typecheck 不会把 packages/ui/src 卷进来；
+        // 开发态由 `development` 条件取源码，生产态取 dist。
+        addComponent({
+          name: `${prefix}${entry.name}`,
+          export: entry.name,
+          filePath: PACKAGE_NAME,
+        });
       }
     }
 
@@ -166,11 +149,24 @@ export default defineNuxtModule<TagTagNuxtOptions>({
           ...(options.permission ? ["permissionPlugin"] : []),
           ...(hasPinia ? ["useThemeStore"] : []),
         ];
+        const pluginImports = [
+          "configureTagTag",
+          "createTagTag",
+          ...imports.filter((name) => name !== "configureTagTag"),
+        ];
         return [
-          `import { ${imports.join(", ")} } from "@tagjs/core";`,
+          `import { ${pluginImports.join(", ")} } from "@tagjs/core";`,
           "",
           "export default defineNuxtPlugin((nuxtApp) => {",
+          // 兼容层：让自动导入的 useTagTagConfig() 等旧 API 读到同一份配置；
+          // 应用内组件优先通过 useTagTag() 读取独立上下文。
           `  configureTagTag(${JSON.stringify(runtimeConfig)});`,
+          `  const tagtag = createTagTag({`,
+          `    config: ${JSON.stringify(runtimeConfig)},`,
+          ...(options.affix ? [`    affix: ${JSON.stringify(options.affix)},`] : []),
+          "    pinia: nuxtApp.$pinia,",
+          "  });",
+          "  nuxtApp.vueApp.use(tagtag);",
           ...(options.permission ? ["  nuxtApp.vueApp.use(permissionPlugin);"] : []),
           ...(hasPinia ? ["  if (nuxtApp.$pinia) useThemeStore(nuxtApp.$pinia);"] : []),
           "});",

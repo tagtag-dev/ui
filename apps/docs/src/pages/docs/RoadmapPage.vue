@@ -72,7 +72,7 @@ const columns = [
     title: "进行中",
     tone: "run" as const,
     icon: "i-lucide-loader",
-    items: ["Linux 视觉基线校准", "0.0.2 三包同步发布"],
+    items: ["0.0.2 三包同步发布"],
   },
   {
     title: "计划中",

@@ -32,7 +32,8 @@
     "release:beta": "pnpm build:libs && pnpm verify:pack && pnpm verify:size && pnpm publish:libs:beta",
     "verify:pack": "node scripts/verify-packages.mjs",
     "verify:size": "node scripts/check-bundle-size.mjs",
-    "clean": "node scripts/clean.mjs"
+    "clean": "node scripts/clean.mjs",
+    "gen:ui-entries": "node packages/ui/scripts/gen-entries.mjs"
   },
   "devDependencies": {
     "@arethetypeswrong/cli": "catalog:",

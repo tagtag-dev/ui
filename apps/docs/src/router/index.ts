@@ -113,6 +113,12 @@ export function createAppRouter() {
             component: () => import("@/pages/docs/RoadmapPage.vue"),
             meta: { title: "路线图" },
           },
+          {
+            path: "changelog",
+            name: "docs-changelog",
+            component: () => import("@/pages/docs/ChangelogPage.vue"),
+            meta: { title: "更新日志" },
+          },
         ],
       },
       {

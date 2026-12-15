@@ -5,7 +5,7 @@ import { defineConfig } from "vite-plus";
 export default defineConfig({
   plugins: [
     vue(),
-    // themeBoot 注入首屏防闪烁脚本，storagePrefix 与 configureTagTag 保持一致
+    // themeBoot 注入首屏防闪烁脚本，storagePrefix 与 createTagTagApp 保持一致
     ui({ themeBoot: { storagePrefix: "my-app" } }),
   ],
 });

@@ -4,8 +4,8 @@
 
 ## 1. 当前阶段
 
-- 最新阶段：`0.x`（对外 beta），首个发布版本固定为 `0.0.1`，在此之前不做版本号提升。
-- `0.x` 期间遵循语义化版本的「意图」，但允许在 **minor** 版本中调整公开 API；每次不兼容变更都会在 `CHANGELOG.md` 与 GitHub Release 中标注 **BREAKING**。
+- 最新阶段：`0.x`（对外 beta）；`0.0.1` 已发布，随后 `0.0.2` 包含应用上下文重构等变更（见 `docs/release-notes/0.0.2/`），后续按 patch / minor 递增。
+- `0.x` 期间遵循语义化版本的「意图」，但允许在 **minor** 版本中调整公开 API；每次不兼容变更都会在 `docs/release-notes/<version>/` 与文档站更新日志中标注 **BREAKING**。`0.0.2` 处于 0.0.x 早期窗口，公开导出收敛已按此方式标注，后续版本严格按 minor / patch 约定执行。
 - `patch` 只包含缺陷修复、可访问性修复、文档与内部实现调整，不新增破坏性行为。
 - 公开 API 的定义：`@tagjs/*` 各入口的显式导出、组件的 props / emits / slots、CSS 设计令牌名称与语义、`@tagjs/ui/vite` 插件选项。
 
@@ -13,7 +13,7 @@
 
 达到以下全部条件后才发布 `1.0.0`，并承诺此后的 semver 稳定性：
 
-1. SSR / Nuxt 3 场景有可运行的冒烟示例，组件在服务端渲染与 hydration 下无警告与不匹配。
+1. SSR 场景有可运行的冒烟示例（组件级 SSR 用例 + Nuxt 4 集成示例），组件在服务端渲染与 hydration 下无警告与不匹配。
 2. 单元测试行覆盖率 ≥ 80%，并在 CI 中设置阈值；关键交互组件有 E2E（至少 Chromium + WebKit）。
 3. 公开 API 冻结清单落地，所有废弃项有替代方案；无未解决的 P0 / P1 缺陷。
 4. 发布产物校验（`publint`、`arethetypeswrong`、tarball 协议检查）在 CI 与发布流程中强制通过。
@@ -42,7 +42,7 @@
 
 - `vue`、`vue-router`、`pinia`、`@tagjs/core`、`@nuxt/ui` 是 **peerDependencies**，由宿主提供，避免重复实例。
 - `echarts` 是可选 peer，仅在使用 `@tagjs/ui/chart` 时需要。
-- `tailwindcss` 作为普通依赖随包安装，版本与 `@nuxt/ui` 对齐；宿主可显式声明以锁定版本。
+- `tailwindcss`、`@nuxt/kit` 与 `nuxt` 为可选 peer，仅在 Nuxt 模块或样式 / 打包场景需要，由宿主或 Nuxt 工具链提供；Vite 宿主不再被强制安装。
 
 ## 6. 相关文档
 

@@ -7,6 +7,15 @@
  */
 import { afterEach, beforeEach } from "vite-plus/test";
 import { enableAutoUnmount } from "@vue/test-utils";
+import { registerAffix } from "@tagjs/core";
+
+// 测试基线：注册与示例应用一致的固定标签（生产由应用通过 createTagTag({ affix }) 声明）。
+registerAffix("admin", {
+  path: "/admin/dashboard",
+  title: "数据看板",
+  icon: "i-lucide-layout-dashboard",
+});
+registerAffix("portal", { path: "/portal", title: "工作台", icon: "i-lucide-layout-dashboard" });
 
 class ResizeObserverMock implements ResizeObserver {
   observe(): void {}

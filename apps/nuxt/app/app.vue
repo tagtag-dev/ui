@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { zh_cn } from "@tagjs/ui/locale";
 import { MessageProvider } from "@tagjs/ui";
+import { zh_cn } from "@tagjs/ui/locale";
 
 // 首屏防闪烁脚本由 @tagjs/ui/nuxt 根据 tagtag.storagePrefix 自动注入。
 </script>

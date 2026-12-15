@@ -29,17 +29,6 @@ export function normalizeRadius(raw: unknown): number {
 
 /* ===================== 侧栏背景 ===================== */
 
-/** 门户 / 后台侧栏宽度（px）：拖拽把手与外观面板滑块共用同一键。 */
-export const PORTAL_SIDEBAR_WIDTH_KEY = "tagtag-portal-sidebar-width";
-export const PORTAL_SIDEBAR_MIN_WIDTH = 200;
-export const PORTAL_SIDEBAR_MAX_WIDTH = 380;
-export const DEFAULT_PORTAL_SIDEBAR_WIDTH = 240;
-
-export const ADMIN_SIDEBAR_WIDTH_KEY = "tagtag-admin-sidebar-width";
-export const ADMIN_SIDEBAR_MIN_WIDTH = 200;
-export const ADMIN_SIDEBAR_MAX_WIDTH = 380;
-export const DEFAULT_ADMIN_SIDEBAR_WIDTH = 240;
-
 export type SidebarBg = "none" | "forest" | "dawn" | "sea" | "night";
 
 export const SIDEBAR_OPTIONS: { value: SidebarBg; label: string; preview: string | null }[] = [

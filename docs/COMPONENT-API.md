@@ -603,7 +603,7 @@ interface DataTableColumn {
 | `useResizablePanel.test.ts`（core）  | `storageKey` 切换记忆宽度 / `setWidth` 按 min/max 收口         |
 | `AppShell.test.ts` / `Shell.test.ts` | 外壳配置与侧栏渲染（类型与行为）                               |
 
-新增用例后 `@tagjs/ui` 测试为 103 个文件 / 660 项通过；`@tagjs/core` 与 `@tagjs/ui` 的 `typecheck` 均通过。
+新增用例后 `@tagjs/ui` 测试为 104 个文件 / 665 项通过；`@tagjs/core` 与 `@tagjs/ui` 的 `typecheck` 均通过。
 
 ---
 

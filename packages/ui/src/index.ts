@@ -3,13 +3,15 @@
  *
  * <p>宿主安装 `@tagjs/ui`，并显式声明 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagjs/core`；
  * 1. `vite.config.ts` 用 `import ui from "@tagjs/ui/vite"`，`plugins: [vue(), ui()]`。
- * 2. `main.ts` 用 `import ui from "@tagjs/ui/vue-plugin"` 并 `app.use(ui)`。
+ * 2. `main.ts` 用 `import ui from "@tagjs/ui/vue-plugin"` 并 `app.use(ui)`；
+ *    或直接用 `@tagjs/ui/vue` 的 `createTagTagApp` 一次完成装配。
  * 3. 样式入口 `@import "@tagjs/ui";`，再补 `@source` 扫描应用源码。
  *
  * <p>组件可直接 import，也可在 `Tag*` 前缀下自动导入（如 `<TagAppShell />`）。
  */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 
-// 外壳
+// 公开组件
 export { default as AppShell } from "./components/AppShell.vue";
 export { default as AppLauncher } from "./components/AppLauncher.vue";
 export { default as BrandMark } from "./components/BrandMark.vue";
@@ -21,8 +23,6 @@ export { default as ShellUserMenu } from "./components/ShellUserMenu.vue";
 export { default as TabsBar } from "./components/TabsBar.vue";
 export { default as ThemeSettingsButton } from "./components/ThemeSettingsButton.vue";
 export { default as UserAvatar } from "./components/UserAvatar.vue";
-
-// 设计系统
 export { default as PageHeader } from "./components/ui/PageHeader.vue";
 export { default as PageShell } from "./components/ui/PageShell.vue";
 export { default as PageTabs } from "./components/ui/PageTabs.vue";
@@ -36,8 +36,6 @@ export { default as KeyValueGrid } from "./components/ui/KeyValueGrid.vue";
 export { default as ConfirmDialog } from "./components/ui/ConfirmDialog.vue";
 export { default as TablePagination } from "./components/ui/TablePagination.vue";
 export { default as DataTable } from "./components/ui/DataTable.vue";
-
-// 布局与导航
 export { default as Breadcrumb } from "./components/nav/Breadcrumb.vue";
 export { default as NavMenu } from "./components/nav/NavMenu.vue";
 export { default as SplitPane } from "./components/layout/SplitPane.vue";
@@ -47,15 +45,6 @@ export { default as AuthLayout } from "./components/layout/AuthLayout.vue";
 export { default as ScrollArea } from "./components/layout/ScrollArea.vue";
 export { default as BackTop } from "./components/layout/BackTop.vue";
 export { default as Watermark } from "./components/layout/Watermark.vue";
-export {
-  buildWatermarkDataUrl,
-  buildWatermarkSvg,
-  escapeXml,
-  resolveWatermarkOptions,
-} from "./components/layout/watermark";
-export type { ResolvedWatermarkOptions, WatermarkOptions } from "./components/layout/watermark";
-
-// 反馈与表单
 export { default as Alert } from "./components/feedback/Alert.vue";
 export { default as Dialog } from "./components/feedback/Dialog.vue";
 export { default as Drawer } from "./components/feedback/Drawer.vue";
@@ -75,8 +64,6 @@ export { default as FileUpload } from "./components/form/FileUpload.vue";
 export { default as SchemaForm } from "./components/form/SchemaForm.vue";
 export { default as PhoneInput } from "./components/form/PhoneInput.vue";
 export { default as DictSelect } from "./components/form/DictSelect.vue";
-
-// 数据展示
 export { default as Tree } from "./components/data/Tree.vue";
 export { default as Descriptions } from "./components/data/Descriptions.vue";
 export { default as Timeline } from "./components/data/Timeline.vue";
@@ -86,6 +73,16 @@ export { default as CountTo } from "./components/data/CountTo.vue";
 export { default as Progress } from "./components/data/Progress.vue";
 export { default as JsonViewer } from "./components/data/JsonViewer.vue";
 export { default as QrCode } from "./components/data/QrCode.vue";
+export { default as Can } from "./components/permission/Can.vue";
+
+// 工具函数、组合式与公共类型
+export {
+  buildWatermarkDataUrl,
+  buildWatermarkSvg,
+  escapeXml,
+  resolveWatermarkOptions,
+} from "./components/layout/watermark";
+export type { ResolvedWatermarkOptions, WatermarkOptions } from "./components/layout/watermark";
 export { buildQrMatrix, buildQrPath, buildQrSvg, escapeQrXml } from "./components/data/qrcode";
 export type {
   QrCodeLevel,
@@ -102,14 +99,22 @@ export {
   jsonPreview,
 } from "./components/data/json";
 export type { BuildJsonRowsOptions, JsonNodeKind, JsonRow } from "./components/data/json";
-
-// 权限
-export { default as Can } from "./components/permission/Can.vue";
-
-// 封装工具与公共类型
 export { resolveUi } from "./ui";
 export type { ClassValue, UIProp } from "./ui";
 export { useServerTable } from "./composables/useServerTable";
+export { useListPage } from "./composables/useListPage";
+export type {
+  ListPageQuery,
+  ListSelection,
+  UseListPageOptions,
+  UseListPageReturn,
+} from "./composables/useListPage";
+export { useShellLayout } from "./composables/useShellLayout";
+export type {
+  ShellCrossLink,
+  ShellLayout,
+  UseShellLayoutOptions,
+} from "./composables/useShellLayout";
 export { useSearchState } from "./composables/useSearchState";
 export type {
   SearchStateQuery,

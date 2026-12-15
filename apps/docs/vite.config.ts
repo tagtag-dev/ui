@@ -1,8 +1,12 @@
 import vue from "@vitejs/plugin-vue";
 import ui from "@tagjs/ui/vite";
 import { defineConfig, loadEnv, type ConfigEnv, type UserConfig } from "vite-plus";
+import uiPkg from "../../packages/ui/package.json";
 
 const root = decodeURIComponent(new URL(".", import.meta.url).pathname);
+
+/** 站点展示的版本号直接取组件库版本，避免与发布版本漂移。 */
+const LIB_VERSION = uiPkg.version;
 
 /** 图标白名单：只保留主题面板等运行时拼接出来的图标。 */
 const SAFE_ICONS = [
@@ -27,6 +31,9 @@ function createConfig(configEnv: ConfigEnv): UserConfig {
 
   return {
     base: env.VITE_BASE_URL || "/",
+    define: {
+      __APP_VERSION__: JSON.stringify(LIB_VERSION),
+    },
     resolve: {
       alias: {
         "@": `${root}src`,

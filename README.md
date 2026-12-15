@@ -79,7 +79,7 @@ TagTag-Framework/
 │   ├── core/               # @tagjs/core  —— 框架运行时
 │   ├── ui/                 # @tagjs/ui    —— AppShell + 通用组件 + 设计令牌
 │   ├── pro/                # @tagjs/pro   —— 商业增强（骨架）
-│   └── cli/                # @tagjs/cli   —— 脚手架（骨架）
+│   └── cli/                # @tagjs/cli   —— 脚手架（init 三模板 / doctor）
 ├── docs/                   # 架构、接入、组件 API 与版本策略
 ├── pnpm-workspace.yaml     # catalog 统一依赖版本
 └── tsconfig.base.json
@@ -182,7 +182,7 @@ pnpm verify:pack
 pnpm verify:size
 ```
 
-`Release` 工作流为手动触发，执行 `pnpm release`；发布 scope 为 `@tagjs`，需配置仓库 Secret `NPM_TOKEN`（对 `@tagjs` 有写权限），或改用 npm Trusted Publishing（OIDC）。首发 0.0.1 以 `beta` 标签发布，验收后执行 `npm dist-tag add @tagjs/ui@0.0.1 latest`（core、cli 同理）再切到 `latest`。
+`Release` 工作流为手动触发，`dry_run` 输入默认开启（只做构建、打包校验与 `publish --dry-run`），关闭后才真正推送到 npm；发布 scope 为 `@tagjs`，需配置仓库 Secret `NPM_TOKEN`（对 `@tagjs` 有写权限），或改用 npm Trusted Publishing（OIDC）。首发 0.0.1 以 `beta` 标签发布，验收后执行 `npm dist-tag add @tagjs/ui@0.0.1 latest`（core、cli 同理）再切到 `latest`。
 
 ## 文档
 
@@ -190,7 +190,7 @@ pnpm verify:size
 - [docs/UI-INTEGRATION.md](./docs/UI-INTEGRATION.md) —— `@tagjs/ui` 接入指南
 - [docs/COMPONENT-API.md](./docs/COMPONENT-API.md) —— 组件 API 与审计修复记录
 - [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与 1.0 门禁
-- [docs/DEPLOY-CLOUDFLARE-PAGES.md](./docs/DEPLOY-CLOUDFLARE-PAGES.md) —— 用 Cloudflare Pages 部署 admin 与 nuxt
+- [docs/DEPLOY-CLOUDFLARE.md](./docs/DEPLOY-CLOUDFLARE.md) —— 用 Cloudflare Workers 部署 admin、nuxt 与 docs
 - [BUSINESS-GOALS.md](./BUSINESS-GOALS.md) —— 商业模式与阶段目标
 
 ## 贡献

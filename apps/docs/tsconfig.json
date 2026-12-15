@@ -2,6 +2,7 @@
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
     "types": ["vite/client"],
+    "resolveJsonModule": true,
     "paths": {
       "@/*": ["./src/*"],
       "#build/ui": ["./node_modules/.nuxt-ui/ui"],

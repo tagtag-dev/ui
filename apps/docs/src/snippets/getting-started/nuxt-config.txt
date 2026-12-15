@@ -10,7 +10,7 @@ export default defineNuxtConfig({
     storagePrefix: "my-nuxt-app",
     colors: { primary: "indigo", neutral: "slate" },
 
-    // 业务配置可直接声明，模块会合并后交给 configureTagTag
+    // 业务配置可直接声明，模块会合并为 createTagTag 应用上下文的配置
     config: {
       titleSuffix: " · MY APP",
       apiBase: "/api",

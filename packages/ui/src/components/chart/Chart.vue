@@ -186,8 +186,8 @@ async function setup(): Promise<void> {
   loadError.value = null;
   try {
     const core = await loadCore();
-    // ECharts 的 use() 只接收一个参数（单个扩展或扩展数组），这里必须传数组。
-    core.use(takeChartModules());
+    // ECharts 的 use() 只接收一个参数（单个扩展或扩展数组）；模块列表可能嵌套，先拍平。
+    core.use(takeChartModules().flat() as Parameters<typeof core.use>[0]);
     await waitForSize(el);
     if (token !== generation || !el.isConnected || instance.value || props.empty) return;
     const nextTheme = createTheme();

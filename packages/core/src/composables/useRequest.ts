@@ -1,4 +1,10 @@
 import { ref, type Ref } from "vue";
+import { useTagTag } from "../runtime";
+import { defaultRequestKey } from "../request-cache";
+import { createRequestGate } from "../request-gate";
+
+export { defaultRequestKey, RequestCache, requestCache, clearRequestCache } from "../request-cache";
+export type { RequestCacheEntry } from "../request-cache";
 
 /** 请求上下文：把取消信号交给 fetcher，便于接入 ofetch / fetch。 */
 export interface RequestContext {
@@ -42,85 +48,6 @@ export interface UseRequestReturn<T, P = void> {
   cancel: () => void;
 }
 
-/** 缓存条目。 */
-export interface RequestCacheEntry<T> {
-  data: T;
-  time: number;
-}
-
-/**
- * 带 TTL 与容量上限的请求缓存。
- *
- * <p>独立于组件，便于单测，也可被宿主在提交后手动 `delete` 失效。
- */
-export class RequestCache {
-  private readonly map = new Map<string, RequestCacheEntry<unknown>>();
-  private readonly max: number;
-
-  constructor(max = 100) {
-    this.max = Math.max(1, max);
-  }
-
-  get<T>(key: string, ttl: number, now = Date.now()): T | undefined {
-    const entry = this.map.get(key);
-    if (!entry) return undefined;
-    if (ttl <= 0 || now - entry.time > ttl) {
-      this.map.delete(key);
-      return undefined;
-    }
-    return entry.data as T;
-  }
-
-  set<T>(key: string, data: T, now = Date.now()): void {
-    if (!this.map.has(key) && this.map.size >= this.max) {
-      const oldest = [...this.map.entries()].reduce<string | null>((acc, [k, v]) => {
-        if (acc === null) return k;
-        const accTime = this.map.get(acc)?.time ?? Number.POSITIVE_INFINITY;
-        return v.time < accTime ? k : acc;
-      }, null);
-      if (oldest !== null) this.map.delete(oldest);
-    }
-    this.map.set(key, { data, time: now });
-  }
-
-  has(key: string): boolean {
-    return this.map.has(key);
-  }
-
-  delete(key: string): boolean {
-    return this.map.delete(key);
-  }
-
-  clear(): void {
-    this.map.clear();
-  }
-
-  get size(): number {
-    return this.map.size;
-  }
-}
-
-/** 全局共享的请求缓存。 */
-export const requestCache = new RequestCache();
-
-/** 清空全局请求缓存。 */
-export function clearRequestCache(): void {
-  requestCache.clear();
-}
-
-/** 依据 fetcher 名与参数生成默认缓存键。 */
-export function defaultRequestKey(
-  fetcher: RequestFetcher<unknown, unknown>,
-  params: unknown,
-): string {
-  const name = fetcher.name || "request";
-  try {
-    return `${name}:${JSON.stringify(params) ?? "undefined"}`;
-  } catch {
-    return name;
-  }
-}
-
 /**
  * 数据请求 composable：loading / error / data 生命周期 + TTL 缓存 + 取消。
  *
@@ -131,13 +58,13 @@ export function useRequest<T, P = void>(
   fetcher: RequestFetcher<T, P>,
   options: UseRequestOptions<T, P> = {},
 ): UseRequestReturn<T, P> {
+  const { requestCache } = useTagTag();
   const data = ref(options.initialData) as Ref<T | undefined>;
   const error = ref<unknown>(null);
   const loading = ref(false);
   const params = ref(options.defaultParams) as Ref<P | undefined>;
 
-  let controller: AbortController | null = null;
-  let seq = 0;
+  const gate = createRequestGate();
 
   const ttl = options.cacheTime ?? 0;
 
@@ -149,10 +76,8 @@ export function useRequest<T, P = void>(
 
   async function load(value: P | undefined, useCache: boolean): Promise<T | undefined> {
     params.value = value;
-    const id = ++seq;
-    controller?.abort();
-    const ctrl = new AbortController();
-    controller = ctrl;
+    const lease = gate.begin();
+    const id = lease.id;
 
     const key = keyFor(value);
     if (useCache && ttl > 0) {
@@ -168,20 +93,20 @@ export function useRequest<T, P = void>(
     loading.value = true;
     error.value = null;
     try {
-      const result = await fetcher(value as P, { signal: ctrl.signal });
-      if (id !== seq) return result;
+      const result = await fetcher(value as P, { signal: lease.signal });
+      if (!gate.isCurrent(id)) return result;
       data.value = result;
       if (ttl > 0) requestCache.set(key, result);
       options.onSuccess?.(result, value as P);
       return result;
     } catch (err) {
-      if (id !== seq) return data.value;
+      if (!gate.isCurrent(id)) return data.value;
       error.value = err;
       if (options.keepDataOnError === false) data.value = options.initialData;
       options.onError?.(err, value as P);
       return undefined;
     } finally {
-      if (id === seq) loading.value = false;
+      if (gate.isCurrent(id)) loading.value = false;
       options.onFinally?.();
     }
   }
@@ -202,9 +127,7 @@ export function useRequest<T, P = void>(
   }
 
   function cancel(): void {
-    seq++;
-    controller?.abort();
-    controller = null;
+    gate.cancel();
     loading.value = false;
   }
 

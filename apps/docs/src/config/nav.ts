@@ -53,6 +53,7 @@ export const DOCS_NAV: ShellNavSection[] = [
     items: [
       { label: "架构与约定", to: "/docs/architecture", icon: "i-lucide-network" },
       { label: "路线图", to: "/docs/roadmap", icon: "i-lucide-map" },
+      { label: "更新日志", to: "/docs/changelog", icon: "i-lucide-history" },
     ],
   },
 ];
@@ -73,6 +74,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/docs/components/shell": "外壳与权限",
   "/docs/architecture": "架构与约定",
   "/docs/roadmap": "路线图",
+  "/docs/changelog": "更新日志",
 };
 
 /** 搜索面板：页面 + 章节，章节锚点与右侧 TOC 使用同一套 slug。 */

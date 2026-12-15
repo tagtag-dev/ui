@@ -1,4 +1,5 @@
 /** 外壳与导航框架：AppShell、启动器、侧栏、标签栏、用户菜单等。 */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as AppShell } from "../components/AppShell.vue";
 export { default as AppLauncher } from "../components/AppLauncher.vue";
 export { default as BrandMark } from "../components/BrandMark.vue";

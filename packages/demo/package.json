@@ -1,0 +1,33 @@
+{
+  "name": "@tagjs/demo",
+  "version": "0.0.0",
+  "private": true,
+  "description": "TagTag 演示应用共享层：后台与门户页面、外壳、演示数据与状态（admin / nuxt 示例共用）",
+  "type": "module",
+  "exports": {
+    "./pages/*": "./src/pages/*",
+    "./shells/*": "./src/shells/*",
+    "./components/*": "./src/components/*",
+    "./composables/*": "./src/composables/*.ts",
+    "./stores/*": "./src/stores/*.ts",
+    "./data/*": "./src/data/*.ts",
+    "./config/*": "./src/config/*.ts"
+  },
+  "scripts": {
+    "build": "node -e \"\"",
+    "check": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@tagjs/core": "workspace:*",
+    "@tagjs/ui": "workspace:*",
+    "echarts": "catalog:",
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@nuxt/ui": "catalog:",
+    "typescript": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

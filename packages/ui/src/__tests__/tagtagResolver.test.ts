@@ -1,11 +1,8 @@
 import { describe, expect, it } from "vite-plus/test";
 import { createTagtagResolver } from "../tagtag-resolver";
 
-// happy-dom 环境下 `import.meta.url` 是 http 形式，改用包根目录定位真实入口。
-const indexFile = `${(globalThis as { process: { cwd: () => string } }).process.cwd()}/src/index.ts`;
-
 describe("createTagtagResolver", () => {
-  const resolve = createTagtagResolver(indexFile);
+  const resolve = createTagtagResolver();
 
   it("把 Tag* 解析为包入口的具名导出", () => {
     expect(resolve("TagTabsBar")).toEqual({ name: "TabsBar", from: "@tagjs/ui" });
@@ -25,20 +22,13 @@ describe("createTagtagResolver", () => {
   });
 
   it("支持自定义前缀，空前缀回退为 Tag", () => {
-    expect(createTagtagResolver(indexFile, "Tt")("TtTabsBar")).toEqual({
+    expect(createTagtagResolver("Tt")("TtTabsBar")).toEqual({
       name: "TabsBar",
       from: "@tagjs/ui",
     });
-    expect(createTagtagResolver(indexFile, "")("TagTabsBar")).toEqual({
+    expect(createTagtagResolver("")("TagTabsBar")).toEqual({
       name: "TabsBar",
       from: "@tagjs/ui",
     });
-  });
-
-  it("入口缺失时降级为空表，不抛错", () => {
-    const resolveMissing = createTagtagResolver("/definitely/not/here.ts");
-
-    expect(() => resolveMissing("TagButton")).not.toThrow();
-    expect(resolveMissing("TagButton")).toBeUndefined();
   });
 });

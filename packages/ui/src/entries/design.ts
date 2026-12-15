@@ -1,4 +1,5 @@
 /** 设计系统基础块：页面骨架、面板、空/加载态、数据表与分页。 */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as PageHeader } from "../components/ui/PageHeader.vue";
 export { default as PageShell } from "../components/ui/PageShell.vue";
 export { default as PageTabs } from "../components/ui/PageTabs.vue";

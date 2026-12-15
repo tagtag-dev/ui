@@ -1,15 +1,11 @@
 import nuxtUi from "@nuxt/ui/vite";
 import type { NuxtUIOptions } from "@nuxt/ui/vite";
 import { createTagtagResolver } from "./tagtag-resolver.ts";
-import { nodeUrl } from "./node-runtime.ts";
 import { themeBoot as themeBootPlugin, type ThemeBootOptions } from "./theme-boot.ts";
 
 export { vueScriptFs } from "./vue-fs.ts";
 export { createThemeBootScript, themeBoot } from "./theme-boot.ts";
 export type { ThemeBootOptions } from "./theme-boot.ts";
-
-/** 同时兼容 `src/vite.ts` 与 `dist/vite.js`：相对路径都指向包内 `src/index.ts`。 */
-const indexFile = nodeUrl.fileURLToPath(new URL("../src/index.ts", import.meta.url));
 
 export interface TagTagUIOptions extends NuxtUIOptions {
   /** 是否启用 `Tag*` 自动导入，默认 `true`。 */
@@ -45,10 +41,7 @@ export default function ui(options: TagTagUIOptions = {}) {
     tagtagComponents && components !== false
       ? {
           ...components,
-          resolvers: [
-            ...(components?.resolvers ?? []),
-            createTagtagResolver(indexFile, tagtagPrefix),
-          ],
+          resolvers: [...(components?.resolvers ?? []), createTagtagResolver(tagtagPrefix)],
         }
       : components;
 

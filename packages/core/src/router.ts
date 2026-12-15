@@ -7,8 +7,7 @@ import {
   type Router,
 } from "vue-router";
 import { useAuthStore } from "./auth";
-import { useTagTagConfig } from "./config";
-import { getToken } from "./http";
+import { useTagTag } from "./runtime";
 
 declare module "vue-router" {
   interface RouteMeta {
@@ -79,7 +78,6 @@ export const routeLoading = shallowRef(false);
  * 以及 `document.title` 维护。业务只需提供 `routes` 与登录 / 首页路由名。
  */
 export function createTagTagRouter(options: TagTagRouterOptions): Router {
-  const config = useTagTagConfig();
   const loginRouteName = options.loginRouteName ?? "login";
   const homeRouteName = options.homeRouteName ?? "portal";
   const adminPrefix = options.adminPrefix ?? "/admin";
@@ -91,13 +89,16 @@ export function createTagTagRouter(options: TagTagRouterOptions): Router {
 
   router.beforeEach(async (to) => {
     routeLoading.value = true;
+    // 每次导航动态解析当前应用上下文，多实例 / 多租户各自读取自己的配置与令牌。
+    const context = useTagTag();
+    const config = context.config;
 
     if (to.meta.public) {
-      if (to.name === loginRouteName && getToken()) return { name: homeRouteName };
+      if (to.name === loginRouteName && context.getToken()) return { name: homeRouteName };
       return true;
     }
 
-    if (!config.demo && !getToken()) {
+    if (!config.demo && !context.getToken()) {
       return { name: loginRouteName, query: { redirect: to.fullPath } };
     }
 
@@ -129,6 +130,7 @@ export function createTagTagRouter(options: TagTagRouterOptions): Router {
 
   router.afterEach((to) => {
     routeLoading.value = false;
+    const { config } = useTagTag();
     const title = typeof to.meta.title === "string" ? to.meta.title : "";
     document.title = title
       ? `${title}${config.titleSuffix ? ` · ${config.titleSuffix}` : ""}`

@@ -6,6 +6,7 @@
  * 错误、请求竞态与取消。返回的 `page` / `sorting` 等可直接 `v-model` 到 `DataTable`。
  */
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
+import { createRequestGate } from "@tagjs/core";
 import type { DataTableSort } from "../ui";
 
 /** 一次服务端查询的入参。 */
@@ -112,27 +113,24 @@ export function useServerTable<T, F = Record<string, unknown>>(
     filters: cloneFilters(filters.value),
   }));
 
-  let seq = 0;
-  let controller: AbortController | null = null;
+  // 与 useRequest 共用同一份竞态闸门：只保留最后一次请求，取消旧请求。
+  const gate = createRequestGate();
 
   async function fetchNow(): Promise<void> {
-    const current = ++seq;
-    controller?.abort();
-    const local = new AbortController();
-    controller = local;
+    const lease = gate.begin();
     loading.value = true;
     error.value = null;
     try {
-      const result = await options.fetcher(query.value, { signal: local.signal });
-      if (current !== seq) return;
+      const result = await options.fetcher(query.value, { signal: lease.signal });
+      if (!gate.isCurrent(lease.id)) return;
       rows.value = result.rows ?? [];
       total.value = result.total ?? 0;
     } catch (caught) {
-      if (current !== seq) return;
-      if (local.signal.aborted) return;
+      if (!gate.isCurrent(lease.id)) return;
+      if (lease.signal.aborted) return;
       error.value = normalizeError(caught);
     } finally {
-      if (current === seq) loading.value = false;
+      if (gate.isCurrent(lease.id)) loading.value = false;
     }
   }
 

@@ -1,7 +1,8 @@
 import { ref, watch } from "vue";
 import { defineStore } from "pinia";
-import { useTagTagConfig } from "./config";
 import { readStorage, writeStorage } from "./storage";
+import { storageKey } from "./persisted";
+import { getDefaultContext, useTagTag } from "./runtime";
 
 /** 标签工具栏的单个标签。 */
 export interface TagTab {
@@ -14,21 +15,29 @@ export interface TagTab {
 /** 标签所属外壳：门户与后台各自维护一份标签列表。 */
 export type TagTabScope = "portal" | "admin";
 
+const SCOPES: TagTabScope[] = ["portal", "admin"];
+
 /**
- * 各外壳的固定标签：不可关闭、始终存在，也是批量关闭后的回退落点。
+ * 未注册固定标签时的中性兜底。
  *
- * <p>路径与外壳默认首页一致，标题也取首页标题；首页标题变化后由 `add` 自愈。
+ * <p>具体外壳的首页路径与标题属于应用语义，由 `createTagTag({ affix })` 或
+ * `registerAffix(scope, tab)` 注入；核心不内置任何应用的页面信息。
  */
-export const TAG_AFFIX: Record<TagTabScope, TagTab> = {
-  portal: { path: "/portal", title: "工作台", icon: "i-lucide-layout-dashboard" },
-  admin: { path: "/admin/dashboard", title: "数据看板", icon: "i-lucide-layout-dashboard" },
+const FALLBACK_AFFIX: Record<TagTabScope, TagTab> = {
+  portal: { path: "/", title: "首页", icon: "i-lucide-layout-dashboard" },
+  admin: { path: "/", title: "首页", icon: "i-lucide-layout-dashboard" },
 };
 
-/** 历史版本的固定标签路径：加载时迁移到 `TAG_AFFIX` 的当前路径。 */
-const LEGACY_AFFIX_PATH: Record<TagTabScope, string> = {
-  portal: "/",
-  admin: "/admin",
+/** 历史版本的固定标签路径：加载时迁移到当前注册的固定标签路径。 */
+const LEGACY_AFFIX_PATHS: Record<TagTabScope, string[]> = {
+  portal: ["/"],
+  admin: ["/admin"],
 };
+
+/** 注册某个外壳的固定标签（不可关闭、始终存在的锚点页）。 */
+export function registerAffix(scope: TagTabScope, tab: TagTab): void {
+  getDefaultContext().affix[scope] = { ...tab };
+}
 
 function normalizeTabs(value: unknown): TagTab[] {
   if (!Array.isArray(value)) return [];
@@ -40,64 +49,72 @@ function normalizeTabs(value: unknown): TagTab[] {
   );
 }
 
-function storageKey(): string {
-  return `${useTagTagConfig().storagePrefix}:tabs_v1`;
-}
-
-function visibilityKey(scope: TagTabScope): string {
-  return `${useTagTagConfig().storagePrefix}:tabs_visible:${scope}`;
-}
-
-/** 旧版全局显隐键：仅作迁移回退，新版本按外壳分别持久化。 */
-function legacyVisibilityKey(): string {
-  return `${useTagTagConfig().storagePrefix}:tabs_visible`;
-}
-
 /** 迁移历史固定标签并按路径去重，避免旧会话残留重复标签。 */
-function migrateAndDedupe(scope: TagTabScope, tabs: TagTab[]): TagTab[] {
-  const affixPath = TAG_AFFIX[scope].path;
-  const legacyPath = LEGACY_AFFIX_PATH[scope];
+function migrateAndDedupe(scope: TagTabScope, tabs: TagTab[], affixPath: string): TagTab[] {
+  const legacy = LEGACY_AFFIX_PATHS[scope];
   return tabs
-    .map((tab) => (tab.path === legacyPath ? { ...tab, path: affixPath } : tab))
+    .map((tab) =>
+      legacy.includes(tab.path) && tab.path !== affixPath ? { ...tab, path: affixPath } : tab,
+    )
     .filter((tab, index, list) => list.findIndex((item) => item.path === tab.path) === index);
 }
 
-function loadAll(): Record<TagTabScope, TagTab[]> {
-  const empty: Record<TagTabScope, TagTab[]> = { portal: [], admin: [] };
+function buildTabs(
+  parsed: Record<string, unknown>,
+  affix: Record<TagTabScope, TagTab>,
+): Record<TagTabScope, TagTab[]> {
+  const result: Record<TagTabScope, TagTab[]> = {
+    portal: [{ ...affix.portal }],
+    admin: [{ ...affix.admin }],
+  };
+  for (const scope of SCOPES) {
+    const affixPath = affix[scope].path;
+    result[scope] = [
+      { ...affix[scope] },
+      ...migrateAndDedupe(scope, normalizeTabs(parsed[scope]), affixPath).filter(
+        (tab) => tab.path !== affixPath,
+      ),
+    ];
+  }
+  return result;
+}
+
+function parseTabs(
+  raw: string | null,
+  affix: Record<TagTabScope, TagTab>,
+): Record<TagTabScope, TagTab[]> {
+  if (!raw) return buildTabs({}, affix);
   try {
-    const raw = readStorage(storageKey());
-    if (raw) {
-      const parsed: unknown = JSON.parse(raw);
-      if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
-        const map = parsed as Record<string, unknown>;
-        empty.portal = normalizeTabs(map.portal);
-        empty.admin = normalizeTabs(map.admin);
-      }
+    const parsed: unknown = JSON.parse(raw);
+    if (parsed && typeof parsed === "object" && !Array.isArray(parsed)) {
+      return buildTabs(parsed as Record<string, unknown>, affix);
     }
   } catch {
     // 存储损坏时按空白会话处理
   }
-  for (const scope of ["portal", "admin"] as TagTabScope[]) {
-    const affix = TAG_AFFIX[scope];
-    empty[scope] = [
-      { ...affix },
-      ...migrateAndDedupe(scope, empty[scope]).filter((tab) => tab.path !== affix.path),
-    ];
-  }
-  return empty;
+  return buildTabs({}, affix);
 }
 
-function loadVisibility(): Record<TagTabScope, boolean> {
+function visibilityKey(prefix: string, scope: TagTabScope): string {
+  return storageKey(prefix, "tabs_visible", scope);
+}
+
+/** 旧版全局显隐键：仅作迁移回退，新版本按外壳分别持久化。 */
+function legacyVisibilityKey(prefix: string): string {
+  return storageKey(prefix, "tabs_visible");
+}
+
+function loadVisibility(prefix: string): Record<TagTabScope, boolean> {
   let fallback = true;
   try {
-    fallback = readStorage(legacyVisibilityKey()) !== "false";
+    fallback = readStorage(legacyVisibilityKey(prefix)) !== "false";
   } catch {
     // 存储不可用时使用默认值
   }
   const result: Record<TagTabScope, boolean> = { portal: fallback, admin: fallback };
-  for (const scope of ["portal", "admin"] as TagTabScope[]) {
+  for (const scope of SCOPES) {
     try {
-      const raw = readStorage(visibilityKey(scope));
+      const raw = readStorage(visibilityKey(prefix, scope));
       if (raw !== null) result[scope] = raw !== "false";
     } catch {
       // 存储不可用时使用默认值
@@ -117,9 +134,15 @@ interface TabsSnapshot {
  * <p>SSR 水合会用服务端状态覆盖内存状态，而服务端读不到 localStorage；
  * 快照保留水合前的会话标签，供 `restore()` 在挂载后补回，避免刷新丢标签。
  */
-function createClientSnapshot(): TabsSnapshot | null {
+function createClientSnapshot(
+  prefix: string,
+  affix: Record<TagTabScope, TagTab>,
+): TabsSnapshot | null {
   if (typeof window === "undefined") return null;
-  return { tabs: loadAll(), visibility: loadVisibility() };
+  return {
+    tabs: parseTabs(readStorage(storageKey(prefix, "tabs_v1")), affix),
+    visibility: loadVisibility(prefix),
+  };
 }
 
 /**
@@ -127,11 +150,23 @@ function createClientSnapshot(): TabsSnapshot | null {
  * 以及工具栏显隐偏好（本地持久化，默认开）。
  */
 export const useTagTabsStore = defineStore("tagtag-tabs", () => {
-  const snapshot = createClientSnapshot();
+  const ctx = useTagTag();
+  const prefix = ctx.config.storagePrefix;
+  const tabsKey = storageKey(prefix, "tabs_v1");
 
-  const tabsByScope = ref<Record<TagTabScope, TagTab[]>>(loadAll());
+  function affixOf(scope: TagTabScope): TagTab {
+    return ctx.affix[scope] ?? FALLBACK_AFFIX[scope];
+  }
 
-  const barVisibleByScope = ref<Record<TagTabScope, boolean>>(loadVisibility());
+  function affixMap(): Record<TagTabScope, TagTab> {
+    return { portal: { ...affixOf("portal") }, admin: { ...affixOf("admin") } };
+  }
+
+  const snapshot = createClientSnapshot(prefix, affixMap());
+  const tabsByScope = ref<Record<TagTabScope, TagTab[]>>(
+    parseTabs(readStorage(tabsKey), affixMap()),
+  );
+  const barVisibleByScope = ref<Record<TagTabScope, boolean>>(loadVisibility(prefix));
 
   function tabsOf(scope: TagTabScope): TagTab[] {
     return tabsByScope.value[scope];
@@ -148,9 +183,9 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
   watch(
     barVisibleByScope,
     (value) => {
-      for (const scope of ["portal", "admin"] as TagTabScope[]) {
+      for (const scope of SCOPES) {
         try {
-          writeStorage(visibilityKey(scope), String(value[scope]));
+          writeStorage(visibilityKey(prefix, scope), String(value[scope]));
         } catch {
           // 存储不可用时静默降级
         }
@@ -163,7 +198,9 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
     tabsByScope,
     (value) => {
       try {
-        writeStorage(storageKey(), JSON.stringify(value));
+        const raw = JSON.stringify(value);
+        if (readStorage(tabsKey) === raw) return;
+        writeStorage(tabsKey, raw);
       } catch {
         // 存储不可用时静默降级
       }
@@ -184,17 +221,17 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
   }
 
   function remove(scope: TagTabScope, path: string, currentPath: string): string | null {
-    if (path === TAG_AFFIX[scope].path) return null;
+    if (path === affixOf(scope).path) return null;
     const tabs = tabsByScope.value[scope];
     const index = tabs.findIndex((tab) => tab.path === path);
     if (index < 0) return null;
     tabs.splice(index, 1);
     if (path !== currentPath) return null;
-    return (tabs[index] ?? tabs[index - 1] ?? { path: TAG_AFFIX[scope].path }).path;
+    return (tabs[index] ?? tabs[index - 1] ?? affixOf(scope)).path;
   }
 
   function closeOthers(scope: TagTabScope, path: string, currentPath: string): string | null {
-    const affixPath = TAG_AFFIX[scope].path;
+    const affixPath = affixOf(scope).path;
     const tabs = tabsByScope.value[scope];
     if (!tabs.find((tab) => tab.path === path)) return null;
     tabsByScope.value[scope] = tabs.filter((tab) => tab.path === affixPath || tab.path === path);
@@ -202,7 +239,7 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
   }
 
   function closeLeft(scope: TagTabScope, path: string, currentPath: string): string | null {
-    const affixPath = TAG_AFFIX[scope].path;
+    const affixPath = affixOf(scope).path;
     const tabs = tabsByScope.value[scope];
     const index = tabs.findIndex((tab) => tab.path === path);
     if (index < 0) return null;
@@ -214,7 +251,7 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
   }
 
   function closeRight(scope: TagTabScope, path: string, currentPath: string): string | null {
-    const affixPath = TAG_AFFIX[scope].path;
+    const affixPath = affixOf(scope).path;
     const tabs = tabsByScope.value[scope];
     const index = tabs.findIndex((tab) => tab.path === path);
     if (index < 0) return null;
@@ -223,14 +260,14 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
     );
     tabsByScope.value[scope] = tabs.filter((tab, i) => i <= index || tab.path === affixPath);
     if (!activeRemoved) return null;
-    return (tabsByScope.value[scope][index] ?? { path: affixPath }).path;
+    return (tabsByScope.value[scope][index] ?? affixOf(scope)).path;
   }
 
   function closeAll(scope: TagTabScope): string {
     tabsByScope.value[scope] = tabsByScope.value[scope].filter(
-      (tab) => tab.path === TAG_AFFIX[scope].path,
+      (tab) => tab.path === affixOf(scope).path,
     );
-    return TAG_AFFIX[scope].path;
+    return affixOf(scope).path;
   }
 
   function reorder(scope: TagTabScope, fromIndex: number, toIndex: number): void {
@@ -239,7 +276,7 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
     if (fromIndex >= tabs.length || toIndex >= tabs.length) return;
     if (fromIndex === 0 || toIndex === 0) return;
     const [moved] = tabs.splice(fromIndex, 1);
-    tabs.splice(toIndex, 0, moved);
+    if (moved) tabs.splice(toIndex, 0, moved);
   }
 
   /**
@@ -249,8 +286,8 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
    */
   function restore(): void {
     if (!snapshot) return;
-    for (const scope of ["portal", "admin"] as TagTabScope[]) {
-      const affix = TAG_AFFIX[scope];
+    for (const scope of SCOPES) {
+      const affix = affixOf(scope);
       const merged = [
         { ...affix },
         ...tabsByScope.value[scope].filter((tab) => tab.path !== affix.path),
@@ -266,13 +303,14 @@ export const useTagTabsStore = defineStore("tagtag-tabs", () => {
 
   function reset(): void {
     tabsByScope.value = {
-      portal: [{ ...TAG_AFFIX.portal }],
-      admin: [{ ...TAG_AFFIX.admin }],
+      portal: [{ ...affixOf("portal") }],
+      admin: [{ ...affixOf("admin") }],
     };
   }
 
   return {
     tabsByScope,
+    affixOf,
     tabsOf,
     barVisibleOf,
     setBarVisible,

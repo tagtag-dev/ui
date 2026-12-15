@@ -1,16 +1,21 @@
 # @tagjs/ui 接入指南
 
-宿主安装 `@tagjs/ui` 与 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagjs/core`；`tailwindcss` 作为普通依赖随包安装。pnpm / npm 会自动补齐 peer，显式声明可以锁定版本并避免重复实例。安装后既能使用 Nuxt UI 的 `U*`，也能使用 TagTag 的组件（显式导入或 `Tag*` 自动导入）。
+宿主安装 `@tagjs/ui` 与 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagjs/core`；`tailwindcss` 与 `@nuxt/kit` 为可选 peer（Vite 宿主只装所需部分，Nuxt 宿主由 Nuxt 自带）。pnpm / npm 会自动补齐 peer，显式声明可以锁定版本并避免重复实例。安装后既能使用 Nuxt UI 的 `U*`，也能使用 TagTag 的组件（显式导入或 `Tag*` 自动导入）。
 
 ## 入口一览
 
-| 入口                   | 适用宿主     | 作用                                                              |
-| ---------------------- | ------------ | ----------------------------------------------------------------- |
-| `@tagjs/ui`            | 所有         | 组件、类型、设计令牌与工具函数；显式 import 与自动导入都指向这里  |
-| `@tagjs/ui/vue`        | Vite + Vue 3 | 一键创建应用：配置 + Pinia + 主题 Store + UI 插件 + 路由          |
-| `@tagjs/ui/vite`       | Vite + Vue 3 | 组合 `@nuxt/ui/vite`、注册 `Tag*` 自动导入，可选注入首屏主题脚本  |
-| `@tagjs/ui/vue-plugin` | Vite + Vue 3 | 运行时插件：安装 Nuxt UI 运行时与 `v-permission`                  |
-| `@tagjs/ui/nuxt`       | Nuxt 4.1+    | Nuxt 模块：安装 `@nuxt/ui`、注册 `Tag*`、生成运行时插件与首屏脚本 |
+| 入口                                                                | 适用宿主             | 作用                                                              |
+| ------------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------- |
+| `@tagjs/ui`                                                         | 所有                 | 组件、类型、设计令牌与工具函数；显式 import 与自动导入都指向这里  |
+| `@tagjs/ui/vue`                                                     | Vite + Vue 3         | 一键创建应用：配置 + Pinia + 主题 Store + UI 插件 + 路由          |
+| `@tagjs/ui/vite`                                                    | Vite + Vue 3         | 组合 `@nuxt/ui/vite`、注册 `Tag*` 自动导入，可选注入首屏主题脚本  |
+| `@tagjs/ui/vue-plugin`                                              | Vite + Vue 3         | 运行时插件：安装 Nuxt UI 运行时与 `v-permission`                  |
+| `@tagjs/ui/nuxt`                                                    | Nuxt 4.1+            | Nuxt 模块：安装 `@nuxt/ui`、注册 `Tag*`、生成运行时插件与首屏脚本 |
+| `@tagjs/ui/chart`                                                   | 所有                 | ECharts 适配器：可选 peer、挂载时动态导入、跟随明暗主题           |
+| `@tagjs/ui/locale`                                                  | 所有                 | 语言包（`zh_cn` / `en_us`）与文案工具，供 `UApp :locale` 使用     |
+| `@tagjs/ui/styles.css`                                              | 所有                 | 样式入口：按序引入 `tailwindcss`、`@nuxt/ui` 与设计令牌           |
+| `@tagjs/ui/tokens.css`                                              | 已有 Tailwind 的宿主 | 仅设计令牌与 `@theme` / `@layer`，不含 Tailwind 预检              |
+| `@tagjs/ui/{shell,design,feedback,form,data,layout,nav,permission}` | 所有                 | 按组件域拆分的入口，便于按需引入                                  |
 
 Vue 宿主推荐 `createTagTagApp`；需要手工装配时再用 Vite 插件 + 运行时插件。Nuxt 宿主只用 `@tagjs/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
 
@@ -60,7 +65,7 @@ ui({
 });
 ```
 
-`themeBoot` 传 `true` 时使用默认存储前缀；也可以继续把 `themeBoot()` 作为独立插件注册，两种方式等价。首屏脚本的 `storagePrefix` 必须与 `configureTagTag` 一致。
+`themeBoot` 传 `true` 时使用默认存储前缀；也可以继续把 `themeBoot()` 作为独立插件注册，两种方式等价。首屏脚本的 `storagePrefix` 必须与 `createTagTagApp`（或 `createTagTag` 的 `config.storagePrefix`）一致。
 
 | 选项               | 类型                          | 默认    | 说明                                                            |
 | ------------------ | ----------------------------- | ------- | --------------------------------------------------------------- |
@@ -81,7 +86,7 @@ plugins: [vue({ script: { fs: vueScriptFs } }), ui()];
 
 ## 3. 创建应用
 
-推荐用 `createTagTagApp` 完成装配，配置、Pinia、主题 Store、UI 插件与路由一次到位：
+推荐用 `createTagTagApp` 完成装配，应用上下文、Pinia、主题 Store、UI 插件与路由一次到位：
 
 ```ts
 // src/main.ts
@@ -109,14 +114,15 @@ export const routes: RouteRecordRaw[] = [
 ];
 ```
 
-- 通用配置（`appName`、`storagePrefix`、`demo`、`apiBase`、`adminTitle` 等）原样透传给 `configureTagTag`；
+- 通用配置（`appName`、`storagePrefix`、`demo`、`apiBase`、`adminTitle` 等）写入本次应用上下文（`createTagTag`）的响应式配置；
+- `auth` / `menus` 可注入鉴权与菜单适配器（缺省按 `demo` 选择演示适配器或 `/auth/*` HTTP 适配器）；`affix` 声明各外壳的固定标签；`locale` 同时切换内置组件文案与 core i18n；
 - 路由相关字段：`routes`、`history`、`loginRouteName`、`homeRouteName`、`adminPrefix`；
 - 已有自定义路由时传 `router`，此时忽略上面的路由简写；
 - `permission: false` 可关闭 `v-permission`；
-- 默认根组件是 `UApp > RouterView`，需要自定义时传 `root`；
+- 默认根组件是 `TagTagRoot`（`UApp > RouterView + MessageProvider`，语言包自动注入），需要自定义时传 `root`；
 - 返回标准 `VueApp`，并额外挂载 `pinia` 与 `router`（未传路由时为 `undefined`），可在挂载前做鉴权、错误处理与 `await app.router.isReady()`。
 
-`@tagjs/ui/vue` 同时 re-export `configureTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入。
+`@tagjs/ui/vue` 同时 re-export `configureTagTag`、`createTagTag`、`useTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入。
 
 ### 手工装配
 
@@ -126,14 +132,15 @@ export const routes: RouteRecordRaw[] = [
 // src/main.ts
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import { configureTagTag } from "@tagjs/core";
+import { createTagTag } from "@tagjs/core";
+import { TagTagRoot } from "@tagjs/ui/vue";
 import ui from "@tagjs/ui/vue-plugin";
-import App from "./App.vue";
 
 // 与 vite.config.ts 中 themeBoot.storagePrefix 保持一致
-configureTagTag({ appName: "my-app", storagePrefix: "my-app" });
+const pinia = createPinia();
+const tagtag = createTagTag({ config: { appName: "my-app", storagePrefix: "my-app" }, pinia });
 
-createApp(App).use(createPinia()).use(ui).mount("#app");
+createApp(TagTagRoot).use(pinia).use(tagtag).use(ui).mount("#app");
 ```
 
 该插件安装 Nuxt UI 的图标与路由集成，并默认注册 `v-permission` 指令，无需再直接引用 `@nuxt/ui` 或 `@tagjs/core`。颜色模式默认关闭，由 `@tagjs/core` 的主题 Store 接管。
@@ -194,26 +201,27 @@ export default defineNuxtConfig({
 - 通过 Nuxt 模块依赖声明 `@nuxt/ui`，`@nuxt/icon`、`@nuxt/fonts` 等会被一并安装，不会出现 `#build/nuxt-icon-svg` 缺失；
 - 注册 `Tag*` 自动导入（如 `<TagPageShell />`），范围严格等于 `@tagjs/ui` 的公开导出；
 - 自动导入 `@tagjs/core` 的 `useTagTagConfig`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore`、`useNotificationStore`、`useRequest`、`usePageTitle`（`autoImports: false` 可关闭）；
-- 生成运行时插件：`configureTagTag`、`v-permission`，并在挂载前创建主题 Store；
+- 生成运行时插件：通过 `createTagTag` 创建并安装应用上下文（配置 / HTTP / 消息 / 鉴权与菜单适配器 / 固定标签）、注册 `v-permission`，并在挂载前创建主题 Store；
 - 按 `tagtag.storagePrefix` 把首屏防闪烁脚本注入 `<head>`；
 - 为工作区源码模式补充 `build.transpile`。
 
 模块选项：
 
-| 选项            | 类型                                     | 默认       | 说明                                                           |
-| --------------- | ---------------------------------------- | ---------- | -------------------------------------------------------------- |
-| `prefix`        | `string`                                 | `"Tag"`    | `Tag*` 自动导入前缀                                            |
-| `components`    | `boolean`                                | `true`     | 是否注册 `Tag*` 自动导入                                       |
-| `permission`    | `boolean`                                | `true`     | 是否注册 `v-permission` 指令                                   |
-| `themeBoot`     | `boolean`                                | `true`     | 是否按 `storagePrefix` 注入首屏主题脚本                        |
-| `storagePrefix` | `string`                                 | `"tagtag"` | localStorage 前缀，主题、标签页与登录态共用                    |
-| `appName`       | `string`                                 | `"tagtag"` | 写入 `configureTagTag` 的应用名                                |
-| `colors`        | `{ primary?: string; neutral?: string }` | 核心预设   | 默认主色与中性色                                               |
-| `config`        | `DeepPartial<TagTagConfig>`              | —          | 额外透传 `apiBase`、`titleSuffix`、`demo`、`footer` 等业务配置 |
+| 选项            | 类型                                                                                   | 默认       | 说明                                                           |
+| --------------- | -------------------------------------------------------------------------------------- | ---------- | -------------------------------------------------------------- |
+| `prefix`        | `string`                                                                               | `"Tag"`    | `Tag*` 自动导入前缀                                            |
+| `components`    | `boolean`                                                                              | `true`     | 是否注册 `Tag*` 自动导入                                       |
+| `permission`    | `boolean`                                                                              | `true`     | 是否注册 `v-permission` 指令                                   |
+| `themeBoot`     | `boolean`                                                                              | `true`     | 是否按 `storagePrefix` 注入首屏主题脚本                        |
+| `storagePrefix` | `string`                                                                               | `"tagtag"` | localStorage 前缀，主题、标签页与登录态共用                    |
+| `appName`       | `string`                                                                               | `"tagtag"` | 写入应用上下文配置的应用名                                     |
+| `colors`        | `{ primary?: string; neutral?: string }`                                               | 核心预设   | 默认主色与中性色                                               |
+| `config`        | `DeepPartial<TagTagConfig>`                                                            | —          | 额外透传 `apiBase`、`titleSuffix`、`demo`、`footer` 等业务配置 |
+| `affix`         | `Partial<Record<"admin" \| "portal", { path: string; title: string; icon?: string }>>` | —          | 各外壳的固定标签（不可关闭的锚点页）；不传使用中性首页兜底     |
 
 关闭某个能力时显式传 `false`，例如 `tagtag: { components: false }`。`config` 中的 `appName`、`storagePrefix`、`colors` 会被顶层选项覆盖，确保首屏脚本与运行时 Store 使用同一个存储前缀。模块默认关闭 `@nuxt/ui` 的 `colorMode`，交给 TagTag 主题 Store；如果确实需要 Nuxt UI 原生 color mode，可显式设置 `ui: { colorMode: true }`，但两套主题脚本会同时改写 `<html>`，不建议混用。
 
-`apps/nuxt` 是真实可运行示例：`/admin/*` 完整迁移了 `apps/admin` 的后台（登录、看板、用户、角色、组织、菜单、设置与组件画廊）。业务相关的菜单、鉴权与登录态仍放在 `app/plugins/tagtag.ts`，`app/middleware/auth.global.ts` 负责守卫，`app/layouts/admin.vue` 渲染 `AppShell`。`/integration` 是最小集成页，用于验证模块挂载。`nuxt generate` 输出纯静态 SPA（`ssr: false` + `nitro.preset: "static"`）到 `.output/public`，部署时开启 SPA 回退即可，不需要 Node 运行时。
+`apps/nuxt` 是真实可运行示例：`/admin/*` 完整迁移了 `apps/admin` 的后台（登录、看板、用户、角色、组织、菜单、设置与组件画廊），页面与外壳来自共享工作区包 `@tagjs/demo`，Nuxt 侧只保留薄包装与文件路由。业务相关的菜单、鉴权与登录态仍放在 `app/plugins/tagtag.ts`，`app/middleware/auth.global.ts` 负责守卫，`app/layouts/admin.vue` 只把页面出口交给 `AdminShell`。`/integration` 是最小集成页，用于验证模块挂载。`nuxt generate` 输出纯静态 SPA（`ssr: false` + `nitro.preset: "static"`）到 `.output/public`，部署时开启 SPA 回退即可，不需要 Node 运行时。
 
 ## 5. 使用组件
 
@@ -416,7 +424,35 @@ const { draft } = useSearchState({
 });
 ```
 
-`UsersPage` 已用它替换原先三份独立筛选 `ref` 与手写 `applyFilters` / `resetFilters`：表单绑定 `draft`，`onSubmit` 里调用 `useServerTable` 的 `applyFilters`，`dirty` 在工具栏提示「有未应用的修改」，筛选条件同步到 URL 查询。`RolesPage`（关键词 + 选中角色）与 `DepartmentsPage`（部门树关键词）改为 `live` 模式，并把 `?q=` / `?role=` 同步到 URL。
+`RolesPage`（关键词 + 选中角色）与 `DepartmentsPage`（部门树关键词）使用 `live` 模式，并把 `?q=` / `?role=` 同步到 URL。
+
+### 列表页一体化（useListPage）
+
+服务端列表页需要把「表格取数 + 筛选草稿 / 已应用 + URL 同步 + 首屏取数 + 详情 / 删除选择」拼在一起，`useListPage` 把这些样板收成一份声明，页面只需保留取数函数与业务动作：
+
+```ts
+import { useListPage } from "@tagjs/ui";
+
+const {
+  page, pageSize, sorting, rows, total, loading, error,
+  draft: filterDraft, dirty: filterDirty, submit: submitFilters, resetFilters, reload,
+  detail: { selected: detailUser, open: detailOpen, show: openDetail },
+  deletion: { selected: pendingDelete, open: deleteOpen, show: askDelete },
+} = useListPage<AdminUser, UserFilters>({
+  fetcher: fetchUsers,
+  initialPageSize: 5,
+  initialFilters: { keyword: "", status: "all", department: "all" },
+  normalize: (filters) => ({ ...filters, keyword: filters.keyword.trim() }),
+  // 可选：自定义 URL 短键映射；传 query: false 关闭 URL 同步
+  query: { parse: (raw) => ..., serialize: (filters) => ... },
+});
+```
+
+- 首屏直接用 URL 水合出的条件取数（而不是初始默认值）；`submit()` 归一化草稿、写回 URL 并回到第一页取数，`resetFilters()` 恢复初始条件、清空 URL 并取数，`applyFilters(next)` 用于页面内部联动筛选。
+- `detail` / `deletion` 是两份独立的「选中项 + 开关」句柄（`selected` / `open` / `show(item)`），分别绑定详情抽屉与删除确认框。
+- 未传 `query` 时自动从当前路由读写查询（按 `initialFilters` 的字段名与类型解析）；无路由或弹窗内列表传 `query: false` 即可。
+
+`UsersPage` 已改用 `useListPage`，页面里不再出现 `useRoute/useRouter`、`useSearchState`、`useServerTable` 与两份 `useDetail` 的手工拼接。
 
 ## 6. 组件文案与本地化
 

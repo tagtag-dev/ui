@@ -4,7 +4,7 @@ import { createTagTagApp } from "@tagjs/ui/vue";
 import { routes } from "./routes";
 
 // appName / storagePrefix 同时驱动主题、标签页与登录态存储；
-// 其余字段原样透传给 configureTagTag，主题 Store 会在挂载前自动创建。
+// 其余字段写入本次应用上下文（createTagTag），主题 Store 会在挂载前自动创建。
 createTagTagApp({
   appName: "my-app",
   storagePrefix: "my-app",

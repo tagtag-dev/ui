@@ -5,6 +5,7 @@
  * 内置语言包见 `locales/`，用 `setUiLocale` 整体切换。
  */
 import { reactive } from "vue";
+import { useI18n } from "@tagjs/core";
 import zhCN from "./locales/zh-CN";
 import enUS from "./locales/en-US";
 
@@ -335,6 +336,9 @@ export function setUiLocale(locale: UiLocale | UiConfig, overrides?: UiConfigPat
     Object.assign(uiConfig[section], next[section]);
   }
   currentLocale = typeof locale === "string" ? locale : "custom";
+  // 统一语言入口：内置语言码同时切换 @tagjs/core 的 i18n（通知中心等通用文案），
+  // 避免宿主需要分别调用 setUiLocale 与 createI18n().setLocale 两套 API。
+  if (typeof locale === "string") useI18n().setLocale(locale);
   return uiConfig;
 }
 

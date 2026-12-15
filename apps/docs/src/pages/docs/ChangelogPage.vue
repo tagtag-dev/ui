@@ -1,0 +1,186 @@
+<script setup lang="ts">
+import { Alert, DataPanel, Grid } from "@tagjs/ui";
+import PageTitle from "@/components/PageTitle.vue";
+import { SITE } from "@/config/site";
+
+interface ChangeGroup {
+  title: string;
+  icon: string;
+  items: string[];
+}
+
+interface Release {
+  version: string;
+  date: string;
+  latest?: boolean;
+  summary: string;
+  link?: string;
+  groups: ChangeGroup[];
+}
+
+const releases: Release[] = [
+  {
+    version: SITE.version,
+    date: "2026-12-15",
+    latest: true,
+    summary:
+      "架构级重构：应用运行时上下文、外壳与列表页组合式、共享演示包与可注入适配器；CLI 重写三模板并补齐 doctor 自检。本版本含公开 API 破坏性调整，详见版本说明。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.2",
+    groups: [
+      {
+        title: "破坏性变更",
+        icon: "i-lucide-triangle-alert",
+        items: [
+          "移除 TAG_AFFIX：改由应用声明 createTagTag({ affix }) 或调用 registerAffix(scope, tab)。",
+          "DEMO_ADMIN_MENU / DEMO_PORTAL_MENU 移出主入口，改从 @tagjs/core/demo 导入。",
+          "移除侧栏宽度键常量；存储键统一为 ${storagePrefix}:shell:${scope}:sidebar-*，首次读取自动迁移旧键。",
+          "默认根组件改为 TagTagRoot（自动语言包 + MessageProvider）；手动装配需自行挂载 MessageProvider。",
+          "@tagjs/ui 的 tailwindcss 与 @nuxt/kit 改为可选 peerDependencies。",
+        ],
+      },
+      {
+        title: "新增",
+        icon: "i-lucide-sparkles",
+        items: [
+          "@tagjs/core 新增 createTagTag 应用运行时上下文（配置 / HTTP / 消息 / i18n / 请求缓存 / 401 订阅 / 鉴权与菜单适配器 / 固定标签）。",
+          "新增 createHttpClient、createPersistedState、createRequestGate、patchTagTagConfig 与 demo / HTTP 鉴权适配器、菜单适配器 ensureLoaded。",
+          "@tagjs/ui 新增 useShellLayout、useListPage 与内置根组件 TagTagRoot；@tagjs/ui/vue 新增 createTagTagApp 一键装配。",
+          "@tagjs/cli 重写为 blank / vue / nuxt 三模板；doctor 支持指定目录、JSON 输出与入口 / 引擎 / 版本检查。",
+        ],
+      },
+      {
+        title: "改进",
+        icon: "i-lucide-sliders-horizontal",
+        items: [
+          "外壳装配统一到 useShellLayout；持久化统一走 createPersistedState（校验、跨标签同步、损坏回落）。",
+          "http(path) 与 http.get/post/... 共用拦截器、令牌与重试策略；401 支持多订阅。",
+          "组件与公开导出由 components-manifest.ts 单一真源生成，解析器与 Nuxt 模块不再正则解析源码。",
+          "抽取 @tagjs/demo 共享包，admin 与 nuxt 示例共用页面 / 外壳 / 数据；Nuxt 页面改为薄包装，删除约 5000 行重复。",
+          "setUiLocale 联动 core i18n；Nuxt 模块生成插件创建应用上下文并保持 useTagTagConfig 兼容读取。",
+        ],
+      },
+      {
+        title: "修复",
+        icon: "i-lucide-wrench",
+        items: [
+          "品牌设置运行期即时生效并跨刷新保留（patchTagTagConfig 更新当前上下文，demo 品牌页改用 useTagTag().config）。",
+          "CLI 的 Nuxt 模板根组件补齐 zh_cn 语言包与 MessageProvider，布局可读取到应用配置。",
+          "Chart 扩展模块类型与 DataTableToolbar 测试挂载类型修复。",
+        ],
+      },
+      {
+        title: "文档",
+        icon: "i-lucide-book-open",
+        items: [
+          "ARCHITECTURE、UI-INTEGRATION、BUILD-AND-BOOTSTRAP 与各包 README 同步新上下文、适配器与 useListPage 说明。",
+          "文档站新增更新日志页与 Cloudflare Workers 部署文档，接入示例切换 TagTagRoot / createTagTagApp。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.1",
+    date: "2026-12-15",
+    summary:
+      "首个公开版本：企业级 Vue 3 / Nuxt 4 组件库、外壳与六大组件域、主题令牌、本地化与发布流程。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.1",
+    groups: [
+      {
+        title: "组件库",
+        icon: "i-lucide-layout-grid",
+        items: [
+          "外壳：AppShell、导航、标签栏、启动器、搜索面板、通知与用户菜单。",
+          "设计系统、表单、数据展示、反馈、布局与导航六大组件域同步落地。",
+        ],
+      },
+      {
+        title: "主题与本地化",
+        icon: "i-lucide-palette",
+        items: [
+          "封装 Nuxt UI 语义令牌，明暗模式与主题预设可持久化。",
+          "内置 zh-CN / en-US 语言包，提供 setUiLocale / getUiLocale 与局部覆盖。",
+        ],
+      },
+      {
+        title: "工程与发布",
+        icon: "i-lucide-shield-check",
+        items: [
+          "拆分为 @tagjs/core、@tagjs/ui 与 @tagjs/cli 三个包。",
+          "CI 覆盖 check / test / build / pack / e2e / visual，发布 workflow 支持 dry-run 与 npm provenance。",
+        ],
+      },
+      {
+        title: "文档与示例",
+        icon: "i-lucide-book-open",
+        items: [
+          "文档站上线：全局搜索、章节深链与响应式目录。",
+          "Vue 3 与 Nuxt 4 两套在线示例站，可直接对照路由、主题与组件用法。",
+        ],
+      },
+    ],
+  },
+];
+</script>
+
+<template>
+  <PageTitle
+    title="更新日志"
+    description="按版本记录 @tagjs 三包的功能、修复与工程变更；发布前请同步 packages 与本站版本号。"
+    action-to="/docs/roadmap"
+    action-label="查看路线图"
+  />
+
+  <div class="mt-6 space-y-10">
+    <Alert
+      tone="primary"
+      :title="`当前版本 ${SITE.version}`"
+      description="@tagjs/core、@tagjs/ui、@tagjs/cli 三包版本保持同步，发布说明以本页与仓库 docs/release-notes 为准。"
+    />
+
+    <section v-for="release in releases" :key="release.version" class="space-y-3">
+      <div class="flex flex-wrap items-center gap-2">
+        <h2 class="text-base font-semibold tracking-tight text-highlighted">
+          v{{ release.version }}
+        </h2>
+        <UBadge v-if="release.latest" color="primary" variant="subtle" size="xs">最新</UBadge>
+        <span class="font-mono text-xs text-dimmed">{{ release.date }}</span>
+        <UButton
+          v-if="release.link"
+          :to="release.link"
+          target="_blank"
+          rel="noopener noreferrer"
+          color="neutral"
+          variant="ghost"
+          size="xs"
+          icon="i-lucide-arrow-up-right"
+          label="版本说明"
+          class="ml-auto"
+        />
+      </div>
+
+      <p class="text-sm leading-relaxed text-muted">{{ release.summary }}</p>
+
+      <Grid :columns="1" :md="2" :gap="4">
+        <DataPanel v-for="group in release.groups" :key="group.title" padding="md">
+          <div class="flex items-center gap-2">
+            <span class="grid size-7 place-items-center rounded-lg bg-elevated text-muted">
+              <UIcon :name="group.icon" class="size-4" />
+            </span>
+            <h3 class="text-sm font-semibold text-highlighted">{{ group.title }}</h3>
+            <span class="ml-auto font-mono text-10 text-dimmed">{{ group.items.length }}</span>
+          </div>
+          <ul class="mt-3 space-y-2">
+            <li
+              v-for="item in group.items"
+              :key="item"
+              class="flex items-start gap-2 text-sm leading-relaxed text-muted"
+            >
+              <UIcon name="i-lucide-dot" class="mt-0.5 size-4 shrink-0 text-dimmed" />
+              <span>{{ item }}</span>
+            </li>
+          </ul>
+        </DataPanel>
+      </Grid>
+    </section>
+  </div>
+</template>

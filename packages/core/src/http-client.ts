@@ -1,0 +1,288 @@
+/**
+ * 可注入的 HTTP 客户端工厂。
+ *
+ * <p>把 baseURL、token、拦截器、401 处理与重试策略全部收进一个实例，
+ * 让「多个应用实例 / 多租户 / SSR」与「单元测试」各自拥有独立边界；
+ * `@tagjs/core` 的默认 `http` 只是默认上下文里的一个实例。
+ *
+ * <p>重试策略内聚到实例方法上：`http.get/post/...` 与 `http.request` 走同一套逻辑，
+ * 幂等方法（GET/HEAD/OPTIONS）默认按指数退避重试，非幂等方法默认不重试。
+ */
+import { ofetch, type $Fetch, type FetchOptions } from "ofetch";
+import {
+  InterceptorManager,
+  type HttpErrorContext,
+  type HttpRequestContext,
+  type HttpResponseContext,
+  type Interceptor,
+  type InterceptorHandle,
+} from "./interceptors";
+
+/* ===================== 重试策略 ===================== */
+
+/** 重试策略。 */
+export interface RetryOptions {
+  /** 最大重试次数（不含首次执行）。 */
+  retries: number;
+  /** 首次退避基线（毫秒），后续指数增长。 */
+  baseDelay: number;
+  /** 单次退避上限（毫秒）。 */
+  maxDelay: number;
+  /** 触发重试的 HTTP 状态码。 */
+  retryStatusCodes: number[];
+  /** 允许重试的方法（幂等）。 */
+  methods: string[];
+}
+
+/** 默认策略：仅对幂等方法重试，指数退避，覆盖超时 / 限流 / 5xx。 */
+export const DEFAULT_RETRY: RetryOptions = {
+  retries: 2,
+  baseDelay: 300,
+  maxDelay: 3000,
+  retryStatusCodes: [408, 425, 429, 500, 502, 503, 504],
+  methods: ["GET", "HEAD", "OPTIONS"],
+};
+
+/** 第 `attempt` 次重试的等待时长（attempt 从 1 起，指数增长并封顶）。 */
+export function backoffDelay(attempt: number, base = 300, max = 3000): number {
+  return Math.min(base * 2 ** Math.max(0, attempt - 1), max);
+}
+
+/** 方法是否允许重试（缺省视为 GET）。 */
+export function isRetryableMethod(method: string | undefined, methods: string[]): boolean {
+  return methods.includes((method ?? "GET").toUpperCase());
+}
+
+/** 从错误中读取 HTTP 状态码（兼容 ofetch 的 `error.response.status`）。 */
+export function statusOf(error: unknown): number | undefined {
+  if (!error || typeof error !== "object") return undefined;
+  const status = (error as { response?: { status?: unknown } }).response?.status;
+  return typeof status === "number" ? status : undefined;
+}
+
+/** 是否为取消错误（取消不应重试）。 */
+export function isAbortError(error: unknown): boolean {
+  return (
+    !!error && typeof error === "object" && (error as { name?: unknown }).name === "AbortError"
+  );
+}
+
+/** 依据策略判断某错误是否值得重试：网络错误 / 命中状态码，取消除外。 */
+export function shouldRetryError(error: unknown, options: RetryOptions): boolean {
+  if (isAbortError(error)) return false;
+  const status = statusOf(error);
+  if (status === undefined) return true;
+  return options.retryStatusCodes.includes(status);
+}
+
+export interface WithRetryContext {
+  /** 注入 sleep，便于测试。 */
+  sleep?: (ms: number) => Promise<void>;
+  shouldRetry?: (error: unknown, attempt: number) => boolean;
+  onRetry?: (error: unknown, attempt: number, delay: number) => void;
+  signal?: AbortSignal;
+}
+
+/** 以指数退避执行任务，失败按策略重试。 */
+export async function withRetry<T>(
+  task: (attempt: number) => Promise<T>,
+  options: RetryOptions = DEFAULT_RETRY,
+  context: WithRetryContext = {},
+): Promise<T> {
+  const sleep =
+    context.sleep ?? ((ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms)));
+  let attempt = 0;
+  for (;;) {
+    try {
+      return await task(attempt);
+    } catch (error) {
+      attempt += 1;
+      const retryable =
+        attempt <= options.retries &&
+        !context.signal?.aborted &&
+        (context.shouldRetry?.(error, attempt) ?? shouldRetryError(error, options));
+      if (!retryable) throw error;
+      const delay = backoffDelay(attempt, options.baseDelay, options.maxDelay);
+      context.onRetry?.(error, attempt, delay);
+      await sleep(delay);
+    }
+  }
+}
+
+export interface RequestExtras {
+  /** 覆盖重试策略：`false`/`0` 关闭，数字为次数，或传部分策略。 */
+  retryPolicy?: number | false | Partial<RetryOptions>;
+  onRetry?: (error: unknown, attempt: number, delay: number) => void;
+}
+
+/* ===================== 拦截器组 ===================== */
+
+export interface HttpClientInterceptors {
+  request: InterceptorManager<HttpRequestContext>;
+  response: InterceptorManager<HttpResponseContext>;
+  error: InterceptorManager<HttpErrorContext>;
+}
+
+export function createHttpInterceptors(): HttpClientInterceptors {
+  return {
+    request: new InterceptorManager<HttpRequestContext>(),
+    response: new InterceptorManager<HttpResponseContext>(),
+    error: new InterceptorManager<HttpErrorContext>(),
+  };
+}
+
+/* ===================== 客户端 ===================== */
+
+export interface HttpClientOptions {
+  /** 解析请求基址（惰性读取，便于配置变更后立即生效）。 */
+  baseURL: () => string;
+  /** 读取当前访问令牌。 */
+  getToken?: () => string | null;
+  /** 401 时清除本地令牌。 */
+  clearToken?: () => void;
+  /** 拦截器组；不传则自建。 */
+  interceptors?: HttpClientInterceptors;
+  /** 401 时的统一处理（清态 + 跳转由上下文汇总订阅）。 */
+  onUnauthorized?: () => void;
+  /** 默认重试策略，默认 {@link DEFAULT_RETRY}。 */
+  retry?: RetryOptions;
+}
+
+/** 统一 HTTP 客户端：可直接调用，也可用 `.get/.post/...` 或 `.request`。 */
+export interface HttpClient {
+  <T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  request<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  get<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  post<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  put<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  patch<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  delete<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  head<T = unknown>(path: string, options?: FetchOptions & RequestExtras): Promise<T>;
+  /** 底层 ofetch 实例（需要绕过重试或读取原始响应时使用）。 */
+  raw: $Fetch;
+  /** 该实例持有的拦截器组。 */
+  interceptors: HttpClientInterceptors;
+}
+
+function pathOf(request: string | Request): string {
+  return typeof request === "string" ? request : request.url;
+}
+
+function methodOf(options: FetchOptions): string {
+  return String(options.method ?? "GET").toUpperCase();
+}
+
+function resolvePolicy(request: FetchOptions & RequestExtras, base: RetryOptions): RetryOptions {
+  const { retryPolicy } = request;
+  const policy: RetryOptions = { ...base };
+  if (retryPolicy === false || retryPolicy === 0) policy.retries = 0;
+  else if (typeof retryPolicy === "number") policy.retries = retryPolicy;
+  else if (retryPolicy) Object.assign(policy, retryPolicy);
+  const method = typeof request.method === "string" ? request.method : "GET";
+  if (!isRetryableMethod(method, policy.methods)) policy.retries = 0;
+  return policy;
+}
+
+/**
+ * 创建独立的 HTTP 客户端实例。
+ *
+ * <p>在请求阶段注入 `baseURL` 与 Bearer token；401 时清空令牌并调用
+ * `onUnauthorized`；方法级调用自动按策略重试幂等请求。
+ */
+export function createHttpClient(options: HttpClientOptions): HttpClient {
+  const interceptors = options.interceptors ?? createHttpInterceptors();
+  const defaultRetry = options.retry ?? DEFAULT_RETRY;
+
+  const raw = ofetch.create({
+    retry: 0,
+    async onRequest({ request, options: fetchOptions }) {
+      fetchOptions.baseURL = options.baseURL();
+      const headers = new Headers(fetchOptions.headers as HeadersInit | undefined);
+      const token = options.getToken?.();
+      if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+      const context: HttpRequestContext = {
+        path: pathOf(request),
+        method: methodOf(fetchOptions),
+        options: fetchOptions,
+        headers,
+      };
+      await interceptors.request.run(context);
+      fetchOptions.headers = context.headers;
+    },
+    async onResponse({ request, response, options: fetchOptions }) {
+      await interceptors.response.run({
+        path: pathOf(request),
+        method: methodOf(fetchOptions),
+        status: response.status,
+        data: (response as { _data?: unknown })._data,
+        options: fetchOptions,
+      });
+    },
+    async onRequestError({ request, options: fetchOptions, error }) {
+      await interceptors.error.run({
+        path: pathOf(request),
+        method: methodOf(fetchOptions),
+        error,
+        options: fetchOptions,
+      });
+    },
+    async onResponseError({ request, response, options: fetchOptions, error }) {
+      const status = response?.status;
+      await interceptors.error.run({
+        path: pathOf(request),
+        method: methodOf(fetchOptions),
+        error,
+        status,
+        options: fetchOptions,
+      });
+      if (status !== 401) return;
+      options.clearToken?.();
+      options.onUnauthorized?.();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent("tagtag:unauthorized"));
+      }
+    },
+  });
+
+  const request = async <T>(
+    path: string,
+    requestOptions: FetchOptions & RequestExtras = {},
+  ): Promise<T> => {
+    const { retryPolicy: _policy, onRetry, ...fetchOptions } = requestOptions;
+    const policy = resolvePolicy(requestOptions, defaultRetry);
+    return withRetry<T>(
+      () => raw<T>(path, { ...fetchOptions, retry: 0 } as FetchOptions<"json">),
+      policy,
+      {
+        signal: fetchOptions.signal ?? undefined,
+        onRetry,
+      },
+    );
+  };
+
+  const withMethod =
+    (method: string) =>
+    <T>(path: string, requestOptions: FetchOptions & RequestExtras = {}): Promise<T> =>
+      request<T>(path, { ...requestOptions, method } as FetchOptions & RequestExtras);
+
+  const client = ((path: string, requestOptions?: FetchOptions & RequestExtras) =>
+    request(path, requestOptions)) as HttpClient;
+  client.request = request;
+  client.get = withMethod("GET");
+  client.post = withMethod("POST");
+  client.put = withMethod("PUT");
+  client.patch = withMethod("PATCH");
+  client.delete = withMethod("DELETE");
+  client.head = withMethod("HEAD");
+  client.raw = raw;
+  client.interceptors = interceptors;
+  return client;
+}
+
+/** 直接注册拦截器到任意拦截器组，返回可卸载句柄。 */
+export function addInterceptor<C>(
+  manager: InterceptorManager<C>,
+  handler: Interceptor<C>,
+): InterceptorHandle {
+  return manager.use(handler);
+}

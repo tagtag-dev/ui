@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/cli",
-  "version": "0.0.1",
+  "version": "0.0.2",
   "description": "TagTag CLI —— 脚手架与工程命令",
   "keywords": [
     "admin",
@@ -17,7 +17,7 @@
     "url": "https://github.com/tagtag-dev/ui/issues"
   },
   "license": "MIT",
-  "author": "WODEMA Team <tagtag@wodema.cn>",
+  "author": "TAGTAG UI Contributors",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/tagtag-dev/ui.git",

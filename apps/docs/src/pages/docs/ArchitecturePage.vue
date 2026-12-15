@@ -57,8 +57,9 @@ const directory = `TagTag-Framework/
 │  ├─ nuxt/           # Nuxt 4 真实集成示例
 │  └─ docs/           # 官方站点 + 说明文档
 ├─ packages/
-│  ├─ core/           # 运行时：配置、HTTP、鉴权、菜单、主题
+│  ├─ core/           # 运行时：应用上下文、HTTP、鉴权 / 菜单适配器、主题
 │  ├─ ui/             # 组件库与设计令牌
+│  ├─ demo/           # 演示应用共享层（admin / nuxt 共用页面与外壳）
 │  ├─ pro/            # 商业增强
 │  └─ cli/            # 脚手架
 └─ pnpm-workspace.yaml`;
@@ -66,10 +67,10 @@ const directory = `TagTag-Framework/
 const tokenFlow = `/* 应用样式入口：一行按顺序引入 tailwindcss、@nuxt/ui 与设计令牌 */
 @import "@tagjs/ui";
 
-/* 品牌色不在 CSS 里写死：configureTagTag({ colors }) 在运行时注入
+/* 品牌色不在 CSS 里写死：createTagTagApp / configureTagTag({ colors }) 在运行时注入
    --ui-primary（浅色 600 / 深色 400），组件只消费 --ui-* 语义变量 */`;
 
-const bootstrap = `// 应用入口：一行装配配置、Pinia、主题 Store、UI 插件与路由
+const bootstrap = `// 应用入口：一行装配应用上下文、Pinia、主题 Store、UI 插件与路由
 import { createTagTagApp } from "@tagjs/ui/vue";
 import { routes } from "./router/routes";
 
@@ -88,13 +89,13 @@ export default defineNuxtConfig({
     appName: "tagtag-nuxt",
     storagePrefix: "tagtag-nuxt",
     colors: { primary: "indigo", neutral: "slate" },
-    // 业务字段与 appName / storagePrefix / colors 合并后交给 configureTagTag
+    // 业务字段与 appName / storagePrefix / colors 合并为 createTagTag 应用上下文
     config: { apiBase: "/api", titleSuffix: " · TAGTAG" },
   },
 });
 
 // 模块自动完成：安装 @nuxt/ui（colorMode: false）、注册 Tag* 自动导入、
-// 生成运行时插件（configureTagTag + v-permission + 主题 Store）、注入首屏脚本。`;
+// 生成运行时插件（createTagTag 上下文 + v-permission + 主题 Store）、注入首屏脚本。`;
 </script>
 
 <template>
@@ -173,8 +174,10 @@ export default defineNuxtConfig({
       <h2 class="text-base font-semibold tracking-tight text-highlighted">主题令牌流转</h2>
       <p class="text-sm leading-relaxed text-muted">
         品牌色由
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureTagTag</code>
-        /
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTagApp</code>
+        （或
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureTagTag</code
+        >）/
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureUi</code> 写入
         CSS 变量，组件只消费
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">--ui-*</code>
@@ -188,7 +191,7 @@ export default defineNuxtConfig({
       <p class="text-sm leading-relaxed text-muted">
         {{
           isNuxtMode
-            ? "Nuxt 中由 @tagjs/ui/nuxt 安装 @nuxt/ui（colorMode: false）、注册 Tag* 自动导入，并生成运行时插件完成 configureTagTag、v-permission 与主题 Store 初始化；首屏脚本同时注入 <head>。"
+            ? "Nuxt 中由 @tagjs/ui/nuxt 安装 @nuxt/ui（colorMode: false）、注册 Tag* 自动导入，并生成运行时插件完成 createTagTag 应用上下文、v-permission 与主题 Store 初始化；首屏脚本同时注入 <head>。"
             : "先注册配置与 Pinia，再挂路由、UI 插件，最后初始化主题 Store，保证首屏主题与持久化状态一致。"
         }}
       </p>

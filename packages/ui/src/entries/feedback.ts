@@ -1,4 +1,5 @@
 /** 反馈类组件：提示、对话框、抽屉、确认气泡、结果页与消息容器。 */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as Alert } from "../components/feedback/Alert.vue";
 export { default as Dialog } from "../components/feedback/Dialog.vue";
 export { default as Drawer } from "../components/feedback/Drawer.vue";

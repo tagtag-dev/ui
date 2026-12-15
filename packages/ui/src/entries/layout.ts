@@ -1,4 +1,5 @@
 /** 布局与装饰：分栏、堆叠、栅格、认证布局、滚动区、回到顶部与水印。 */
+// 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as SplitPane } from "../components/layout/SplitPane.vue";
 export { default as Stack } from "../components/layout/Stack.vue";
 export { default as Grid } from "../components/layout/Grid.vue";
@@ -14,7 +15,6 @@ export {
   resolveWatermarkOptions,
 } from "../components/layout/watermark";
 export type { ResolvedWatermarkOptions, WatermarkOptions } from "../components/layout/watermark";
-
 export type {
   AuthFeature,
   SpaceSize,

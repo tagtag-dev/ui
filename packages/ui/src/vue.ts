@@ -1,27 +1,43 @@
-import UApp from "@nuxt/ui/components/App.vue";
 import {
   configureTagTag,
+  createTagTag,
   createTagTagRouter,
   useThemeStore,
   type DeepPartial,
+  type TagTagAuthAdapter,
   type TagTagConfig,
+  type TagTagMenuAdapter,
   type TagTagRouterOptions,
+  type TagTab,
+  type TagTabScope,
 } from "@tagjs/core";
 import { createPinia, type Pinia } from "pinia";
-import { createApp, defineComponent, h, type App as VueApp, type Component } from "vue";
-import { RouterView, type Router } from "vue-router";
+import { createApp, type App as VueApp, type Component } from "vue";
+import type { Router } from "vue-router";
+import TagTagRoot from "./components/TagTagRoot.vue";
+import { setUiLocale, type UiLocale } from "./config";
 import { createTagTagUi } from "./vue-plugin.ts";
 
-export { configureTagTag, createTagTagRouter, useTagTagConfig, useThemeStore } from "@tagjs/core";
-export type { DeepPartial, TagTagConfig, TagTagRouterOptions } from "@tagjs/core";
+export {
+  configureTagTag,
+  createTagTag,
+  createTagTagRouter,
+  useTagTag,
+  useTagTagConfig,
+  useThemeStore,
+} from "@tagjs/core";
+export type {
+  DeepPartial,
+  TagTagAuthAdapter,
+  TagTagConfig,
+  TagTagMenuAdapter,
+  TagTagRouterOptions,
+  TagTab,
+  TagTabScope,
+} from "@tagjs/core";
+export { TagTagRoot };
 export { createTagTagUi } from "./vue-plugin.ts";
 export type { TagTagVuePluginOptions } from "./vue-plugin.ts";
-
-/** 内置根组件：`UApp` 提供 Toast / Overlay 上下文，`RouterView` 渲染路由页面。 */
-const TagTagRoot = defineComponent({
-  name: "TagTagRoot",
-  setup: () => () => h(UApp, null, { default: () => h(RouterView) }),
-});
 
 /** `createTagTagApp` 的返回值：标准 VueApp，额外挂上装配好的 `pinia` 与 `router`。 */
 export type TagTagApp = VueApp & {
@@ -50,7 +66,15 @@ export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
   router?: Router;
   /** 是否注册 `v-permission` 指令，默认 `true`。 */
   permission?: boolean;
-  /** 自定义根组件；默认 `UApp > RouterView`。 */
+  /** 内置组件文案语言（同时映射 Nuxt UI 语言包）；默认 `zh-CN`。 */
+  locale?: UiLocale;
+  /** 鉴权适配器；缺省按 `demo` 开关选择演示 / HTTP 适配器。 */
+  auth?: TagTagAuthAdapter;
+  /** 菜单来源适配器；提供后 `useMenuStore().ensureLoaded()` 可拉取菜单树。 */
+  menus?: TagTagMenuAdapter;
+  /** 各外壳的固定标签（不可关闭的锚点页）；应用层显式声明，核心不内置。 */
+  affix?: Partial<Record<TagTabScope, TagTab>>;
+  /** 自定义根组件；默认 `TagTagRoot`（UApp > 页面 + MessageProvider）。 */
   root?: Component;
 };
 
@@ -87,15 +111,23 @@ export function createTagTagApp(options: TagTagAppOptions = {}): TagTagApp {
     adminPrefix,
     router: customRouter,
     permission = true,
+    locale,
+    auth,
+    menus,
+    affix,
     root,
     ...config
   } = options;
 
+  // 兼容旧行为：全局默认配置随应用一起更新（测试与旧 API 读取 useTagTagConfig）。
   configureTagTag(config);
+  if (locale) setUiLocale(locale);
 
   const app = createApp(root ?? TagTagRoot) as TagTagApp;
   const pinia = createPinia();
   app.use(pinia);
+  // 应用级上下文：配置 / HTTP / 消息 / 缓存 / 适配器与固定标签都绑定到本次 pinia。
+  app.use(createTagTag({ config, pinia, auth, menus, affix }));
   app.use(createTagTagUi({ permission }));
   // 主题 Store 在创建时立即应用一次，配合构建期的 themeBoot 脚本消除首屏闪烁。
   useThemeStore(pinia);

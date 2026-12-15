@@ -36,7 +36,7 @@ const vueSteps = [
   {
     title: "创建应用",
     description:
-      "createTagTagApp 一次完成 configureTagTag、Pinia、主题 Store、Nuxt UI 运行时与路由安装；appName、storagePrefix 等字段与 @tagjs/core 的配置同名。返回标准 VueApp，直接 mount 即可。",
+      "createTagTagApp 一次完成应用运行时上下文（配置、HTTP、消息、鉴权 / 菜单适配器与固定标签）、Pinia、主题 Store、Nuxt UI 运行时与路由安装；appName、storagePrefix、auth、menus、affix 等均为其选项。返回标准 VueApp，直接 mount 即可。",
     code: runtimeCode,
     lang: "ts",
     filename: "src/main.ts",
@@ -60,7 +60,7 @@ const vueSteps = [
   {
     title: "自定义根组件（可选）",
     description:
-      "默认根组件是 UApp > RouterView，无需自己写 App.vue；需要额外的全局布局或 Provider 时，传 root 覆盖。",
+      "默认根组件 TagTagRoot 已内聚 UApp（含语言包）、RouterView 与 MessageProvider，无需自己写 App.vue；需要额外的全局布局或 Provider 时，传 root 覆盖。",
     code: vueAppCode,
     lang: "vue",
     filename: "src/App.vue",
@@ -103,7 +103,7 @@ const nuxtSteps = [
   {
     title: "应用入口",
     description:
-      "app/app.vue 用 UApp 包裹 NuxtLayout 与 NuxtPage。语言包从 @tagjs/ui/locale 取，首屏主题脚本由模块自动注入，无需 useHead。",
+      "app/app.vue 用 UApp（注入中文语言包）包裹 NuxtLayout 与 NuxtPage，并挂载一次 MessageProvider 让 message 命令可用；首屏主题脚本由模块自动注入，无需 useHead。",
     code: nuxtAppCode,
     lang: "vue",
     filename: "app/app.vue",
@@ -125,7 +125,7 @@ const vueFaqs = [
   },
   {
     title: "Tag* 自动导入不生效",
-    text: "确认组件已在 @tagjs/ui 的 src/index.ts 以 export { default as X } 形式导出，且没有把 components 设为 false。",
+    text: "确认组件已登记在 packages/ui/src/components-manifest.ts（执行 pnpm gen:ui-entries 生成根入口与子入口），且没有把 components 设为 false。",
   },
   {
     title: "需要图表能力",
@@ -136,15 +136,15 @@ const vueFaqs = [
 const nuxtFaqs = [
   {
     title: "还需要手写插件吗",
-    text: "@tagjs/ui/nuxt 已经生成运行时插件：注册 v-permission、调用 configureTagTag、在挂载前创建主题 Store，并按 storagePrefix 注入首屏脚本。只有菜单、鉴权等业务装配才需要自己的 app/plugins 文件。",
+    text: "@tagjs/ui/nuxt 已经生成运行时插件：创建并安装 createTagTag 应用上下文（配置 / HTTP / 消息 / 固定标签，绑定 Pinia）、注册 v-permission、在挂载前创建主题 Store，并按 storagePrefix 注入首屏脚本。只有菜单、鉴权等业务装配（或声明 affix、传入自定义 auth / menus 适配器）才需要自己的 app/plugins 文件。",
   },
   {
     title: "业务配置写在哪里",
-    text: "tagtag.config 接受 TagTagConfig 的深部分字段，模块会与 appName、storagePrefix、colors 合并后交给 configureTagTag；菜单、鉴权等需要运行时装配的内容仍放在 app/plugins 中。",
+    text: "tagtag.config 接受 TagTagConfig 的深部分字段，模块会与 appName、storagePrefix、colors 合并为 createTagTag 的 config；tagtag.affix 可声明各外壳的固定标签；菜单、鉴权等需要运行时装配的内容仍放在 app/plugins 中。",
   },
   {
     title: "刷新后主题或标签跳变",
-    text: "tagtag.storagePrefix 会同时用于 configureTagTag 与首屏脚本，不要在别处再写一份不同的前缀；标签 Store 如自行恢复，请在 app:suspense:resolve 之后调用 restore()。",
+    text: "tagtag.storagePrefix 会同时用于运行时上下文与首屏脚本，不要在别处再写一份不同的前缀；标签 Store 如自行恢复，请在 app:suspense:resolve 之后调用 restore()。",
   },
   {
     title: "需要图表能力",

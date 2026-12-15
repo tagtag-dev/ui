@@ -1,4 +1,6 @@
 import { defineNuxtConfig } from "nuxt/config";
+import appPkg from "./package.json";
+import uiPkg from "@tagjs/ui/package.json";
 import { APP_NAME, APP_STORAGE_PREFIX, resolveAppConfig } from "./app/config/app";
 import { APP_ENV } from "./app/config/env";
 
@@ -15,6 +17,8 @@ export default defineNuxtConfig({
     },
   },
   modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
+  // 共享演示应用以源码形式消费（workspace 包），由 Nuxt 构建器编译其 .vue。
+  build: { transpile: ["@tagjs/demo"] },
   // 由 @tagjs/ui/nuxt 统一注入：会以 colorMode: false 安装 @nuxt/ui，
   // 并注册 Tag* 自动导入、运行时配置与首屏主题脚本。
   tagtag: {
@@ -23,8 +27,20 @@ export default defineNuxtConfig({
     colors: { primary: APP_ENV.primary, neutral: APP_ENV.neutral },
     // 业务字段（apiBase、标题、演示模式、页脚等）一次声明，运行时插件不再重复 configureTagTag。
     config: resolveAppConfig(APP_ENV),
+    // 外壳固定标签由应用声明，核心不内置具体页面信息。
+    affix: {
+      admin: { path: "/admin/dashboard", title: "数据看板", icon: "i-lucide-layout-dashboard" },
+      portal: { path: "/portal", title: "工作台", icon: "i-lucide-layout-dashboard" },
+    },
   },
   css: ["~/assets/main.css"],
+  // 版本号统一取包内 package.json，避免登录页 / 集成页里出现写死的旧版本。
+  runtimeConfig: {
+    public: {
+      appVersion: appPkg.version,
+      uiVersion: uiPkg.version,
+    },
+  },
   vite: {
     optimizeDeps: {
       // @tagjs/ui 按需引用的可选依赖（QRCode 与图表），预先构建避免运行时发现触发整页刷新。
@@ -61,7 +77,7 @@ export default defineNuxtConfig({
     strict: true,
     typeCheck: false,
     // 与仓库 tsconfig.base 对齐：Nuxt 默认开启的索引越界检查会让从 admin 迁移的页面报错。
-    tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false } },
+    tsConfig: { compilerOptions: { noUncheckedIndexedAccess: false, resolveJsonModule: true } },
   },
   hooks: {
     // Vite 8 已把 `css.devSourcemap` 迁移为 `dev.sourcemap.css`；Nuxt 4.7.1 仍注入旧字段，

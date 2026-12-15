@@ -10,7 +10,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { ContextMenuItem, DropdownMenuItem } from "@nuxt/ui";
-import { TAG_AFFIX, useTagTabsStore, type TagTab, type TagTabScope } from "@tagjs/core";
+import { useTagTabsStore, type TagTab, type TagTabScope } from "@tagjs/core";
 import { uiConfig } from "../config";
 import TagTabItem from "./tabs/TagTabItem.vue";
 import { useTabDrag } from "./tabs/useTabDrag";
@@ -32,7 +32,7 @@ const router = useRouter();
 const store = useTagTabsStore();
 
 const tabs = computed<TagTab[]>(() => store.tabsOf(props.scope));
-const affixPath = computed(() => TAG_AFFIX[props.scope].path);
+const affixPath = computed(() => store.affixOf(props.scope).path);
 
 const scroller = useTabScroller();
 const {

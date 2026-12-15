@@ -112,4 +112,5 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "目录结构",
   ],
   "/docs/roadmap": ["当前进度", "反馈与贡献"],
+  "/docs/changelog": ["v0.0.2", "v0.0.1"],
 };
