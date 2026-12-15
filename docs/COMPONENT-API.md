@@ -1,6 +1,6 @@
 # TagTag UI 组件 API 与审计修复记录
 
-> 适用范围：`@tagtag/ui`（`packages/ui`）中对外导出的高阶组件。
+> 适用范围：`@tagjs/ui`（`packages/ui`）中对外导出的高阶组件。
 > 本文分两部分：**组件 API**（属性 / 事件 / 插槽 / 受控模型）与 **组件细节审计修复清单**（含回归测试落点）。
 > 底层原语的能力仍然以 [Nuxt UI v4 文档](https://ui.nuxt.com) 为准，本文只描述 TagTag 封装后新增或收窄的部分。
 
@@ -12,13 +12,13 @@
 
 ```ts
 // 具名引入
-import { DataTable, PageShell, StatusDot } from "@tagtag/ui";
+import { DataTable, PageShell, StatusDot } from "@tagjs/ui";
 
 // 或走自动导入前缀（由 vue-plugin 注册）
 // <TagDataTable /> <TagPageShell /> <TagStatusDot />
 ```
 
-组件内部依赖的 `@nuxt/ui` 由 `@tagtag/ui` 一并带入，宿主无需重复安装。
+组件内部依赖的 `@nuxt/ui` 由 `@tagjs/ui` 一并带入，宿主无需重复安装。
 
 ### 1.2 三种覆写通道
 
@@ -603,7 +603,7 @@ interface DataTableColumn {
 | `useResizablePanel.test.ts`（core）  | `storageKey` 切换记忆宽度 / `setWidth` 按 min/max 收口         |
 | `AppShell.test.ts` / `Shell.test.ts` | 外壳配置与侧栏渲染（类型与行为）                               |
 
-新增用例后 `@tagtag/ui` 测试为 103 个文件 / 660 项通过；`@tagtag/core` 与 `@tagtag/ui` 的 `typecheck` 均通过。
+新增用例后 `@tagjs/ui` 测试为 103 个文件 / 660 项通过；`@tagjs/core` 与 `@tagjs/ui` 的 `typecheck` 均通过。
 
 ---
 

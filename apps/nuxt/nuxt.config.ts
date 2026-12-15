@@ -14,8 +14,8 @@ export default defineNuxtConfig({
       link: [{ rel: "icon", type: "image/svg+xml", href: "/favicon.svg" }],
     },
   },
-  modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
-  // 由 @tagtag/ui/nuxt 统一注入：会以 colorMode: false 安装 @nuxt/ui，
+  modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
+  // 由 @tagjs/ui/nuxt 统一注入：会以 colorMode: false 安装 @nuxt/ui，
   // 并注册 Tag* 自动导入、运行时配置与首屏主题脚本。
   tagtag: {
     appName: APP_NAME,
@@ -27,7 +27,7 @@ export default defineNuxtConfig({
   css: ["~/assets/main.css"],
   vite: {
     optimizeDeps: {
-      // @tagtag/ui 按需引用的可选依赖（QRCode 与图表），预先构建避免运行时发现触发整页刷新。
+      // @tagjs/ui 按需引用的可选依赖（QRCode 与图表），预先构建避免运行时发现触发整页刷新。
       include: ["uqr", "echarts/core"],
     },
     build: {

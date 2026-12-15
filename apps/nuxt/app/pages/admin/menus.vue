@@ -9,7 +9,7 @@ import {
   useMenuStore,
   type MenuNode,
   type MenuNodeType,
-} from "@tagtag/core";
+} from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
@@ -19,8 +19,8 @@ import {
   FormItem,
   PageShell,
   Tree,
-} from "@tagtag/ui";
-import type { DescriptionsItem, TreeNode } from "@tagtag/ui";
+} from "@tagjs/ui";
+import type { DescriptionsItem, TreeNode } from "@tagjs/ui";
 import { useDetail } from "~/composables/useDetail";
 import { useTreeSelection } from "~/composables/useTreeSelection";
 

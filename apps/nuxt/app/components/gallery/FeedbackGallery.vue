@@ -8,7 +8,7 @@ import {
   LoadingOverlay,
   Popconfirm,
   Result,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import GallerySection from "./GallerySection.vue";
 
 const dialogOpen = ref(false);

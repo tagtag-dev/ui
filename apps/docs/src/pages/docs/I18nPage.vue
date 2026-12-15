@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onUnmounted, ref } from "vue";
-import { defaultUiLocale, getUiLocale, SearchForm, setUiLocale, type UiLocale } from "@tagtag/ui";
+import { defaultUiLocale, getUiLocale, SearchForm, setUiLocale, type UiLocale } from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import CodeBlock from "@/components/CodeBlock.vue";
 import DemoCard from "@/components/DemoCard.vue";
@@ -17,12 +17,12 @@ function switchLocale(next: UiLocale): void {
 
 onUnmounted(() => setUiLocale(defaultUiLocale));
 
-const basicCode = `import { setUiLocale } from "@tagtag/ui";
+const basicCode = `import { setUiLocale } from "@tagjs/ui";
 
 // 内置语言包：zh-CN / en-US
 setUiLocale("en-US");`;
 
-const overrideCode = `import { configureUi, setUiLocale } from "@tagtag/ui";
+const overrideCode = `import { configureUi, setUiLocale } from "@tagjs/ui";
 
 // 先整体切换语言，再叠加局部覆盖
 setUiLocale("en-US", {
@@ -33,7 +33,7 @@ setUiLocale("en-US", {
 // 只覆盖少量文案，不改变当前语言标识
 configureUi({ searchForm: { submit: "Go" } });`;
 
-const customCode = `import { setUiLocale, uiLocales, type UiConfig } from "@tagtag/ui";
+const customCode = `import { setUiLocale, uiLocales, type UiConfig } from "@tagjs/ui";
 
 const bundle: UiConfig = {
   ...uiLocales["en-US"],
@@ -47,7 +47,7 @@ setUiLocale(bundle);
 // getUiLocale() === "custom"`;
 
 const appCodeVue = `<script setup lang="ts">
-import { zh_cn } from "@tagtag/ui/locale";
+import { zh_cn } from "@tagjs/ui/locale";
 import { RouterView } from "vue-router";
 
 // 两套语言互不干扰：
@@ -62,7 +62,7 @@ import { RouterView } from "vue-router";
 </template>`;
 
 const appCodeNuxt = `<script setup lang="ts">
-import { zh_cn } from "@tagtag/ui/locale";
+import { zh_cn } from "@tagjs/ui/locale";
 
 // 与 Vue 一致：UApp 只负责 Nuxt UI 内置组件的语言包；
 // TagTag UI 的文案仍由 setUiLocale 控制。
@@ -252,8 +252,8 @@ const apiRows = [
         bare
       />
       <p class="text-sm leading-relaxed text-muted">
-        <code class="font-mono text-xs">@tagtag/ui/locale</code> 会重新导出 Nuxt UI 的语言包，
-        宿主只需要安装 <code class="font-mono text-xs">@tagtag/ui</code>，无需再直接依赖
+        <code class="font-mono text-xs">@tagjs/ui/locale</code> 会重新导出 Nuxt UI 的语言包，
+        宿主只需要安装 <code class="font-mono text-xs">@tagjs/ui</code>，无需再直接依赖
         <code class="font-mono text-xs">@nuxt/ui</code>。
       </p>
     </DocsSection>
@@ -286,7 +286,7 @@ const apiRows = [
       </ul>
     </DocsSection>
 
-    <DocsSection title="API 参考" description="语言相关能力同时从根入口与 @tagtag/ui/locale 导出。">
+    <DocsSection title="API 参考" description="语言相关能力同时从根入口与 @tagjs/ui/locale 导出。">
       <ApiTable :rows="apiRows" title="Locale API" />
     </DocsSection>
   </div>

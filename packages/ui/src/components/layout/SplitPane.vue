@@ -2,7 +2,7 @@
 /**
  * 分栏容器：左右 / 上下两栏，中间分隔条可拖拽、可键盘微调、可持久化。
  *
- * <p>复用 `@tagtag/core` 的 `clampPanelWidth` / `widthFromDrag` 纯函数做边界与拖拽
+ * <p>复用 `@tagjs/core` 的 `clampPanelWidth` / `widthFromDrag` 纯函数做边界与拖拽
  * 计算，但尺寸上限按「容器实际大小 − 分隔条 − 第二栏最小宽度」动态收敛，
  * 因此可以嵌在卡片、抽屉等任意容器里，而不是只服务整页侧栏。
  *
@@ -10,7 +10,7 @@
  * 不传时内部自管并按 `storageKey` 记忆。
  */
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
-import { clampPanelWidth, readStorage, widthFromDrag, writeStorage } from "@tagtag/core";
+import { clampPanelWidth, readStorage, widthFromDrag, writeStorage } from "@tagjs/core";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
 const DIVIDER_SIZE = 6;

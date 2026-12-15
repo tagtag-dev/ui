@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, ref } from "vue";
-import { BrandMark, Result } from "@tagtag/ui";
+import { BrandMark, Result } from "@tagjs/ui";
 import Mascot from "@/components/Mascot.vue";
 import { SITE } from "@/config/site";
 

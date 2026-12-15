@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 桌面顶栏：门户横向导航版式，分组节点渲染为下拉菜单（支持多级）。 */
 import { useRouter } from "vue-router";
-import type { TagTagLinkTarget, TagTagNavItem } from "@tagtag/core";
+import type { TagTagLinkTarget, TagTagNavItem } from "@tagjs/core";
 import type { DropdownMenuItem } from "@nuxt/ui";
 import AppLauncher from "../AppLauncher.vue";
 import BrandTile from "../BrandTile.vue";

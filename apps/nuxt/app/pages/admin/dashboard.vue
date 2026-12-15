@@ -1,9 +1,9 @@
 <script setup lang="ts">
 definePageMeta({ layout: "admin" });
 import { computed } from "vue";
-import { useAuthStore } from "@tagtag/core";
-import { DataPanel, PageShell, StatStrip, StatusDot, Timeline } from "@tagtag/ui";
-import type { StatItem, TimelineItem } from "@tagtag/ui";
+import { useAuthStore } from "@tagjs/core";
+import { DataPanel, PageShell, StatStrip, StatusDot, Timeline } from "@tagjs/ui";
+import type { StatItem, TimelineItem } from "@tagjs/ui";
 
 const auth = useAuthStore();
 

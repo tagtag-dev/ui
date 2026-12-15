@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { message } from "@tagtag/core";
+import { message } from "@tagjs/core";
 import {
   Alert,
   Dialog,
@@ -9,7 +9,7 @@ import {
   LoadingOverlay,
   Popconfirm,
   Result,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
@@ -26,7 +26,7 @@ const alertCode = vueSfc(
 <Alert title="成功" description="操作已完成，数据已同步。" tone="success" />
 <Alert title="警告" description="配额即将用尽，请及时处理。" tone="warning" closable />
 <Alert title="错误" description="请求失败，请稍后重试。" tone="error" />`,
-  `import { Alert } from "@tagtag/ui";`,
+  `import { Alert } from "@tagjs/ui";`,
 );
 
 const dialogCode = vueSfc(
@@ -42,7 +42,7 @@ const dialogCode = vueSfc(
   <p>这里是对话框正文区域，可放置表单或说明。</p>
 </Dialog>`,
   `import { ref } from "vue";
-import { Dialog } from "@tagtag/ui";
+import { Dialog } from "@tagjs/ui";
 
 const open = ref(false);
 
@@ -68,7 +68,7 @@ const drawerCode = vueSfc(
   </div>
 </Drawer>`,
   `import { ref } from "vue";
-import { Drawer } from "@tagtag/ui";
+import { Drawer } from "@tagjs/ui";
 
 const open = ref(false);
 
@@ -93,7 +93,7 @@ const confirmCode = vueSfc(
   <div class="grid h-32 place-items-center">底层内容</div>
 </LoadingOverlay>`,
   `import { ref } from "vue";
-import { LoadingOverlay, Popconfirm } from "@tagtag/ui";
+import { LoadingOverlay, Popconfirm } from "@tagjs/ui";
 
 const open = ref(false);
 const loading = ref(true);
@@ -107,14 +107,14 @@ const resultCode = vueSfc(
   `<Result status="success" description="数据已保存并同步。" />
 <Result status="403" description="请联系管理员开通权限。" />
 <Result status="404" description="你访问的页面不存在。" />`,
-  `import { Result } from "@tagtag/ui";`,
+  `import { Result } from "@tagjs/ui";`,
 );
 
 const errorBoundaryCode = vueSfc(
   `<ErrorBoundary title="片区加载失败" description="刷新即可恢复。">
   <CustomerChart />
 </ErrorBoundary>`,
-  `import { ErrorBoundary } from "@tagtag/ui";
+  `import { ErrorBoundary } from "@tagjs/ui";
 // CustomerChart 为业务侧组件，可替换为任意子树`,
 );
 
@@ -125,7 +125,7 @@ const messageCode = vueSfc(
   <UButton label="错误" color="error" variant="soft" @click="fail" />
   <UButton label="Promise 流程" @click="submit" />
 </div>`,
-  `import { message } from "@tagtag/core";
+  `import { message } from "@tagjs/core";
 
 // 在应用根组件挂载一次，toast 视口由 UApp 提供：
 // <UApp><RouterView /><MessageProvider /></UApp>
@@ -387,7 +387,7 @@ const related = [
 
     <DocsSection
       title="全局消息"
-      description="MessageProvider 把 @tagtag/core 的 message 命令桥接为 Nuxt UI toast：业务代码只调用 message.success / warning / error / promise，不直接依赖具体 UI，组件外（拦截器、路由守卫、插件）也能展示。"
+      description="MessageProvider 把 @tagjs/core 的 message 命令桥接为 Nuxt UI toast：业务代码只调用 message.success / warning / error / promise，不直接依赖具体 UI，组件外（拦截器、路由守卫、插件）也能展示。"
     >
       <DocsCallout title="挂载一次即可" tone="neutral">
         在应用根组件的 <code>UApp</code> 内挂载一次 <code>&lt;MessageProvider /&gt;</code>，toast

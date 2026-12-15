@@ -10,7 +10,7 @@
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { ContextMenuItem, DropdownMenuItem } from "@nuxt/ui";
-import { TAG_AFFIX, useTagTabsStore, type TagTab, type TagTabScope } from "@tagtag/core";
+import { TAG_AFFIX, useTagTabsStore, type TagTab, type TagTabScope } from "@tagjs/core";
 import { uiConfig } from "../config";
 import TagTabItem from "./tabs/TagTabItem.vue";
 import { useTabDrag } from "./tabs/useTabDrag";

@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { nextTick } from "vue";
 import USwitch from "@nuxt/ui/components/Switch.vue";
-import { useTagTabsStore, useThemeStore } from "@tagtag/core";
+import { useTagTabsStore, useThemeStore } from "@tagjs/core";
 import ThemeInterfacePanel from "../../components/theme/ThemeInterfacePanel.vue";
 import { fontSizeLabel, modeLabel, radiusLabel } from "../../components/theme/panel-labels";
 import { uiConfig } from "../../config";

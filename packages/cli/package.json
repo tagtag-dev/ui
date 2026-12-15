@@ -1,5 +1,5 @@
 {
-  "name": "@tagtag/cli",
+  "name": "@tagjs/cli",
   "version": "0.0.1",
   "description": "TagTag CLI —— 脚手架与工程命令",
   "keywords": [

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vite-plus/test";
 import { RouterLinkStub } from "@vue/test-utils";
 import { defineComponent, h } from "vue";
 import UApp from "@nuxt/ui/components/App.vue";
-import type { TagTagNavSection } from "@tagtag/core";
+import type { TagTagNavSection } from "@tagjs/core";
 import ShellNavList from "../../components/ShellNavList.vue";
 import { uiConfig } from "../../config";
 import { mountComponent } from "../helpers/mount";

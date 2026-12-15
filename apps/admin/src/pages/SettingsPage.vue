@@ -13,9 +13,9 @@ import {
   swatchGradient,
   useTagTagConfig,
   useThemeStore,
-} from "@tagtag/core";
-import { Alert, DataPanel, PageShell } from "@tagtag/ui";
-import type { PageTabItem } from "@tagtag/ui";
+} from "@tagjs/core";
+import { Alert, DataPanel, PageShell } from "@tagjs/ui";
+import type { PageTabItem } from "@tagjs/ui";
 import {
   applyBrandSettings,
   currentBrandSettings,

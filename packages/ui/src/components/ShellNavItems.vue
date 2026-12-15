@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { TagTagNavItem } from "@tagtag/core";
+import type { TagTagNavItem } from "@tagjs/core";
 
 const props = withDefaults(
   defineProps<{

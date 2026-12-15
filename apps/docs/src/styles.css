@@ -1,6 +1,6 @@
-@import "@tagtag/ui";
+@import "@tagjs/ui";
 
-/* 扫描文档站自身的类名；组件库源码由 @tagtag/ui 的样式入口负责扫描。 */
+/* 扫描文档站自身的类名；组件库源码由 @tagjs/ui 的样式入口负责扫描。 */
 @source "./**/*.{vue,ts}";
 
 @theme {
@@ -77,6 +77,12 @@
     font-weight: 600;
   }
 
+  .docs-prose a {
+    color: var(--ui-primary);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
   .docs-prose code {
     border: 1px solid var(--ui-border);
     border-radius: 0.375rem;
@@ -109,4 +115,26 @@
 /* 锚点跳转时给吸顶导航留出空间。 */
 #docs-content :is(h1, h2, h3)[id] {
   scroll-margin-top: 5.5rem;
+}
+
+/* 移动端基础排版：避免 iOS 旋转后字号被放大，并让正文更易读。 */
+html {
+  -webkit-text-size-adjust: 100%;
+  scroll-padding-top: 5rem;
+}
+
+@media (max-width: 639px) {
+  .docs-prose {
+    font-size: 1rem;
+    line-height: 1.8;
+  }
+
+  .docs-prose p + p {
+    margin-top: 0.875rem;
+  }
+
+  .docs-prose ul,
+  .docs-prose ol {
+    padding-left: 1.25rem;
+  }
 }

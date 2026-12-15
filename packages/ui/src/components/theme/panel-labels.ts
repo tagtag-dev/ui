@@ -1,11 +1,11 @@
 /**
  * 主题设置面板的文案映射。
  *
- * <p>`@tagtag/core` 的选项定义只负责取值与预览，不感知语言；UI 层按 value
+ * <p>`@tagjs/core` 的选项定义只负责取值与预览，不感知语言；UI 层按 value
  * 映射到 `uiConfig.theme`，未覆盖的项回退到 core 自带标签，保证向后兼容。
  */
-import type { SidebarBg, ThemeMode } from "@tagtag/core";
-import { PALETTE_LABELS } from "@tagtag/core";
+import type { SidebarBg, ThemeMode } from "@tagjs/core";
+import { PALETTE_LABELS } from "@tagjs/core";
 import { uiConfig } from "../../config";
 
 export function paletteLabel(name: string): string {

@@ -12,7 +12,7 @@ import {
   Watermark,
   type BreadcrumbItem,
   type NavMenuItem,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
@@ -98,7 +98,7 @@ const stackCode = vueSfc(
   <UBadge v-for="n in 4" :key="n" :label="\`标签 \${n}\`" color="neutral" variant="soft" />
   <UButton label="主操作" size="sm" />
 </Stack>`,
-  `import { Stack } from "@tagtag/ui";`,
+  `import { Stack } from "@tagjs/ui";`,
 );
 
 const gridCode = vueSfc(
@@ -107,7 +107,7 @@ const gridCode = vueSfc(
     单元格 {{ n }}
   </div>
 </Grid>`,
-  `import { Grid } from "@tagtag/ui";`,
+  `import { Grid } from "@tagjs/ui";`,
 );
 
 const scrollCode = vueSfc(
@@ -116,7 +116,7 @@ const scrollCode = vueSfc(
     列表项 {{ n }}
   </div>
 </ScrollArea>`,
-  `import { ScrollArea } from "@tagtag/ui";`,
+  `import { ScrollArea } from "@tagjs/ui";`,
 );
 
 const splitCode = vueSfc(
@@ -126,12 +126,12 @@ const splitCode = vueSfc(
     <div>第二栏（#second 插槽）</div>
   </template>
 </SplitPane>`,
-  `import { SplitPane } from "@tagtag/ui";`,
+  `import { SplitPane } from "@tagjs/ui";`,
 );
 
 const breadcrumbCode = vueSfc(
   `<Breadcrumb :items="crumbs" home />`,
-  `import { Breadcrumb, type BreadcrumbItem } from "@tagtag/ui";
+  `import { Breadcrumb, type BreadcrumbItem } from "@tagjs/ui";
 
 const crumbs: BreadcrumbItem[] = [
   { label: "文档", to: "/docs" },
@@ -158,7 +158,7 @@ const navHorizontalCode = vueSfc(
   <UButton size="sm" icon="i-lucide-plus" label="新建" />
 </div>`,
   `import { ref } from "vue";
-import { NavMenu, type NavMenuItem } from "@tagtag/ui";
+import { NavMenu, type NavMenuItem } from "@tagjs/ui";
 
 const value = ref<unknown>("home");
 const items: NavMenuItem[] = [
@@ -191,7 +191,7 @@ const navVerticalCode = vueSfc(
   </div>
 </div>`,
   `import { ref } from "vue";
-import { NavMenu, type NavMenuItem } from "@tagtag/ui";
+import { NavMenu, type NavMenuItem } from "@tagjs/ui";
 
 const value = ref<unknown>("overview");
 const items: NavMenuItem[] = [
@@ -223,7 +223,7 @@ const navCollapsedCode = vueSfc(
   aria-label="折叠导航"
 />`,
   `import { ref } from "vue";
-import { NavMenu, type NavMenuItem } from "@tagtag/ui";
+import { NavMenu, type NavMenuItem } from "@tagjs/ui";
 
 const value = ref<unknown>("home");
 const items: NavMenuItem[] = [
@@ -251,7 +251,7 @@ const backTopCode = vueSfc(
   </ScrollArea>
   <BackTop target="#demo-scroll" position="absolute" :threshold="80" right="1rem" bottom="1rem" />
 </div>`,
-  `import { BackTop, ScrollArea } from "@tagtag/ui";`,
+  `import { BackTop, ScrollArea } from "@tagjs/ui";`,
 );
 
 const watermarkCode = vueSfc(
@@ -259,7 +259,7 @@ const watermarkCode = vueSfc(
   <Watermark text="TAGTAG 内部资料" :opacity="0.12" :gap-x="200" :gap-y="120" />
   <div class="relative z-10 p-4">内容层保持可读、可点击。</div>
 </div>`,
-  `import { Watermark } from "@tagtag/ui";`,
+  `import { Watermark } from "@tagjs/ui";`,
 );
 
 const authSplitCode = vueSfc(
@@ -282,7 +282,7 @@ const authSplitCode = vueSfc(
     <UButton label="登录" block />
   </div>
 </AuthLayout>`,
-  `import { AuthLayout } from "@tagtag/ui";
+  `import { AuthLayout } from "@tagjs/ui";
 
 const features = [
   { icon: "i-lucide-shield-check", title: "统一鉴权", description: "登录、注册与找回密码共享骨架" },
@@ -299,7 +299,7 @@ const authCenteredCode = vueSfc(
     <UButton label="登录" block />
   </div>
 </AuthLayout>`,
-  `import { AuthLayout } from "@tagtag/ui";`,
+  `import { AuthLayout } from "@tagjs/ui";`,
 );
 
 const layoutRows = [

@@ -1,5 +1,5 @@
 /* src/styles.css */
-@import "@tagtag/ui";
+@import "@tagjs/ui";
 
-/* 让 Tailwind 扫描宿主自己的类名；组件库源码由 @tagtag/ui 入口负责扫描 */
+/* 让 Tailwind 扫描宿主自己的类名；组件库源码由 @tagjs/ui 入口负责扫描 */
 @source "./**/*.{vue,ts}";

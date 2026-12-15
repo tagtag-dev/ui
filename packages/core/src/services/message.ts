@@ -2,7 +2,7 @@
  * 全局消息服务 —— 与具体 UI 实现解耦的「命令层」。
  *
  * <p>业务代码只调用 `message.success(...)` 等方法，不直接依赖 Nuxt UI 的 toast；
- * `@tagtag/ui` 的 `MessageProvider` 挂载时通过 `connectMessageDriver` 接入真正的
+ * `@tagjs/ui` 的 `MessageProvider` 挂载时通过 `connectMessageDriver` 接入真正的
  * 渲染驱动。这样即使消息发生在组件之外（HTTP 拦截器、路由守卫、插件），也能正常展示。
  */
 

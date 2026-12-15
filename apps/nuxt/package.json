@@ -1,5 +1,5 @@
 {
-  "name": "@tagtag/nuxt-example",
+  "name": "@tagjs/nuxt-example",
   "version": "0.1.0",
   "private": true,
   "description": "TAGTAG UI 的 Nuxt 4 集成示例：完整管理后台，纯静态 SPA 产物",
@@ -14,8 +14,8 @@
   "dependencies": {
     "@nuxt/ui": "catalog:",
     "@pinia/nuxt": "catalog:",
-    "@tagtag/core": "workspace:*",
-    "@tagtag/ui": "workspace:*",
+    "@tagjs/core": "workspace:*",
+    "@tagjs/ui": "workspace:*",
     "echarts": "catalog:",
     "nuxt": "catalog:",
     "pinia": "catalog:",

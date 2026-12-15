@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
- * 消息渲染桥：把 `@tagtag/core` 的 message 命令翻译成 Nuxt UI toast。
+ * 消息渲染桥：把 `@tagjs/core` 的 message 命令翻译成 Nuxt UI toast。
  *
  * <p>必须在 `<UApp>` 内挂载一次（toast 视口由 UApp 的 UToaster 提供）。接入后，
  * 任意位置（组件外亦可）调用 `message.success(...)` 都能展示。
  */
 import { onBeforeUnmount, onMounted } from "vue";
 import { useToast } from "@nuxt/ui/composables";
-import { connectMessageDriver, type MessageDriver, type ResolvedMessage } from "@tagtag/core";
+import { connectMessageDriver, type MessageDriver, type ResolvedMessage } from "@tagjs/core";
 
 const TONE_META = {
   success: { color: "success", icon: "i-lucide-circle-check" },

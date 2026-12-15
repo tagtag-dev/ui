@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import { h } from "vue";
-import { useAuthStore } from "@tagtag/core";
+import { useAuthStore } from "@tagjs/core";
 import Can from "../../components/permission/Can.vue";
 import { mountComponent } from "../helpers/mount";
 

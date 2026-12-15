@@ -13,7 +13,7 @@ import {
   type NotificationCategory,
   type NotificationInput,
   type NotificationItem,
-} from "@tagtag/core";
+} from "@tagjs/core";
 
 type CategoryFilter = "all" | NotificationCategory;
 

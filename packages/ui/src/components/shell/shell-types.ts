@@ -1,4 +1,4 @@
-import type { TagTagNavItem, TagTagNavSection } from "@tagtag/core";
+import type { TagTagNavItem, TagTagNavSection } from "@tagjs/core";
 import type { LauncherConfig } from "../../types";
 
 /** 外壳品牌信息（标题 + 副标题 + 首页链接）。 */

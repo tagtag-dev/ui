@@ -3,7 +3,7 @@
 真实 Nuxt 应用中的完整集成示例，包含两套页面：
 
 - **管理后台**（`/admin/*`）：把 `apps/admin` 的后台功能原样迁移到 Nuxt 文件路由，
-  使用 `@tagtag/core` 的 Pinia Store、`@tagtag/ui` 的 `AppShell` 与业务组件，
+  使用 `@tagjs/core` 的 Pinia Store、`@tagjs/ui` 的 `AppShell` 与业务组件，
   覆盖登录、看板、用户、角色、组织、菜单、设置、插件与组件画廊。
 - **集成演示**（`/integration`）：最小页面，用于验证 Nuxt 集成是否正常挂载。
 
@@ -13,16 +13,16 @@
 
 ## 为什么是 Nuxt 4 而不是 Nuxt 3
 
-`@tagtag/ui/nuxt` 以 `@nuxt/ui` v4 为模块依赖，而 `@nuxt/ui` v4 要求
+`@tagjs/ui/nuxt` 以 `@nuxt/ui` v4 为模块依赖，而 `@nuxt/ui` v4 要求
 **Nuxt >= 4.1.0**。本模块声明了同样的兼容范围，Nuxt 3 不在受支持范围内。
 
 ## 启动
 
 ```bash
 pnpm install
-pnpm --filter @tagtag/nuxt-example dev      # 开发服务器
-pnpm --filter @tagtag/nuxt-example build    # 生成静态产物 .output/public
-pnpm --filter @tagtag/nuxt-example preview  # 本地预览静态产物
+pnpm --filter @tagjs/nuxt-example dev      # 开发服务器
+pnpm --filter @tagjs/nuxt-example build    # 生成静态产物 .output/public
+pnpm --filter @tagjs/nuxt-example preview  # 本地预览静态产物
 ```
 
 构建后验证静态产物与后台：
@@ -39,11 +39,11 @@ npx serve .output/public                     # 或任意静态服务器
 
 在 Pages 里连接本仓库（根目录填仓库根，不要填 `apps/nuxt`，否则 pnpm workspace 装不全）：
 
-| 配置项       | 值                                                                |
-| ------------ | ----------------------------------------------------------------- |
-| 构建命令     | `pnpm run build:libs && pnpm --filter @tagtag/nuxt-example build` |
-| 构建输出目录 | `apps/nuxt/.output/public`                                        |
-| 环境变量     | `NODE_VERSION=22.22.3`                                            |
+| 配置项       | 值                                                               |
+| ------------ | ---------------------------------------------------------------- |
+| 构建命令     | `pnpm run build:libs && pnpm --filter @tagjs/nuxt-example build` |
+| 构建输出目录 | `apps/nuxt/.output/public`                                       |
+| 环境变量     | `NODE_VERSION=22.22.3`                                           |
 
 `public/_redirects` 会随构建复制到产物根目录，提供 SPA 深链回退。
 
@@ -51,10 +51,10 @@ npx serve .output/public                     # 或任意静态服务器
 
 ```text
 apps/nuxt/
-├─ nuxt.config.ts          # @pinia/nuxt + @tagtag/ui/nuxt（安装 @nuxt/ui、Tag* 自动导入、首屏脚本）
+├─ nuxt.config.ts          # @pinia/nuxt + @tagjs/ui/nuxt（安装 @nuxt/ui、Tag* 自动导入、首屏脚本）
 ├─ app/
 │  ├─ app.vue              # UApp + NuxtLayout + MessageProvider
-│  ├─ assets/main.css      # Tailwind + Nuxt UI + @tagtag/ui/tokens.css
+│  ├─ assets/main.css      # Tailwind + Nuxt UI + @tagjs/ui/tokens.css
 │  ├─ plugins/tagtag.ts    # 业务配置补丁 / 演示菜单 / ensureUser
 │  ├─ middleware/auth.global.ts
 │  ├─ layouts/admin.vue    # AppShell 后台外壳
@@ -76,13 +76,13 @@ apps/nuxt/
 
 ## 接入要点
 
-1. 注册模块。`@tagtag/ui/nuxt` 会以 `colorMode: false` 安装 `@nuxt/ui`，并注册
+1. 注册模块。`@tagjs/ui/nuxt` 会以 `colorMode: false` 安装 `@nuxt/ui`，并注册
    `Tag*` 自动导入、运行时插件与首屏主题脚本；后台 Store 依赖 Pinia，所以保留
    `@pinia/nuxt`：
 
    ```ts
    export default defineNuxtConfig({
-     modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
+     modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
      tagtag: {
        appName: APP_NAME,
        storagePrefix: APP_STORAGE_PREFIX,
@@ -101,7 +101,7 @@ apps/nuxt/
    ```css
    @import "tailwindcss";
    @import "@nuxt/ui";
-   @import "@tagtag/ui/tokens.css";
+   @import "@tagjs/ui/tokens.css";
    @source "../layouts/**/*.vue";
    @source "../pages/**/*.vue";
    ```
@@ -130,7 +130,7 @@ apps/nuxt/
    ```
 
    ```ts
-   import { PageShell, StatStrip, DataPanel } from "@tagtag/ui";
+   import { PageShell, StatStrip, DataPanel } from "@tagjs/ui";
    ```
 
 6. 根节点用 `<UApp>` 包裹并注入中文 locale；生产形态是纯静态 SPA

@@ -7,7 +7,7 @@
  * 三个页签各自独立成组件，本文件只承担外壳、页签切换与侧栏宽度状态。
  */
 import { computed, onMounted, ref } from "vue";
-import { useResizablePanel, useThemeStore, swatchColors } from "@tagtag/core";
+import { useResizablePanel, useThemeStore, swatchColors } from "@tagjs/core";
 import { uiConfig } from "../config";
 import ThemeAppearancePanel from "./theme/ThemeAppearancePanel.vue";
 import ThemeInterfacePanel from "./theme/ThemeInterfacePanel.vue";

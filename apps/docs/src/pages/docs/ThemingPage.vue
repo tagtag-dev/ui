@@ -1,13 +1,7 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import {
-  GALLERY_PRESETS,
-  PRESETS,
-  swatchColors,
-  useThemeStore,
-  type ThemeMode,
-} from "@tagtag/core";
-import { Alert, Grid, PageShell, StatusDot, ThemeSettingsButton } from "@tagtag/ui";
+import { GALLERY_PRESETS, PRESETS, swatchColors, useThemeStore, type ThemeMode } from "@tagjs/core";
+import { Alert, Grid, PageShell, StatusDot, ThemeSettingsButton } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import { isNuxtMode } from "@/composables/useDocsMode";
@@ -44,8 +38,8 @@ const tokens = [
 
 const initCode = `import { createApp } from "vue";
 import { createPinia } from "pinia";
-import ui from "@tagtag/ui/vue-plugin";
-import { configureTagTag, useThemeStore } from "@tagtag/core";
+import ui from "@tagjs/ui/vue-plugin";
+import { configureTagTag, useThemeStore } from "@tagjs/core";
 import App from "./App.vue";
 
 const app = createApp(App);
@@ -66,7 +60,7 @@ app.mount("#app");`;
 const bootCode = `// vite.config.ts
 import vue from "@vitejs/plugin-vue";
 import { defineConfig } from "vite-plus";
-import ui from "@tagtag/ui/vite";
+import ui from "@tagjs/ui/vite";
 
 export default defineConfig({
   plugins: [
@@ -79,7 +73,7 @@ export default defineConfig({
 
 const nuxtInitCode = `// nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
+  modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
   tagtag: {
     storagePrefix: "my-app",
     colors: { primary: "indigo", neutral: "slate" },
@@ -87,7 +81,7 @@ export default defineNuxtConfig({
 });`;
 
 const nuxtBootCode = `<script setup lang="ts">
-import { createThemeBootScript } from "@tagtag/ui";
+import { createThemeBootScript } from "@tagjs/ui";
 
 // 首屏脚本由模块按 tagtag.storagePrefix 自动写入 <head>：
 // createThemeBootScript({ storagePrefix: "my-app" })
@@ -107,7 +101,7 @@ useHead({
   <NuxtPage />
 </template>`;
 
-const copyCode = `import { configureUi, setUiLocale } from "@tagtag/ui";
+const copyCode = `import { configureUi, setUiLocale } from "@tagjs/ui";
 
 // 一键切换内置语言包：zh-CN / en-US
 setUiLocale("en-US");
@@ -139,7 +133,7 @@ configureUi({
       title="实时主题预览"
       :level="2"
       description="下面的预设、明暗模式与令牌全部作用于当前页面。点右上角的调色板按钮也可以打开完整主题面板。"
-      :code="`import { useThemeStore } from &quot;@tagtag/core&quot;;
+      :code="`import { useThemeStore } from &quot;@tagjs/core&quot;;
 
 const theme = useThemeStore();
 theme.applyPreset(&quot;ocean&quot;);
@@ -311,7 +305,7 @@ theme.setMode(&quot;dark&quot;);`"
             内置 <code class="font-mono text-10">zh-CN</code> /
             <code class="font-mono text-10">en-US</code>，用
             <code class="font-mono text-10">setUiLocale</code> 切换；
-            <code class="font-mono text-10">@tagtag/ui/locale</code> 还会转出 Nuxt UI 的
+            <code class="font-mono text-10">@tagjs/ui/locale</code> 还会转出 Nuxt UI 的
             <code class="font-mono text-10">zh_cn</code> 供
             <code class="font-mono text-10">UApp</code> 使用。
           </p>

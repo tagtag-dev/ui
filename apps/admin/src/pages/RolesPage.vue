@@ -2,7 +2,7 @@
 /** 角色权限 —— 角色列表 + 权限矩阵，按模块勾选并统一保存。 */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@tagtag/core";
+import { message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
@@ -12,8 +12,8 @@ import {
   KeyValueGrid,
   PageShell,
   useSearchState,
-} from "@tagtag/ui";
-import type { KeyValueItem } from "@tagtag/ui";
+} from "@tagjs/ui";
+import type { KeyValueItem } from "@tagjs/ui";
 import { useDetail } from "@/composables/useDetail";
 
 interface PermissionDef {

@@ -3,7 +3,7 @@ definePageMeta({ layout: "admin" });
 /** 组织架构 —— 部门树 + 详情面板，层级选择与成员列表同屏呈现。 */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@tagtag/core";
+import { message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
@@ -15,8 +15,8 @@ import {
   StatusDot,
   Tree,
   useSearchState,
-} from "@tagtag/ui";
-import type { DataTableColumn, DescriptionsItem, TreeNode } from "@tagtag/ui";
+} from "@tagjs/ui";
+import type { DataTableColumn, DescriptionsItem, TreeNode } from "@tagjs/ui";
 import { useDetail } from "~/composables/useDetail";
 import { useTreeSelection } from "~/composables/useTreeSelection";
 

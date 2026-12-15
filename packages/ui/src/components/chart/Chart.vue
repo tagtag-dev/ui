@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 图表：ECharts 的可选封装（`@tagtag/ui/chart` 子入口）。
+ * 图表：ECharts 的可选封装（`@tagjs/ui/chart` 子入口）。
  *
  * <p>`echarts` 是可选 peer 依赖，仅在组件挂载时动态导入，主入口与首屏不受影响；
  * 宿主需自行 `use()` 注册图表与组件。主题跟随 `html.dark` 与 Nuxt UI 语义令牌，

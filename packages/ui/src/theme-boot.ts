@@ -1,7 +1,7 @@
 import type { Plugin } from "vite-plus";
 
 /**
- * 主题持久化键后缀，与 `@tagtag/core` 的 `useThemeStore` 保持一致。
+ * 主题持久化键后缀，与 `@tagjs/core` 的 `useThemeStore` 保持一致。
  * 首屏脚本与运行时 Store 必须读写同一个 key，否则优先级的模式会分叉。
  */
 const THEME_STORAGE_SUFFIX = ":theme";
@@ -24,7 +24,7 @@ export interface ThemeBootOptions {
  * `dark` / `light`、`no-gradients`，并写入 `data-theme-boot` 让基础层用近黑
  * 背景兜底，避免深色模式首帧闪白或明暗跳变。Store `apply()` 后会移除该属性。
  *
- * <p>判定逻辑等价于 `@tagtag/core` 的 `resolveDark(mode, prefersDark)`：
+ * <p>判定逻辑等价于 `@tagjs/core` 的 `resolveDark(mode, prefersDark)`：
  * 显式暗色恒为暗，显式亮色恒为亮，`system` 跟随 `prefers-color-scheme`。
  * 构建期脚本无法 import 运行时模块，故此处内联同一表达式，并由 `themeBoot`
  * 测试与 `resolveDark` 的真值表对齐。

@@ -30,7 +30,7 @@ export interface TagTagUIOptions extends NuxtUIOptions {
  * <p>Nuxt UI 内部已经持有一个 `unplugin-vue-components` 实例，并禁止第二个实例，
  * 因此这里把 `Tag*` 解析器合并进它的 `resolvers`，而不是另起插件。
  * 解析器只认领前缀，不设置全局 `prefix`，不会影响宿主自己的组件目录；
- * 可导入范围严格等于 `@tagtag/ui` 的公开导出，并与显式 import 共用同一模块实例。
+ * 可导入范围严格等于 `@tagjs/ui` 的公开导出，并与显式 import 共用同一模块实例。
  */
 export default function ui(options: TagTagUIOptions = {}) {
   const {

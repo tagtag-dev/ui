@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { BackTop, BrandMark, BrandTile } from "@tagtag/ui";
-import { COMPONENT_CATEGORIES, SITE } from "@/config/site";
+import { BackTop, BrandMark, BrandTile } from "@tagjs/ui";
+import { COMPONENT_CATEGORIES, EXAMPLE_SITES, SITE } from "@/config/site";
 
 const startLinks = [
   { label: "文档首页", to: "/docs" },
@@ -23,8 +23,8 @@ const resourceLinks = [
 
 <template>
   <footer class="border-t border-default bg-elevated/20">
-    <div class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6">
-      <div class="grid gap-10 md:grid-cols-2 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+    <div class="mx-auto w-full max-w-[1400px] px-4 py-10 sm:px-6 sm:py-12">
+      <div class="grid gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div class="max-w-sm">
           <RouterLink
             to="/"
@@ -41,6 +41,21 @@ const resourceLinks = [
             <UBadge color="neutral" variant="subtle" size="xs">Nuxt UI</UBadge>
             <UBadge color="neutral" variant="subtle" size="xs">TypeScript</UBadge>
             <UBadge color="neutral" variant="subtle" size="xs">MIT</UBadge>
+          </div>
+
+          <div class="mt-4 flex flex-wrap gap-2">
+            <a
+              v-for="site in EXAMPLE_SITES"
+              :key="site.key"
+              :href="site.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1.5 rounded-full border border-default bg-default px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            >
+              <UIcon :name="site.icon" class="size-3.5 text-primary" />
+              {{ site.label }}
+              <UIcon name="i-lucide-arrow-up-right" class="size-3 text-dimmed" />
+            </a>
           </div>
         </div>
 
@@ -111,7 +126,7 @@ const resourceLinks = [
             class="mt-4 flex items-center gap-2 rounded-lg border border-default bg-default px-2.5 py-2"
           >
             <BrandMark class="size-4 shrink-0 text-primary" />
-            <code class="font-mono text-xs text-muted">npm i @tagtag/ui</code>
+            <code class="font-mono text-xs text-muted">npm i @tagjs/ui</code>
           </div>
         </div>
       </div>
@@ -120,7 +135,7 @@ const resourceLinks = [
         class="mt-10 flex flex-col gap-2 border-t border-default/70 pt-5 text-xs text-dimmed sm:flex-row sm:items-center sm:justify-between"
       >
         <p>© 2026 TAGTAG UI · MIT License</p>
-        <p>基于 Vite+ · Vue 3 · Nuxt UI 构建，设计全部来自 @tagtag/ui</p>
+        <p>基于 Vite+ · Vue 3 · Nuxt UI 构建，设计全部来自 @tagjs/ui</p>
       </div>
     </div>
     <BackTop />

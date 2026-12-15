@@ -1,8 +1,8 @@
 {
-  "name": "@tagtag/docs",
+  "name": "@tagjs/docs",
   "version": "0.1.0",
   "private": true,
-  "description": "TAGTAG UI 官网与组件文档站 —— Vite+ / Vue 3 / @tagtag/ui",
+  "description": "TAGTAG UI 官网与组件文档站 —— Vite+ / Vue 3 / @tagjs/ui",
   "type": "module",
   "scripts": {
     "dev": "vp dev",
@@ -11,8 +11,8 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@tagtag/core": "workspace:*",
-    "@tagtag/ui": "workspace:*",
+    "@tagjs/core": "workspace:*",
+    "@tagjs/ui": "workspace:*",
     "echarts": "catalog:",
     "pinia": "catalog:",
     "shiki": "catalog:",

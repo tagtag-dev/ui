@@ -119,7 +119,7 @@ export const MODE_OPTIONS: { value: ThemeMode; label: string; icon: string }[] =
  * 由外观模式与系统偏好解析最终明暗。
  *
  * <p>纯函数，主题 Store 与首屏防闪烁脚本共用同一套判定，避免两处逻辑漂移。
- * 注意：`@tagtag/ui` 的 `createThemeBootScript` 内联了等价表达式（构建期脚本
+ * 注意：`@tagjs/ui` 的 `createThemeBootScript` 内联了等价表达式（构建期脚本
  * 不能依赖运行时模块），改动此处语义时需同步更新并跑 `themeBoot` 测试。
  */
 export function resolveDark(mode: ThemeMode, prefersDark: boolean): boolean {

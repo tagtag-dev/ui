@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 发起中心：最近发起 / 快捷发起，list 与 chips 两种形态。 */
-import { LoadingSkeleton } from "@tagtag/ui";
+import { LoadingSkeleton } from "@tagjs/ui";
 import type { PortalProcess } from "../../demo/portal";
 
 withDefaults(

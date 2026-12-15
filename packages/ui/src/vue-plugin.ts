@@ -1,13 +1,13 @@
 import nuxtUi from "@nuxt/ui/vue-plugin";
-import { permissionPlugin } from "@tagtag/core";
+import { permissionPlugin } from "@tagjs/core";
 import type { App, Plugin } from "vue";
 
 /**
- * `@tagtag/ui/vue-plugin`：Vite / Vue 3 宿主的运行时装配。
+ * `@tagjs/ui/vue-plugin`：Vite / Vue 3 宿主的运行时装配。
  *
  * <p>安装 Nuxt UI 的运行时插件（图标、路由与主题集成），并按需注册
  * `v-permission` 指令。宿主只需 `app.use(ui)`，无需再直接引用 `@nuxt/ui`
- * 或 `@tagtag/core`。
+ * 或 `@tagjs/core`。
  */
 export interface TagTagVuePluginOptions {
   /** 是否注册 `v-permission` 指令，默认 `true`。 */

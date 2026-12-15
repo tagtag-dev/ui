@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { hueFromString, type TagTagModule } from "@tagtag/core";
+import { hueFromString, type TagTagModule } from "@tagjs/core";
 import { uiConfig } from "../config";
 import { floatingControlClass } from "../ui";
 

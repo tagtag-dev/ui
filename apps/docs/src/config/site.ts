@@ -4,7 +4,7 @@ export const APP_STORAGE_PREFIX = "tagtag-docs";
 
 export const SITE = {
   name: "TAGTAG UI",
-  packageName: "@tagtag/ui",
+  packageName: "@tagjs/ui",
   version: "0.0.1",
   repoUrl: "https://github.com/tagtag-dev/ui",
   issuesUrl: "https://github.com/tagtag-dev/ui/issues",
@@ -13,6 +13,38 @@ export const SITE = {
   description:
     "外壳、设计系统、表单、表格、数据展示、反馈、布局导航、图表与本地化，一套建立在 Nuxt UI 语义令牌之上、同时支持 Vue 3 与 Nuxt 4 的组件库。",
 } as const;
+
+export interface ExampleSite {
+  key: "vue" | "nuxt";
+  label: string;
+  host: string;
+  description: string;
+  url: string;
+  icon: string;
+  badge: string;
+}
+
+/** 两套可在线访问的示例站，导航与首页共用同一份配置。 */
+export const EXAMPLE_SITES: ExampleSite[] = [
+  {
+    key: "vue",
+    label: "Vue 3 示例",
+    host: "vue.tagtag.cn",
+    description: "Vite+ 与 Vue 3 的最小接入样板，路由、主题与组件用法一站式对照。",
+    url: "https://vue.tagtag.cn",
+    icon: "i-lucide-component",
+    badge: "Vite+",
+  },
+  {
+    key: "nuxt",
+    label: "Nuxt 4 示例",
+    host: "nuxt.tagtag.cn",
+    description: "Nuxt 4 SSR 与自动导入示例，演示模块注册、首屏主题脚本与部署方式。",
+    url: "https://nuxt.tagtag.cn",
+    icon: "i-lucide-layers",
+    badge: "SSR",
+  },
+];
 
 export interface ComponentCategory {
   key: string;

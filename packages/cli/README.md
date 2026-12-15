@@ -1,9 +1,9 @@
-# @tagtag/cli
+# @tagjs/cli
 
 TagTag Framework 的命令行工具：一条命令拉起可运行的后台骨架。
 
 ```bash
-pnpm dlx @tagtag/cli init my-admin
+pnpm dlx @tagjs/cli init my-admin
 cd my-admin
 pnpm install
 pnpm dev

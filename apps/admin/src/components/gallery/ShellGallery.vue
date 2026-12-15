@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@tagtag/ui";
+import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@tagjs/ui";
 import {
   AppLauncher,
   BrandMark,
@@ -14,8 +14,8 @@ import {
   type ShellNavSection,
   type ShellUserPanelItem,
   type TagTagModule,
-} from "@tagtag/ui";
-import type { NotificationInput } from "@tagtag/core";
+} from "@tagjs/ui";
+import type { NotificationInput } from "@tagjs/core";
 import GallerySection from "./GallerySection.vue";
 
 const apps: TagTagModule[] = [

@@ -1,25 +1,25 @@
-# @tagtag/ui 接入指南
+# @tagjs/ui 接入指南
 
-宿主安装 `@tagtag/ui` 与 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagtag/core`；`tailwindcss` 作为普通依赖随包安装。pnpm / npm 会自动补齐 peer，显式声明可以锁定版本并避免重复实例。安装后既能使用 Nuxt UI 的 `U*`，也能使用 TagTag 的组件（显式导入或 `Tag*` 自动导入）。
+宿主安装 `@tagjs/ui` 与 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagjs/core`；`tailwindcss` 作为普通依赖随包安装。pnpm / npm 会自动补齐 peer，显式声明可以锁定版本并避免重复实例。安装后既能使用 Nuxt UI 的 `U*`，也能使用 TagTag 的组件（显式导入或 `Tag*` 自动导入）。
 
 ## 入口一览
 
-| 入口                    | 适用宿主     | 作用                                                              |
-| ----------------------- | ------------ | ----------------------------------------------------------------- |
-| `@tagtag/ui`            | 所有         | 组件、类型、设计令牌与工具函数；显式 import 与自动导入都指向这里  |
-| `@tagtag/ui/vite`       | Vite + Vue 3 | 组合 `@nuxt/ui/vite`、注册 `Tag*` 自动导入，可选注入首屏主题脚本  |
-| `@tagtag/ui/vue-plugin` | Vite + Vue 3 | 运行时插件：安装 Nuxt UI 运行时与 `v-permission`                  |
-| `@tagtag/ui/nuxt`       | Nuxt 4.1+    | Nuxt 模块：安装 `@nuxt/ui`、注册 `Tag*`、生成运行时插件与首屏脚本 |
+| 入口                   | 适用宿主     | 作用                                                              |
+| ---------------------- | ------------ | ----------------------------------------------------------------- |
+| `@tagjs/ui`            | 所有         | 组件、类型、设计令牌与工具函数；显式 import 与自动导入都指向这里  |
+| `@tagjs/ui/vite`       | Vite + Vue 3 | 组合 `@nuxt/ui/vite`、注册 `Tag*` 自动导入，可选注入首屏主题脚本  |
+| `@tagjs/ui/vue-plugin` | Vite + Vue 3 | 运行时插件：安装 Nuxt UI 运行时与 `v-permission`                  |
+| `@tagjs/ui/nuxt`       | Nuxt 4.1+    | Nuxt 模块：安装 `@nuxt/ui`、注册 `Tag*`、生成运行时插件与首屏脚本 |
 
-Vue 宿主用 Vite 插件 + 运行时插件；Nuxt 宿主只用 `@tagtag/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
+Vue 宿主用 Vite 插件 + 运行时插件；Nuxt 宿主只用 `@tagjs/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
 
 ## 1. 安装
 
 ```bash
-pnpm add @tagtag/ui @nuxt/ui tailwindcss vue vue-router pinia @tagtag/core
+pnpm add @tagjs/ui @nuxt/ui tailwindcss vue vue-router pinia @tagjs/core
 ```
 
-`vue`、`vue-router`、`pinia`、`@tagtag/core`、`@nuxt/ui` 是 peerDependencies，由宿主提供；`tailwindcss` 由本包作为依赖带入，显式安装可避免与宿主版本分叉。
+`vue`、`vue-router`、`pinia`、`@tagjs/core`、`@nuxt/ui` 是 peerDependencies，由宿主提供；`tailwindcss` 由本包作为依赖带入，显式安装可避免与宿主版本分叉。
 
 ## 2. Vite 配置
 
@@ -27,7 +27,7 @@ pnpm add @tagtag/ui @nuxt/ui tailwindcss vue vue-router pinia @tagtag/core
 // vite.config.ts
 import { defineConfig } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
-import ui from "@tagtag/ui/vite";
+import ui from "@tagjs/ui/vite";
 
 export default defineConfig({
   plugins: [vue(), ui()],
@@ -40,7 +40,7 @@ export default defineConfig({
 
 ```ts
 ui({
-  // 关闭 @tagtag/ui 的 Tag* 自动导入
+  // 关闭 @tagjs/ui 的 Tag* 自动导入
   tagtagComponents: false,
   // 自定义自动导入前缀，默认 "Tag"
   tagtagPrefix: "Tag",
@@ -63,7 +63,7 @@ ui({
 需要让 `@vitejs/plugin-vue` 跨文件解析 `defineProps` 类型时，再启用 `vueScriptFs`：
 
 ```ts
-import ui, { vueScriptFs } from "@tagtag/ui/vite";
+import ui, { vueScriptFs } from "@tagjs/ui/vite";
 
 plugins: [vue({ script: { fs: vueScriptFs } }), ui()];
 ```
@@ -76,8 +76,8 @@ plugins: [vue({ script: { fs: vueScriptFs } }), ui()];
 // src/main.ts
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import { configureTagTag } from "@tagtag/core";
-import ui from "@tagtag/ui/vue-plugin";
+import { configureTagTag } from "@tagjs/core";
+import ui from "@tagjs/ui/vue-plugin";
 import App from "./App.vue";
 
 // 与 vite.config.ts 中 themeBoot.storagePrefix 保持一致
@@ -86,12 +86,12 @@ configureTagTag({ appName: "my-app", storagePrefix: "my-app" });
 createApp(App).use(createPinia()).use(ui).mount("#app");
 ```
 
-该插件安装 Nuxt UI 的图标与路由集成，并默认注册 `v-permission` 指令，无需再直接引用 `@nuxt/ui` 或 `@tagtag/core`。颜色模式默认关闭，由 `@tagtag/core` 的主题 Store 接管。
+该插件安装 Nuxt UI 的图标与路由集成，并默认注册 `v-permission` 指令，无需再直接引用 `@nuxt/ui` 或 `@tagjs/core`。颜色模式默认关闭，由 `@tagjs/core` 的主题 Store 接管。
 
 不需要权限指令时用工厂函数关闭：
 
 ```ts
-import ui, { createTagTagUi } from "@tagtag/ui/vue-plugin";
+import ui, { createTagTagUi } from "@tagjs/ui/vue-plugin";
 
 app.use(createTagTagUi({ permission: false }));
 ```
@@ -102,23 +102,23 @@ app.use(createTagTagUi({ permission: false }));
 
 ```css
 /* src/styles.css */
-@import "@tagtag/ui";
+@import "@tagjs/ui";
 
-/* 扫描宿主自己的类名；组件库源码由 @tagtag/ui 的入口负责扫描 */
+/* 扫描宿主自己的类名；组件库源码由 @tagjs/ui 的入口负责扫描 */
 @source "./**/*.{vue,ts}";
 ```
 
-`@tagtag/ui` 已按顺序引入 `tailwindcss`、`@nuxt/ui` 与 TagTag 设计令牌。纯 CSS / 非 Tailwind 工具链可以写显式的 `@import "@tagtag/ui/styles.css"`，两者指向同一个入口。
+`@tagjs/ui` 已按顺序引入 `tailwindcss`、`@nuxt/ui` 与 TagTag 设计令牌。纯 CSS / 非 Tailwind 工具链可以写显式的 `@import "@tagjs/ui/styles.css"`，两者指向同一个入口。
 
 ### Nuxt 4 应用
 
-`@nuxt/ui` v4 的模块元数据要求 **Nuxt >= 4.1.0**，因此 Nuxt 侧只支持 Nuxt 4.1+。Nuxt 使用官方模块 `@tagtag/ui/nuxt`，不需要上面的 Vite 插件与运行时插件：
+`@nuxt/ui` v4 的模块元数据要求 **Nuxt >= 4.1.0**，因此 Nuxt 侧只支持 Nuxt 4.1+。Nuxt 使用官方模块 `@tagjs/ui/nuxt`，不需要上面的 Vite 插件与运行时插件：
 
 ```ts
 // nuxt.config.ts
 export default defineNuxtConfig({
-  // 主题与标签 Store 依赖 Pinia；@nuxt/ui 由 @tagtag/ui/nuxt 负责安装
-  modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
+  // 主题与标签 Store 依赖 Pinia；@nuxt/ui 由 @tagjs/ui/nuxt 负责安装
+  modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
   tagtag: {
     appName: "my-app",
     storagePrefix: "my-app",
@@ -132,7 +132,7 @@ export default defineNuxtConfig({
 /* app/assets/main.css：入口顺序固定，宿主的类名仍需单独扫描 */
 @import "tailwindcss";
 @import "@nuxt/ui";
-@import "@tagtag/ui/tokens.css";
+@import "@tagjs/ui/tokens.css";
 
 @source "../app.vue";
 @source "../layouts/**/*.vue";
@@ -144,7 +144,7 @@ export default defineNuxtConfig({
 
 - 以 `colorMode: false` 安装并配置 `@nuxt/ui`，明暗统一交给 TagTag 主题 Store；
 - 通过 Nuxt 模块依赖声明 `@nuxt/ui`，`@nuxt/icon`、`@nuxt/fonts` 等会被一并安装，不会出现 `#build/nuxt-icon-svg` 缺失；
-- 注册 `Tag*` 自动导入（如 `<TagPageShell />`），范围严格等于 `@tagtag/ui` 的公开导出；
+- 注册 `Tag*` 自动导入（如 `<TagPageShell />`），范围严格等于 `@tagjs/ui` 的公开导出；
 - 生成运行时插件：`configureTagTag`、`v-permission`，并在挂载前创建主题 Store；
 - 按 `tagtag.storagePrefix` 把首屏防闪烁脚本注入 `<head>`；
 - 为工作区源码模式补充 `build.transpile`。
@@ -179,14 +179,14 @@ export default defineNuxtConfig({
 </template>
 
 <script setup lang="ts">
-import { zh_cn } from "@tagtag/ui/locale";
-import { DataTable, PageShell } from "@tagtag/ui";
+import { zh_cn } from "@tagjs/ui/locale";
+import { DataTable, PageShell } from "@tagjs/ui";
 </script>
 ```
 
 - `U*`：来自 `@nuxt/ui`，按 Nuxt UI 的方式自动导入。
-- `Tag*`：Vue 侧由 `ui()` 的解析器注册，Nuxt 侧由 `@tagtag/ui/nuxt` 注册；例如不写 import 直接使用 `<TagPageShell />`、`<TagDataTable />`。也可以显式 `import { PageShell } from "@tagtag/ui"`，两者指向同一个包入口，不会重复加载组件。
-- 语言包：从 `@tagtag/ui/locale` 取，无需依赖 `@nuxt/ui/locale`。
+- `Tag*`：Vue 侧由 `ui()` 的解析器注册，Nuxt 侧由 `@tagjs/ui/nuxt` 注册；例如不写 import 直接使用 `<TagPageShell />`、`<TagDataTable />`。也可以显式 `import { PageShell } from "@tagjs/ui"`，两者指向同一个包入口，不会重复加载组件。
+- 语言包：从 `@tagjs/ui/locale` 取，无需依赖 `@nuxt/ui/locale`。
 
 ### 可编辑 DataTable
 
@@ -288,7 +288,7 @@ const columns: DataTableColumn[] = [
 `SearchForm` 只负责布局与按钮，条件本身由宿主持有。`useSearchState` 把条件拆成「草稿」和「已应用」两份，避免用户还没点查询就触发取数：
 
 ```ts
-import { useSearchState } from "@tagtag/ui";
+import { useSearchState } from "@tagjs/ui";
 
 const { draft, applied, dirty, submit, reset } = useSearchState({
   initialFilters: { keyword: "", status: "all" },
@@ -374,7 +374,7 @@ const { draft } = useSearchState({
 组件自身不硬编码文案，统一从 `uiConfig` 读取，可在应用启动时用 `configureUi` 覆盖：
 
 ```ts
-import { configureUi } from "@tagtag/ui";
+import { configureUi } from "@tagjs/ui";
 
 configureUi({
   common: { refresh: "Refresh", refreshList: "Reload list", confirm: "OK", cancel: "Cancel" },
@@ -396,18 +396,18 @@ configureUi({
 
 说明 `U*` 在构建期没有被解析为导入。检查：
 
-1. 是否使用了 `@tagtag/ui/vite` 的 `ui()`，而不是只加 Vue 插件。
+1. 是否使用了 `@tagjs/ui/vite` 的 `ui()`，而不是只加 Vue 插件。
 2. 是否又手动添加了 `@nuxt/ui/vite` 或 `unplugin-vue-components`。
-3. 若宿主消费的是 `@tagtag/ui` 的构建产物，确认其中没有残留 `resolveComponent("U*")`：
+3. 若宿主消费的是 `@tagjs/ui` 的构建产物，确认其中没有残留 `resolveComponent("U*")`：
 
 ```bash
-grep -c 'resolveComponent("U' node_modules/@tagtag/ui/dist/index.js
+grep -c 'resolveComponent("U' node_modules/@tagjs/ui/dist/index.js
 ```
 
 输出应为 `0`。
 
 **`Tag*` 自动导入不生效**
 
-Vue 侧：确认组件已在 `@tagtag/ui` 的 `src/index.ts` 以 `export { default as X } from "./..."` 形式导出（自动导入面与公开 API 完全一致），且宿主没有把 `components` 设为 `false`。
+Vue 侧：确认组件已在 `@tagjs/ui` 的 `src/index.ts` 以 `export { default as X } from "./..."` 形式导出（自动导入面与公开 API 完全一致），且宿主没有把 `components` 设为 `false`。
 
-Nuxt 侧：确认注册的是 `@tagtag/ui/nuxt` 而不是只装了 `@tagtag/ui`，并检查 `.nuxt/components.d.ts` 中是否生成了 `TagPageShell` 等声明；`tagtag.components` 不能为 `false`。
+Nuxt 侧：确认注册的是 `@tagjs/ui/nuxt` 而不是只装了 `@tagjs/ui`，并检查 `.nuxt/components.d.ts` 中是否生成了 `TagPageShell` 等声明；`tagtag.components` 不能为 `false`。

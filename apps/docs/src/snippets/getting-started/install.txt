@@ -1,4 +1,4 @@
-pnpm add @tagtag/ui @nuxt/ui tailwindcss vue vue-router pinia ofetch @tagtag/core
+pnpm add @tagjs/ui @nuxt/ui tailwindcss vue vue-router pinia ofetch @tagjs/core
 
 # 可选：需要图表时再安装
 pnpm add echarts

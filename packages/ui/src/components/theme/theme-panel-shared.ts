@@ -3,7 +3,7 @@
  * 只做样式计算，不持有状态，供 `ThemeAppearancePanel` / `ThemeInterfacePanel` /
  * `ThemeSidebarPanel` 复用。
  */
-import { isLightPalette, swatchColors, swatchGradient } from "@tagtag/core";
+import { isLightPalette, swatchColors, swatchGradient } from "@tagjs/core";
 
 /** 色板圆点渐变。 */
 export function dotStyle(name: string): Record<string, string> {

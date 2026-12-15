@@ -1,4 +1,4 @@
-import { createTagTagRouter } from "@tagtag/core";
+import { createTagTagRouter } from "@tagjs/core";
 import type { Router } from "vue-router";
 import AdminLayout from "@/layouts/AdminLayout.vue";
 import PortalLayout from "@/layouts/PortalLayout.vue";

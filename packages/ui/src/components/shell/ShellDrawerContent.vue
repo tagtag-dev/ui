@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 移动端抽屉内容：品牌、应用启动器、导航、搜索与用户菜单。 */
 import { ref } from "vue";
-import type { TagTagModule } from "@tagtag/core";
+import type { TagTagModule } from "@tagjs/core";
 import AppLauncher from "../AppLauncher.vue";
 import BrandTile from "../BrandTile.vue";
 import NotificationBell from "../NotificationBell.vue";

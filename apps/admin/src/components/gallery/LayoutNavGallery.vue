@@ -12,7 +12,7 @@ import {
   Watermark,
   type BreadcrumbItem,
   type NavMenuItem,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import GallerySection from "./GallerySection.vue";
 
 const navValue = ref<unknown>("home");

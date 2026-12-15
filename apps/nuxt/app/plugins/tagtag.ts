@@ -5,14 +5,14 @@ import {
   useAuthStore,
   useMenuStore,
   useTagTabsStore,
-} from "@tagtag/core";
+} from "@tagjs/core";
 import { loadBrandOverrides } from "~/config/brand";
 import { APP_ENV } from "~/config/env";
 
 /**
  * 业务运行时装配。
  *
- * <p>`configureTagTag`、`v-permission`、主题 Store 与首屏脚本由 `@tagtag/ui/nuxt`
+ * <p>`configureTagTag`、`v-permission`、主题 Store 与首屏脚本由 `@tagjs/ui/nuxt`
  * 统一完成，业务配置已写入 `nuxt.config` 的 `tagtag.config`。这里只负责演示菜单、
  * 登录态、标签页恢复与 401 处理。
  */

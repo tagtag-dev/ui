@@ -25,10 +25,10 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:libs
-      - run: pnpm --filter @tagtag/nuxt-example exec nuxt prepare
+      - run: pnpm --filter @tagjs/nuxt-example exec nuxt prepare
       - run: pnpm check
       - run: pnpm docs:check
-      - run: pnpm --filter @tagtag/nuxt-example check
+      - run: pnpm --filter @tagjs/nuxt-example check
 
   test:
     name: Test
@@ -43,7 +43,7 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:libs
       - run: pnpm test
-      - run: pnpm --filter @tagtag/ui test:coverage
+      - run: pnpm --filter @tagjs/ui test:coverage
 
   build:
     name: Build
@@ -57,9 +57,9 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       - run: pnpm build:libs
-      - run: pnpm --filter @tagtag/docs build
-      - run: pnpm --filter @tagtag/admin build
-      - run: pnpm --filter @tagtag/nuxt-example build
+      - run: pnpm --filter @tagjs/docs build
+      - run: pnpm --filter @tagjs/admin build
+      - run: pnpm --filter @tagjs/nuxt-example build
 
   pack:
     name: Pack

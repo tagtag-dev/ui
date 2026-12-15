@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /** 应用详情抽屉：资产统计 + 说明，支持常用切换与进入应用。 */
 import { computed } from "vue";
-import { Descriptions, Drawer } from "@tagtag/ui";
-import type { DescriptionsItem } from "@tagtag/ui";
+import { Descriptions, Drawer } from "@tagjs/ui";
+import type { DescriptionsItem } from "@tagjs/ui";
 import type { PortalApp } from "@/stores/portal";
 
 const open = defineModel<boolean>("open", { default: false });

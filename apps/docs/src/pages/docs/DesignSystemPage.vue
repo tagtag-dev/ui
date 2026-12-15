@@ -18,7 +18,7 @@ import {
   type KeyValueItem,
   type PageTabItem,
   type StatItem,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
@@ -126,7 +126,7 @@ const shellCode = vueSfc(
 
 <PageTabs v-model="tab" :items="tabs" />`,
   `import { ref } from "vue";
-import { DataPanel, PageHeader, PageShell, PageTabs, type PageTabItem } from "@tagtag/ui";
+import { DataPanel, PageHeader, PageShell, PageTabs, type PageTabItem } from "@tagjs/ui";
 
 const tab = ref("overview");
 const tabs: PageTabItem[] = [
@@ -140,7 +140,7 @@ const statCode = vueSfc(
   `<StatStrip :items="stats" />
 <StatusDot label="运行中" tone="run" />
 <StatusDot label="已完成" tone="done" variant="pill" />`,
-  `import { StatStrip, StatusDot, type StatItem } from "@tagtag/ui";
+  `import { StatStrip, StatusDot, type StatItem } from "@tagjs/ui";
 
 const stats: StatItem[] = [
   { label: "活跃用户", value: "1,284", tone: "primary", icon: "i-lucide-users" },
@@ -167,7 +167,7 @@ const panelCode = vueSfc(
 
 <LoadingSkeleton variant="stats" :rows="2" />
 <LoadingSkeleton variant="list" :rows="3" />`,
-  `import { DataPanel, EmptyState, LoadingSkeleton } from "@tagtag/ui";`,
+  `import { DataPanel, EmptyState, LoadingSkeleton } from "@tagjs/ui";`,
 );
 
 const kvCode = vueSfc(
@@ -179,7 +179,7 @@ const kvCode = vueSfc(
   :size-options="[4, 6, 10]"
 />`,
   `import { ref } from "vue";
-import { KeyValueGrid, TablePagination, type KeyValueItem } from "@tagtag/ui";
+import { KeyValueGrid, TablePagination, type KeyValueItem } from "@tagjs/ui";
 
 const fields: KeyValueItem[] = [
   { label: "实例编号", value: "WF-2026-0481", mono: true },
@@ -206,7 +206,7 @@ const tableCode = vueSfc(
   :bordered="false"
 />`,
   `import { ref } from "vue";
-import { DataTable, type DataTableColumn } from "@tagtag/ui";
+import { DataTable, type DataTableColumn } from "@tagjs/ui";
 
 const columns: DataTableColumn[] = [
   { key: "name", label: "名称", sortable: true, filter: true },
@@ -244,7 +244,7 @@ const editCode = vueSfc(
   @cell-edit="onCellEdit"
 />`,
   `import { ref } from "vue";
-import { DataTable, type DataTableColumn } from "@tagtag/ui";
+import { DataTable, type DataTableColumn } from "@tagjs/ui";
 
 const editableColumns: DataTableColumn[] = [
   { key: "name", label: "名称" },
@@ -281,7 +281,7 @@ const toolbarCode = vueSfc(
     <UButton label="新建" icon="i-lucide-plus" size="sm" />
   </template>
 </ToolbarBand>`,
-  `import { ToolbarBand } from "@tagtag/ui";`,
+  `import { ToolbarBand } from "@tagjs/ui";`,
 );
 
 const confirmCode = vueSfc(
@@ -296,7 +296,7 @@ const confirmCode = vueSfc(
   @confirm="open = false"
 />`,
   `import { ref } from "vue";
-import { ConfirmDialog } from "@tagtag/ui";
+import { ConfirmDialog } from "@tagjs/ui";
 
 const open = ref(false);`,
 );

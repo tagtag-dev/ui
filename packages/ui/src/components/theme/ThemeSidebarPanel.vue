@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 主题设置 · 侧栏页签：侧栏背景预设与宽度调节。 */
 import { computed } from "vue";
-import { SIDEBAR_OPTIONS, useThemeStore, type SidebarBg } from "@tagtag/core";
+import { SIDEBAR_OPTIONS, useThemeStore, type SidebarBg } from "@tagjs/core";
 import { uiConfig } from "../../config";
 import { sidebarLabel } from "./panel-labels";
 import { tileClass } from "./theme-panel-shared";

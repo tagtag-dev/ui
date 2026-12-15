@@ -4,7 +4,7 @@
  * 同一个人在侧栏、列表里必须长得一样，因此与列表共用 hueFromString 散列。
  */
 import { computed, ref, watch } from "vue";
-import { hueFromString } from "@tagtag/core";
+import { hueFromString } from "@tagjs/core";
 import { uiConfig } from "../config";
 
 const props = withDefaults(

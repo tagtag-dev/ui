@@ -1,21 +1,21 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { Grid, StatStrip } from "@tagtag/ui";
-import type { StatItem } from "@tagtag/ui";
-import { useThemeStore } from "@tagtag/core";
+import { Grid, StatStrip } from "@tagjs/ui";
+import type { StatItem } from "@tagjs/ui";
+import { useThemeStore } from "@tagjs/core";
 import AdminPreview from "@/components/AdminPreview.vue";
 import CodeBlock from "@/components/CodeBlock.vue";
 import Mascot from "@/components/Mascot.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
-import { COMPONENT_CATEGORIES, SITE, TOTAL_COMPONENTS } from "@/config/site";
+import { COMPONENT_CATEGORIES, EXAMPLE_SITES, SITE, TOTAL_COMPONENTS } from "@/config/site";
 import { isNuxtMode } from "@/composables/useDocsMode";
 import { copyText } from "@/lib/clipboard";
 
 const installCommand = computed(() =>
   isNuxtMode.value
-    ? "pnpm add @tagtag/ui @nuxt/ui @pinia/nuxt pinia tailwindcss ofetch @tagtag/core"
-    : "pnpm add @tagtag/ui @nuxt/ui tailwindcss vue vue-router pinia ofetch @tagtag/core",
+    ? "pnpm add @tagjs/ui @nuxt/ui @pinia/nuxt pinia tailwindcss ofetch @tagjs/core"
+    : "pnpm add @tagjs/ui @nuxt/ui tailwindcss vue vue-router pinia ofetch @tagjs/core",
 );
 const copyState = ref<"idle" | "copied" | "failed">("idle");
 
@@ -118,16 +118,16 @@ onBeforeUnmount(() => {
 const quickStartSteps = computed(() =>
   isNuxtMode.value
     ? [
-        "安装 @tagtag/ui，同时保留 Nuxt 自带的 Vue 与 Pinia",
-        "在 nuxt.config.ts 注册 @tagtag/ui/nuxt，它会安装 @nuxt/ui 并关闭 color-mode",
+        "安装 @tagjs/ui，同时保留 Nuxt 自带的 Vue 与 Pinia",
+        "在 nuxt.config.ts 注册 @tagjs/ui/nuxt，它会安装 @nuxt/ui 并关闭 color-mode",
         "tagtag 配置写入 appName、storagePrefix、配色、首屏脚本与 config 业务字段",
         "引入 tokens.css，页面里直接用 Tag*（模块已自动导入）",
       ]
     : [
-        "安装 @tagtag/ui，同时保留你自己的 Vue、Router 与 Pinia",
+        "安装 @tagjs/ui，同时保留你自己的 Vue、Router 与 Pinia",
         "在 Vite 配置中接入 ui() 插件，自动获得 Nuxt UI、Tag* 自动导入与首屏主题脚本",
         "在 main.ts 注册 vue-plugin，安装图标、路由、主题集成与 v-permission",
-        "引入 @tagtag/ui，在业务页面直接使用组件",
+        "引入 @tagjs/ui，在业务页面直接使用组件",
       ],
 );
 
@@ -226,7 +226,7 @@ const principles = [
 ];
 
 const quickCodeVue = `<script setup lang="ts">
-import { DataTable, PageShell } from "@tagtag/ui";
+import { DataTable, PageShell } from "@tagjs/ui";
 
 const columns = [
   { key: "no", label: "订单号" },
@@ -242,7 +242,7 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 </template>`;
 
 const quickCodeNuxt = `<script setup lang="ts">
-// columns / rows 与 Vue 版一致；Tag* 由 @tagtag/ui/nuxt 自动注册，无需 import
+// columns / rows 与 Vue 版一致；Tag* 由 @tagjs/ui/nuxt 自动注册，无需 import
 const columns = [
   { key: "no", label: "订单号" },
   { key: "amount", label: "金额" },
@@ -640,6 +640,78 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
               <p class="mt-2 text-sm leading-relaxed text-muted">{{ item.description }}</p>
             </div>
           </Grid>
+        </div>
+      </section>
+
+      <!-- Live examples -->
+      <section
+        class="mx-auto w-full max-w-[1400px] px-4 py-14 sm:px-6 lg:py-16"
+        aria-labelledby="examples-title"
+      >
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div class="max-w-2xl">
+            <p class="text-xs font-semibold tracking-widest text-primary uppercase">
+              Live examples
+            </p>
+            <h2
+              id="examples-title"
+              class="mt-2 text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl"
+            >
+              两套在线示例，同一套组件
+            </h2>
+            <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
+              Vue 3 与 Nuxt 4 各有一个可直接访问的样板站：路由、主题接入与组件组合都能对照着看，
+              选好路线再动手。
+            </p>
+          </div>
+        </div>
+
+        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+          <a
+            v-for="site in EXAMPLE_SITES"
+            :key="site.key"
+            :href="site.url"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="group relative flex flex-col overflow-hidden rounded-2xl border border-default bg-default p-5 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-6"
+          >
+            <div
+              class="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-primary/5 blur-2xl transition-opacity group-hover:bg-primary/10"
+              aria-hidden="true"
+            />
+            <div class="relative flex items-start justify-between gap-3">
+              <span
+                class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
+              >
+                <UIcon :name="site.icon" class="size-5" />
+              </span>
+              <UBadge color="neutral" variant="subtle" size="xs" class="font-mono">
+                {{ site.badge }}
+              </UBadge>
+            </div>
+            <h3
+              class="relative mt-4 flex items-center gap-1.5 text-sm font-semibold text-highlighted"
+            >
+              {{ site.label }}
+              <UIcon
+                name="i-lucide-arrow-up-right"
+                class="size-3.5 text-primary opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+              />
+            </h3>
+            <p class="relative mt-0.5 font-mono text-xs text-dimmed">{{ site.host }}</p>
+            <p class="relative mt-2 flex-1 text-sm leading-relaxed text-muted">
+              {{ site.description }}
+            </p>
+            <span
+              class="relative mt-4 inline-flex items-center gap-1 text-xs font-medium text-primary"
+            >
+              打开示例站
+              <UIcon
+                name="i-lucide-arrow-right"
+                class="size-3.5 transition-transform group-hover:translate-x-0.5"
+              />
+            </span>
+          </a>
         </div>
       </section>
 

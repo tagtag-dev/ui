@@ -6,7 +6,7 @@
  * `ui` / `class` —— 与 `MessageProvider` 一样属于「无自有节点」的合理例外。
  */
 import { computed } from "vue";
-import { matchAccess, useAuthStore, type AccessBinding, type AccessMode } from "@tagtag/core";
+import { matchAccess, useAuthStore, type AccessBinding, type AccessMode } from "@tagjs/core";
 
 const props = withDefaults(
   defineProps<{

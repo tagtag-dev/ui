@@ -13,7 +13,7 @@
  */
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useTagTabsStore, type TagTabScope } from "@tagtag/core";
+import { useTagTabsStore, type TagTabScope } from "@tagjs/core";
 
 const props = withDefaults(
   defineProps<{

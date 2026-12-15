@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { MODE_OPTIONS, useAuthStore, useTagTagConfig, useThemeStore } from "@tagtag/core";
-import { AuthLayout, BrandMark, type DropdownMenuItem } from "@tagtag/ui";
+import { MODE_OPTIONS, useAuthStore, useTagTagConfig, useThemeStore } from "@tagjs/core";
+import { AuthLayout, BrandMark, type DropdownMenuItem } from "@tagjs/ui";
 import ProjectLinksButton from "@/components/ProjectLinksButton.vue";
 
 const auth = useAuthStore();

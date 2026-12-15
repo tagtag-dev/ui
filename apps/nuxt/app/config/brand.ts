@@ -1,5 +1,5 @@
-import type { DeepPartial, TagTagConfig } from "@tagtag/core";
-import { configureTagTag, readStorage, useTagTagConfig, writeStorage } from "@tagtag/core";
+import type { DeepPartial, TagTagConfig } from "@tagjs/core";
+import { configureTagTag, readStorage, useTagTagConfig, writeStorage } from "@tagjs/core";
 import { APP_ENV } from "./env";
 
 export interface BrandSettings {

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { computed } from "vue";
-import type { TagTab } from "@tagtag/core";
+import type { TagTab } from "@tagjs/core";
 import { useTabDrag } from "../components/tabs/useTabDrag";
 
 const tabsData: TagTab[] = [

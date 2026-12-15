@@ -8,9 +8,9 @@
  */
 import { computed, reactive, ref } from "vue";
 import { useRouter } from "vue-router";
-import { useAuthStore } from "@tagtag/core";
-import { DataPanel, FormDialog, FormItem, PageShell, StatStrip } from "@tagtag/ui";
-import type { StatItem } from "@tagtag/ui";
+import { useAuthStore } from "@tagjs/core";
+import { DataPanel, FormDialog, FormItem, PageShell, StatStrip } from "@tagjs/ui";
+import type { StatItem } from "@tagjs/ui";
 import FlashBanner from "@/components/FlashBanner.vue";
 import PortalAppDrawer from "@/components/portal/PortalAppDrawer.vue";
 import PortalAppPanel from "@/components/portal/PortalAppPanel.vue";

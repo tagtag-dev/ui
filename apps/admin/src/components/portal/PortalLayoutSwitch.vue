@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 用户端版式切换：侧栏导航 ↔ 顶栏导航。 */
-import type { PortalLayoutMode } from "@tagtag/ui";
+import type { PortalLayoutMode } from "@tagjs/ui";
 
 defineProps<{ modelValue: PortalLayoutMode }>();
 

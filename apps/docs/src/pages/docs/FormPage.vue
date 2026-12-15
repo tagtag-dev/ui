@@ -13,7 +13,7 @@ import {
   useSearchState,
   type FormFieldSchema,
   type NumberRange,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
@@ -151,7 +151,7 @@ const formCode = vueSfc(
   </FormItem>
 </Form>`,
   `import { reactive } from "vue";
-import { Form, FormItem } from "@tagtag/ui";
+import { Form, FormItem } from "@tagjs/ui";
 
 const state = reactive({
   name: "林可",
@@ -195,7 +195,7 @@ const searchCode = vueSfc(
   </template>
 </SearchForm>`,
   `import { ref } from "vue";
-import { SearchForm, useSearchState } from "@tagtag/ui";
+import { SearchForm, useSearchState } from "@tagjs/ui";
 
 function fetchList(filters: Record<string, unknown>): void {
   // 取数由宿主实现
@@ -228,7 +228,7 @@ const dialogCode = vueSfc(
   </FormItem>
 </FormDialog>`,
   `import { reactive, ref } from "vue";
-import { FormDialog, FormItem } from "@tagtag/ui";
+import { FormDialog, FormItem } from "@tagjs/ui";
 
 const open = ref(false);
 const state = reactive({ name: "", remark: "" });
@@ -247,7 +247,7 @@ const numericCode = vueSfc(
   `<AmountInput v-model="amount" :precision="2" currency="¥" />
 <NumberRangeInput v-model="range" />`,
   `import { ref } from "vue";
-import { AmountInput, NumberRangeInput, type NumberRange } from "@tagtag/ui";
+import { AmountInput, NumberRangeInput, type NumberRange } from "@tagjs/ui";
 
 const amount = ref<number | null>(1280);
 const range = ref<NumberRange>({ min: 100, max: 800 });`,
@@ -257,7 +257,7 @@ const pickersCode = vueSfc(
   `<RemoteSelect v-model="region" :items="items" label-key="label" value-key="value" />
 <FileUpload v-model="file" accept=".pdf,.png" :max-size="5 * 1024 * 1024" />`,
   `import { ref } from "vue";
-import { FileUpload, RemoteSelect } from "@tagtag/ui";
+import { FileUpload, RemoteSelect } from "@tagjs/ui";
 
 const region = ref<unknown>("east");
 const items = [
@@ -277,7 +277,7 @@ const schemaCode = vueSfc(
   @submit="onSubmit"
 />`,
   `import { reactive } from "vue";
-import { SchemaForm, type FormFieldSchema } from "@tagtag/ui";
+import { SchemaForm, type FormFieldSchema } from "@tagjs/ui";
 
 const state = reactive({
   title: "季度目标",

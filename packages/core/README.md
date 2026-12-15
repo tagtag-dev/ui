@@ -1,11 +1,11 @@
-# @tagtag/core
+# @tagjs/core
 
 TagTag 框架运行时：配置、HTTP、鉴权、菜单、标签页、主题、权限、i18n 与路由工厂。与具体 UI 解耦，可单独用于任意 Vue 3 应用。
 
 ## 使用
 
 ```ts
-import { configureTagTag, createTagTagRouter, permissionPlugin } from "@tagtag/core";
+import { configureTagTag, createTagTagRouter, permissionPlugin } from "@tagjs/core";
 
 configureTagTag({
   appName: "my-app",

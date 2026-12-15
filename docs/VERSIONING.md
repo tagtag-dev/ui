@@ -1,13 +1,13 @@
 # 版本与稳定性策略
 
-本文说明 `@tagtag/*` 的版本语义、1.0 准入条件、废弃流程与发布门禁。目标用户是准备把 TagTag 引入生产环境的团队。
+本文说明 `@tagjs/*` 的版本语义、1.0 准入条件、废弃流程与发布门禁。目标用户是准备把 TagTag 引入生产环境的团队。
 
 ## 1. 当前阶段
 
 - 最新阶段：`0.x`（对外 beta），首个发布版本固定为 `0.0.1`，在此之前不做版本号提升。
 - `0.x` 期间遵循语义化版本的「意图」，但允许在 **minor** 版本中调整公开 API；每次不兼容变更都会在 `CHANGELOG.md` 与 GitHub Release 中标注 **BREAKING**。
 - `patch` 只包含缺陷修复、可访问性修复、文档与内部实现调整，不新增破坏性行为。
-- 公开 API 的定义：`@tagtag/*` 各入口的显式导出、组件的 props / emits / slots、CSS 设计令牌名称与语义、`@tagtag/ui/vite` 插件选项。
+- 公开 API 的定义：`@tagjs/*` 各入口的显式导出、组件的 props / emits / slots、CSS 设计令牌名称与语义、`@tagjs/ui/vite` 插件选项。
 
 ## 2. 1.0 准入条件
 
@@ -29,19 +29,19 @@
 ## 4. 发布流程与门禁
 
 1. 变更说明：当前用 `docs/release-notes/<version>/` 下的条目记录版本变更（前言文件 `.changeset/*.md` 已归档至此）；正式发布阶段再恢复 `changesets`（`pnpm changeset`）或等价流程。
-2. CI 必须通过：`pnpm check`、`pnpm docs:check`、`pnpm test`、`pnpm --filter @tagtag/ui test:coverage`、`pnpm build:libs`、`pnpm build:docs`、`pnpm build:admin`、`pnpm verify:pack`、`pnpm verify:size`、`pnpm test:e2e`。
+2. CI 必须通过：`pnpm check`、`pnpm docs:check`、`pnpm test`、`pnpm --filter @tagjs/ui test:coverage`、`pnpm build:libs`、`pnpm build:docs`、`pnpm build:admin`、`pnpm verify:pack`、`pnpm verify:size`、`pnpm test:e2e`。
 3. `pnpm verify:pack` 会实际执行 `pnpm pack`，校验 tarball 中：
    - 不含 `workspace:` / `catalog:` 协议残留；
    - `repository` / `homepage` / `bugs` / `author` / `keywords` / `publishConfig` 完整；
    - `publint` 与 `arethetypeswrong` 通过；
-   - 声明为 peer 的 `@tagtag/*` 使用 `^` 范围。
-4. 发布：当前 `pnpm release` 只做 `build:libs && verify:pack && verify:size`，不推送 npm；正式发布阶段再补充 `npm publish` / changesets 与凭据。
+   - 声明为 peer 的 `@tagjs/*` 使用 `^` 范围。
+4. 发布：`pnpm release` = `build:libs && verify:pack && verify:size && publish:libs`，按 `core → ui → cli` 顺序推送 `@tagjs/*` 到 npm 公共仓库；CI 使用 `NPM_TOKEN`（Granular Token）或 npm Trusted Publishing。首发 0.0.1 用 `pnpm release:beta` 打 `beta` 标签，验收后再用 `npm dist-tag add` 提升到 `latest`。
 5. 发布使用 npm 公共仓库，`publishConfig.access` 固定为 `public`。
 
 ## 5. 依赖约定
 
-- `vue`、`vue-router`、`pinia`、`@tagtag/core`、`@nuxt/ui` 是 **peerDependencies**，由宿主提供，避免重复实例。
-- `echarts` 是可选 peer，仅在使用 `@tagtag/ui/chart` 时需要。
+- `vue`、`vue-router`、`pinia`、`@tagjs/core`、`@nuxt/ui` 是 **peerDependencies**，由宿主提供，避免重复实例。
+- `echarts` 是可选 peer，仅在使用 `@tagjs/ui/chart` 时需要。
 - `tailwindcss` 作为普通依赖随包安装，版本与 `@nuxt/ui` 对齐；宿主可显式声明以锁定版本。
 
 ## 6. 相关文档

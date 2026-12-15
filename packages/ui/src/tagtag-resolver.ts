@@ -5,7 +5,7 @@ export interface TagtagComponentResolver {
 }
 
 /** 发布包名：解析结果统一走包入口，由宿主的条件导出选择源码或产物。 */
-const PACKAGE_NAME = "@tagtag/ui";
+const PACKAGE_NAME = "@tagjs/ui";
 
 /** 匹配 `index.ts` 的默认导出别名，允许跨行书写与相对路径。 */
 const EXPORT_RE = /export\s*\{\s*default\s+as\s+([\w$]+)\s*\}\s*from\s*["'](\.{1,2}\/[^"']+)["']/g;
@@ -27,7 +27,7 @@ function readExports(indexFile: string): Set<string> {
  * 创建 `Tag*` 组件解析器。
  *
  * <p>只认领前缀，不设置全局 `prefix`，不影响宿主自己的组件命名；
- * 解析表来自 `@tagtag/ui` 的公开导出，内部组件不会被自动导入。
+ * 解析表来自 `@tagjs/ui` 的公开导出，内部组件不会被自动导入。
  * 返回包名 + 具名导出，使自动导入与显式 import 共用同一模块实例。
  */
 export function createTagtagResolver(indexFile: string, prefix = "Tag"): TagtagComponentResolver {

@@ -8,9 +8,9 @@ describe("createTagtagResolver", () => {
   const resolve = createTagtagResolver(indexFile);
 
   it("把 Tag* 解析为包入口的具名导出", () => {
-    expect(resolve("TagTabsBar")).toEqual({ name: "TabsBar", from: "@tagtag/ui" });
-    expect(resolve("TagPageShell")).toEqual({ name: "PageShell", from: "@tagtag/ui" });
-    expect(resolve("TagPhoneInput")).toEqual({ name: "PhoneInput", from: "@tagtag/ui" });
+    expect(resolve("TagTabsBar")).toEqual({ name: "TabsBar", from: "@tagjs/ui" });
+    expect(resolve("TagPageShell")).toEqual({ name: "PageShell", from: "@tagjs/ui" });
+    expect(resolve("TagPhoneInput")).toEqual({ name: "PhoneInput", from: "@tagjs/ui" });
   });
 
   it("不暴露未导出的内部组件", () => {
@@ -27,11 +27,11 @@ describe("createTagtagResolver", () => {
   it("支持自定义前缀，空前缀回退为 Tag", () => {
     expect(createTagtagResolver(indexFile, "Tt")("TtTabsBar")).toEqual({
       name: "TabsBar",
-      from: "@tagtag/ui",
+      from: "@tagjs/ui",
     });
     expect(createTagtagResolver(indexFile, "")("TagTabsBar")).toEqual({
       name: "TabsBar",
-      from: "@tagtag/ui",
+      from: "@tagjs/ui",
     });
   });
 

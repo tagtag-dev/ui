@@ -6,7 +6,7 @@
  */
 import { computed, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@tagtag/ui";
+import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@tagjs/ui";
 import {
   flattenNavItems,
   useAuthStore,
@@ -16,8 +16,8 @@ import {
   useThemeStore,
   type MenuNode,
   type TagTagModule,
-} from "@tagtag/core";
-import { AppShell } from "@tagtag/ui";
+} from "@tagjs/core";
+import { AppShell } from "@tagjs/ui";
 
 const auth = useAuthStore();
 const menu = useMenuStore();

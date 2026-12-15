@@ -1,6 +1,6 @@
 # 发布就绪改造方案与执行记录
 
-> 目标：把 `@tagtag/*` 从「内部可用」推进到「可对外发 beta」。本文记录 6 项 P0 的落地方式、验证证据与发布运行手册。
+> 目标：把 `@tagjs/*` 从「内部可用」推进到「可对外发 beta」。本文记录 6 项 P0 的落地方式、验证证据与发布运行手册。
 
 ## 1. 结论
 
@@ -8,7 +8,7 @@
 
 - `pnpm check`：495 个文件格式通过，437 个文件 lint / 类型全部通过。
 - `pnpm test`：114 个测试文件、740 个用例全部通过（含 SSR 冒烟）。
-- `pnpm build:libs`、`@tagtag/docs`、`@tagtag/admin` 与 `@tagtag/nuxt-example` 构建通过。
+- `pnpm build:libs`、`@tagjs/docs`、`@tagjs/admin` 与 `@tagjs/nuxt-example` 构建通过。
 - `pnpm verify:pack`：3 个发布包全部通过 publint、arethetypeswrong 与 tarball 协议校验。
 - `pnpm verify:size`：入口、单 chunk 与组件合计均在预算内。
 - `pnpm docs:check`：62 个公开组件全部登记到文档分类。
@@ -16,23 +16,23 @@
 
 P1 已完成覆盖率阈值、SSR 冒烟、Nuxt 集成示例、E2E、文档覆盖门禁、包元数据与体积预算；Nuxt 示例已完整实现管理后台；剩余 API 表自动生成。
 
-剩余仅 2 项**人工前置动作**（需要账号/权限）：注册 npm `@tagtag` scope、配置 `NPM_TOKEN`。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
+npm scope 已注册（组织 `tagtagjs`，`wodema` 为 owner），剩余 1 项**人工前置动作**：配置 `NPM_TOKEN` 或 npm Trusted Publishing。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
 
 ## 2. P0 完成明细
 
-| #   | P0 问题                            | 落地改动                                                                                                                                                                                     | 验证证据                                                                   |
-| --- | ---------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------- |
-| 1   | 缺 npm 发布元数据                  | `ui` / `core` / `cli` 补齐 `author`、`homepage`、`repository`（含 `directory`）、`bugs`、`keywords`、`publishConfig.access=public`                                                           | tarball 内 `package.json` 字段完整；脚本逐字段断言                         |
-| 2   | `@nuxt/ui` 放在 dependencies       | 改为 `peerDependencies`（`catalog:` → 发布时 `^4.13.2`），同时加入 `devDependencies` 供本地构建；`tailwindcss` 保留为普通依赖                                                                | 发布清单显示 `peerDependencies["@nuxt/ui"]="^4.13.2"`；docs/admin 构建通过 |
-| 3   | `@tagtag/core` peer 被压成精确版本 | `ui` / `pro` 的 peer 从 `workspace:*` 改为 `workspace:^`                                                                                                                                     | 发布清单显示 `"@tagtag/core": "^0.0.1"`                                    |
-| 4   | CI 未校验发布产物                  | 新增 `scripts/verify-packages.mjs` 与 `pnpm verify:pack`；CI 增加 `Pack` job；`release` 脚本改为 `build:libs && verify:pack && verify:size`；根依赖加入 `publint` 与 `@arethetypeswrong/cli` | 本地 `verify:pack` 3/3 通过；CI 配置已接入                                 |
-| 5   | apps 未在 CI 构建                  | CI `Build` job 同时构建 `@tagtag/docs` 与 `@tagtag/admin`                                                                                                                                    | 本地等价命令均构建成功                                                     |
-| 6   | 0.x 无稳定性承诺                   | 新增 `docs/VERSIONING.md`（semver 语义、1.0 准入、废弃策略、发布门禁、依赖约定），根 README 增加「版本与稳定性」入口；版本说明归档至 `docs/release-notes/`                                   | 文档已生成并纳入格式化检查                                                 |
+| #   | P0 问题                           | 落地改动                                                                                                                                                                                                     | 验证证据                                                                   |
+| --- | --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------- |
+| 1   | 缺 npm 发布元数据                 | `ui` / `core` / `cli` 补齐 `author`、`homepage`、`repository`（含 `directory`）、`bugs`、`keywords`、`publishConfig.access=public`                                                                           | tarball 内 `package.json` 字段完整；脚本逐字段断言                         |
+| 2   | `@nuxt/ui` 放在 dependencies      | 改为 `peerDependencies`（`catalog:` → 发布时 `^4.13.2`），同时加入 `devDependencies` 供本地构建；`tailwindcss` 保留为普通依赖                                                                                | 发布清单显示 `peerDependencies["@nuxt/ui"]="^4.13.2"`；docs/admin 构建通过 |
+| 3   | `@tagjs/core` peer 被压成精确版本 | `ui` / `pro` 的 peer 从 `workspace:*` 改为 `workspace:^`                                                                                                                                                     | 发布清单显示 `"@tagjs/core": "^0.0.1"`                                     |
+| 4   | CI 未校验发布产物                 | 新增 `scripts/verify-packages.mjs` 与 `pnpm verify:pack`；CI 增加 `Pack` job；`release` 脚本改为 `build:libs && verify:pack && verify:size && publish:libs`；根依赖加入 `publint` 与 `@arethetypeswrong/cli` | 本地 `verify:pack` 3/3 通过；CI 配置已接入                                 |
+| 5   | apps 未在 CI 构建                 | CI `Build` job 同时构建 `@tagjs/docs` 与 `@tagjs/admin`                                                                                                                                                      | 本地等价命令均构建成功                                                     |
+| 6   | 0.x 无稳定性承诺                  | 新增 `docs/VERSIONING.md`（semver 语义、1.0 准入、废弃策略、发布门禁、依赖约定），根 README 增加「版本与稳定性」入口；版本说明归档至 `docs/release-notes/`                                                   | 文档已生成并纳入格式化检查                                                 |
 
 ## 3. 发布前人工前置（必须）
 
-1. **注册 npm scope**：当前 `@tagtag/ui`、`@tagtag/core`、`@tagtag/cli` 在 npmjs 均为 `E404`（未注册）。需要在 npm 账号下创建 `@tagtag` 组织/scope，并邀请发布者。
-2. **配置仓库 Secret**：在 GitHub 仓库设置 `NPM_TOKEN`（Automation Token，带 publish 权限），release workflow 已引用该 Secret。
+1. **注册 npm scope（已完成）**：npm 组织 `tagjs` 已创建，发布 scope 为 `@tagjs`（`wodema` 为 owner）；`@tagtag` 与 `@tagtag-dev` 已被他人占用。
+2. **配置仓库 Secret**：在 GitHub 仓库设置 `NPM_TOKEN`（Granular Access Token，对 `@tagjs` 有读写权限），release workflow 已引用该 Secret；也可改用 npm Trusted Publishing（OIDC）后移除该变量。
 3. **确认公开地址**：当前元数据统一使用
    - repository：`https://github.com/tagtag-dev/ui`（子目录 `packages/*`）
    - homepage：`https://ui.tagtag.cn`
@@ -54,19 +54,22 @@ pnpm verify:pack
 #    版本说明统一放在 docs/release-notes/<version>/ 下
 #    （原 .changeset/*.md 已归档至 docs/release-notes/0.0.1/）
 
-# 3) 发布校验
-#    release = build:libs && verify:pack && verify:size
-#    正式发布阶段再恢复 changesets（或 pnpm publish -r）与 NPM_TOKEN。
+# 3) 发布（core → ui → cli）
+#    首发 0.0.1 使用 beta 标签，验收后再提升
+pnpm release:beta
+#    = build:libs && verify:pack && verify:size && publish:libs:beta
+#    CI 需 NPM_TOKEN；本地发布需 npm 2FA OTP
+#    提升：npm dist-tag add @tagjs/ui@0.0.1 latest（core、cli 同理）
 ```
 
-发布顺序无需手工干预：正式发布恢复 changesets 后，会按依赖关系发布 `core → ui → cli`，`workspace:^` 在发布时重写为真实范围版本。
+发布顺序无需手工干预：`publish:libs` 固定按 `core → ui → cli` 顺序发布，`workspace:^` 在发布时重写为真实范围版本。
 
-> **首个版本固定 `0.0.1`**：历史变更说明已归档到 `docs/release-notes/0.0.1/`，作为 0.0.1 发布说明素材。当前项目未启用 changesets，`pnpm release` 只做构建与产物校验，不会改版本号或推送 npm。
+> **首个版本固定 `0.0.1`**：历史变更说明已归档到 `docs/release-notes/0.0.1/`，作为 0.0.1 发布说明素材。`pnpm release` 会推送当前版本到 npm，但不会自动改版本号；需要自动版本管理时再启用 changesets。
 
 ## 5. 验收快照
 
-- `@tagtag/ui` tarball：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagtag/core ^0.0.1`、`echarts ^6.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`。
-- `@tagtag/ui` dependencies：`tailwindcss ^4.3.5`、`uqr ^0.1.3`。
+- `@tagjs/ui` tarball：`peerDependencies` = `@nuxt/ui ^4.13.2`、`@tagjs/core ^0.0.1`、`echarts ^6.1.0`、`vue ^3.5.47`、`vue-router ^5.6.1`。
+- `@tagjs/ui` dependencies：`tailwindcss ^4.3.5`、`uqr ^0.1.3`。
 - 所有包 tarball 中不再出现 `workspace:` / `catalog:` 协议。
 - 所有包 `publishConfig.access = "public"`。
 
@@ -84,9 +87,9 @@ pnpm verify:pack
 
 > 首个发布版本保持 `0.0.1`；当前无 changesets，发布前需手动确认版本号与 `docs/release-notes/0.0.1/` 说明一致。
 
-## 7. changesets 恢复清单（正式发布时）
+## 7. changesets 接入清单（可选）
 
-当前为简化流程已移除 changesets，`pnpm release` 只做构建与产物校验。正式对外发布前按以下步骤恢复。
+发布已通过 `publish:libs` 直接可用（`core → ui → cli`）。changesets 仅在需要自动改版本号、生成 CHANGELOG 与打 tag 时接入。
 
 ### 7.1 安装并初始化
 
@@ -112,7 +115,7 @@ pnpm changeset init
   "access": "public",
   "baseBranch": "main",
   "updateInternalDependencies": "patch",
-  "ignore": ["@tagtag/admin", "@tagtag/docs", "@tagtag/pro"]
+  "ignore": ["@tagjs/admin", "@tagjs/docs", "@tagjs/pro"]
 }
 ```
 
@@ -122,7 +125,7 @@ pnpm changeset init
 
 ```md
 ---
-"@tagtag/ui": patch
+"@tagjs/ui": patch
 ---
 
 变更说明……

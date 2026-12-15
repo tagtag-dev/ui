@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
-import { NEUTRAL_PALETTES, PRESETS, PRIMARY_PALETTES, useThemeStore } from "@tagtag/core";
+import { NEUTRAL_PALETTES, PRESETS, PRIMARY_PALETTES, useThemeStore } from "@tagjs/core";
 import { nextTick } from "vue";
 import ThemeAppearancePanel from "../../components/theme/ThemeAppearancePanel.vue";
 import { paletteLabel } from "../../components/theme/panel-labels";

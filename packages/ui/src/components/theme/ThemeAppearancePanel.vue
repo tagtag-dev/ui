@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 主题设置 · 外观页签：预设主题、强调色、自定义品牌色、中性色。 */
 import { computed, ref, watch } from "vue";
-import { NEUTRAL_PALETTES, PRESETS, PRIMARY_PALETTES, useThemeStore } from "@tagtag/core";
+import { NEUTRAL_PALETTES, PRESETS, PRIMARY_PALETTES, useThemeStore } from "@tagjs/core";
 import { uiConfig } from "../../config";
 import { paletteLabel, presetDescription, presetSubtitle } from "./panel-labels";
 import {

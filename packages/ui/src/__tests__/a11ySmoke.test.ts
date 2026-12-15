@@ -5,7 +5,7 @@ import { defineComponent, h, type Component } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
 import UApp from "@nuxt/ui/components/App.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
-import { useTagTabsStore } from "@tagtag/core";
+import { useTagTabsStore } from "@tagjs/core";
 import AppShell from "../components/AppShell.vue";
 import AppLauncher from "../components/AppLauncher.vue";
 import ConfirmDialog from "../components/ui/ConfirmDialog.vue";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 公告详情抽屉：置顶标识 + 发布时间 + 正文。 */
-import { Drawer } from "@tagtag/ui";
+import { Drawer } from "@tagjs/ui";
 import type { PortalNotice } from "@/stores/portal";
 
 const open = defineModel<boolean>("open", { default: false });

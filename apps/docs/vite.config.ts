@@ -1,5 +1,5 @@
 import vue from "@vitejs/plugin-vue";
-import ui from "@tagtag/ui/vite";
+import ui from "@tagjs/ui/vite";
 import { defineConfig, loadEnv, type ConfigEnv, type UserConfig } from "vite-plus";
 
 const root = decodeURIComponent(new URL(".", import.meta.url).pathname);

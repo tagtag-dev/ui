@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Alert, Grid, PageShell } from "@tagtag/ui";
+import { Alert, Grid, PageShell } from "@tagjs/ui";
 import { COMPONENT_CATEGORIES, SITE, TOTAL_COMPONENTS } from "@/config/site";
 
 const entries = [
@@ -45,7 +45,7 @@ const structure = `TagTag-Framework/
 <template>
   <PageShell
     title="TAGTAG UI 文档"
-    description="一套建立在 Nuxt UI 之上、同时支持 Vite+ / Vue 3 与 Nuxt 4 的企业级组件库。文档本身也完全由 @tagtag/ui 构建。"
+    description="一套建立在 Nuxt UI 之上、同时支持 Vite+ / Vue 3 与 Nuxt 4 的企业级组件库。文档本身也完全由 @tagjs/ui 构建。"
     size="md"
   >
     <template #actions>
@@ -55,7 +55,7 @@ const structure = `TagTag-Framework/
     <Alert
       tone="primary"
       title="文档站即示例"
-      description="左侧导航、面包屑、搜索面板、主题切换、表格与表单，全部由 @tagtag/ui 的组件和语义令牌渲染，没有额外的设计体系。"
+      description="左侧导航、面包屑、搜索面板、主题切换、表格与表单，全部由 @tagjs/ui 的组件和语义令牌渲染，没有额外的设计体系。"
     />
 
     <Grid :columns="1" :sm="2" :gap="4" class="mt-5">

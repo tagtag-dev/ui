@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { BrandTile, StatusDot } from "@tagtag/ui";
-import type { StatItem } from "@tagtag/ui";
+import { BrandTile, StatusDot } from "@tagjs/ui";
+import type { StatItem } from "@tagjs/ui";
 
 const adminStats: StatItem[] = [
   { label: "总用户", value: "1,284", icon: "i-lucide-users", tone: "primary" },

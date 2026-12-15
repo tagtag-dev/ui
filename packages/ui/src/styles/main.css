@@ -1,5 +1,5 @@
 /* 设计令牌与全局基础层（@theme / @layer）。
-   宿主只需 `@import "@tagtag/ui";`（或显式 `@tagtag/ui/styles.css`）：该入口已按顺序引入
+   宿主只需 `@import "@tagjs/ui";`（或显式 `@tagjs/ui/styles.css`）：该入口已按顺序引入
    `tailwindcss`、`@nuxt/ui` 与本文件。 */
 
 /* 让 Tailwind 扫描组件库自身的类名（本文件在 src/styles/ 下）。 */

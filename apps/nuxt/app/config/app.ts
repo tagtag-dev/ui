@@ -1,4 +1,4 @@
-import type { DeepPartial, TagTagConfig } from "@tagtag/core";
+import type { DeepPartial, TagTagConfig } from "@tagjs/core";
 import type { AppEnv } from "./env";
 
 /** 应用名：同时用于运行时配置与 Nuxt 模块配置，避免两边漂移。 */

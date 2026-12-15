@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 页面级操作反馈条：基于 Alert，统一成功语义与关闭行为。 */
-import { Alert } from "@tagtag/ui";
+import { Alert } from "@tagjs/ui";
 
 defineProps<{ message: string }>();
 

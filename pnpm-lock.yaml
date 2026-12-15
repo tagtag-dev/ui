@@ -326,10 +326,10 @@ importers:
 
   apps/admin:
     dependencies:
-      '@tagtag/core':
+      '@tagjs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tagtag/ui':
+      '@tagjs/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       echarts:
@@ -369,10 +369,10 @@ importers:
 
   apps/docs:
     dependencies:
-      '@tagtag/core':
+      '@tagjs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tagtag/ui':
+      '@tagjs/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       echarts:
@@ -421,10 +421,10 @@ importers:
       '@pinia/nuxt':
         specifier: 'catalog:'
         version: 1.0.3(@nuxt/schema@4.7.1)(confbox@0.3.2)(dotenv@17.4.2)(giget@3.3.2)(jiti@2.7.0)(magic-string@1.4.5)(mlly@1.8.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(unplugin@3.7.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2))
-      '@tagtag/core':
+      '@tagjs/core':
         specifier: workspace:*
         version: link:../../packages/core
-      '@tagtag/ui':
+      '@tagjs/ui':
         specifier: workspace:*
         version: link:../../packages/ui
       echarts:
@@ -487,7 +487,7 @@ importers:
 
   packages/pro:
     devDependencies:
-      '@tagtag/core':
+      '@tagjs/core':
         specifier: workspace:*
         version: link:../core
       pinia:
@@ -527,7 +527,7 @@ importers:
       '@nuxt/ui':
         specifier: 'catalog:'
         version: 4.13.2(ee915779915c452ea181b8f7171c1af9)
-      '@tagtag/core':
+      '@tagjs/core':
         specifier: workspace:*
         version: link:../core
       '@vitejs/plugin-vue':
@@ -7747,6 +7747,26 @@ snapshots:
       magic-string: 1.4.5
       oxc-walker: 1.1.1(@oxc-project/types@0.162.0)(rolldown@1.3.4)
       unhead: 3.5.5(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.2)
+      unplugin: 3.7.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.2)
+    optionalDependencies:
+      esbuild: 0.28.2
+      lightningcss: 1.33.0
+      rolldown: 1.3.4
+      vite: '@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))'
+    transitivePeerDependencies:
+      - '@farmfe/core'
+      - '@oxc-project/types'
+      - '@rsbuild/core'
+      - '@rspack/core'
+      - bun-types-no-globals
+      - rollup
+      - unloader
+
+  '@unhead/bundler@3.5.5(@oxc-project/types@0.162.0)(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(lightningcss@1.33.0)(rolldown@1.3.4)(rollup@4.70.2)(unhead@3.5.5(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2))':
+    dependencies:
+      magic-string: 1.4.5
+      oxc-walker: 1.1.1(@oxc-project/types@0.162.0)(rolldown@1.3.4)
+      unhead: 3.5.5(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(rolldown@1.4.0)(rollup@4.70.2)
       unplugin: 3.7.0(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(esbuild@0.28.2)(rolldown@1.3.4)(rollup@4.70.2)
     optionalDependencies:
       esbuild: 0.28.2

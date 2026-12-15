@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { computed } from "vue";
-import { Alert, PageShell } from "@tagtag/ui";
+import { Alert, PageShell } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
 import installCode from "@/snippets/getting-started/install.txt?raw";
 import runtimeCode from "@/snippets/getting-started/main.txt?raw";
@@ -19,7 +19,7 @@ const vueSteps = [
   {
     title: "安装依赖",
     description:
-      "安装 @tagtag/ui 及宿主依赖：@nuxt/ui、tailwindcss、vue、vue-router、pinia、ofetch 与 @tagtag/core。@nuxt/ui 与 @tagtag/core 是 peer 依赖，pnpm / npm 会自动补齐，显式声明可以锁定版本并避免重复实例；ofetch 供 core 的 HTTP 客户端使用。",
+      "安装 @tagjs/ui 及宿主依赖：@nuxt/ui、tailwindcss、vue、vue-router、pinia、ofetch 与 @tagjs/core。@nuxt/ui 与 @tagjs/core 是 peer 依赖，pnpm / npm 会自动补齐，显式声明可以锁定版本并避免重复实例；ofetch 供 core 的 HTTP 客户端使用。",
     code: installCode,
     lang: "bash",
     filename: "terminal",
@@ -43,7 +43,7 @@ const vueSteps = [
   {
     title: "引入样式入口",
     description:
-      "这一行已按顺序引入 tailwindcss、@nuxt/ui 与 TAGTAG 设计令牌；再补一条 @source 让 Tailwind 扫描宿主自己的类名。非 Tailwind 工具链可改用显式的 @tagtag/ui/styles.css。",
+      "这一行已按顺序引入 tailwindcss、@nuxt/ui 与 TAGTAG 设计令牌；再补一条 @source 让 Tailwind 扫描宿主自己的类名。非 Tailwind 工具链可改用显式的 @tagjs/ui/styles.css。",
     code: styleCode,
     lang: "css",
     filename: "src/styles.css",
@@ -59,7 +59,7 @@ const vueSteps = [
   {
     title: "在页面中使用",
     description:
-      "U* 来自 Nuxt UI，Tag* 与显式 import 都指向 @tagtag/ui 同一模块实例；业务页面直接组合 PageShell 等组件。",
+      "U* 来自 Nuxt UI，Tag* 与显式 import 都指向 @tagjs/ui 同一模块实例；业务页面直接组合 PageShell 等组件。",
     code: usageCode,
     lang: "vue",
     filename: "src/pages/Dashboard.vue",
@@ -70,7 +70,7 @@ const nuxtSteps = [
   {
     title: "安装依赖",
     description:
-      "在 Nuxt 4 项目里安装 @tagtag/ui 与 @tagtag/core；@nuxt/ui、@pinia/nuxt 是模块的运行时依赖，显式声明可以锁定版本。不需要额外的 Vite 插件。",
+      "在 Nuxt 4 项目里安装 @tagjs/ui 与 @tagjs/core；@nuxt/ui、@pinia/nuxt 是模块的运行时依赖，显式声明可以锁定版本。不需要额外的 Vite 插件。",
     code: nuxtInstallCode,
     lang: "bash",
     filename: "terminal",
@@ -78,7 +78,7 @@ const nuxtSteps = [
   {
     title: "注册 Nuxt 模块",
     description:
-      "只需注册 @tagtag/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并把 appName、storagePrefix 与配色写入运行时和首屏脚本；业务字段如 titleSuffix、apiBase 放进 config 即可，模块会合并后交给 configureTagTag。",
+      "只需注册 @tagjs/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并把 appName、storagePrefix 与配色写入运行时和首屏脚本；业务字段如 titleSuffix、apiBase 放进 config 即可，模块会合并后交给 configureTagTag。",
     code: nuxtConfigCode,
     lang: "ts",
     filename: "nuxt.config.ts",
@@ -86,7 +86,7 @@ const nuxtSteps = [
   {
     title: "引入样式入口",
     description:
-      "app/assets/main.css 按顺序引入 tailwindcss、@nuxt/ui 与 @tagtag/ui/tokens.css，再用 @source 扫描 app 目录，让 Tailwind 识别页面里用到的类名。",
+      "app/assets/main.css 按顺序引入 tailwindcss、@nuxt/ui 与 @tagjs/ui/tokens.css，再用 @source 扫描 app 目录，让 Tailwind 识别页面里用到的类名。",
     code: nuxtStyleCode,
     lang: "css",
     filename: "app/assets/main.css",
@@ -94,7 +94,7 @@ const nuxtSteps = [
   {
     title: "应用入口",
     description:
-      "app/app.vue 用 UApp 包裹 NuxtLayout 与 NuxtPage。语言包从 @tagtag/ui/locale 取，首屏主题脚本由模块自动注入，无需 useHead。",
+      "app/app.vue 用 UApp 包裹 NuxtLayout 与 NuxtPage。语言包从 @tagjs/ui/locale 取，首屏主题脚本由模块自动注入，无需 useHead。",
     code: nuxtAppCode,
     lang: "vue",
     filename: "app/app.vue",
@@ -112,22 +112,22 @@ const nuxtSteps = [
 const vueFaqs = [
   {
     title: "生产构建出现 <ubutton> 等原生标签",
-    text: "说明 U* 没有被解析为导入。确认使用了 @tagtag/ui/vite 的 ui()，且没有额外注册 @nuxt/ui/vite 或第二个 unplugin-vue-components。",
+    text: "说明 U* 没有被解析为导入。确认使用了 @tagjs/ui/vite 的 ui()，且没有额外注册 @nuxt/ui/vite 或第二个 unplugin-vue-components。",
   },
   {
     title: "Tag* 自动导入不生效",
-    text: "确认组件已在 @tagtag/ui 的 src/index.ts 以 export { default as X } 形式导出，且没有把 components 设为 false。",
+    text: "确认组件已在 @tagjs/ui 的 src/index.ts 以 export { default as X } 形式导出，且没有把 components 设为 false。",
   },
   {
     title: "需要图表能力",
-    text: "从 @tagtag/ui/chart 导入 Chart，并按需注册 echarts 的模块。echarts 是可选 peer，不安装不影响主入口。",
+    text: "从 @tagjs/ui/chart 导入 Chart，并按需注册 echarts 的模块。echarts 是可选 peer，不安装不影响主入口。",
   },
 ];
 
 const nuxtFaqs = [
   {
     title: "还需要手写插件吗",
-    text: "@tagtag/ui/nuxt 已经生成运行时插件：注册 v-permission、调用 configureTagTag、在挂载前创建主题 Store，并按 storagePrefix 注入首屏脚本。只有菜单、鉴权等业务装配才需要自己的 app/plugins 文件。",
+    text: "@tagjs/ui/nuxt 已经生成运行时插件：注册 v-permission、调用 configureTagTag、在挂载前创建主题 Store，并按 storagePrefix 注入首屏脚本。只有菜单、鉴权等业务装配才需要自己的 app/plugins 文件。",
   },
   {
     title: "业务配置写在哪里",
@@ -139,7 +139,7 @@ const nuxtFaqs = [
   },
   {
     title: "需要图表能力",
-    text: "从 @tagtag/ui/chart 导入 Chart，并按需注册 echarts 的模块。Nuxt 下建议把 uqr 等可选依赖加入 vite.optimizeDeps.include，避免运行时才发现新依赖。",
+    text: "从 @tagjs/ui/chart 导入 Chart，并按需注册 echarts 的模块。Nuxt 下建议把 uqr 等可选依赖加入 vite.optimizeDeps.include，避免运行时才发现新依赖。",
   },
 ];
 
@@ -152,8 +152,8 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
     title="快速开始"
     :description="
       isNuxtMode
-        ? '把 @tagtag/ui 接入一个 Nuxt 4 项目：安装依赖、注册一个模块、引入样式，Tag* 即自动可用。'
-        : '把 @tagtag/ui 接入一个已有的 Vite+ / Vue 3 项目，只需要安装一个包、两处注册和一行样式。'
+        ? '把 @tagjs/ui 接入一个 Nuxt 4 项目：安装依赖、注册一个模块、引入样式，Tag* 即自动可用。'
+        : '把 @tagjs/ui 接入一个已有的 Vite+ / Vue 3 项目，只需要安装一个包、两处注册和一行样式。'
     "
     size="md"
   >
@@ -172,8 +172,8 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
       title="先看结论"
       :description="
         isNuxtMode
-          ? '@tagtag/ui/nuxt 复用 Nuxt UI 的语义令牌与 ReKa UI 的交互原语，把 colorMode、Tag* 自动导入、首屏脚本与运行时装配收进一个模块。'
-          : '@tagtag/ui 不是一套独立的设计体系：它复用 Nuxt UI 的语义令牌与 ReKa UI 的交互原语，只补齐企业后台高频的组合组件。'
+          ? '@tagjs/ui/nuxt 复用 Nuxt UI 的语义令牌与 ReKa UI 的交互原语，把 colorMode、Tag* 自动导入、首屏脚本与运行时装配收进一个模块。'
+          : '@tagjs/ui 不是一套独立的设计体系：它复用 Nuxt UI 的语义令牌与 ReKa UI 的交互原语，只补齐企业后台高频的组合组件。'
       "
     />
 

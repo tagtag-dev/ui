@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 我的申请：发起过的实例列表，门户两套版式共用。 */
-import { EmptyState, LoadingSkeleton, StatusDot } from "@tagtag/ui";
+import { EmptyState, LoadingSkeleton, StatusDot } from "@tagjs/ui";
 import type { PortalInstance } from "../../demo/portal";
 import { portalInstanceStatus as statusOf } from "../../stores/portal";
 

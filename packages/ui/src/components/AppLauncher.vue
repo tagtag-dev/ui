@@ -5,7 +5,7 @@
  */
 import { computed, nextTick, ref, watch } from "vue";
 import { useRouter } from "vue-router";
-import { hueFromString, type TagTagModule } from "@tagtag/core";
+import { hueFromString, type TagTagModule } from "@tagjs/core";
 import { uiConfig } from "../config";
 
 const open = defineModel<boolean>("open", { default: false });

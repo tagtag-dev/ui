@@ -1,8 +1,8 @@
 import "./styles.css";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import ui from "@tagtag/ui/vue-plugin";
-import { configureTagTag, useThemeStore } from "@tagtag/core";
+import ui from "@tagjs/ui/vue-plugin";
+import { configureTagTag, useThemeStore } from "@tagjs/core";
 import App from "@/App.vue";
 import { createAppRouter } from "@/router";
 import { APP_STORAGE_PREFIX, SITE } from "@/config/site";

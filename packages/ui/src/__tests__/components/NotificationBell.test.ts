@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
-import { useNotificationStore, type NotificationInput } from "@tagtag/core";
+import { useNotificationStore, type NotificationInput } from "@tagjs/core";
 import NotificationBell from "../../components/NotificationBell.vue";
 import { mountComponent, settle } from "../helpers/mount";
 

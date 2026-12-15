@@ -8,7 +8,7 @@ import {
   UserAvatar,
   type KeyValueItem,
   type StatItem,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 
 const stats: StatItem[] = [
   {
@@ -48,7 +48,7 @@ const runtime: KeyValueItem[] = [
     label: "首屏生成时间",
     value: new Date(renderedAt.value).toLocaleString("zh-CN", { hour12: false }),
   },
-  { label: "@tagtag/ui", value: "0.0.1 · Nuxt UI 原语二次封装", span: true },
+  { label: "@tagjs/ui", value: "0.0.1 · Nuxt UI 原语二次封装", span: true },
 ];
 
 useHead({
@@ -56,7 +56,7 @@ useHead({
   meta: [
     {
       name: "description",
-      content: "在真实 Nuxt 4 应用中集成 @tagtag/ui，验证 SSR 渲染、样式扫描与首屏数据。",
+      content: "在真实 Nuxt 4 应用中集成 @tagjs/ui，验证 SSR 渲染、样式扫描与首屏数据。",
     },
   ],
 });
@@ -66,7 +66,7 @@ useHead({
   <main class="mx-auto w-full max-w-5xl px-4 py-8 sm:px-6 lg:py-10">
     <PageShell
       title="TAGTAG UI × Nuxt 4"
-      description="真实 Nuxt 应用：@nuxt/ui 提供原语与主题，@tagtag/ui 提供页面骨架与业务组件。"
+      description="真实 Nuxt 应用：@nuxt/ui 提供原语与主题，@tagjs/ui 提供页面骨架与业务组件。"
     >
       <template #meta>
         <div class="flex flex-wrap items-center gap-2">

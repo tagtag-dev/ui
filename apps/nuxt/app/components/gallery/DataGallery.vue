@@ -14,12 +14,12 @@ import {
   type StepItem,
   type TimelineItem,
   type TreeNode,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import { BarChart, LineChart } from "echarts/charts";
 import { GridComponent, LegendComponent, TooltipComponent } from "echarts/components";
 import { CanvasRenderer } from "echarts/renderers";
 import type { EChartsOption } from "echarts";
-import { Chart, registerChartModules } from "@tagtag/ui/chart";
+import { Chart, registerChartModules } from "@tagjs/ui/chart";
 import GallerySection from "./GallerySection.vue";
 
 registerChartModules([

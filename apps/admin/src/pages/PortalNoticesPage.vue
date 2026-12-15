@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 公告 —— 平台通知与维护安排，置顶优先，支持已读标记。 */
 import { computed, ref } from "vue";
-import { DataPanel, EmptyState, PageShell, SearchForm, ToolbarBand } from "@tagtag/ui";
+import { DataPanel, EmptyState, PageShell, SearchForm, ToolbarBand } from "@tagjs/ui";
 import PortalNoticeDrawer from "@/components/portal/PortalNoticeDrawer.vue";
 import FlashBanner from "@/components/FlashBanner.vue";
 import { useDetail } from "@/composables/useDetail";

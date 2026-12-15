@@ -5,17 +5,17 @@ import {
   hasNuxtModule,
   logger,
 } from "@nuxt/kit";
-import type { DeepPartial, TagTagConfig } from "@tagtag/core";
+import type { DeepPartial, TagTagConfig } from "@tagjs/core";
 import { createThemeBootScript } from "./theme-boot.ts";
 import { nodeFs, nodePath, nodeUrl } from "./node-runtime.ts";
 
 /** 发布包名：自动导入统一走包入口，由宿主的条件导出选择源码或产物。 */
-const PACKAGE_NAME = "@tagtag/ui";
+const PACKAGE_NAME = "@tagjs/ui";
 
 /** 默认组件前缀，与 Vue 侧的自动导入保持一致。 */
 const DEFAULT_PREFIX = "Tag";
 
-/** 默认存储前缀，与 `@tagtag/core` 的 `TagTagConfig` 兜底值一致。 */
+/** 默认存储前缀，与 `@tagjs/core` 的 `TagTagConfig` 兜底值一致。 */
 const DEFAULT_STORAGE_PREFIX = "tagtag";
 
 /** 从 `index.ts` 读取公开组件导出：`export { default as X } from "./....vue"`。 */
@@ -35,7 +35,7 @@ export interface TagTagNuxtOptions {
   storagePrefix?: string;
   /** 应用名，写入 `configureTagTag`，默认 `tagtag`。 */
   appName?: string;
-  /** 默认主色与中性色；不传时沿用 @tagtag/core 的预设。 */
+  /** 默认主色与中性色；不传时沿用 @tagjs/core 的预设。 */
   colors?: { primary?: string; neutral?: string };
   /**
    * 额外透传给 `configureTagTag` 的配置，如 `apiBase`、`titleSuffix`、`demo`。
@@ -55,14 +55,14 @@ function resolveIndexFile(): string | undefined {
 }
 
 /**
- * `@tagtag/ui/nuxt`：Nuxt 4 一体化接入。
+ * `@tagjs/ui/nuxt`：Nuxt 4 一体化接入。
  *
  * <p>一次注册完成三件事：让 `@nuxt/ui` 以 `colorMode: false` 启动（明暗交给
  * TagTag 主题引擎）、注册 `Tag*` 自动导入、写入运行时配置与首屏主题脚本。
  */
 export default defineNuxtModule<TagTagNuxtOptions>({
   meta: {
-    name: "@tagtag/ui",
+    name: "@tagjs/ui",
     configKey: "tagtag",
     compatibility: { nuxt: ">=4.1.0" },
   },
@@ -99,7 +99,7 @@ export default defineNuxtModule<TagTagNuxtOptions>({
     const prefix = options.prefix || DEFAULT_PREFIX;
 
     // 工作区源码接入时需要交给构建器编译；发布包重复 transpile 也无副作用。
-    for (const pkg of ["@tagtag/ui", "@tagtag/core"]) {
+    for (const pkg of ["@tagjs/ui", "@tagjs/core"]) {
       if (!nuxt.options.build.transpile.includes(pkg)) nuxt.options.build.transpile.push(pkg);
     }
 
@@ -112,7 +112,7 @@ export default defineNuxtModule<TagTagNuxtOptions>({
         for (const [, name] of source.matchAll(COMPONENT_EXPORT_RE)) {
           if (!name) continue;
           // 关键：filePath 使用包名而非工作区源码路径。生成代码与类型声明都指向
-          // `@tagtag/ui` 的公开入口，宿主的 typecheck 不会把 packages/ui/src 卷进来；
+          // `@tagjs/ui` 的公开入口，宿主的 typecheck 不会把 packages/ui/src 卷进来；
           // 开发态由 `development` 条件取源码，生产态取 dist。
           addComponent({
             name: `${prefix}${name}`,
@@ -146,7 +146,7 @@ export default defineNuxtModule<TagTagNuxtOptions>({
           ...(hasPinia ? ["useThemeStore"] : []),
         ];
         return [
-          `import { ${imports.join(", ")} } from "@tagtag/core";`,
+          `import { ${imports.join(", ")} } from "@tagjs/core";`,
           "",
           "export default defineNuxtPlugin((nuxtApp) => {",
           `  configureTagTag(${JSON.stringify(runtimeConfig)});`,

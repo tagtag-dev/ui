@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /** 待办详情抽屉：任务信息 + 审批意见，通过 / 驳回走统一出口。 */
 import { computed, ref, watch } from "vue";
-import { Descriptions, Drawer } from "@tagtag/ui";
-import type { DescriptionsItem } from "@tagtag/ui";
+import { Descriptions, Drawer } from "@tagjs/ui";
+import type { DescriptionsItem } from "@tagjs/ui";
 import { portalTaskPriority, type PortalTask } from "@/stores/portal";
 
 const open = defineModel<boolean>("open", { default: false });

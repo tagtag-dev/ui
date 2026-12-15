@@ -1,7 +1,7 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
-import { useTagTagConfig } from "@tagtag/core";
-import type { PortalLayoutMode } from "@tagtag/ui";
+import { useTagTagConfig } from "@tagjs/core";
+import type { PortalLayoutMode } from "@tagjs/ui";
 
 /**
  * 门户整体版式：split = 左侧栏控制台，stack = 顶部导航门户。

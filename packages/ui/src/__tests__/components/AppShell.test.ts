@@ -4,7 +4,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import UApp from "@nuxt/ui/components/App.vue";
-import { useTagTabsStore } from "@tagtag/core";
+import { useTagTabsStore } from "@tagjs/core";
 import AppShell from "../../components/AppShell.vue";
 import type { ShellBrand, ShellNav } from "../../components/shell/shell-types";
 import { mountComponent, settle } from "../helpers/mount";

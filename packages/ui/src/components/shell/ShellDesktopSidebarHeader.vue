@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 桌面顶栏：侧栏版式，含折叠、返回、启动器、面包屑、标签页与操作区。 */
-import type { TagTagLinkTarget, TagTagModule } from "@tagtag/core";
+import type { TagTagLinkTarget, TagTagModule } from "@tagjs/core";
 import type { ShellSidebarConfig } from "../../types";
 import { uiConfig } from "../../config";
 import AppLauncher from "../AppLauncher.vue";

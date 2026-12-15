@@ -16,7 +16,7 @@ import {
   type DropdownMenuItem,
   type ShellNavSection,
   type TagTagModule,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
@@ -93,7 +93,7 @@ const avatarCode = vueSfc(
 <UserAvatar id="zhou" name="周然" size="md" />
 <UserAvatar id="chen" name="陈默" size="lg" />
 <UserAvatar id="lin" name="林可" src="/avatar-lin.svg" size="md" labelled />`,
-  `import { UserAvatar } from "@tagtag/ui";`,
+  `import { UserAvatar } from "@tagjs/ui";`,
 );
 
 const brandCode = vueSfc(
@@ -101,14 +101,14 @@ const brandCode = vueSfc(
   <BrandMark class="size-5" />
 </span>
 <BrandMark class="size-8" />`,
-  `import { BrandMark } from "@tagtag/ui";`,
+  `import { BrandMark } from "@tagjs/ui";`,
 );
 
 const brandTileCode = vueSfc(
   `<BrandTile size="sm" />
 <BrandTile size="md" />
 <BrandTile size="md" :lift="false" />`,
-  `import { BrandTile } from "@tagtag/ui";`,
+  `import { BrandTile } from "@tagjs/ui";`,
 );
 
 const notifItems = [
@@ -130,7 +130,7 @@ const notifItems = [
 
 const notifCode = vueSfc(
   `<NotificationBell :items="notifItems" />`,
-  `import { NotificationBell } from "@tagtag/ui";
+  `import { NotificationBell } from "@tagjs/ui";
 
 const notifItems = [
   {
@@ -158,7 +158,7 @@ import {
   ShellSearchPanel,
   type CommandPaletteGroup,
   type CommandPaletteItem,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 
 const open = ref(false);
 const groups: CommandPaletteGroup<CommandPaletteItem>[] = [
@@ -180,7 +180,7 @@ const launcherCode = vueSfc(
   </template>
 </AppLauncher>`,
   `import { ref } from "vue";
-import { AppLauncher, type TagTagModule } from "@tagtag/ui";
+import { AppLauncher, type TagTagModule } from "@tagjs/ui";
 
 const open = ref(false);
 const apps: TagTagModule[] = [
@@ -203,7 +203,7 @@ const apps: TagTagModule[] = [
 
 const userMenuCode = vueSfc(
   `<ShellUserMenu :items="items" name="林可" username="lin" role="管理员" />`,
-  `import { ShellUserMenu, type DropdownMenuItem } from "@tagtag/ui";
+  `import { ShellUserMenu, type DropdownMenuItem } from "@tagjs/ui";
 
 const items: DropdownMenuItem[] = [
   { label: "个人资料", icon: "i-lucide-user-round" },
@@ -213,7 +213,7 @@ const items: DropdownMenuItem[] = [
 
 const navListCode = vueSfc(
   `<ShellNavList :sections="sections" :active="(to) => to === current" />`,
-  `import { ShellNavList, type ShellNavSection } from "@tagtag/ui";
+  `import { ShellNavList, type ShellNavSection } from "@tagjs/ui";
 
 const current = "/docs/components/shell";
 const sections: ShellNavSection[] = [
@@ -238,7 +238,7 @@ const sections: ShellNavSection[] = [
 
 const themeButtonCode = vueSfc(
   `<ThemeSettingsButton />`,
-  `import { ThemeSettingsButton } from "@tagtag/ui";`,
+  `import { ThemeSettingsButton } from "@tagjs/ui";`,
 );
 
 const canCode = vueSfc(
@@ -248,7 +248,7 @@ const canCode = vueSfc(
     <UBadge label="缺少 user:read 权限" color="neutral" variant="soft" />
   </template>
 </Can>`,
-  `import { Can } from "@tagtag/ui";`,
+  `import { Can } from "@tagjs/ui";`,
 );
 
 const apiRows = [

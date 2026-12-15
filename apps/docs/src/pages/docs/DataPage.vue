@@ -15,8 +15,8 @@ import {
   type StepItem,
   type TimelineItem,
   type TreeNode,
-} from "@tagtag/ui";
-import { Chart, registerChartModules } from "@tagtag/ui/chart";
+} from "@tagjs/ui";
+import { Chart, registerChartModules } from "@tagjs/ui/chart";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
@@ -147,7 +147,7 @@ const detailCode = vueSfc(
   bordered
 />`,
   `import { ref } from "vue";
-import { Descriptions, Tree, type DescriptionsItem, type TreeNode } from "@tagtag/ui";
+import { Descriptions, Tree, type DescriptionsItem, type TreeNode } from "@tagjs/ui";
 
 const selected = ref<unknown>("b-1");
 const tree: TreeNode[] = [
@@ -182,7 +182,7 @@ const processCode = vueSfc(
   `<Timeline v-model="current" :items="items" />
 <Steps v-model="step" :items="steps" />`,
   `import { ref } from "vue";
-import { Steps, Timeline, type StepItem, type TimelineItem } from "@tagtag/ui";
+import { Steps, Timeline, type StepItem, type TimelineItem } from "@tagjs/ui";
 
 const current = ref<string | number>("09:24");
 const items: TimelineItem[] = [
@@ -214,12 +214,12 @@ const metricsCode = vueSfc(
 <Statistic label="通过率" :value="92.6" suffix="%" tone="success" trend="up" />
 <CountTo :value="12800" prefix="¥" />
 <Progress :model-value="68" label="季度目标完成度" color="primary" />`,
-  `import { CountTo, Progress, Statistic } from "@tagtag/ui";`,
+  `import { CountTo, Progress, Statistic } from "@tagjs/ui";`,
 );
 
 const chartCode = vueSfc(
   `<Chart :option="option" :height="300" />`,
-  `import { Chart, registerChartModules } from "@tagtag/ui/chart";
+  `import { Chart, registerChartModules } from "@tagjs/ui/chart";
 import type { EChartsOption } from "echarts";
 import { BarChart, LineChart } from "echarts/charts";
 import { GridComponent, LegendComponent, TooltipComponent } from "echarts/components";
@@ -269,7 +269,7 @@ const inspectCode = vueSfc(
 <QrCode :value="url" :size="160" :expired="expired" @refresh="expired = false" />
 <JsonViewer :value="json" root-label="workflow" :default-expanded-depth="2" />`,
   `import { ref } from "vue";
-import { JsonViewer, QrCode } from "@tagtag/ui";
+import { JsonViewer, QrCode } from "@tagjs/ui";
 
 const url = "https://tagtag.cn/portal/apps/wf-2026-0481";
 const expired = ref(false);
@@ -355,7 +355,7 @@ const related = [
       </div>
       <DocsCallout title="性能约定" tone="neutral">
         图表依赖 ECharts，通过
-        <code>@tagtag/ui/chart</code> 子入口按需引入；数据页按路由懒加载，
+        <code>@tagjs/ui/chart</code> 子入口按需引入；数据页按路由懒加载，
         <code>Chart</code> 在挂载时才加载 ECharts 内核，未进入首屏的图表不会拖慢页面。
       </DocsCallout>
     </DocsSection>
@@ -522,7 +522,7 @@ const related = [
 
     <DocsSection
       title="API 参考"
-      description="以下为 Tree / Descriptions / Chart 的常用属性，完整类型从 @tagtag/ui 与 @tagtag/ui/chart 导出。"
+      description="以下为 Tree / Descriptions / Chart 的常用属性，完整类型从 @tagjs/ui 与 @tagjs/ui/chart 导出。"
     >
       <ApiTable title="常用属性（Tree / Descriptions / Chart）" :rows="apiRows" />
     </DocsSection>

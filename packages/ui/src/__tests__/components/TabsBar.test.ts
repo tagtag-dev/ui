@@ -3,7 +3,7 @@ import { createPinia, setActivePinia } from "pinia";
 import { defineComponent, h } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import UApp from "@nuxt/ui/components/App.vue";
-import { useTagTabsStore, type TagTab } from "@tagtag/core";
+import { useTagTabsStore, type TagTab } from "@tagjs/core";
 import TabsBar from "../../components/TabsBar.vue";
 import { uiConfig } from "../../config";
 import { mountComponent, settle } from "../helpers/mount";

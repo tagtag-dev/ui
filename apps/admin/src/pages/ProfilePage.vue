@@ -1,8 +1,8 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from "vue";
-import { MODE_OPTIONS, useAuthStore, useThemeStore } from "@tagtag/core";
-import { Alert, DataPanel, Form, FormItem, PageShell, PhoneInput, UserAvatar } from "@tagtag/ui";
-import type { PageTabItem } from "@tagtag/ui";
+import { MODE_OPTIONS, useAuthStore, useThemeStore } from "@tagjs/core";
+import { Alert, DataPanel, Form, FormItem, PageShell, PhoneInput, UserAvatar } from "@tagjs/ui";
+import type { PageTabItem } from "@tagjs/ui";
 import FlashBanner from "@/components/FlashBanner.vue";
 import { useFlash } from "@/composables/useFlash";
 

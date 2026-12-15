@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 我的应用：rows（分栏版）与 grid（门户版）共用一份数据与交互。 */
-import { hueFromString } from "@tagtag/core";
-import { EmptyState, LoadingSkeleton } from "@tagtag/ui";
+import { hueFromString } from "@tagjs/core";
+import { EmptyState, LoadingSkeleton } from "@tagjs/ui";
 import type { PortalApp } from "../../demo/portal";
 
 const props = withDefaults(

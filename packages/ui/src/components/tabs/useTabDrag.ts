@@ -1,5 +1,5 @@
 import { ref, type ComputedRef } from "vue";
-import type { TagTab } from "@tagtag/core";
+import type { TagTab } from "@tagjs/core";
 
 /** 标签拖拽排序：固定标签不可拖动，落点索引交给调用方持久化。 */
 export function useTabDrag(options: {

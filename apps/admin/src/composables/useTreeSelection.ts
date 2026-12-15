@@ -1,5 +1,5 @@
 import { ref } from "vue";
-import type { TreeNode } from "@tagtag/ui";
+import type { TreeNode } from "@tagjs/ui";
 
 /**
  * `UTree` 单选桥接：统一把「整条节点 / 原始键 / 取消选中」还原为字符串键。

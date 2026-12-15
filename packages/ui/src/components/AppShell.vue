@@ -12,7 +12,7 @@
  */
 import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { routeLoading, useShellSidebar, useTagTabsStore } from "@tagtag/core";
+import { routeLoading, useShellSidebar, useTagTabsStore } from "@tagjs/core";
 import type {
   LauncherConfig,
   ShellSearchConfig,

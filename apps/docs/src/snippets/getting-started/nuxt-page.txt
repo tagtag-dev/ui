@@ -1,5 +1,5 @@
 <template>
-  <!-- Tag* 由 @tagtag/ui/nuxt 自动注册，无需 import -->
+  <!-- Tag* 由 @tagjs/ui/nuxt 自动注册，无需 import -->
   <TagPageShell title="仪表盘" description="Tag* 组件已自动导入">
     <UButton label="新建" icon="i-lucide-plus" />
   </TagPageShell>

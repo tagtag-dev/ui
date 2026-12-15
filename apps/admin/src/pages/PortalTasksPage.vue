@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /** 任务中心 —— 待我处理的审批，支持筛选、批量通过、分页与办理。 */
 import { computed, ref, watch } from "vue";
-import { DataTable, PageShell, SearchForm, StatusDot, ToolbarBand } from "@tagtag/ui";
-import type { DataTableColumn } from "@tagtag/ui";
+import { DataTable, PageShell, SearchForm, StatusDot, ToolbarBand } from "@tagjs/ui";
+import type { DataTableColumn } from "@tagjs/ui";
 import FlashBanner from "@/components/FlashBanner.vue";
 import PortalTaskDrawer from "@/components/portal/PortalTaskDrawer.vue";
 import { useDetail } from "@/composables/useDetail";

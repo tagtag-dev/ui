@@ -7,7 +7,7 @@
  */
 import { computed, onMounted, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@tagtag/ui";
+import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@tagjs/ui";
 import {
   flattenNavItems,
   useAuthStore,
@@ -17,9 +17,9 @@ import {
   useThemeStore,
   type TagTagModule,
   type TagTagNavItem,
-} from "@tagtag/core";
-import { AppShell, ShellUserMenu } from "@tagtag/ui";
-import type { ShellUserPanelItem } from "@tagtag/ui";
+} from "@tagjs/core";
+import { AppShell, ShellUserMenu } from "@tagjs/ui";
+import type { ShellUserPanelItem } from "@tagjs/ui";
 import { usePortalLayoutStore } from "@/stores/portalLayout";
 import { usePortalStore } from "@/stores/portal";
 import PortalLayoutSwitch from "@/components/portal/PortalLayoutSwitch.vue";

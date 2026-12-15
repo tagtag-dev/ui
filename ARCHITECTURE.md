@@ -7,13 +7,13 @@
 │ apps/admin · apps/nuxt · apps/docs          │
 │   门户 / 后台页面 · Nuxt 集成示例 · 文档站    │
 ├────────────────────────────────────────────┤
-│ @tagtag/ui   AppShell · 通用组件 · 令牌       │
+│ @tagjs/ui   AppShell · 通用组件 · 令牌       │
 ├────────────────────────────────────────────┤
-│ @tagtag/core 配置 · HTTP · 鉴权 · 菜单 ·      │
+│ @tagjs/core 配置 · HTTP · 鉴权 · 菜单 ·      │
 │              标签页 · 主题 · 路由工厂          │
 └────────────────────────────────────────────┘
         ▲
-   @tagtag/pro
+   @tagjs/pro
 ```
 
 依赖方向单向向下：页面依赖 UI 与 Core，UI 依赖 Core，Core 不依赖任何上层。Pro 作为可选的横向增强，不改变开源部分的 API。
@@ -34,14 +34,14 @@
 }
 ```
 
-`@tagtag/ui` 依赖 `@nuxt/ui`，宿主只需要安装 `@tagtag/ui`。四个接入入口：
+`@tagjs/ui` 依赖 `@nuxt/ui`，宿主只需要安装 `@tagjs/ui`。四个接入入口：
 
-- `@tagtag/ui/vite`：包装 `@nuxt/ui/vite`，把 `Tag*` 解析器合并进 Nuxt UI 自带的组件自动导入实例，可选注入首屏主题脚本。
-- `@tagtag/ui/vue-plugin`：再导出 `@nuxt/ui/vue-plugin`，安装图标与路由集成并默认注册 `v-permission`（颜色模式默认关闭，由主题 Store 接管）。
-- `@tagtag/ui/nuxt`：Nuxt 4.1+ 官方模块，声明 `@nuxt/ui` 为模块依赖、注册 `Tag*`、生成运行时插件与首屏脚本。
-- `@tagtag/ui`：单一样式入口（`exports["."].style` + 顶层 `style` 指向 `src/styles/entry.css`），内含 `tailwindcss`、`@nuxt/ui` 与组件库令牌；`@tagtag/ui/styles.css` 保留为显式子路径。
+- `@tagjs/ui/vite`：包装 `@nuxt/ui/vite`，把 `Tag*` 解析器合并进 Nuxt UI 自带的组件自动导入实例，可选注入首屏主题脚本。
+- `@tagjs/ui/vue-plugin`：再导出 `@nuxt/ui/vue-plugin`，安装图标与路由集成并默认注册 `v-permission`（颜色模式默认关闭，由主题 Store 接管）。
+- `@tagjs/ui/nuxt`：Nuxt 4.1+ 官方模块，声明 `@nuxt/ui` 为模块依赖、注册 `Tag*`、生成运行时插件与首屏脚本。
+- `@tagjs/ui`：单一样式入口（`exports["."].style` + 顶层 `style` 指向 `src/styles/entry.css`），内含 `tailwindcss`、`@nuxt/ui` 与组件库令牌；`@tagjs/ui/styles.css` 保留为显式子路径。
 
-样式入口只需 `@import "@tagtag/ui";`，再 `@source` 应用自身源码；组件库类名由入口内的
+样式入口只需 `@import "@tagjs/ui";`，再 `@source` 应用自身源码；组件库类名由入口内的
 `@source` 自行扫描。库产物在构建期把 `U*` 解析为 `@nuxt/ui/components/*.vue` 的显式导入，避免
 生产环境回退为 `resolveComponent`。完整接入说明见 [`docs/UI-INTEGRATION.md`](./docs/UI-INTEGRATION.md)。
 
@@ -89,7 +89,7 @@
 
 ## 7. 通用组件层
 
-`@tagtag/ui` 除外壳外还导出一层与业务无关的页面组件，Admin 与门户共用，避免每页重写表格、筛选与空态：
+`@tagjs/ui` 除外壳外还导出一层与业务无关的页面组件，Admin 与门户共用，避免每页重写表格、筛选与空态：
 
 | 组件                       | 用途                                       |
 | -------------------------- | ------------------------------------------ |

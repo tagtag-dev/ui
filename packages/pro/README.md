@@ -1,4 +1,4 @@
-# @tagtag/pro
+# @tagjs/pro
 
 TagTag Framework 的**商业增强层**。通过许可证机制在开源 Core / UI / Admin 之上叠加企业能力，不侵入开源代码。
 
@@ -17,7 +17,7 @@ TagTag Framework 的**商业增强层**。通过许可证机制在开源 Core / 
 ## 使用
 
 ```ts
-import { useLicenseStore, hasFeature } from "@tagtag/pro";
+import { useLicenseStore, hasFeature } from "@tagjs/pro";
 
 const license = useLicenseStore();
 await license.activate(licenseKey);

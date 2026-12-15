@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DataPanel, Grid, KeyValueGrid, StatStrip, StatusDot } from "@tagtag/ui";
+import { DataPanel, Grid, KeyValueGrid, StatStrip, StatusDot } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
 import InlineCodeText from "@/components/InlineCodeText.vue";
 import PageTitle from "@/components/PageTitle.vue";
@@ -17,30 +17,30 @@ const layers = [
     key: "ui",
     title: "组件层",
     icon: "i-lucide-layout-grid",
-    packages: "@tagtag/ui",
+    packages: "@tagjs/ui",
     summary: "外壳、设计系统、表单、数据、反馈、布局与主题令牌；统一封装 Nuxt UI 原语。",
   },
   {
     key: "core",
     title: "运行时",
     icon: "i-lucide-cog",
-    packages: "@tagtag/core",
+    packages: "@tagjs/core",
     summary: "配置、HTTP、鉴权、菜单、标签页、主题 Store、路由工厂与基础 composables。",
   },
   {
     key: "eco",
     title: "增强与工具层",
     icon: "i-lucide-box",
-    packages: "@tagtag/pro · @tagtag/cli",
+    packages: "@tagjs/pro · @tagjs/cli",
     summary: "商业增强与脚手架命令，按需接入，不进入基础运行时。",
   },
 ];
 
 const responsibilities = [
-  { label: "@tagtag/core", value: "配置 / HTTP / 鉴权 / 菜单 / 标签 / 主题 / 路由", mono: true },
-  { label: "@tagtag/ui", value: "组件与设计令牌，建立在 Nuxt UI 之上", mono: true },
-  { label: "@tagtag/pro", value: "许可证、审计、高级主题、团队协作", mono: true },
-  { label: "@tagtag/cli", value: "脚手架与工程命令", mono: true },
+  { label: "@tagjs/core", value: "配置 / HTTP / 鉴权 / 菜单 / 标签 / 主题 / 路由", mono: true },
+  { label: "@tagjs/ui", value: "组件与设计令牌，建立在 Nuxt UI 之上", mono: true },
+  { label: "@tagjs/pro", value: "许可证、审计、高级主题、团队协作", mono: true },
+  { label: "@tagjs/cli", value: "脚手架与工程命令", mono: true },
 ];
 
 const rules = [
@@ -64,7 +64,7 @@ const directory = `TagTag-Framework/
 └─ pnpm-workspace.yaml`;
 
 const tokenFlow = `/* 应用样式入口：一行按顺序引入 tailwindcss、@nuxt/ui 与设计令牌 */
-@import "@tagtag/ui";
+@import "@tagjs/ui";
 
 /* 品牌色不在 CSS 里写死：configureTagTag({ colors }) 在运行时注入
    --ui-primary（浅色 600 / 深色 400），组件只消费 --ui-* 语义变量 */`;
@@ -72,8 +72,8 @@ const tokenFlow = `/* 应用样式入口：一行按顺序引入 tailwindcss、@
 const bootstrap = `// apps/docs/src/main.ts
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import { configureTagTag, createTagTagRouter, useThemeStore } from "@tagtag/core";
-import ui from "@tagtag/ui/vue-plugin";
+import { configureTagTag, createTagTagRouter, useThemeStore } from "@tagjs/core";
+import ui from "@tagjs/ui/vue-plugin";
 import App from "./App.vue";
 import { routes } from "./router/routes";
 
@@ -95,7 +95,7 @@ app.mount("#app");`;
 
 const bootstrapNuxt = `// nuxt.config.ts
 export default defineNuxtConfig({
-  modules: ["@pinia/nuxt", "@tagtag/ui/nuxt"],
+  modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
   tagtag: {
     appName: "tagtag-nuxt",
     storagePrefix: "tagtag-nuxt",
@@ -200,7 +200,7 @@ export default defineNuxtConfig({
       <p class="text-sm leading-relaxed text-muted">
         {{
           isNuxtMode
-            ? "Nuxt 中由 @tagtag/ui/nuxt 安装 @nuxt/ui（colorMode: false）、注册 Tag* 自动导入，并生成运行时插件完成 configureTagTag、v-permission 与主题 Store 初始化；首屏脚本同时注入 <head>。"
+            ? "Nuxt 中由 @tagjs/ui/nuxt 安装 @nuxt/ui（colorMode: false）、注册 Tag* 自动导入，并生成运行时插件完成 configureTagTag、v-permission 与主题 Store 初始化；首屏脚本同时注入 <head>。"
             : "先注册配置与 Pinia，再挂路由、UI 插件，最后初始化主题 Store，保证首屏主题与持久化状态一致。"
         }}
       </p>

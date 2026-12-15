@@ -3,7 +3,7 @@ definePageMeta({ layout: "admin" });
 /** 用户管理 —— 账号列表 + 详情抽屉，筛选、分页与状态切换走通用组件。 */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@tagtag/core";
+import { message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataTable,
@@ -22,8 +22,8 @@ import {
   registerDict,
   useSearchState,
   useServerTable,
-} from "@tagtag/ui";
-import type { DataTableColumn, DescriptionsItem, DictOption } from "@tagtag/ui";
+} from "@tagjs/ui";
+import type { DataTableColumn, DescriptionsItem, DictOption } from "@tagjs/ui";
 import { useDetail } from "~/composables/useDetail";
 
 interface AdminUser {

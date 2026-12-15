@@ -1,4 +1,4 @@
-import type { CommandPaletteGroup, CommandPaletteItem, ShellNavSection } from "@tagtag/ui";
+import type { CommandPaletteGroup, CommandPaletteItem, ShellNavSection } from "@tagjs/ui";
 import { slugify } from "@/lib/slug";
 import { isNuxtMode } from "@/composables/useDocsMode";
 import { NUXT_START_SECTIONS, PAGE_SECTIONS } from "./search-sections";

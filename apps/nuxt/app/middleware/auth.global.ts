@@ -1,4 +1,4 @@
-import { getToken, useAuthStore } from "@tagtag/core";
+import { getToken, useAuthStore } from "@tagjs/core";
 
 /**
  * 登录守卫：后台路由要求已认证，登录页对已持有令牌的访问者直接放行到看板。

@@ -1,10 +1,10 @@
 /**
- * @tagtag/ui —— 设计令牌 + 组件导出。
+ * @tagjs/ui —— 设计令牌 + 组件导出。
  *
- * <p>宿主安装 `@tagtag/ui`，并显式声明 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagtag/core`；
- * 1. `vite.config.ts` 用 `import ui from "@tagtag/ui/vite"`，`plugins: [vue(), ui()]`。
- * 2. `main.ts` 用 `import ui from "@tagtag/ui/vue-plugin"` 并 `app.use(ui)`。
- * 3. 样式入口 `@import "@tagtag/ui";`，再补 `@source` 扫描应用源码。
+ * <p>宿主安装 `@tagjs/ui`，并显式声明 peer 依赖 `@nuxt/ui`、`vue`、`vue-router`、`pinia`、`@tagjs/core`；
+ * 1. `vite.config.ts` 用 `import ui from "@tagjs/ui/vite"`，`plugins: [vue(), ui()]`。
+ * 2. `main.ts` 用 `import ui from "@tagjs/ui/vue-plugin"` 并 `app.use(ui)`。
+ * 3. 样式入口 `@import "@tagjs/ui";`，再补 `@source` 扫描应用源码。
  *
  * <p>组件可直接 import，也可在 `Tag*` 前缀下自动导入（如 `<TagAppShell />`）。
  */

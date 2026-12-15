@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 单个页面标签：激活态、图标、关闭按钮、拖拽态与右键菜单。 */
 import type { ContextMenuItem } from "@nuxt/ui";
-import type { TagTab } from "@tagtag/core";
+import type { TagTab } from "@tagjs/core";
 import { computed } from "vue";
 import { uiConfig } from "../../config";
 

@@ -1,7 +1,7 @@
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import ui from "@tagtag/ui/vue-plugin";
-import { configureTagTag, onUnauthorized, useThemeStore } from "@tagtag/core";
+import ui from "@tagjs/ui/vue-plugin";
+import { configureTagTag, onUnauthorized, useThemeStore } from "@tagjs/core";
 import App from "@/App.vue";
 import { resolveAppConfig } from "@/config/app";
 import { loadBrandOverrides } from "@/config/brand";

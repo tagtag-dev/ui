@@ -1,7 +1,7 @@
 import { beforeEach, describe, expect, it } from "vite-plus/test";
 import { createPinia, setActivePinia } from "pinia";
 import USlider from "@nuxt/ui/components/Slider.vue";
-import { useThemeStore } from "@tagtag/core";
+import { useThemeStore } from "@tagjs/core";
 import ThemeSidebarPanel from "../../components/theme/ThemeSidebarPanel.vue";
 import { sidebarLabel } from "../../components/theme/panel-labels";
 import { uiConfig } from "../../config";

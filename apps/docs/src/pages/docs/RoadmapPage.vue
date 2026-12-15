@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { DataPanel, Grid, StatusDot, Timeline, type TimelineItem } from "@tagtag/ui";
+import { DataPanel, Grid, StatusDot, Timeline, type TimelineItem } from "@tagjs/ui";
 import PageTitle from "@/components/PageTitle.vue";
 import { SITE } from "@/config/site";
 

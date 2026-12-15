@@ -7,7 +7,7 @@ import {
   RADIUS_OPTIONS,
   useTagTabsStore,
   useThemeStore,
-} from "@tagtag/core";
+} from "@tagjs/core";
 import { segClass } from "./theme-panel-shared";
 import { fontSizeLabel, modeLabel, radiusLabel, radiusText } from "./panel-labels";
 import { uiConfig } from "../../config";

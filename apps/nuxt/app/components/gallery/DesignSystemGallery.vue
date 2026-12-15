@@ -15,7 +15,7 @@ import {
   TablePagination,
   ToolbarBand,
   type DataTableColumn,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import GallerySection from "./GallerySection.vue";
 
 const tab = ref("overview");

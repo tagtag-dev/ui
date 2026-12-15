@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** 应用中心 —— 浏览已加入的业务应用，设为常用后会在工作台前置。 */
 import { computed, ref } from "vue";
-import { DataPanel, PageShell, SearchForm, ToolbarBand } from "@tagtag/ui";
+import { DataPanel, PageShell, SearchForm, ToolbarBand } from "@tagjs/ui";
 import PortalAppDrawer from "@/components/portal/PortalAppDrawer.vue";
 import PortalAppPanel from "@/components/portal/PortalAppPanel.vue";
 import FlashBanner from "@/components/FlashBanner.vue";

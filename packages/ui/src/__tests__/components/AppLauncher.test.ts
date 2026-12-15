@@ -4,7 +4,7 @@ import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import UApp from "@nuxt/ui/components/App.vue";
 import AppLauncher from "../../components/AppLauncher.vue";
 import { uiConfig } from "../../config";
-import type { TagTagModule } from "@tagtag/core";
+import type { TagTagModule } from "@tagjs/core";
 import { mountComponent, settle } from "../helpers/mount";
 
 const apps: TagTagModule[] = [

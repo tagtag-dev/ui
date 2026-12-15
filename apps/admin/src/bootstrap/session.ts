@@ -7,7 +7,7 @@ import {
   useAuthStore,
   useMenuStore,
   useTagTabsStore,
-} from "@tagtag/core";
+} from "@tagjs/core";
 import { APP_ENV } from "@/config/env";
 
 export function seedMenus(pinia: Pinia): void {

@@ -13,7 +13,7 @@ import {
   useSearchState,
   type FormFieldSchema,
   type NumberRange,
-} from "@tagtag/ui";
+} from "@tagjs/ui";
 import GallerySection from "./GallerySection.vue";
 
 const basic = reactive({ name: "林可", email: "linke@tagtag.cn", role: "admin", notify: true });

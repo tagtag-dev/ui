@@ -1,5 +1,5 @@
 import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
-import type { TagTagLinkTarget, TagTagModule, TagTagNavSection } from "@tagtag/core";
+import type { TagTagLinkTarget, TagTagModule, TagTagNavSection } from "@tagjs/core";
 
 export type ShellNavSection = TagTagNavSection;
 

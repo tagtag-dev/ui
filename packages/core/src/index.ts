@@ -1,5 +1,5 @@
 /**
- * @tagtag/core —— TagTag Framework 核心运行时。
+ * @tagjs/core —— TagTag Framework 核心运行时。
  *
  * <p>提供：配置、HTTP 客户端、鉴权 / 菜单 / 标签页 / 主题 Store、路由工厂与基础
  * composables。UI 组件库与应用都建立在这一层之上。

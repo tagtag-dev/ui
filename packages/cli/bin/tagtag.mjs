@@ -53,8 +53,8 @@ const files = {
           check: "vp check",
         },
         dependencies: {
-          "@tagtag/core": "^0.0.1",
-          "@tagtag/ui": "^0.0.1",
+          "@tagjs/core": "^0.0.1",
+          "@tagjs/ui": "^0.0.1",
           pinia: "^4.1.0",
           vue: "^3.5.47",
           "vue-router": "^5.6.1",
@@ -87,7 +87,7 @@ const files = {
 
   "vite.config.ts": () => `import { defineConfig } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
-import ui from "@tagtag/ui/vite";
+import ui from "@tagjs/ui/vite";
 
 export default defineConfig({
   plugins: [vue(), ui()],
@@ -98,8 +98,8 @@ export default defineConfig({
   "src/main.ts": () => `import "./styles.css";
 import { createApp } from "vue";
 import { createPinia } from "pinia";
-import ui from "@tagtag/ui/vue-plugin";
-import { configureTagTag, useThemeStore, createTagTagRouter } from "@tagtag/core";
+import ui from "@tagjs/ui/vue-plugin";
+import { configureTagTag, useThemeStore, createTagTagRouter } from "@tagjs/core";
 import App from "./App.vue";
 
 configureTagTag({ appName: "tagtag-app", storagePrefix: "tagtag-app", demo: true });
@@ -133,7 +133,7 @@ app.mount("#app");
 `,
 
   "src/pages/HomePage.vue": () => `<script setup lang="ts">
-import { BrandMark } from "@tagtag/ui";
+import { BrandMark } from "@tagjs/ui";
 </script>
 
 <template>
@@ -151,7 +151,7 @@ import { BrandMark } from "@tagtag/ui";
 </template>
 `,
 
-  "src/styles.css": () => `@import "@tagtag/ui/styles.css";
+  "src/styles.css": () => `@import "@tagjs/ui/styles.css";
 
 @source "./**/*.{vue,ts}";
 `,
@@ -204,7 +204,7 @@ function commandDoctor() {
   if (existsSync(join(process.cwd(), "package.json"))) {
     const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
     const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-    for (const name of ["vue", "vue-router", "pinia", "@tagtag/core", "@tagtag/ui"]) {
+    for (const name of ["vue", "vue-router", "pinia", "@tagjs/core", "@tagjs/ui"]) {
       if (deps[name]) ok(`${name} ${deps[name]}`);
       else console.log(`\x1b[33m!\x1b[0m 缺少 ${name}`);
     }

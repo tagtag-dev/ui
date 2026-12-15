@@ -1,6 +1,6 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
-import { useTagTagConfig } from "@tagtag/core";
+import { useTagTagConfig } from "@tagjs/core";
 import {
   DEMO_APPS,
   DEMO_INSTANCES,

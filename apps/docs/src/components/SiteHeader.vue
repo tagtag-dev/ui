@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { BrandTile, Drawer, ShellNavList, ShellSearchPanel, ThemeSettingsButton } from "@tagtag/ui";
+import { BrandTile, Drawer, ShellNavList, ShellSearchPanel, ThemeSettingsButton } from "@tagjs/ui";
 import FrameworkMark from "@/components/FrameworkMark.vue";
-import { useThemeStore } from "@tagtag/core";
+import { useThemeStore } from "@tagjs/core";
 import { HEADER_LINKS, DOCS_NAV, buildSearchGroups } from "@/config/nav";
-import { SITE } from "@/config/site";
+import { EXAMPLE_SITES, SITE } from "@/config/site";
 import { DOCS_MODES, docsMode, setDocsMode } from "@/composables/useDocsMode";
 
 const route = useRoute();
@@ -56,15 +56,15 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
     <div class="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-2 px-4 sm:px-6">
       <RouterLink
         to="/"
-        class="group flex min-w-0 items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+        class="group flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
       >
         <span class="sr-only">TAGTAG UI 首页</span>
         <BrandTile />
-        <span class="flex items-baseline gap-1.5">
+        <span class="hidden items-baseline gap-1.5 sm:flex">
           <span class="text-sm font-semibold tracking-tight text-highlighted">TAGTAG</span>
           <span class="text-sm font-medium text-muted">UI</span>
         </span>
-        <UBadge color="primary" variant="subtle" size="xs" class="hidden sm:inline-flex">
+        <UBadge color="primary" variant="subtle" size="xs" class="hidden lg:inline-flex">
           {{ SITE.version }}
         </UBadge>
       </RouterLink>
@@ -84,12 +84,55 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         >
           {{ link.label }}
         </RouterLink>
+
+        <UPopover :content="{ align: 'start', side: 'bottom', sideOffset: 8 }">
+          <button
+            type="button"
+            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            aria-label="在线示例"
+          >
+            示例
+            <UIcon name="i-lucide-chevron-down" class="size-3.5 text-dimmed" />
+          </button>
+
+          <template #content>
+            <div class="w-72 p-1.5">
+              <p
+                class="px-2.5 pt-1 pb-1.5 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
+              >
+                在线示例
+              </p>
+              <a
+                v-for="site in EXAMPLE_SITES"
+                :key="site.key"
+                :href="site.url"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-elevated/70 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+              >
+                <span
+                  class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"
+                >
+                  <UIcon :name="site.icon" class="size-4" />
+                </span>
+                <span class="min-w-0 flex-1">
+                  <span class="block text-sm font-medium text-highlighted">{{ site.label }}</span>
+                  <span class="block truncate text-xs text-muted">{{ site.host }}</span>
+                </span>
+                <UIcon
+                  name="i-lucide-arrow-up-right"
+                  class="mt-1 size-3.5 shrink-0 text-dimmed transition-colors group-hover:text-primary"
+                />
+              </a>
+            </div>
+          </template>
+        </UPopover>
       </nav>
 
       <div class="ml-auto flex items-center gap-1.5">
         <button
           type="button"
-          class="hidden items-center gap-2 rounded-lg border border-default bg-elevated/40 py-1 ps-2.5 pe-1 text-xs text-dimmed transition-colors hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none sm:flex"
+          class="hidden items-center gap-2 rounded-lg border border-default bg-elevated/40 py-1 ps-2.5 pe-1 text-xs text-dimmed transition-colors hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none lg:flex"
           :aria-label="`搜索文档 ${shortcutKey} K`"
           @click="searchOpen = true"
         >
@@ -100,7 +143,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         </button>
 
         <UButton
-          class="sm:hidden"
+          class="lg:hidden"
           color="neutral"
           variant="ghost"
           size="sm"
@@ -157,6 +200,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           icon="i-lucide-github"
           aria-label="在 GitHub 上查看源码"
           title="GitHub 源码"
+          class="hidden sm:inline-flex"
         />
 
         <UButton
@@ -164,7 +208,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           label="开始使用"
           icon="i-lucide-rocket"
           size="sm"
-          class="hidden md:inline-flex"
+          class="hidden lg:inline-flex"
         />
 
         <UButton
@@ -193,6 +237,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
       side="left"
       size="sm"
       :show-footer="false"
+      :ui="{ body: 'min-h-0' }"
     >
       <ShellNavList
         :sections="DOCS_NAV"
@@ -201,6 +246,40 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         aria-label="文档导航"
         @navigate="navOpen = false"
       />
+
+      <template #footer>
+        <div class="w-full">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-10 font-semibold tracking-[0.18em] text-dimmed uppercase">在线示例</p>
+            <a
+              :href="SITE.repoUrl"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="inline-flex items-center gap-1 rounded text-10 font-medium text-muted transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+            >
+              <UIcon name="i-lucide-github" class="size-3" />
+              GitHub
+              <UIcon name="i-lucide-arrow-up-right" class="size-3" />
+            </a>
+          </div>
+          <div class="mt-2 grid grid-cols-2 gap-2">
+            <a
+              v-for="site in EXAMPLE_SITES"
+              :key="site.key"
+              :href="site.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex flex-col gap-1 rounded-lg border border-default bg-elevated/40 px-2.5 py-2 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+            >
+              <span class="flex items-center gap-1.5 text-xs font-medium text-highlighted">
+                <UIcon :name="site.icon" class="size-3.5 shrink-0 text-primary" />
+                <span class="truncate">{{ site.label }}</span>
+              </span>
+              <span class="truncate text-10 text-dimmed">{{ site.host }}</span>
+            </a>
+          </div>
+        </div>
+      </template>
     </Drawer>
   </header>
 </template>

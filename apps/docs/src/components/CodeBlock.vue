@@ -199,6 +199,13 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
   line-height: 1.65;
 }
 
+@media (max-width: 639px) {
+  .code-block :deep(.code-highlight pre),
+  .code-block :deep(pre.shiki) {
+    padding: 0.75rem 0.875rem;
+  }
+}
+
 .code-block :deep(.shiki code) {
   display: block;
   counter-reset: code-line;
@@ -238,6 +245,8 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
 .code-scroll {
   scrollbar-width: thin;
   scrollbar-color: var(--ui-border) transparent;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
 }
 
 .code-scroll::-webkit-scrollbar {

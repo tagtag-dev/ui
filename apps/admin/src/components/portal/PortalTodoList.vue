@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 待办队列：门户两套版式共用。 */
-import { EmptyState, LoadingSkeleton, StatusDot } from "@tagtag/ui";
+import { EmptyState, LoadingSkeleton, StatusDot } from "@tagjs/ui";
 import type { PortalTask } from "../../demo/portal";
 import { portalTaskPriority } from "../../stores/portal";
 

@@ -1,5 +1,5 @@
 {
-  "name": "@tagtag/admin",
+  "name": "@tagjs/admin",
   "version": "0.1.0",
   "private": true,
   "type": "module",
@@ -10,8 +10,8 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@tagtag/core": "workspace:*",
-    "@tagtag/ui": "workspace:*",
+    "@tagjs/core": "workspace:*",
+    "@tagjs/ui": "workspace:*",
     "echarts": "catalog:",
     "pinia": "catalog:",
     "vue": "catalog:",

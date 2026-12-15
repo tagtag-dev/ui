@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { MessageProvider } from "@tagtag/ui";
-import { zh_cn } from "@tagtag/ui/locale";
+import { MessageProvider } from "@tagjs/ui";
+import { zh_cn } from "@tagjs/ui/locale";
 </script>
 
 <template>

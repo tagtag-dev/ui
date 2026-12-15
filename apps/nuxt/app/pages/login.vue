@@ -9,8 +9,8 @@ import {
   useTagTagConfig,
   useThemeStore,
   writeStorage,
-} from "@tagtag/core";
-import { AuthLayout, BrandMark, type DropdownMenuItem } from "@tagtag/ui";
+} from "@tagjs/core";
+import { AuthLayout, BrandMark, type DropdownMenuItem } from "@tagjs/ui";
 
 const auth = useAuthStore();
 const router = useRouter();

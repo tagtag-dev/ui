@@ -79,11 +79,11 @@ for (const target of targets) {
     }
 
     for (const [name, range] of Object.entries(published.peerDependencies ?? {})) {
-      if (name.startsWith("@tagtag/") && !/^[\^~]/.test(range)) {
+      if (name.startsWith("@tagjs/") && !/^[\^~]/.test(range)) {
         valid = fail(`peer ${name} 未使用范围版本：${range}`);
       }
     }
-    if (source.name === "@tagtag/ui" && published.peerDependencies?.["@nuxt/ui"] === undefined) {
+    if (source.name === "@tagjs/ui" && published.peerDependencies?.["@nuxt/ui"] === undefined) {
       valid = fail("@nuxt/ui 未声明为 peerDependency");
     }
 

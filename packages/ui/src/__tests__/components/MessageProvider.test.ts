@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { defineComponent, h } from "vue";
 import UApp from "@nuxt/ui/components/App.vue";
-import { message } from "@tagtag/core";
+import { message } from "@tagjs/core";
 import MessageProvider from "../../components/feedback/MessageProvider.vue";
 import { bodyText, mountComponent } from "../helpers/mount";
 

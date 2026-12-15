@@ -1,14 +1,14 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute } from "vue-router";
-import { Breadcrumb, ShellNavList } from "@tagtag/ui";
-import type { BreadcrumbItem } from "@tagtag/ui";
+import { Breadcrumb, ShellNavList } from "@tagjs/ui";
+import type { BreadcrumbItem } from "@tagjs/ui";
 import DocsPager from "@/components/DocsPager.vue";
 import DocsToc from "@/components/DocsToc.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
 import { DOCS_NAV, PAGE_TITLES } from "@/config/nav";
-import { TOTAL_COMPONENTS } from "@/config/site";
+import { EXAMPLE_SITES, TOTAL_COMPONENTS } from "@/config/site";
 
 const route = useRoute();
 
@@ -44,6 +44,26 @@ function isActive(to: string): boolean {
             <ShellNavList :sections="DOCS_NAV" :active="isActive" aria-label="文档目录" />
           </div>
 
+          <div class="mb-3 shrink-0 rounded-xl border border-default bg-elevated/30 p-1.5">
+            <p
+              class="px-1.5 pt-0.5 pb-1 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
+            >
+              在线示例
+            </p>
+            <a
+              v-for="site in EXAMPLE_SITES"
+              :key="site.key"
+              :href="site.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+            >
+              <UIcon :name="site.icon" class="size-3.5 shrink-0 text-primary" />
+              <span class="min-w-0 flex-1 truncate">{{ site.label }}</span>
+              <UIcon name="i-lucide-arrow-up-right" class="size-3 shrink-0 text-dimmed" />
+            </a>
+          </div>
+
           <RouterLink
             to="/docs/components"
             class="group relative mb-4 mt-3 block overflow-hidden rounded-xl border border-default bg-default p-3.5 transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -64,7 +84,7 @@ function isActive(to: string): boolean {
             <p class="relative mt-2.5 text-11 leading-relaxed text-muted">
               导航、表格、表单与主题切换都由
               <code class="rounded bg-default/80 px-1 py-0.5 font-mono text-10 text-highlighted"
-                >@tagtag/ui</code
+                >@tagjs/ui</code
               >
               渲染。
             </p>
@@ -81,7 +101,11 @@ function isActive(to: string): boolean {
         </div>
       </aside>
 
-      <main id="docs-content" tabindex="-1" class="min-w-0 flex-1 py-6 pb-20 focus:outline-none">
+      <main
+        id="docs-content"
+        tabindex="-1"
+        class="min-w-0 flex-1 py-5 pb-16 focus:outline-none sm:py-6 sm:pb-20"
+      >
         <DocsToc variant="inline" class="mb-4 xl:hidden" />
         <Breadcrumb :items="crumbs" class="mb-4" />
         <RouterView />

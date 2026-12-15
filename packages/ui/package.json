@@ -1,5 +1,5 @@
 {
-  "name": "@tagtag/ui",
+  "name": "@tagjs/ui",
   "version": "0.0.1",
   "description": "TagTag UI —— 企业级组件库：AppShell 外壳、导航、标签栏、启动器与设计令牌",
   "keywords": [
@@ -131,7 +131,7 @@
   "devDependencies": {
     "@arethetypeswrong/core": "catalog:",
     "@nuxt/ui": "catalog:",
-    "@tagtag/core": "workspace:*",
+    "@tagjs/core": "workspace:*",
     "@vitejs/plugin-vue": "catalog:",
     "@vitest/coverage-v8": "catalog:",
     "@vue/test-utils": "catalog:",
@@ -151,7 +151,7 @@
   },
   "peerDependencies": {
     "@nuxt/ui": "catalog:",
-    "@tagtag/core": "workspace:^",
+    "@tagjs/core": "workspace:^",
     "echarts": "catalog:",
     "nuxt": "^4.1.0",
     "vue": "catalog:",

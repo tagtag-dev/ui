@@ -10,8 +10,8 @@ import {
   StatusDot,
   Timeline,
   ToolbarBand,
-} from "@tagtag/ui";
-import type { DataTableColumn, DescriptionsItem, TimelineItem, PageTabItem } from "@tagtag/ui";
+} from "@tagjs/ui";
+import type { DataTableColumn, DescriptionsItem, TimelineItem, PageTabItem } from "@tagjs/ui";
 import { useDetail } from "@/composables/useDetail";
 import {
   matchesInstanceTab,

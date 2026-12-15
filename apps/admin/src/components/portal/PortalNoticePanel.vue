@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 公告列表：置顶项带底色与图钉，门户两套版式共用。 */
-import { EmptyState, LoadingSkeleton } from "@tagtag/ui";
+import { EmptyState, LoadingSkeleton } from "@tagjs/ui";
 import type { PortalNotice } from "../../demo/portal";
 
 withDefaults(defineProps<{ notices: PortalNotice[]; loading?: boolean }>(), { loading: false });

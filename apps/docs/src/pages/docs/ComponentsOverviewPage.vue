@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Grid, PageShell } from "@tagtag/ui";
+import { Grid, PageShell } from "@tagjs/ui";
 import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
 </script>
 

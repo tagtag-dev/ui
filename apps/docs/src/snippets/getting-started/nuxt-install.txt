@@ -1,4 +1,4 @@
-pnpm add @tagtag/ui @nuxt/ui @pinia/nuxt pinia tailwindcss ofetch @tagtag/core
+pnpm add @tagjs/ui @nuxt/ui @pinia/nuxt pinia tailwindcss ofetch @tagjs/core
 
 # 可选：需要图表时再安装
 pnpm add echarts

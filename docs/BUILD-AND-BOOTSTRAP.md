@@ -1,6 +1,6 @@
 # 构建与启动方案（Vite 配置 + 应用引导）
 
-> 状态：方案讨论稿，未落地代码。范围仅 `apps/admin` 的构建配置与运行时引导，不改 `@tagtag/core` / `@tagtag/ui` 的公开 API。
+> 状态：方案讨论稿，未落地代码。范围仅 `apps/admin` 的构建配置与运行时引导，不改 `@tagjs/core` / `@tagjs/ui` 的公开 API。
 
 ## 0. 结论摘要
 
@@ -126,7 +126,7 @@ apps/admin/
     main.ts               # 3 行：import styles + bootstrap()
 ```
 
-> 取舍：只有一个应用时，`build/` 放在 app 内可直接复用其 `node_modules`（`@vitejs/plugin-vue`、`@tagtag/ui`），无需新增 workspace 包；出现第二个应用时再把 `build/` 提升为 `tooling/app` 或 `@tagtag/vite-config`。
+> 取舍：只有一个应用时，`build/` 放在 app 内可直接复用其 `node_modules`（`@vitejs/plugin-vue`、`@tagjs/ui`），无需新增 workspace 包；出现第二个应用时再把 `build/` 提升为 `tooling/app` 或 `@tagjs/vite-config`。
 
 ---
 

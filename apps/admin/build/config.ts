@@ -1,5 +1,5 @@
 import vue from "@vitejs/plugin-vue";
-import ui, { vueScriptFs, type TagTagUIOptions } from "@tagtag/ui/vite";
+import ui, { vueScriptFs, type TagTagUIOptions } from "@tagjs/ui/vite";
 import type { UserConfig } from "vite-plus";
 import type { AppBuildEnv } from "./env";
 import { createChunkGroups } from "./chunks";
@@ -15,7 +15,7 @@ export function createAppConfig(env: AppBuildEnv): UserConfig {
   return {
     base: env.base,
     resolve: {
-      // @tagtag/ui 与 admin 各自解析到不同 peer 上下文下的 vue / vue-router 副本，
+      // @tagjs/ui 与 admin 各自解析到不同 peer 上下文下的 vue / vue-router 副本，
       // 生产构建会因此出现两套注入 Symbol，导致 useRoute() 取不到路由。
       dedupe: ["vue", "vue-router"],
       alias: {

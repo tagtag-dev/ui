@@ -19,7 +19,28 @@ withDefaults(
       <UIcon name="i-lucide-braces" class="size-3.5" />
       {{ title }}
     </h3>
-    <div class="overflow-x-auto rounded-xl border border-default">
+
+    <!-- 移动端：属性表改成卡片，避免横向滚动时丢掉上下文。 -->
+    <div class="space-y-2 sm:hidden">
+      <div
+        v-for="row in rows"
+        :key="row.prop"
+        class="rounded-xl border border-default bg-elevated/20 p-3"
+      >
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <code class="font-mono text-xs font-semibold text-highlighted">{{ row.prop }}</code>
+          <code class="rounded-md bg-default px-1.5 py-0.5 font-mono text-10 text-muted">
+            {{ row.type }}
+          </code>
+        </div>
+        <p class="mt-1.5 text-xs leading-relaxed text-muted">{{ row.description }}</p>
+        <p v-if="row.default" class="mt-1.5 text-10 text-dimmed">
+          默认：<code class="font-mono text-highlighted">{{ row.default }}</code>
+        </p>
+      </div>
+    </div>
+
+    <div class="hidden overflow-x-auto rounded-xl border border-default sm:block">
       <table class="w-full min-w-[36rem] text-left text-sm">
         <caption class="sr-only">
           {{ title }}
