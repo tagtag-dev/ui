@@ -15,15 +15,24 @@ pnpm dlx @tagjs/cli init my-nuxt-admin -t nuxt
 
 `init` 默认自动安装依赖、初始化 git，并检测当前环境使用的包管理器（pnpm / npm / yarn / bun）。
 
+`<name>` 支持多种写法：
+
+```bash
+tagtag init my-app            # 新建目录，包名 my-app
+tagtag init apps/admin -t vue # 多级路径，包名取末段 admin
+tagtag init @acme/portal -t nuxt  # scoped 包名，目录为 portal
+tagtag init . --force         # 在当前目录生成
+```
+
 ## 命令
 
-| 命令                 | 说明                                |
-| -------------------- | ----------------------------------- |
-| `tagtag init <name>` | 创建项目（默认安装依赖 + git init） |
-| `tagtag doctor`      | 检查环境、依赖、vite 插件与样式入口 |
-| `tagtag templates`   | 列出可用模板与别名                  |
-| `tagtag --version`   | 查看版本                            |
-| `tagtag --help`      | 查看帮助                            |
+| 命令                 | 说明                                                      |
+| -------------------- | --------------------------------------------------------- |
+| `tagtag init <name>` | 创建项目（默认安装依赖 + git init）                       |
+| `tagtag doctor`      | 检查环境、Node 版本、依赖、构建配置、样式入口与版本一致性 |
+| `tagtag templates`   | 列出可用模板与别名                                        |
+| `tagtag --version`   | 查看版本                                                  |
+| `tagtag --help`      | 查看帮助                                                  |
 
 ## init 选项
 
@@ -51,4 +60,4 @@ pnpm dlx @tagjs/cli init my-nuxt-admin -t nuxt
 - Vue 模板已在 `vite.config.ts` 配置 `@tagjs/ui/vite` 与 `vue` / `vue-router` 去重
 - Nuxt 模板通过 `@tagjs/ui/nuxt` 自动完成 `@nuxt/ui`、`Tag*` 自动导入与主题注入
 - pnpm 用户会得到 `pnpm-workspace.yaml`，放行 `vue-demi` 等依赖的安装脚本
-- `tagtag doctor` 可随时检查依赖缺失、插件未注册、样式未引入、重复 vue 副本
+- `tagtag doctor` 可随时检查依赖缺失、插件未注册、样式未引入、Node 版本、`@tagjs` 版本一致性、重复 vue 副本；在 workspace 根目录会自动只做环境检查

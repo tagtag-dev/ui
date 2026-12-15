@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 import { mkdirSync, writeFileSync } from "node:fs";
-import { basename, dirname, join, resolve } from "node:path";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { doctor } from "../src/doctor.mjs";
@@ -23,10 +23,8 @@ import {
   isInsideGitRepo,
   ok,
   readJson,
+  resolveProjectTarget,
   run,
-  toPackageName,
-  validateName,
-  warn,
 } from "../src/utils.mjs";
 
 const pkg = readJson(fileURLToPath(new URL("../package.json", import.meta.url)));
@@ -35,7 +33,7 @@ const VERSION = pkg.version;
 const help = `TagTag CLI v${VERSION}
 
 用法:
-  tagtag init <name> [选项]    创建新项目
+  tagtag init <name|path> [选项] 创建新项目
   tagtag doctor                检查环境与当前项目
   tagtag templates             查看可用模板
   tagtag --version, -v         查看版本
@@ -50,9 +48,9 @@ const help = `TagTag CLI v${VERSION}
 
 示例:
   tagtag init my-app
-  tagtag init my-vue-admin -t vue
-  tagtag init my-nuxt-admin -t nuxt
-  tagtag init my-app --pm npm --no-install`;
+  tagtag init apps/admin -t vue
+  tagtag init @acme/portal -t nuxt
+  tagtag init . --force`;
 
 function installDependencies(pm, target) {
   const args = INSTALL_COMMANDS[pm] ?? ["install"];
@@ -95,22 +93,27 @@ function renderFiles(name, template, target) {
   return Object.keys(files);
 }
 
-function printNextSteps(name, pm, needInstall) {
+function printNextSteps(cdPath, pm, needInstall) {
   const dev = RUN_COMMANDS[pm]("dev").join(" ");
   const install = [pm, ...(INSTALL_COMMANDS[pm] ?? ["install"])].join(" ");
   console.log("\n下一步：");
-  console.log(`  cd ${name}`);
+  if (cdPath) console.log(`  cd ${cdPath}`);
   if (needInstall) console.log(`  ${install}`);
   console.log(`  ${dev}`);
   console.log("");
+}
+
+function printFiles(paths) {
+  for (const relative of paths.toSorted()) dim(`  ${relative}`);
 }
 
 function commandInit(positionals, options) {
   const name = positionals[0];
   if (!name) fail(`请提供项目名，例如：tagtag init my-admin\n\n${help}`);
 
-  const nameError = validateName(name);
-  if (nameError) fail(`${nameError}：${name}`);
+  const resolved = resolveProjectTarget(name, process.cwd());
+  if (resolved.error) fail(`${resolved.error}：${name}`);
+  const { target, pkgName, cdPath } = resolved;
 
   const requested = options.template ?? "blank";
   const template = resolveTemplate(requested);
@@ -121,12 +124,10 @@ function commandInit(positionals, options) {
   const pm = options.pm ?? detectPackageManager();
   if (!INSTALL_COMMANDS[pm]) fail(`不支持的包管理器：${pm}（可选：pnpm、npm、yarn、bun）`);
 
-  const target = resolve(process.cwd(), name);
   if (!isDirEmpty(target) && !options.force) {
     fail(`目录非空：${target}\n如需覆盖已有文件，追加 --force`);
   }
 
-  const pkgName = toPackageName(basename(target));
   info(`创建 ${TEMPLATES[template].description} 项目 ${pkgName}`);
   info(`目标目录 ${target}`);
 
@@ -135,6 +136,7 @@ function commandInit(positionals, options) {
     writeFileSync(join(target, "pnpm-workspace.yaml"), pnpmWorkspaceYaml(), "utf8");
   }
   ok(`已生成 ${written.length} 个文件`);
+  printFiles(written);
 
   let installed = true;
   if (options.install) {
@@ -146,7 +148,7 @@ function commandInit(positionals, options) {
   if (options.git) initGit(target);
 
   if (installed) ok(`项目已就绪：${pkgName}@${template}`);
-  printNextSteps(name, pm, !installed);
+  printNextSteps(cdPath, pm, !installed);
   if (!installed) process.exitCode = 1;
 }
 

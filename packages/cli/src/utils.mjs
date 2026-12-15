@@ -1,7 +1,7 @@
 /** 终端输出与进程工具：无第三方依赖，供 CLI 各命令复用。 */
 import { spawnSync } from "node:child_process";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
-import { join } from "node:path";
+import { basename, join, resolve } from "node:path";
 
 const useColor = process.stdout.isTTY && !process.env.NO_COLOR;
 
@@ -85,14 +85,32 @@ export function isDirEmpty(dir) {
   return !existsSync(dir) || readdirSync(dir).length === 0;
 }
 
-/** npm 包名规则（简化版）：≤214 字符、小写、URL 安全、不以 . 或 _ 开头。 */
-export function validateName(name) {
+/** npm 包名规则（简化版）：≤214 字符、小写、URL 安全，支持 `@scope/name`。 */
+const PACKAGE_SEGMENT = /^[a-z0-9][a-z0-9._-]*$/;
+
+export function validatePackageName(name) {
   if (!name) return "缺少项目名";
   if (name.length > 214) return "项目名过长（上限 214 字符）";
-  if (name.startsWith(".") || name.startsWith("_")) return "项目名不能以 . 或 _ 开头";
-  if (name !== name.toLowerCase()) return "项目名只能使用小写字母";
-  if (/[^a-z0-9._-]/.test(name)) return "项目名只能包含 a-z、0-9、-、_、.";
+
+  if (name.startsWith("@")) {
+    const parts = name.split("/");
+    if (parts.length !== 2) return "包名格式错误（应为 @scope/name）";
+    const [scope, pkg] = parts;
+    if (!/^@[a-z0-9][a-z0-9._-]*$/.test(scope)) {
+      return "scope 只能使用小写字母、数字、-、_、.";
+    }
+    if (!PACKAGE_SEGMENT.test(pkg)) return "包名只能使用小写字母、数字、-、_、.";
+    return undefined;
+  }
+
+  if (name.includes("/") || name.includes("\\")) return "包名不能包含路径分隔符";
+  if (!PACKAGE_SEGMENT.test(name)) return "包名只能使用小写字母、数字、-、_、.";
   return undefined;
+}
+
+/** 兼容旧调用点：单段包名校验。 */
+export function validateName(name) {
+  return validatePackageName(name);
 }
 
 export function toPackageName(dirName) {
@@ -102,6 +120,45 @@ export function toPackageName(dirName) {
       .replace(/[^a-z0-9._-]+/g, "-")
       .replace(/^[-._]+|[-._]+$/g, "") || "tagtag-app"
   );
+}
+
+/**
+ * 解析 `init` 的路径参数。
+ *
+ * <p>支持三种写法：`my-app`（新建目录）、`apps/admin`（多级路径，包名取末段）、
+ * `@scope/admin`（scoped 包名，目录取 name 段）、`.`（当前目录）。
+ */
+export function resolveProjectTarget(input, cwd) {
+  const raw = input.trim().replace(/[\\/]+$/, "");
+  if (!raw) return { error: "缺少项目名" };
+  if (/^([/\\]|[a-zA-Z]:)/.test(raw)) return { error: "请使用相对路径，例如 my-app 或 apps/admin" };
+
+  if (raw === ".") {
+    return { target: cwd, pkgName: toPackageName(basename(cwd)), cdPath: undefined };
+  }
+
+  if (raw.startsWith("@")) {
+    const error = validatePackageName(raw);
+    if (error) return { error };
+    const pkgName = raw.split("/")[1];
+    return { target: resolve(cwd, pkgName), pkgName: raw, cdPath: pkgName };
+  }
+
+  const segments = raw.split(/[\\/]+/).filter(Boolean);
+  if (segments.includes("..")) return { error: "不支持 .. 路径，请进入目标父目录后再执行" };
+  if (segments.length > 1 && segments[0] === ".") segments.shift();
+  const dirName = segments[segments.length - 1];
+  if (!dirName || dirName === ".") return { error: "缺少目录名" };
+  const error = validatePackageName(dirName);
+  if (error) return { error };
+  for (const segment of segments) {
+    if (segment === ".") continue;
+    if (!PACKAGE_SEGMENT.test(segment)) {
+      return { error: `路径段不合法：${segment}（只能使用小写字母、数字、-、_、.）` };
+    }
+  }
+
+  return { target: resolve(cwd, ...segments), pkgName: dirName, cdPath: segments.join("/") };
 }
 
 export function pascalCase(value) {

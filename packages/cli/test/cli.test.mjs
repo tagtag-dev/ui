@@ -197,6 +197,51 @@ describe("init", () => {
     assert.equal(result.status, 1);
     assert.match(result.stderr, /未知模板/);
   });
+
+  it("支持多级路径，包名取末段", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "apps/admin", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    const pkg = readJson(join(cwd, "apps", "admin", "package.json"));
+    assert.equal(pkg.name, "admin");
+    assert.match(result.stdout, /cd apps\/admin/);
+  });
+
+  it("支持 scoped 包名", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "@acme/portal", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    const pkg = readJson(join(cwd, "portal", "package.json"));
+    assert.equal(pkg.name, "@acme/portal");
+  });
+
+  it("支持在当前目录初始化", () => {
+    const cwd = sandbox();
+    const result = cli(["init", ".", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    const pkg = readJson(join(cwd, "package.json"));
+    assert.match(pkg.name, /^[a-z0-9][a-z0-9._-]*$/);
+    assert.ok(!result.stdout.includes("cd "), "当前目录无需 cd");
+  });
+
+  it("拒绝绝对路径与 .. 路径", () => {
+    const cwd = sandbox();
+    const absolute = cli(["init", "/tmp/escape", "--no-install", "--no-git"], cwd);
+    assert.equal(absolute.status, 1);
+    assert.match(absolute.stderr, /相对路径/);
+
+    const parent = cli(["init", "../escape", "--no-install", "--no-git"], cwd);
+    assert.equal(parent.status, 1);
+    assert.match(parent.stderr, /\.\./);
+  });
+
+  it("输出生成的文件清单", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "listed", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /  src\/main\.ts/);
+    assert.match(result.stdout, /  package\.json/);
+  });
 });
 
 describe("doctor", () => {
@@ -212,5 +257,28 @@ describe("doctor", () => {
     const result = cli(["doctor"], join(cwd, "doc-app"));
     assert.match(result.stdout, /未安装 @tagjs\/ui/);
     assert.equal(result.status, 1);
+  });
+
+  it("workspace 根目录只检查环境", () => {
+    const cwd = sandbox();
+    writeFileSync(join(cwd, "package.json"), JSON.stringify({ name: "root", private: true }));
+    writeFileSync(join(cwd, "pnpm-workspace.yaml"), "packages:\n  - apps/*\n");
+    const result = cli(["doctor"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.match(result.stdout, /workspace 根目录/);
+  });
+
+  it("提示 @tagjs 包版本不一致", () => {
+    const cwd = sandbox();
+    writeFileSync(
+      join(cwd, "package.json"),
+      JSON.stringify({
+        name: "mismatch-app",
+        private: true,
+        dependencies: { "@tagjs/core": "^0.0.1", "@tagjs/ui": "^0.0.2" },
+      }),
+    );
+    const result = cli(["doctor"], cwd);
+    assert.match(result.stdout, /@tagjs 包版本不一致/);
   });
 });

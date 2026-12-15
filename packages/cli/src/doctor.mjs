@@ -129,6 +129,22 @@ function checkConfig(cwd) {
   return problems;
 }
 
+function checkEngines(pkg) {
+  const range = pkg?.engines?.node;
+  if (!range) return [];
+  if (compareVersion(process.versions.node, range) >= 0) return [];
+  warn(`package.json 要求 Node ${range}，当前 ${process.versions.node}`);
+  return [`Node 版本低于 package.json 要求（${range}）`];
+}
+
+function checkTagjsVersions(pkg) {
+  const declared = { ...pkg.dependencies, ...pkg.devDependencies };
+  const names = ["@tagjs/core", "@tagjs/ui"].filter((name) => declared[name]);
+  if (new Set(names.map((name) => declared[name])).size <= 1) return [];
+  warn(`@tagjs 包版本不一致：${names.map((name) => `${name}@${declared[name]}`).join("、")}`);
+  return ["@tagjs 包版本不一致"];
+}
+
 function checkDependencies(cwd, isNuxt) {
   const pkg = readJson(join(cwd, "package.json"));
   const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
@@ -167,15 +183,28 @@ function checkDependencies(cwd, isNuxt) {
 export function doctor(cwd = process.cwd()) {
   info(`工作目录 ${cwd}`);
   const problems = [...checkNode(), ...checkPackageManager()];
+  const pkgFile = join(cwd, "package.json");
 
-  if (existsSync(join(cwd, "package.json"))) {
-    const isNuxt = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].some((file) =>
-      existsSync(join(cwd, file)),
-    );
-    problems.push(...checkConfig(cwd));
-    problems.push(...checkDependencies(cwd, isNuxt));
-  } else {
+  if (!existsSync(pkgFile)) {
     warn("当前目录没有 package.json，跳过项目检查");
+  } else {
+    const pkg = readJson(pkgFile);
+    const workspaceFile = join(cwd, "pnpm-workspace.yaml");
+    const isWorkspaceRoot =
+      pkg.private &&
+      existsSync(workspaceFile) &&
+      /^packages:/m.test(readFileSync(workspaceFile, "utf8"));
+    if (isWorkspaceRoot) {
+      dim("检测到 workspace 根目录，仅检查环境；请进入具体应用目录再运行 doctor。");
+    } else {
+      const isNuxt = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].some((file) =>
+        existsSync(join(cwd, file)),
+      );
+      problems.push(...checkConfig(cwd));
+      problems.push(...checkEngines(pkg));
+      problems.push(...checkTagjsVersions(pkg));
+      problems.push(...checkDependencies(cwd, isNuxt));
+    }
   }
 
   if (problems.length) {
