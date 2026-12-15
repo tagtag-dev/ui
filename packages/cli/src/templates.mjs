@@ -97,13 +97,14 @@ function nuxtPackageJson(name, version) {
   );
 }
 
-function viteConfig() {
+function viteConfig(name) {
   return `import { defineConfig } from "vite-plus";
 import vue from "@vitejs/plugin-vue";
 import ui from "@tagjs/ui/vite";
 
 export default defineConfig({
-  plugins: [vue(), ui()],
+  // themeBoot 在 HTML 里注入首屏主题脚本，避免 JS 加载前出现明暗闪烁。
+  plugins: [vue(), ui({ themeBoot: { storagePrefix: "${name}" } })],
   // @tagjs/ui 与宿主可能各带一份 vue/vue-router，去重避免两套路由注入。
   resolve: { dedupe: ["vue", "vue-router"] },
   server: { port: 5173 },
@@ -161,11 +162,10 @@ function styles() {
 }
 
 function nuxtStyles() {
-  return `@import "tailwindcss";
-@import "@nuxt/ui";
-@import "@tagjs/ui/tokens.css";
+  return `/* 一条入口包含 Tailwind、@nuxt/ui 与 TagTag 设计令牌。 */
+@import "@tagjs/ui/styles.css";
 
-/* 扫描应用自身的类名（组件库内部由 @tagjs/ui/tokens.css 负责）。 */
+/* 扫描应用自身的类名（组件库内部由 @tagjs/ui 样式入口负责）。 */
 @source "../app.vue";
 @source "../layouts/**/*.vue";
 @source "../pages/**/*.vue";
@@ -231,46 +231,34 @@ const blank = {
     return {
       "package.json": packageJson(name, version),
       "index.html": indexHtml(name),
-      "vite.config.ts": viteConfig(),
+      "vite.config.ts": viteConfig(name),
       "tsconfig.json": tsconfig(),
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
       "README.md": vueReadme(name, pm),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import ui from "@tagjs/ui/vue-plugin";
-import { configureTagTag, useThemeStore, createTagTagRouter } from "@tagjs/core";
-import App from "./App.vue";
+import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./routes";
 
-configureTagTag({ appName: "${name}", storagePrefix: "${name}", demo: true });
-
-const router = createTagTagRouter({
+createTagTagApp({
+  appName: "${name}",
+  storagePrefix: "${name}",
+  demo: true,
   homeRouteName: "home",
-  routes: [
-    {
-      path: "/",
-      name: "home",
-      component: () => import("./pages/HomePage.vue"),
-      meta: { title: "首页" },
-    },
-  ],
-});
-
-const app = createApp(App);
-const pinia = createPinia();
-app.use(pinia);
-app.use(router);
-app.use(ui);
-useThemeStore(pinia);
-app.mount("#app");
+  routes,
+}).mount("#app");
 `,
-      "src/App.vue": `<template>
-  <UApp>
-    <RouterView />
-  </UApp>
-</template>
+      "src/routes.ts": `import type { RouteRecordRaw } from "vue-router";
+
+export const routes: RouteRecordRaw[] = [
+  {
+    path: "/",
+    name: "home",
+    component: () => import("./pages/HomePage.vue"),
+    meta: { title: "首页" },
+  },
+];
 `,
       "src/pages/HomePage.vue": `<script setup lang="ts">
 import { BrandMark, PageShell } from "@tagjs/ui";
@@ -300,71 +288,49 @@ const vue = {
     return {
       "package.json": packageJson(name, version),
       "index.html": indexHtml(name),
-      "vite.config.ts": viteConfig(),
+      "vite.config.ts": viteConfig(name),
       "tsconfig.json": tsconfig(),
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
       "README.md": vueReadme(name, pm),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import ui from "@tagjs/ui/vue-plugin";
-import { configureTagTag, useThemeStore } from "@tagjs/core";
-import App from "./App.vue";
-import { createAppRouter } from "./router";
+import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./router";
 
-configureTagTag({
+createTagTagApp({
   appName: "${name}",
   storagePrefix: "${name}",
   adminTitle: "TAGTAG ADMIN",
   adminSubtitle: "企业级管理后台",
   demo: true,
-});
-
-const app = createApp(App);
-const pinia = createPinia();
-app.use(pinia);
-app.use(createAppRouter());
-app.use(ui);
-useThemeStore(pinia);
-app.mount("#app");
+  homeRouteName: "dashboard",
+  routes,
+}).mount("#app");
 `,
-      "src/App.vue": `<template>
-  <UApp>
-    <RouterView />
-  </UApp>
-</template>
-`,
-      "src/router.ts": `import type { Router } from "vue-router";
-import { createTagTagRouter } from "@tagjs/core";
+      "src/router.ts": `import type { RouteRecordRaw } from "vue-router";
 import AdminLayout from "./layouts/AdminLayout.vue";
 
-export function createAppRouter(): Router {
-  return createTagTagRouter({
-    homeRouteName: "dashboard",
-    routes: [
+export const routes: RouteRecordRaw[] = [
+  {
+    path: "/",
+    component: AdminLayout,
+    children: [
       {
-        path: "/",
-        component: AdminLayout,
-        children: [
-          {
-            path: "",
-            name: "dashboard",
-            component: () => import("./pages/DashboardPage.vue"),
-            meta: { title: "概览", keepAlive: true },
-          },
-          {
-            path: "settings",
-            name: "settings",
-            component: () => import("./pages/SettingsPage.vue"),
-            meta: { title: "设置" },
-          },
-        ],
+        path: "",
+        name: "dashboard",
+        component: () => import("./pages/DashboardPage.vue"),
+        meta: { title: "概览", keepAlive: true },
+      },
+      {
+        path: "settings",
+        name: "settings",
+        component: () => import("./pages/SettingsPage.vue"),
+        meta: { title: "设置" },
       },
     ],
-  });
-}
+  },
+];
 `,
       "src/layouts/AdminLayout.vue": `<script setup lang="ts">
 import { BrandMark, ThemeSettingsButton } from "@tagjs/ui";
@@ -529,8 +495,8 @@ const nuxt = {
 `,
       "app/layouts/admin.vue": `<script setup lang="ts">
 import { BrandMark, ThemeSettingsButton } from "@tagjs/ui";
-import { useTagTagConfig } from "@tagjs/core";
 
+// useTagTagConfig / useThemeStore 等由 @tagjs/ui/nuxt 自动导入，无需手写 import。
 const config = useTagTagConfig();
 const route = useRoute();
 const nav = [
@@ -600,7 +566,6 @@ const stats = [
 `,
       "app/pages/settings.vue": `<script setup lang="ts">
 import { PageShell } from "@tagjs/ui";
-import { useTagTagConfig } from "@tagjs/core";
 
 definePageMeta({ layout: "admin" });
 

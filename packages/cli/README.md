@@ -58,8 +58,9 @@ tagtag init . --force         # 在当前目录生成
 ## 生成的项目
 
 - `@tagjs/ui` 的 peer 依赖（`@nuxt/ui`、`tailwindcss`、`ofetch` 等）已显式声明
-- Vue 模板已在 `vite.config.ts` 配置 `@tagjs/ui/vite` 与 `vue` / `vue-router` 去重
-- Nuxt 模板通过 `@tagjs/ui/nuxt` 自动完成 `@nuxt/ui`、`Tag*` 自动导入与主题注入
+- Vue 模板用 `@tagjs/ui/vue` 的 `createTagTagApp` 一行完成配置、Pinia、主题与路由，`src/router.ts`（或 `src/routes.ts`）只保留路由表
+- Nuxt 模板通过 `@tagjs/ui/nuxt` 自动完成 `@nuxt/ui`、`Tag*` 自动导入、`@tagjs/core` composables 自动导入与主题注入
+- 两个框架的样式入口都收敛为 `@import "@tagjs/ui/styles.css"`，Vue 模板默认注入 `themeBoot` 防止首屏闪烁
 - pnpm 用户会得到 `pnpm-workspace.yaml`，放行 `vue-demi` 等依赖的安装脚本
 - 生成的 README 使用实际包管理器的命令；git 仓库默认初始化为 `main` 分支，未配置 `user.name`/`user.email` 时跳过首次提交
 - `tagtag doctor` 可随时检查依赖缺失、插件未注册、样式未引入、Node 版本、`@tagjs` 版本一致性、重复 vue 副本；在 workspace 根目录会自动只做环境检查

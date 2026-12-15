@@ -80,7 +80,7 @@ describe("init", () => {
       ".gitignore",
       "README.md",
       "src/main.ts",
-      "src/App.vue",
+      "src/routes.ts",
       "src/pages/HomePage.vue",
       "src/styles.css",
       "pnpm-workspace.yaml",
@@ -97,7 +97,13 @@ describe("init", () => {
       assert.ok(pkg.devDependencies[name], `devDependencies 缺少 ${name}`);
     }
 
-    assert.match(readFileSync(join(dir, "vite.config.ts"), "utf8"), /dedupe/);
+    const main = readFileSync(join(dir, "src/main.ts"), "utf8");
+    assert.match(main, /createTagTagApp/);
+    assert.doesNotMatch(main, /createApp\(/);
+
+    const viteConfig = readFileSync(join(dir, "vite.config.ts"), "utf8");
+    assert.match(viteConfig, /dedupe/);
+    assert.match(viteConfig, /themeBoot/);
   });
 
   it("生成 vue 后台模板并提供侧栏与路由", () => {
@@ -114,7 +120,8 @@ describe("init", () => {
     ]) {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
-    assert.match(readFileSync(join(dir, "src/router.ts"), "utf8"), /createTagTagRouter/);
+    assert.match(readFileSync(join(dir, "src/router.ts"), "utf8"), /RouteRecordRaw/);
+    assert.match(readFileSync(join(dir, "src/main.ts"), "utf8"), /createTagTagApp/);
   });
 
   it("生成 nuxt 后台模板并接入 @tagjs/ui/nuxt", () => {
@@ -139,6 +146,11 @@ describe("init", () => {
     assert.match(config, /@tagjs\/ui\/nuxt/);
     assert.match(config, /@pinia\/nuxt/);
     assert.match(config, /ssr: false/);
+
+    const styles = readFileSync(join(dir, "app/assets/main.css"), "utf8");
+    assert.match(styles, /@import "@tagjs\/ui\/styles\.css"/);
+    const layout = readFileSync(join(dir, "app/layouts/admin.vue"), "utf8");
+    assert.doesNotMatch(layout, /from "@tagjs\/core"/);
 
     const pkg = readJson(join(dir, "package.json"));
     for (const name of ["nuxt", "@pinia/nuxt", "@tagjs/core", "@tagjs/ui"]) {
