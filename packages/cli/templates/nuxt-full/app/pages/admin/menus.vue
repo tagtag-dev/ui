@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import MenusPage from "~/demo/pages/MenusPage.vue";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "菜单管理" });
 </script>
 
 <template>

@@ -4,7 +4,7 @@ import { message } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
 import { menus as seed, type MenuItem, type MenuType } from "~/data/admin";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "菜单管理" });
 
 interface TreeNode extends MenuItem {
   children: string[];

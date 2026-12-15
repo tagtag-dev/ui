@@ -2,8 +2,7 @@
 import { ref } from "vue";
 import { AuthLayout, BrandMark } from "@tagjs/ui";
 
-definePageMeta({ layout: false });
-useHead({ title: "登录" });
+definePageMeta({ layout: false, title: "登录" });
 
 const auth = useAuthStore();
 const config = useTagTagConfig();

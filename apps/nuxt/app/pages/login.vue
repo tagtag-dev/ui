@@ -3,7 +3,7 @@ import LoginPage from "@tagjs/demo/pages/LoginPage.vue";
 
 const runtimeConfig = useRuntimeConfig();
 const appVersion = String(runtimeConfig.public.appVersion ?? "");
-useHead({ title: "登录" });
+definePageMeta({ title: "登录" });
 </script>
 
 <template>

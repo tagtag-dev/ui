@@ -3,7 +3,7 @@ import { ref } from "vue";
 import { message } from "@tagjs/core";
 import { PageShell } from "@tagjs/ui";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "系统设置" });
 
 const config = useTagTagConfig();
 const auth = useAuthStore();

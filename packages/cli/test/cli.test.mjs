@@ -248,6 +248,10 @@ describe("init", () => {
     assert.ok(pkg.devDependencies["@types/node"], "devDependencies 缺少 @types/node");
     assert.match(readFileSync(join(dir, "app/pages/index.vue"), "utf8"), /最近动态/);
     assert.match(readFileSync(join(dir, "app/pages/settings.vue"), "utf8"), /USwitch/);
+    // 页面用 definePageMeta.title 声明标题，由 @tagjs/ui/nuxt 注入的插件拼上 titleSuffix。
+    assert.match(readFileSync(join(dir, "app/pages/index.vue"), "utf8"), /title: "概览"/);
+    assert.match(readFileSync(join(dir, "app/pages/users.vue"), "utf8"), /title: "用户管理"/);
+    assert.match(readFileSync(join(dir, "app/pages/login.vue"), "utf8"), /title: "登录"/);
     assert.ok(!existsSync(join(dir, "index.html")), "nuxt 模板不应生成 index.html");
   });
 

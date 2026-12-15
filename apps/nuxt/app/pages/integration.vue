@@ -52,8 +52,9 @@ const runtime: KeyValueItem[] = [
   { label: "@tagjs/ui", value: `${uiVersion} · Nuxt UI 原语二次封装`, span: true },
 ];
 
+definePageMeta({ title: "TAGTAG UI × Nuxt 4 静态集成示例" });
+
 useHead({
-  title: "TAGTAG UI × Nuxt 4 静态集成示例",
   meta: [
     {
       name: "description",

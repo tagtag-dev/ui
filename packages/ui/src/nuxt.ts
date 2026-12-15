@@ -19,6 +19,9 @@ const DEFAULT_PREFIX = "Tag";
 /** 默认存储前缀，与 `@tagjs/core` 的 `TagTagConfig` 兜底值一致。 */
 const DEFAULT_STORAGE_PREFIX = "tagtag";
 
+/** 默认标题后缀，与 `@tagjs/core` 的 `DEFAULTS.titleSuffix` 一致。 */
+const DEFAULT_TITLE_SUFFIX = "TAGTAG";
+
 export interface TagTagNuxtOptions {
   /** `Tag*` 自动导入前缀，默认 `Tag`。 */
   prefix?: string;
@@ -167,6 +170,18 @@ export default defineNuxtModule<TagTagNuxtOptions>({
           "    pinia: nuxtApp.$pinia,",
           "  });",
           "  nuxtApp.vueApp.use(tagtag);",
+          // Nuxt 的 router 由框架创建，不复用 core 的 createTagTagRouter，
+          // 因此这里补齐它负责的浏览器标题：route.meta.title + titleSuffix。
+          "  const route = useRoute();",
+          "  const config = tagtag.config;",
+          "  useHead({",
+          "    title: () => {",
+          '      const title = typeof route.meta.title === "string" ? route.meta.title.trim() : "";',
+          "      const suffix = config.titleSuffix;",
+          "      if (!title) return suffix || config.appName;",
+          "      return suffix ? `${title} · ${suffix}` : title;",
+          "    },",
+          "  });",
           ...(options.permission ? ["  nuxtApp.vueApp.use(permissionPlugin);"] : []),
           ...(hasPinia ? ["  if (nuxtApp.$pinia) useThemeStore(nuxtApp.$pinia);"] : []),
           "});",
@@ -175,12 +190,16 @@ export default defineNuxtModule<TagTagNuxtOptions>({
       },
     });
 
+    const head = nuxt.options.app.head;
+    // SPA 模式下的静态壳也要带标题，否则 JS 接管前 / 发布后的标签页会显示 URL。
+    // 逐页标题由上面的插件按 route.meta.title 动态维护。
+    if (!head.title) head.title = options.config?.titleSuffix ?? DEFAULT_TITLE_SUFFIX;
+
     if (options.themeBoot) {
       const script = {
         innerHTML: createThemeBootScript({ storagePrefix: options.storagePrefix }),
         tagPosition: "head",
       };
-      const head = nuxt.options.app.head;
       head.script = [...(head.script ?? []), script] as typeof head.script;
     }
   },

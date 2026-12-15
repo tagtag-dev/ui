@@ -4,7 +4,7 @@ import { message } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
 import { departments as seed, users, type Department } from "~/data/admin";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "部门管理" });
 
 interface TreeNode extends Department {
   children: string[];

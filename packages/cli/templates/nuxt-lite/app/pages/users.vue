@@ -4,7 +4,7 @@ import { message } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
 import { departments, users as seed, type AdminUser } from "~/data/admin";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "用户管理" });
 
 const rows = ref<AdminUser[]>(seed.map((user) => ({ ...user })));
 

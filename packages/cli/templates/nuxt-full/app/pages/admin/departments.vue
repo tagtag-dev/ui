@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import DepartmentsPage from "~/demo/pages/DepartmentsPage.vue";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "组织架构" });
 </script>
 
 <template>

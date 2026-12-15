@@ -2,7 +2,7 @@
 import { PageShell } from "@tagjs/ui";
 import { departments, menus, users } from "~/data/admin";
 
-definePageMeta({ layout: "admin" });
+definePageMeta({ layout: "admin", title: "概览" });
 
 const auth = useAuthStore();
 
