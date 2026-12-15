@@ -13,7 +13,7 @@ concurrency:
   cancel-in-progress: false
 
 permissions:
-  contents: read
+  contents: write
   id-token: write
 
 env:
@@ -60,3 +60,33 @@ jobs:
         run: pnpm publish:libs
         env:
           NPM_CONFIG_PROVENANCE: "true"
+
+      # npm 发布成功后再打 tag 与创建 GitHub Release：
+      # 任意一步失败都不会留下指向未发布版本的标签；已存在时自动跳过，可安全重跑。
+      - name: Tag & GitHub Release
+        if: ${{ !inputs.dry_run }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          VERSION=$(node -p "require('./packages/core/package.json').version")
+          TAG="v${VERSION}"
+          if ! git rev-parse -q --verify "refs/tags/$TAG" >/dev/null; then
+            git -c user.name="github-actions[bot]" \
+                -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+                tag -a "$TAG" -m "$TAG"
+          fi
+          if git ls-remote --tags origin "refs/tags/$TAG" | grep -q .; then
+            echo "tag $TAG already exists on origin"
+          else
+            git push origin "$TAG"
+          fi
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            echo "release $TAG already exists"
+            exit 0
+          fi
+          NOTES="docs/release-notes/${VERSION}/README.md"
+          if [ -f "$NOTES" ]; then
+            gh release create "$TAG" --title "$TAG" --notes-file "$NOTES" --verify-tag
+          else
+            gh release create "$TAG" --title "$TAG" --generate-notes --verify-tag
+          fi

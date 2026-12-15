@@ -62,7 +62,7 @@ pnpm release:beta
 #    提升：npm dist-tag add @tagjs/ui@0.0.1 latest（core、cli 同理）
 ```
 
-发布顺序无需手工干预：`publish:libs` 固定按 `core → ui → cli` 顺序发布，`workspace:^` 在发布时重写为真实范围版本。
+发布顺序无需手工干预：`publish:libs` 固定按 `core → ui → cli` 顺序发布，`workspace:^` 在发布时重写为真实范围版本。GitHub Actions 使用 `Release` 工作流（`dry_run=false`）时，会在 npm 发布成功后自动创建并推送 `v<version>` tag，并用 `docs/release-notes/<version>/README.md` 创建同名 GitHub Release（已存在则跳过）。
 
 > **`0.0.1` 已发布，三包当前版本为 `0.0.2`**：历史变更说明归档在 `docs/release-notes/0.0.1/` 与 `docs/release-notes/0.0.2/`。`0.0.2` 含公开 API 破坏性调整（见 `docs/release-notes/0.0.2/README.md` 的 BREAKING 一节）。`pnpm release` 只推送当前版本、不会自动改版本号；版本号与 npm 上已有版本相同时，`pnpm publish` 会返回 `no new packages`。需要自动版本管理时再启用 changesets。
 
@@ -86,7 +86,7 @@ pnpm release:beta
 | 体积预算                    | 已完成 | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 10 KB、组件合计 ≤ 190 KB；当前入口最大 1.6 KB、最大 chunk 7.2 KB、102 个 chunk 合计 172.1 KB                                                                                                      |
 | API 表自动生成 / 版本化文档 | 未完成 | API 表仍为手写，尚未提供按版本快照的文档                                                                                                                                                                                                 |
 
-> 上表为 0.0.1 验收快照；0.0.2 的体积预算为 103 个 chunk 合计 172.8 KB / 190 KB（最大 chunk 7.2 KB / 10 KB），文档覆盖 62 个公开组件。`docs/release-notes/0.0.2/` 已与版本号对齐，待提交推送后发布。
+> 上表为 0.0.1 验收快照；0.0.2 的体积预算为 103 个 chunk 合计 172.8 KB / 190 KB（最大 chunk 7.2 KB / 10 KB），文档覆盖 62 个公开组件。`docs/release-notes/0.0.2/` 已与版本号对齐，0.0.2 已发布并创建 `v0.0.2` tag 与 GitHub Release。
 
 ## 7. changesets 接入清单（可选）
 

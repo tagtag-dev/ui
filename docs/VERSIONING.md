@@ -35,7 +35,7 @@
    - `repository` / `homepage` / `bugs` / `author` / `keywords` / `publishConfig` 完整；
    - `publint` 与 `arethetypeswrong` 通过；
    - 声明为 peer 的 `@tagjs/*` 使用 `^` 范围。
-4. 发布：`pnpm release` = `build:libs && verify:pack && verify:size && publish:libs`，按 `core → ui → cli` 顺序推送 `@tagjs/*` 到 npm 公共仓库；CI 使用 `NPM_TOKEN`（Granular Token）或 npm Trusted Publishing。首发 0.0.1 用 `pnpm release:beta` 打 `beta` 标签，验收后再用 `npm dist-tag add` 提升到 `latest`。
+4. 发布：`pnpm release` = `build:libs && verify:pack && verify:size && publish:libs`，按 `core → ui → cli` 顺序推送 `@tagjs/*` 到 npm 公共仓库；CI 使用 `NPM_TOKEN`（Granular Token，需开启 Bypass 2FA）或 npm Trusted Publishing。Release 工作流在 npm 发布成功后会自动创建并推送 `v<version>` annotated tag、用 `docs/release-notes/<version>/README.md` 创建 GitHub Release（已存在则跳过；`dry_run` 时不执行）。首发 0.0.1 用 `pnpm release:beta` 打 `beta` 标签，验收后再用 `npm dist-tag add` 提升到 `latest`。
 5. 发布使用 npm 公共仓库，`publishConfig.access` 固定为 `public`。
 
 ## 5. 依赖约定
