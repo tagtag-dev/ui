@@ -4,6 +4,7 @@ import { Alert, PageShell } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
 import installCode from "@/snippets/getting-started/install.txt?raw";
 import runtimeCode from "@/snippets/getting-started/main.txt?raw";
+import routesCode from "@/snippets/getting-started/routes.txt?raw";
 import styleCode from "@/snippets/getting-started/styles.txt?raw";
 import usageCode from "@/snippets/getting-started/app.txt?raw";
 import viteCode from "@/snippets/getting-started/vite-config.txt?raw";
@@ -33,12 +34,20 @@ const vueSteps = [
     filename: "vite.config.ts",
   },
   {
-    title: "注册运行时插件",
+    title: "创建应用",
     description:
-      "configureTagTag 写入 appName、storagePrefix 等运行时配置；再装 pinia、app.use(ui)，后者安装 Nuxt UI 的图标与路由集成，并默认注册 v-permission。",
+      "createTagTagApp 一次完成 configureTagTag、Pinia、主题 Store、Nuxt UI 运行时与路由安装；appName、storagePrefix 等字段与 @tagjs/core 的配置同名。返回标准 VueApp，直接 mount 即可。",
     code: runtimeCode,
     lang: "ts",
     filename: "src/main.ts",
+  },
+  {
+    title: "声明路由",
+    description:
+      "路由表保持为纯数据，框架内部会调用 createTagTagRouter 注入登录、权限与标题守卫；需要 hash 模式、登录页名或后台前缀时，作为 createTagTagApp 的选项传入。",
+    code: routesCode,
+    lang: "ts",
+    filename: "src/routes.ts",
   },
   {
     title: "引入样式入口",
@@ -49,9 +58,9 @@ const vueSteps = [
     filename: "src/styles.css",
   },
   {
-    title: "应用根组件",
+    title: "自定义根组件（可选）",
     description:
-      "App.vue 只做根级装配：UApp 承接 Nuxt UI 的语言包与浮层上下文，RouterView 渲染路由页面；页面内部无需再包一层 UApp。",
+      "默认根组件是 UApp > RouterView，无需自己写 App.vue；需要额外的全局布局或 Provider 时，传 root 覆盖。",
     code: vueAppCode,
     lang: "vue",
     filename: "src/App.vue",
@@ -78,7 +87,7 @@ const nuxtSteps = [
   {
     title: "注册 Nuxt 模块",
     description:
-      "只需注册 @tagjs/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并把 appName、storagePrefix 与配色写入运行时和首屏脚本；业务字段如 titleSuffix、apiBase 放进 config 即可，模块会合并后交给 configureTagTag。",
+      "只需注册 @tagjs/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并自动导入 useTagTagConfig、useThemeStore 等 Store 与 composables；appName、storagePrefix 与配色写入运行时和首屏脚本，业务字段如 titleSuffix、apiBase 放进 config 即可。",
     code: nuxtConfigCode,
     lang: "ts",
     filename: "nuxt.config.ts",
@@ -86,7 +95,7 @@ const nuxtSteps = [
   {
     title: "引入样式入口",
     description:
-      "app/assets/main.css 按顺序引入 tailwindcss、@nuxt/ui 与 @tagjs/ui/tokens.css，再用 @source 扫描 app 目录，让 Tailwind 识别页面里用到的类名。",
+      'app/assets/main.css 只需一条 @import "@tagjs/ui/styles.css"，它已按顺序包含 tailwindcss、@nuxt/ui 与设计令牌；再用 @source 扫描 app 目录，让 Tailwind 识别页面里用到的类名。',
     code: nuxtStyleCode,
     lang: "css",
     filename: "app/assets/main.css",

@@ -1,19 +1,14 @@
 // src/main.ts
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import { configureTagTag, useThemeStore } from "@tagjs/core";
-import ui from "@tagjs/ui/vue-plugin";
-import App from "./App.vue";
 import "./styles.css";
+import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./routes";
 
-// appName / storagePrefix 同时驱动主题、标签页与登录态存储
-configureTagTag({ appName: "my-app", storagePrefix: "my-app" });
-
-const app = createApp(App);
-const pinia = createPinia();
-
-app.use(pinia).use(ui);
-
-// 挂载前创建主题 Store，与 themeBoot 注入的首屏状态对齐
-useThemeStore(pinia);
-app.mount("#app");
+// appName / storagePrefix 同时驱动主题、标签页与登录态存储；
+// 其余字段原样透传给 configureTagTag，主题 Store 会在挂载前自动创建。
+createTagTagApp({
+  appName: "my-app",
+  storagePrefix: "my-app",
+  demo: true,
+  homeRouteName: "home",
+  routes,
+}).mount("#app");

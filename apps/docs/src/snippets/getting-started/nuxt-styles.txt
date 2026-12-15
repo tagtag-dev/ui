@@ -1,9 +1,8 @@
 /* app/assets/main.css */
-@import "tailwindcss";
-@import "@nuxt/ui";
-@import "@tagjs/ui/tokens.css";
+@import "@tagjs/ui/styles.css";
 
-/* 让 Tailwind 扫描示例应用自身的类名；组件库源码由 tokens.css 负责扫描 */
+/* 一条入口已包含 tailwindcss、@nuxt/ui 与设计令牌；
+   这里只需让 Tailwind 扫描应用自身的类名 */
 @source "../app.vue";
 @source "../layouts/**/*.vue";
 @source "../pages/**/*.vue";

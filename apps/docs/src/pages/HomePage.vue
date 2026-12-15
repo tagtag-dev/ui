@@ -119,15 +119,15 @@ const quickStartSteps = computed(() =>
   isNuxtMode.value
     ? [
         "安装 @tagjs/ui，同时保留 Nuxt 自带的 Vue 与 Pinia",
-        "在 nuxt.config.ts 注册 @tagjs/ui/nuxt，它会安装 @nuxt/ui 并关闭 color-mode",
+        "在 nuxt.config.ts 注册 @tagjs/ui/nuxt，它会安装 @nuxt/ui、关闭 color-mode 并自动导入 core 的 Store 与 composables",
         "tagtag 配置写入 appName、storagePrefix、配色、首屏脚本与 config 业务字段",
-        "引入 tokens.css，页面里直接用 Tag*（模块已自动导入）",
+        "引入 @tagjs/ui/styles.css，页面里直接用 Tag*（模块已自动导入）",
       ]
     : [
         "安装 @tagjs/ui，同时保留你自己的 Vue、Router 与 Pinia",
         "在 Vite 配置中接入 ui() 插件，自动获得 Nuxt UI、Tag* 自动导入与首屏主题脚本",
-        "在 main.ts 注册 vue-plugin，安装图标、路由、主题集成与 v-permission",
-        "引入 @tagjs/ui，在业务页面直接使用组件",
+        "用 createTagTagApp 一行完成配置、Pinia、主题、图标与路由装配",
+        "引入 @tagjs/ui/styles.css，在业务页面直接使用组件",
       ],
 );
 

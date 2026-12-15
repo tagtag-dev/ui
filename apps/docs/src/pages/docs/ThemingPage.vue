@@ -36,26 +36,16 @@ const tokens = [
   { token: "text-primary", usage: "品牌强调色，随主色配置变化", preview: "text-primary" },
 ];
 
-const initCode = `import { createApp } from "vue";
-import { createPinia } from "pinia";
-import ui from "@tagjs/ui/vue-plugin";
-import { configureTagTag, useThemeStore } from "@tagjs/core";
-import App from "./App.vue";
+const initCode = `import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./routes";
 
-const app = createApp(App);
-const pinia = createPinia();
-
-// 存储前缀必须与 vite 里 themeBoot 的 storagePrefix 一致
-configureTagTag({
+// 存储前缀必须与 vite 里 themeBoot 的 storagePrefix 一致；
+// 主题 Store 由 createTagTagApp 在挂载前自动创建。
+createTagTagApp({
   storagePrefix: "my-app",
   colors: { primary: "indigo", neutral: "slate" },
-});
-
-app.use(pinia).use(ui);
-
-// 在挂载前创建主题 Store，首屏防闪烁脚本才能与运行时状态对齐
-useThemeStore(pinia);
-app.mount("#app");`;
+  routes,
+}).mount("#app");`;
 
 const bootCode = `// vite.config.ts
 import vue from "@vitejs/plugin-vue";

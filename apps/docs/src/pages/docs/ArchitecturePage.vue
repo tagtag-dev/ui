@@ -69,29 +69,17 @@ const tokenFlow = `/* 应用样式入口：一行按顺序引入 tailwindcss、@
 /* 品牌色不在 CSS 里写死：configureTagTag({ colors }) 在运行时注入
    --ui-primary（浅色 600 / 深色 400），组件只消费 --ui-* 语义变量 */`;
 
-const bootstrap = `// apps/docs/src/main.ts
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import { configureTagTag, createTagTagRouter, useThemeStore } from "@tagjs/core";
-import ui from "@tagjs/ui/vue-plugin";
-import App from "./App.vue";
+const bootstrap = `// 应用入口：一行装配配置、Pinia、主题 Store、UI 插件与路由
+import { createTagTagApp } from "@tagjs/ui/vue";
 import { routes } from "./router/routes";
 
-configureTagTag({
+createTagTagApp({
   appName: "tagtag-docs",
   storagePrefix: "tagtag-docs",
   colors: { primary: "indigo", neutral: "slate" },
-});
-
-const app = createApp(App);
-const pinia = createPinia();
-const router = createTagTagRouter({ routes, homeRouteName: "home" });
-
-app.use(pinia).use(router).use(ui);
-
-// 挂载前创建主题 Store，与首屏脚本写入的状态对齐
-useThemeStore(pinia);
-app.mount("#app");`;
+  homeRouteName: "home",
+  routes,
+}).mount("#app");`;
 
 const bootstrapNuxt = `// nuxt.config.ts
 export default defineNuxtConfig({
