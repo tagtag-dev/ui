@@ -2,6 +2,11 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "只做 dry-run（打包校验，不真正发布）"
+        type: boolean
+        default: true
 
 concurrency:
   group: release-${{ github.ref }}
@@ -10,6 +15,10 @@ concurrency:
 permissions:
   contents: read
   id-token: write
+
+env:
+  # 优先使用 NPM_TOKEN；兼容已配置的随机命名 secret。
+  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN || secrets.NPM_BJ9AZ0X2SWGYVKRT3RDAAURYN3S7UK0JWLNK }}
 
 jobs:
   release:
@@ -24,9 +33,24 @@ jobs:
           cache: pnpm
           registry-url: https://registry.npmjs.org
       - run: pnpm install --frozen-lockfile
-      # 需要仓库 Secret NPM_TOKEN（对 @tagjs 有读写权限的 Granular Token）。
-      # 也可改用 npm Trusted Publishing（OIDC），届时去掉 NODE_AUTH_TOKEN。
-      - run: pnpm release
+
+      - name: Verify npm credentials
+        run: |
+          if [ -z "$NODE_AUTH_TOKEN" ]; then
+            echo "::error::NODE_AUTH_TOKEN 为空，请检查仓库 Secret（NPM_TOKEN）"
+            exit 1
+          fi
+          npm whoami --registry=https://registry.npmjs.org
+
+      - name: Build & verify
+        run: pnpm build:libs && pnpm verify:pack && pnpm verify:size
+
+      - name: Publish (dry run)
+        if: inputs.dry_run
+        run: pnpm publish:libs:dry
+
+      - name: Publish (npm)
+        if: ${{ !inputs.dry_run }}
+        run: pnpm publish:libs
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
           NPM_CONFIG_PROVENANCE: "true"

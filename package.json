@@ -28,6 +28,7 @@
     "release": "pnpm build:libs && pnpm verify:pack && pnpm verify:size && pnpm publish:libs",
     "publish:libs": "pnpm --filter @tagjs/core publish --access public --no-git-checks && pnpm --filter @tagjs/ui publish --access public --no-git-checks && pnpm --filter @tagjs/cli publish --access public --no-git-checks",
     "publish:libs:beta": "pnpm --filter @tagjs/core publish --access public --no-git-checks --tag beta && pnpm --filter @tagjs/ui publish --access public --no-git-checks --tag beta && pnpm --filter @tagjs/cli publish --access public --no-git-checks --tag beta",
+    "publish:libs:dry": "pnpm --filter @tagjs/core publish --access public --no-git-checks --dry-run && pnpm --filter @tagjs/ui publish --access public --no-git-checks --dry-run && pnpm --filter @tagjs/cli publish --access public --no-git-checks --dry-run",
     "release:beta": "pnpm build:libs && pnpm verify:pack && pnpm verify:size && pnpm publish:libs:beta",
     "verify:pack": "node scripts/verify-packages.mjs",
     "verify:size": "node scripts/check-bundle-size.mjs",
