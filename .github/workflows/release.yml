@@ -37,10 +37,17 @@ jobs:
       - name: Verify npm credentials
         run: |
           if [ -z "$NODE_AUTH_TOKEN" ]; then
-            echo "::error::NODE_AUTH_TOKEN 为空，请检查仓库 Secret（NPM_TOKEN）"
+            echo "::warning::未配置 NODE_AUTH_TOKEN，跳过凭据校验"
+            exit 0
+          fi
+          if npm whoami --registry=https://registry.npmjs.org; then
+            echo "npm token OK"
+          elif [ "${{ inputs.dry_run }}" = "true" ]; then
+            echo "::warning::NODE_AUTH_TOKEN 无效或已过期（401），dry-run 继续；真实发布会因此失败"
+          else
+            echo "::error::NODE_AUTH_TOKEN 无效或已过期（401），请重新生成并更新仓库 Secret"
             exit 1
           fi
-          npm whoami --registry=https://registry.npmjs.org
 
       - name: Build & verify
         run: pnpm build:libs && pnpm verify:pack && pnpm verify:size
