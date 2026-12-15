@@ -111,6 +111,17 @@ TagTag-Framework/
 
 ## 在宿主项目中接入
 
+### 用 CLI 创建新项目
+
+```bash
+pnpm dlx @tagjs/cli init my-admin -t vue    # Vue 3 后台
+pnpm dlx @tagjs/cli init my-admin -t nuxt   # Nuxt 4 后台
+pnpm dlx @tagjs/cli init my-app             # blank 空白脚手架
+pnpm dlx @tagjs/cli doctor my-admin         # 检查依赖 / 插件 / 入口文件
+```
+
+生成的工程已包含 Vite / Nuxt 配置、`createTagTagApp` 入口、路由表、样式入口与 README，并默认安装依赖、初始化 `main` 分支。下面的两节适用于向已有工程手动接入或理解装配细节。
+
 ### Vite + Vue 3
 
 ```ts
@@ -126,17 +137,19 @@ export default defineConfig({
 
 ```ts
 // src/main.ts
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import { configureTagTag } from "@tagjs/core";
-import ui from "@tagjs/ui/vue-plugin";
+import "./styles.css";
+import { createTagTagApp } from "@tagjs/ui/vue";
+import { routes } from "./routes";
 
-configureTagTag({ storagePrefix: "my-app" });
+createTagTagApp({ appName: "my-app", storagePrefix: "my-app", routes }).mount("#app");
+```
 
-const app = createApp(App);
-app.use(createPinia());
-// @nuxt/ui 运行时 + v-permission；需要关闭权限指令时用 createTagTagUi({ permission: false })
-app.use(ui);
+需要自定义路由或挂载前装配（鉴权、错误处理、`router.isReady()`）时，传入 `router` 并从返回值取 `pinia` / `router`：
+
+```ts
+const app = createTagTagApp({ appName: "my-app", router: createAppRouter() });
+await app.router!.isReady();
+app.mount("#app");
 ```
 
 ### Nuxt 4

@@ -1,0 +1,12 @@
+$ pnpm dlx @tagjs/cli doctor
+✓ Node 22.23.4
+✓ pnpm 10.18.0
+✓ vite.config.ts 已注册 @tagjs/ui/vite
+✓ src/styles.css 已引入 @tagjs/ui
+✓ index.html 包含 id="app" 挂载节点
+✓ index.html 已引用 /src 入口脚本
+✓ @tagjs/core 0.0.1
+✓ @tagjs/ui 0.0.1
+✓ vue 3.5.47
+
+✓ 环境与项目检查通过

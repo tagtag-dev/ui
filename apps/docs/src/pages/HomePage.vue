@@ -379,6 +379,15 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
             </button>
             <span class="sr-only" aria-live="polite">{{ copyMessage }}</span>
 
+            <RouterLink
+              to="/docs/cli"
+              class="mt-3 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            >
+              <UIcon name="i-lucide-terminal" class="size-3.5 shrink-0" />
+              <span class="truncate">或 pnpm dlx @tagjs/cli init my-admin</span>
+              <UIcon name="i-lucide-arrow-right" class="size-3.5 shrink-0" />
+            </RouterLink>
+
             <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-dimmed">
               <span class="inline-flex items-center gap-1.5">
                 <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
@@ -562,11 +571,14 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
               id="quickstart-title"
               class="mt-2 text-2xl font-semibold tracking-tight text-highlighted sm:text-3xl"
             >
-              四步接入，保留你的工程习惯
+              接入只需四步，或一条命令生成
             </h2>
             <p class="mt-3 text-sm leading-relaxed text-muted sm:text-base">
-              不需要脚手架、不需要迁移设计体系。安装一个包，注册 Vite 插件与运行时插件，
-              引入样式入口即可开始。
+              新项目用
+              <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+                >tagtag init</code
+              >
+              直接得到可运行的 vue / nuxt 后台；已有工程按下面四步接入，不需要迁移设计体系。
             </p>
 
             <ol class="mt-7 space-y-4">
@@ -581,7 +593,14 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
             </ol>
 
             <div class="mt-7 flex flex-wrap gap-2">
-              <UButton to="/docs/getting-started" label="阅读接入指南" icon="i-lucide-book-open" />
+              <UButton to="/docs/cli" label="用 CLI 一键生成" icon="i-lucide-terminal" />
+              <UButton
+                to="/docs/getting-started"
+                color="neutral"
+                variant="soft"
+                label="手动接入指南"
+                icon="i-lucide-book-open"
+              />
               <UButton
                 to="/docs/theming"
                 color="neutral"

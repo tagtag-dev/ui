@@ -30,11 +30,19 @@ const milestones: TimelineItem[] = [
   },
   {
     value: "0.4",
-    date: "规划中",
-    title: "Pro 能力与工程化",
+    date: "已完成",
+    title: "工程化与发布",
     description:
-      "许可证与 CLI（init / doctor）已有基础骨架；继续补齐审计日志、团队协作、行业模板与升级脚本。",
+      "CLI 重写为 blank / vue / nuxt 三模板并内置 init 与 doctor；新增 @tagjs/ui/vue 的 createTagTagApp 与 Nuxt 4 静态集成示例；三个应用统一为 Cloudflare Workers 静态资源部署，CI 覆盖 check / test / build / pack / e2e / visual。",
     icon: "i-lucide-shield-check",
+  },
+  {
+    value: "0.5",
+    date: "规划中",
+    title: "Pro 能力与生态",
+    description:
+      "以许可证校验为入口补齐审计日志、团队协作与配额、授权服务对接、CLI 升级脚本与行业模板，形成可交付的 Pro 版本。",
+    icon: "i-lucide-sparkles",
   },
 ];
 
@@ -49,26 +57,28 @@ const columns = [
       "主题预设与持久化",
       "API 表与可复制示例",
       "i18n 与语言包切换",
-      "CLI 与许可骨架",
+      "CLI 三模板与 doctor",
+      "createTagTagApp 一键接入",
+      "Nuxt 4 静态集成示例",
       "命令面板与文档搜索",
       "关键组件 axe 无障碍冒烟",
       "抽屉焦点陷阱与读屏回归",
       "Chart / DataTable 视觉基线",
       "主题面板键盘滚动与边界状态",
-      "视觉回归接入 CI（macOS）",
+      "Cloudflare 三站部署",
     ],
   },
   {
     title: "进行中",
     tone: "run" as const,
     icon: "i-lucide-loader",
-    items: ["Linux 视觉基线校准"],
+    items: ["Linux 视觉基线校准", "0.0.2 三包同步发布"],
   },
   {
     title: "计划中",
     tone: "idle" as const,
     icon: "i-lucide-clock",
-    items: ["审计日志与权限", "团队协作与配额", "授权服务对接", "CLI 升级脚本"],
+    items: ["审计日志与权限", "团队协作与配额", "授权服务对接", "CLI 升级脚本", "行业模板与白标"],
   },
 ];
 </script>

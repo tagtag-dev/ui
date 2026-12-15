@@ -36,6 +36,12 @@ export function createAppRouter() {
             meta: { title: "文档" },
           },
           {
+            path: "cli",
+            name: "docs-cli",
+            component: () => import("@/pages/docs/CliPage.vue"),
+            meta: { title: "CLI 脚手架" },
+          },
+          {
             path: "getting-started",
             name: "docs-getting-started",
             component: () => import("@/pages/docs/GettingStartedPage.vue"),

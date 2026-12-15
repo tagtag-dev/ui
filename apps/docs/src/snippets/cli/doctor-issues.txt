@@ -1,0 +1,9 @@
+$ pnpm dlx @tagjs/cli doctor
+...
+! 未声明 @tagjs/ui（运行时（组件与样式））
+! src/styles.css 未引入 @tagjs/ui
+
+发现 2 个问题：
+  - 缺少依赖 @tagjs/ui
+  - src/styles.css 未引入 @tagjs/ui
+# 退出码为 1，可直接放进 CI

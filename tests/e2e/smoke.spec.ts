@@ -1,6 +1,13 @@
 import { expect, test } from "@playwright/test";
 
-const routes = ["/", "/docs", "/docs/getting-started", "/docs/components/data", "/docs/roadmap"];
+const routes = [
+  "/",
+  "/docs",
+  "/docs/cli",
+  "/docs/getting-started",
+  "/docs/components/data",
+  "/docs/roadmap",
+];
 
 for (const path of routes) {
   test(`路由 ${path} 可访问且只有一个 h1`, async ({ page }) => {
@@ -10,6 +17,13 @@ for (const path of routes) {
     await expect(page.locator("body")).not.toBeEmpty();
   });
 }
+
+test("CLI 页面列出模板与 init 选项", async ({ page }) => {
+  await page.goto("/docs/cli");
+  await expect(page.getByRole("heading", { name: "CLI 脚手架", level: 1 })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "三个模板" })).toBeVisible();
+  await expect(page.locator("table tbody tr")).toHaveCount(5);
+});
 
 test("页面没有横向溢出", async ({ page }) => {
   await page.goto("/docs/components/data");

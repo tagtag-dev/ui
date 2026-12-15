@@ -16,6 +16,7 @@ export const NUXT_START_SECTIONS = [
 
 export const PAGE_SECTIONS: Record<string, string[]> = {
   "/docs": ["仓库结构", "从哪里开始", "组件域"],
+  "/docs/cli": ["一键创建", "三个模板", "init 选项", "生成的项目", "doctor 自检", "常见问题"],
   "/docs/getting-started": [
     "安装依赖",
     "接入 Vite 插件",

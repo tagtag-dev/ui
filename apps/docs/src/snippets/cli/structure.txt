@@ -1,0 +1,10 @@
+my-admin/
+├─ index.html            # Vite 入口，含 #app 挂载节点
+├─ src/
+│  ├─ main.ts            # createTagTagApp 装配配置、Pinia、主题与路由
+│  ├─ routes.ts          # 纯路由表（vue 模板为 router.ts）
+│  ├─ pages/             # 概览、设置两个示例页面
+│  ├─ layouts/           # AdminLayout：AppShell 侧栏外壳
+│  └─ styles.css         # @import "@tagjs/ui/styles.css"
+├─ vite.config.ts        # ui({ themeBoot }) 注入首屏主题脚本
+└─ package.json          # 依赖按所选包管理器写入

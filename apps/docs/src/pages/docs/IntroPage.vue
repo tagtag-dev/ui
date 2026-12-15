@@ -4,6 +4,13 @@ import { COMPONENT_CATEGORIES, SITE, TOTAL_COMPONENTS } from "@/config/site";
 
 const entries = [
   {
+    to: "/docs/cli",
+    icon: "i-lucide-terminal",
+    title: "CLI 脚手架",
+    description:
+      "一条命令生成可运行的 Vue 3 / Nuxt 4 后台：模板、依赖、路由、主题与首屏脚本全部就位。",
+  },
+  {
     to: "/docs/getting-started",
     icon: "i-lucide-rocket",
     title: "快速开始",
@@ -38,7 +45,7 @@ const structure = `TagTag-Framework/
 │  └─ cli/         # 脚手架与工程命令
 └─ apps/
    ├─ admin/       # 企业级管理后台示例（Vite + Vue）
-   ├─ nuxt/        # Nuxt 4 真实集成示例（后台 + SSR）
+   ├─ nuxt/        # Nuxt 4 真实集成示例（SPA + 静态产物）
    └─ docs/        # 本站：官网 + 组件文档`;
 </script>
 
@@ -49,7 +56,14 @@ const structure = `TagTag-Framework/
     size="md"
   >
     <template #actions>
-      <UButton to="/docs/getting-started" icon="i-lucide-rocket" label="快速开始" />
+      <UButton to="/docs/cli" icon="i-lucide-terminal" label="用 CLI 创建项目" />
+      <UButton
+        to="/docs/getting-started"
+        color="neutral"
+        variant="soft"
+        icon="i-lucide-rocket"
+        label="快速开始"
+      />
     </template>
 
     <Alert
@@ -114,7 +128,7 @@ const structure = `TagTag-Framework/
         <ul class="mt-3 space-y-3">
           <li
             v-for="(item, index) in [
-              '第一次接触：读快速开始，10 分钟内跑起来。',
+              '第一次接触：用 CLI 一键生成模板，或读快速开始手动接入。',
               '要做业务页：从设计系统与表单开始，再按需接入数据表。',
               '要统一视觉：读主题与令牌，只改一处配置。',
               '要做多语言：读文案与本地化，切换语言包或按分区覆盖。',

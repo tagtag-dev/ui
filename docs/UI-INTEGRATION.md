@@ -14,6 +14,14 @@
 
 Vue 宿主推荐 `createTagTagApp`；需要手工装配时再用 Vite 插件 + 运行时插件。Nuxt 宿主只用 `@tagjs/ui/nuxt`，不要再叠加 Vite 插件或手写主题插件。
 
+新建项目可以直接用 CLI 生成上述全部配置（`vue` / `nuxt` / `blank` 三个模板，含依赖安装、git 初始化与 README）：
+
+```bash
+pnpm dlx @tagjs/cli init my-admin -t vue
+pnpm dlx @tagjs/cli init my-admin -t nuxt
+pnpm dlx @tagjs/cli doctor my-admin
+```
+
 ## 1. 安装
 
 ```bash
@@ -103,9 +111,10 @@ export const routes: RouteRecordRaw[] = [
 
 - 通用配置（`appName`、`storagePrefix`、`demo`、`apiBase`、`adminTitle` 等）原样透传给 `configureTagTag`；
 - 路由相关字段：`routes`、`history`、`loginRouteName`、`homeRouteName`、`adminPrefix`；
+- 已有自定义路由时传 `router`，此时忽略上面的路由简写；
 - `permission: false` 可关闭 `v-permission`；
 - 默认根组件是 `UApp > RouterView`，需要自定义时传 `root`；
-- 返回标准 `VueApp`，`mount` / 插件扩展照常使用。
+- 返回标准 `VueApp`，并额外挂载 `pinia` 与 `router`（未传路由时为 `undefined`），可在挂载前做鉴权、错误处理与 `await app.router.isReady()`。
 
 `@tagjs/ui/vue` 同时 re-export `configureTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入。
 

@@ -24,6 +24,7 @@ export const DOCS_NAV: ShellNavSection[] = [
     title: "开始",
     items: [
       { label: "文档首页", to: "/docs", icon: "i-lucide-book-open" },
+      { label: "CLI 脚手架", to: "/docs/cli", icon: "i-lucide-terminal" },
       { label: "快速开始", to: "/docs/getting-started", icon: "i-lucide-rocket" },
       { label: "主题与令牌", to: "/docs/theming", icon: "i-lucide-palette" },
       { label: "文案与本地化", to: "/docs/i18n", icon: "i-lucide-languages" },
@@ -59,6 +60,7 @@ export const DOCS_NAV: ShellNavSection[] = [
 /** 面包屑用的标题映射。 */
 export const PAGE_TITLES: Record<string, string> = {
   "/docs": "文档首页",
+  "/docs/cli": "CLI 脚手架",
   "/docs/getting-started": "快速开始",
   "/docs/theming": "主题与令牌",
   "/docs/i18n": "文案与本地化",

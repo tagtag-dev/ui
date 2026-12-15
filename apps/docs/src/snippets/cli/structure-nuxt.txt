@@ -1,0 +1,8 @@
+my-admin/
+├─ nuxt.config.ts        # modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"] + tagtag
+├─ app/
+│  ├─ app.vue            # UApp > NuxtLayout > NuxtPage
+│  ├─ layouts/admin.vue  # AppShell 侧栏外壳
+│  ├─ pages/             # index.vue、settings.vue
+│  └─ assets/main.css    # @import "@tagjs/ui/styles.css"
+└─ package.json          # SPA + 静态产物（nitro preset: static）

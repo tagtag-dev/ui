@@ -44,26 +44,6 @@ function isActive(to: string): boolean {
             <ShellNavList :sections="DOCS_NAV" :active="isActive" aria-label="文档目录" />
           </div>
 
-          <div class="mb-3 shrink-0 rounded-xl border border-default bg-elevated/30 p-1.5">
-            <p
-              class="px-1.5 pt-0.5 pb-1 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
-            >
-              在线示例
-            </p>
-            <a
-              v-for="site in EXAMPLE_SITES"
-              :key="site.key"
-              :href="site.url"
-              target="_blank"
-              rel="noopener noreferrer"
-              class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
-            >
-              <UIcon :name="site.icon" class="size-3.5 shrink-0 text-primary" />
-              <span class="min-w-0 flex-1 truncate">{{ site.label }}</span>
-              <UIcon name="i-lucide-arrow-up-right" class="size-3 shrink-0 text-dimmed" />
-            </a>
-          </div>
-
           <RouterLink
             to="/docs/components"
             class="group relative mb-4 mt-3 block overflow-hidden rounded-xl border border-default bg-default p-3.5 transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
@@ -112,8 +92,30 @@ function isActive(to: string): boolean {
         <DocsPager class="mt-12" />
       </main>
 
-      <aside class="hidden w-52 shrink-0 py-6 xl:block">
-        <DocsToc />
+      <aside class="hidden w-52 shrink-0 xl:block">
+        <div class="sticky top-20 flex flex-col gap-5 py-6">
+          <DocsToc />
+
+          <div class="rounded-xl border border-default bg-elevated/30 p-1.5">
+            <p
+              class="px-1.5 pt-0.5 pb-1 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
+            >
+              在线示例
+            </p>
+            <a
+              v-for="site in EXAMPLE_SITES"
+              :key="site.key"
+              :href="site.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+            >
+              <UIcon :name="site.icon" class="size-3.5 shrink-0 text-primary" />
+              <span class="min-w-0 flex-1 truncate">{{ site.label }}</span>
+              <UIcon name="i-lucide-arrow-up-right" class="size-3 shrink-0 text-dimmed" />
+            </a>
+          </div>
+        </div>
       </aside>
     </div>
 

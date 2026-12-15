@@ -186,6 +186,28 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
       "
     />
 
+    <div
+      class="mt-4 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+    >
+      <div class="flex items-start gap-3">
+        <UIcon name="i-lucide-terminal" class="mt-0.5 size-4 shrink-0 text-primary" />
+        <p class="text-sm leading-relaxed text-muted">
+          <span class="font-medium text-highlighted">想跳过手动步骤？</span>
+          用
+          <code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]">tagtag init</code>
+          直接生成可运行的项目模板，再对照下面的步骤理解装配方式。
+        </p>
+      </div>
+      <UButton
+        to="/docs/cli"
+        color="primary"
+        variant="soft"
+        size="sm"
+        label="查看 CLI 脚手架"
+        trailing-icon="i-lucide-arrow-right"
+      />
+    </div>
+
     <div class="mt-6 space-y-8">
       <section
         v-for="(step, index) in steps"
