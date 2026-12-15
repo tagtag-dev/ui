@@ -18,7 +18,9 @@ const VERSIONS = {
   iconifyLucide: "^1.2.165",
   pluginVue: "^6.1.1",
   typescript: "^5.9.3",
-  vitePlus: "^1.10.0",
+  // 精确锁定：vite-plus 内部依赖的 vite 也是精确版本（npm:@voidzero-dev/vite-plus-core@8.4.2000），
+  // 用 ^ 会在它发新版时引入第二份内核，和下方 vite 别名不再一致。
+  vitePlus: "1.10.0",
   vite: "npm:@voidzero-dev/vite-plus-core@8.4.2000",
   vue: "^3.5.47",
   vueRouter: "^5.6.1",
@@ -70,7 +72,7 @@ function readTemplateDir(dirName, name) {
   const walk = (dir) => {
     for (const entry of readdirSync(dir).sort()) {
       // 打包/本地浏览产生的系统文件不该混进生成项目。
-      if (entry === ".DS_Store") continue;
+      if (entry === ".DS_Store" || entry === "Thumbs.db" || entry === "desktop.ini") continue;
       const full = join(dir, entry);
       if (statSync(full).isDirectory()) walk(full);
       else {
@@ -539,6 +541,29 @@ function vueReadme(name, pm, routesFile = "src/routes.ts") {
   );
 }
 
+/** 空白模板没有登录与后台模块，README 不要沿用轻量后台的目录说明。 */
+function blankReadme(name, pm) {
+  return projectReadme(
+    name,
+    pm,
+    [
+      [scriptCommand(pm, "dev"), "启动开发服务器"],
+      [scriptCommand(pm, "build"), "生产构建"],
+      [scriptCommand(pm, "preview"), "预览构建产物"],
+      [scriptCommand(pm, "check"), "类型与规范检查"],
+    ],
+    [
+      "## 目录",
+      [
+        "- `src/main.ts`：`createTagTagApp` 装配入口（配置、主题、路由）",
+        "- `src/routes.ts`：路由表，新增页面时在这里注册",
+        "- `src/pages/HomePage.vue`：欢迎页与上手步骤",
+        "- `src/styles.css`：Tailwind 与 `@tagjs/ui` 样式入口",
+      ].join("\n"),
+    ],
+  );
+}
+
 const blank = {
   kind: "lite",
   description: "空白脚手架（欢迎页 + 特性卡片 + 路由 + 主题）",
@@ -552,7 +577,7 @@ const blank = {
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
       ".prettierignore": prettierIgnore(),
-      "README.md": vueReadme(name, pm),
+      "README.md": blankReadme(name, pm),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
 import { createTagTagApp } from "@tagjs/ui/vue";

@@ -52,6 +52,13 @@ watch([keyword, status, department], () => {
   page.value = 1;
 });
 
+// 删除/改部门后，当前筛选值可能已不存在，否则列表会一直停在空结果。
+watch(departmentFilterOptions, (options) => {
+  if (!options.some((option) => option.value === department.value)) {
+    department.value = "all";
+  }
+});
+
 watch(pageCount, (count) => {
   if (page.value > count) page.value = count;
 });

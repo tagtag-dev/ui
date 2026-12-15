@@ -99,7 +99,11 @@ export function satisfiesVersion(version, range) {
     .map((alternative) => alternative.trim())
     .filter(Boolean)
     .some((alternative) =>
-      alternative.split(/\s+/).every((condition) => matchCondition(version, condition)),
+      // `>= 22.22.3` 这类运算符与版本号之间有空格的写法也要能识别。
+      alternative
+        .replace(/(>=|<=|>|<|=|\^|~)\s+/g, "$1")
+        .split(/\s+/)
+        .every((condition) => matchCondition(version, condition)),
     );
 }
 

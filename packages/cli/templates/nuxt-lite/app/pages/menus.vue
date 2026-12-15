@@ -150,6 +150,15 @@ function save(): void {
     message.warning("菜单路径需以 / 开头");
     return;
   }
+  // 下拉已过滤自身与下级，这里再兜底一次，避免数据异常时菜单树成环。
+  if (
+    editingId.value &&
+    draft.value.parentId &&
+    descendants(editingId.value).has(draft.value.parentId)
+  ) {
+    message.warning("不能把菜单挂到自己的下级");
+    return;
+  }
   const payload = {
     name,
     path,

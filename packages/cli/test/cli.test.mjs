@@ -101,11 +101,16 @@ describe("init", () => {
     for (const name of ["@nuxt/ui", "tailwindcss", "vite-plus", "@vitejs/plugin-vue"]) {
       assert.ok(pkg.devDependencies[name], `devDependencies 缺少 ${name}`);
     }
+    // vite-plus 必须精确锁定：它内置的 vite 是精确版本，用 ^ 可能引入第二份内核。
+    assert.match(pkg.devDependencies["vite-plus"], /^\d+\.\d+\.\d+$/);
 
     const main = readFileSync(join(dir, "src/main.ts"), "utf8");
     assert.match(main, /createTagTagApp/);
     assert.doesNotMatch(main, /createApp\(/);
-    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /src\/routes\.ts/);
+    const readme = readFileSync(join(dir, "README.md"), "utf8");
+    assert.match(readme, /src\/routes\.ts/);
+    // 空白模板没有登录与后台模块，README 不能照搬轻量后台的说明。
+    assert.doesNotMatch(readme, /演示账号|auth\/mock|AdminLayout/);
 
     // pnpm 9/10 要求 pnpm-workspace.yaml 必须带 packages 字段，否则 install 直接报错。
     assert.match(readFileSync(join(dir, "pnpm-workspace.yaml"), "utf8"), /^packages:/m);
@@ -163,7 +168,10 @@ describe("init", () => {
     // 登录后的 redirect 只允许站内路径，避免开放重定向。
     assert.match(login, /safeRedirect/);
     assert.match(readFileSync(join(dir, "src/pages/DashboardPage.vue"), "utf8"), /最近动态/);
-    assert.match(readFileSync(join(dir, "src/pages/UsersPage.vue"), "utf8"), /新增用户/);
+    const users = readFileSync(join(dir, "src/pages/UsersPage.vue"), "utf8");
+    assert.match(users, /新增用户/);
+    // 删除最后一个用户后，失效的部门筛选值要回到「全部」，否则列表卡在空结果。
+    assert.match(users, /watch\(departmentFilterOptions/);
     const departments = readFileSync(join(dir, "src/pages/DepartmentsPage.vue"), "utf8");
     assert.match(departments, /组织架构/);
     // 编辑部门时不能把上级设成自己的下级。
@@ -175,6 +183,8 @@ describe("init", () => {
     // 排序字段要真的影响树顺序；开关要改回 rows 而不是 computed 里的副本。
     assert.match(menus, /byOrder/);
     assert.match(menus, /rows\.value\.find/);
+    // 保存时兜底拒绝把菜单挂到自身/下级，避免树成环。
+    assert.match(menus, /不能把菜单挂到自己的下级/);
     assert.match(readFileSync(join(dir, "src/pages/SettingsPage.vue"), "utf8"), /UFormField/);
   });
 
@@ -217,6 +227,12 @@ describe("init", () => {
     const menus = readFileSync(join(dir, "app/pages/menus.vue"), "utf8");
     assert.match(menus, /byOrder/);
     assert.match(menus, /rows\.value\.find/);
+    assert.match(menus, /不能把菜单挂到自己的下级/);
+    // Nuxt 用户页与 Vue 版保持一致：失效的部门筛选自动回到「全部」。
+    assert.match(
+      readFileSync(join(dir, "app/pages/users.vue"), "utf8"),
+      /watch\(departmentFilterOptions/,
+    );
 
     const styles = readFileSync(join(dir, "app/assets/main.css"), "utf8");
     assert.match(styles, /@import "@tagjs\/ui\/styles\.css"/);
@@ -762,6 +778,10 @@ describe("utils", () => {
   it("satisfiesVersion 支持比较符、caret 与或运算", () => {
     assert.equal(satisfiesVersion("22.23.4", ">=22.22.3"), true);
     assert.equal(satisfiesVersion("22.10.0", ">=22.22.3"), false);
+    // package.json 里常见运算符与版本号之间带空格的写法。
+    assert.equal(satisfiesVersion("22.23.4", ">= 22.22.3"), true);
+    assert.equal(satisfiesVersion("22.10.0", ">= 22.22.3"), false);
+    assert.equal(satisfiesVersion("20.6.0", ">= 22 || >= 20.5"), true);
     assert.equal(satisfiesVersion("1.5.2", "^1.5.1"), true);
     assert.equal(satisfiesVersion("2.0.0", "^1.5.1"), false);
     assert.equal(satisfiesVersion("0.0.1", "^0.0.1"), true);

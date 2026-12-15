@@ -126,7 +126,9 @@ function initGit(target) {
     dim("未检测到 git，跳过仓库初始化");
     return;
   }
-  const quiet = { cwd: target, stdio: "ignore" };
+  // git 在 Windows 上是 .exe，不需要 shell；走 shell 后参数只会以空格拼接，
+  // 提交信息会被拆成多个参数导致 git commit 失败。
+  const quiet = { cwd: target, stdio: "ignore", shell: false };
   const initialized =
     run("git", ["init", "-q", "-b", "main"], quiet).status === 0 ||
     run("git", ["init", "-q"], quiet).status === 0;

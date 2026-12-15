@@ -28,7 +28,11 @@ const templatesRoot = join(cliRoot, "templates");
 const NAME_TOKEN = "__TAGTAG_APP_NAME__";
 const PREFIX_TOKEN = "__TAGTAG_APP_PREFIX__";
 
-const read = (file) => readFileSync(file, "utf8");
+/** 统一按 LF 读取：Windows 检出带 CRLF 时仍能匹配含换行的替换块，快照也保持 LF。 */
+const read = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
+
+/** 系统缩略图缓存等文件不属于模板内容，读取源应用与比对快照时都跳过。 */
+const IGNORED_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
 function writeGenerated(file, content) {
   mkdirSync(dirname(file), { recursive: true });
@@ -38,6 +42,7 @@ function writeGenerated(file, content) {
 function walk(dir, base = dir) {
   const out = [];
   for (const entry of readdirSync(dir).sort()) {
+    if (IGNORED_FILES.has(entry)) continue;
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) out.push(...walk(full, base));
     else out.push(relative(base, full).split("\\").join("/"));
@@ -300,7 +305,9 @@ function checkTemplates(files) {
   const stale = [];
   for (const [name, entries] of Object.entries(files)) {
     const dir = join(templatesRoot, name);
-    const onDisk = existsSync(dir) ? walk(dir) : [];
+    // walk 是目录优先的 DFS 顺序，和 expected 的字典序不一定一致（如 `a.ts` 与 `a/`），
+    // 统一排序后再比对，避免只是顺序不同就误报快照过期。
+    const onDisk = (existsSync(dir) ? walk(dir) : []).sort();
     const expected = Object.keys(entries).sort();
     if (onDisk.join("\n") !== expected.join("\n")) {
       stale.push(`${name}/（文件清单不一致）`);
