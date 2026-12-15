@@ -296,6 +296,31 @@ describe("doctor", () => {
     assert.equal(result.status, 1);
   });
 
+  it("检查生成项目的入口文件", () => {
+    const cwd = sandbox();
+    assert.equal(cli(["init", "entry-app", "--no-install", "--no-git"], cwd).status, 0);
+    const result = cli(["doctor"], join(cwd, "entry-app"));
+    assert.match(result.stdout, /id="app" 挂载节点/);
+    assert.match(result.stdout, /已引用 \/src 入口脚本/);
+  });
+
+  it("缺少 index.html 时报告问题", () => {
+    const cwd = sandbox();
+    writeFileSync(join(cwd, "package.json"), JSON.stringify({ name: "no-entry", private: true }));
+    const result = cli(["doctor", "--json"], cwd);
+    assert.equal(result.status, 1);
+    const report = JSON.parse(result.stdout);
+    assert.ok(report.problems.includes("缺少 index.html"));
+  });
+
+  it("Nuxt 项目检查 app/app.vue", () => {
+    const cwd = sandbox();
+    const init = cli(["init", "nuxt-entry", "-t", "nuxt", "--no-install", "--no-git"], cwd);
+    assert.equal(init.status, 0, init.stderr);
+    const result = cli(["doctor"], join(cwd, "nuxt-entry"));
+    assert.match(result.stdout, /app\/app\.vue 存在/);
+  });
+
   it("workspace 根目录只检查环境", () => {
     const cwd = sandbox();
     writeFileSync(join(cwd, "package.json"), JSON.stringify({ name: "root", private: true }));
@@ -317,6 +342,23 @@ describe("doctor", () => {
     );
     const result = cli(["doctor"], cwd);
     assert.match(result.stdout, /@tagjs 包版本不一致/);
+  });
+
+  it("file: 依赖解析到同一版本时不误报版本不一致", () => {
+    const cwd = sandbox();
+    writeFileSync(
+      join(cwd, "package.json"),
+      JSON.stringify({
+        name: "file-app",
+        private: true,
+        dependencies: {
+          "@tagjs/core": "file:/tmp/pkgs/tagjs-core-0.0.1.tgz",
+          "@tagjs/ui": "file:/tmp/pkgs/tagjs-ui-0.0.1.tgz",
+        },
+      }),
+    );
+    const result = cli(["doctor"], cwd);
+    assert.doesNotMatch(result.stdout, /@tagjs 包版本不一致/);
   });
 
   it("--json 输出结构化结果并保留退出码", () => {

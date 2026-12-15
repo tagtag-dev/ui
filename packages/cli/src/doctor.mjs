@@ -129,6 +129,50 @@ function checkConfig(cwd) {
   return problems;
 }
 
+function checkEntry(cwd, isNuxt) {
+  const problems = [];
+
+  if (isNuxt) {
+    const appFile = ["app/app.vue", "app.vue"].find((file) => existsSync(join(cwd, file)));
+    if (!appFile) {
+      warn("未找到 app/app.vue（Nuxt 的页面挂载入口）");
+      problems.push("缺少 app/app.vue");
+    } else {
+      ok(`${appFile} 存在`);
+    }
+    return problems;
+  }
+
+  const indexFile = join(cwd, "index.html");
+  if (!existsSync(indexFile)) {
+    warn("未找到 index.html（Vite 入口页面）");
+    problems.push("缺少 index.html");
+    return problems;
+  }
+
+  const source = readFileSync(indexFile, "utf8");
+  if (/\bid=["']app["']/u.test(source)) {
+    ok('index.html 包含 id="app" 挂载节点');
+  } else {
+    warn('index.html 缺少 id="app" 的挂载节点，createTagTagApp().mount("#app") 会失败');
+  }
+
+  if (/src=["'][^"']*\/src\/[^"']+["']/u.test(source)) {
+    ok("index.html 已引用 /src 入口脚本");
+  } else {
+    warn("index.html 未引用 /src 入口脚本（如 /src/main.ts）");
+    problems.push("index.html 未引用 /src/main.ts");
+  }
+
+  const mainFile = ["src/main.ts", "src/main.js", "src/main.tsx", "src/main.jsx"].find((file) =>
+    existsSync(join(cwd, file)),
+  );
+  if (!mainFile) {
+    dim("  未找到 src/main.ts，若入口改名请同步 index.html");
+  }
+  return problems;
+}
+
 function checkEngines(pkg) {
   const range = pkg?.engines?.node;
   if (!range) return [];
@@ -137,11 +181,23 @@ function checkEngines(pkg) {
   return [`Node 版本低于 package.json 要求（${range}）`];
 }
 
-function checkTagjsVersions(pkg) {
+function checkTagjsVersions(cwd, pkg) {
   const declared = { ...pkg.dependencies, ...pkg.devDependencies };
   const names = ["@tagjs/core", "@tagjs/ui"].filter((name) => declared[name]);
-  if (new Set(names.map((name) => declared[name])).size <= 1) return [];
-  warn(`@tagjs 包版本不一致：${names.map((name) => `${name}@${declared[name]}`).join("、")}`);
+  if (names.length < 2) return [];
+
+  // file:/workspace: 等协议在声明里写法不同，按实际安装版本（或其中的语义化版本号）比较。
+  const versions = names.map((name) => {
+    const installed = installedVersion(cwd, name);
+    if (installed) return installed;
+    const matched = /\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?/u.exec(declared[name]);
+    return matched ? matched[0] : declared[name];
+  });
+
+  if (new Set(versions).size <= 1) return [];
+  warn(
+    `@tagjs 包版本不一致：${names.map((name, index) => `${name}@${versions[index]}`).join("、")}`,
+  );
   return ["@tagjs 包版本不一致"];
 }
 
@@ -201,8 +257,9 @@ function runDoctor(cwd = process.cwd()) {
         existsSync(join(cwd, file)),
       );
       problems.push(...checkConfig(cwd));
+      problems.push(...checkEntry(cwd, isNuxt));
       problems.push(...checkEngines(pkg));
-      problems.push(...checkTagjsVersions(pkg));
+      problems.push(...checkTagjsVersions(cwd, pkg));
       problems.push(...checkDependencies(cwd, isNuxt));
     }
   }

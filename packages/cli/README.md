@@ -26,14 +26,14 @@ tagtag init . --force         # 在当前目录生成
 
 ## 命令
 
-| 命令                   | 说明                                                      |
-| ---------------------- | --------------------------------------------------------- |
-| `tagtag init <name>`   | 创建项目（默认安装依赖 + git init）                       |
-| `tagtag doctor [path]` | 检查环境、Node 版本、依赖、构建配置、样式入口与版本一致性 |
-| `tagtag doctor --json` | 以 JSON 输出检查结果，便于 CI 解析（退出码不变）          |
-| `tagtag templates`     | 列出可用模板与别名                                        |
-| `tagtag --version`     | 查看版本                                                  |
-| `tagtag --help`        | 查看帮助                                                  |
+| 命令                   | 说明                                                                |
+| ---------------------- | ------------------------------------------------------------------- |
+| `tagtag init <name>`   | 创建项目（默认安装依赖 + git init）                                 |
+| `tagtag doctor [path]` | 检查环境、Node 版本、依赖、构建配置、入口文件、样式入口与版本一致性 |
+| `tagtag doctor --json` | 以 JSON 输出检查结果，便于 CI 解析（退出码不变）                    |
+| `tagtag templates`     | 列出可用模板与别名                                                  |
+| `tagtag --version`     | 查看版本                                                            |
+| `tagtag --help`        | 查看帮助                                                            |
 
 ## init 选项
 
@@ -63,4 +63,4 @@ tagtag init . --force         # 在当前目录生成
 - 两个框架的样式入口都收敛为 `@import "@tagjs/ui/styles.css"`，Vue 模板默认注入 `themeBoot` 防止首屏闪烁
 - pnpm 用户会得到 `pnpm-workspace.yaml`，放行 `vue-demi` 等依赖的安装脚本
 - 生成的 README 使用实际包管理器的命令；git 仓库默认初始化为 `main` 分支，未配置 `user.name`/`user.email` 时跳过首次提交
-- `tagtag doctor` 可随时检查依赖缺失、插件未注册、样式未引入、Node 版本、`@tagjs` 版本一致性、重复 vue 副本；在 workspace 根目录会自动只做环境检查
+- `tagtag doctor` 可随时检查依赖缺失、插件未注册、入口文件（`index.html` 的 `#app` 与 `/src/main.ts`、Nuxt 的 `app/app.vue`）、样式未引入、Node 版本、`@tagjs` 版本一致性、重复 vue 副本；在 workspace 根目录会自动只做环境检查
