@@ -6,7 +6,7 @@
  * `pnpm gen:ui-entries`。生成文件带「自动生成」标记，CI 可通过重新生成后
  * `git diff --exit-code` 防止手改漂移。
  */
-import { readFileSync, writeFileSync } from "node:fs";
+import { writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 

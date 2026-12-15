@@ -118,7 +118,8 @@ describe("createHttpClient", () => {
     let failures = 1;
     const fetchMock = vi.fn(async (input: RequestInfo | URL, init?: RequestInit) => {
       const headers = new Headers(init?.headers as HeadersInit | undefined);
-      calls.push({ url: String(input), auth: headers.get("Authorization") });
+      const url = typeof input === "string" ? input : input instanceof URL ? input.href : input.url;
+      calls.push({ url, auth: headers.get("Authorization") });
       if (failures > 0) {
         failures -= 1;
         return new Response(JSON.stringify({ message: "boom" }), { status: 503 });
