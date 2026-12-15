@@ -15,7 +15,7 @@
 | 页面骨架 | `PageShell` / `PageHeader` / `PageTabs` / `ToolbarBand` / `DataPanel` / `StatStrip` / `KeyValueGrid`                                        | 偏「页面拼装」，不是可组合的通用基元         |
 | 状态     | `EmptyState` / `LoadingSkeleton` / `StatusDot` / `ConfirmDialog` / `TablePagination`                                                        | 覆盖空态/加载/确认，但缺少错误态、抽屉、通知 |
 | 运行时   | 配置 / HTTP / 鉴权 / 菜单 / 标签页 / 主题 / 路由工厂                                                                                        | Store 与路由完成度高                         |
-| 横向     | `@tagjs/pro`（许可证骨架）/ `@tagjs/cli`（init/doctor）                                                                                     | 有骨架，缺实际内容                           |
+| 横向     | `@tagjs/pro`（许可证骨架）/ `@tagjs/cli`（init 双模板 / doctor / 自动安装与 git 初始化）                                                    | pro 待补；cli 已可用并有测试                 |
 
 ### 1.2 一句话结论
 

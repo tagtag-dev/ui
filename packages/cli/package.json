@@ -28,6 +28,7 @@
   },
   "files": [
     "bin",
+    "src",
     "README.md"
   ],
   "type": "module",
@@ -35,8 +36,9 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node --check bin/tagtag.mjs",
-    "check": "node --check bin/tagtag.mjs"
+    "build": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs",
+    "check": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs",
+    "test": "node --test test/"
   },
   "engines": {
     "node": ">=22.22.3"

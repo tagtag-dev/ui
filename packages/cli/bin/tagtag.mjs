@@ -1,227 +1,203 @@
 #!/usr/bin/env node
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { spawnSync } from "node:child_process";
-import { basename, join, resolve } from "node:path";
+import { mkdirSync, writeFileSync } from "node:fs";
+import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
+import { parseArgs } from "node:util";
+import { doctor } from "../src/doctor.mjs";
+import { TEMPLATES, TEMPLATE_NAMES, pnpmWorkspaceYaml } from "../src/templates.mjs";
+import {
+  INSTALL_COMMANDS,
+  RUN_COMMANDS,
+  detectPackageManager,
+  dim,
+  fail,
+  hasCommand,
+  info,
+  isDirEmpty,
+  isInsideGitRepo,
+  ok,
+  readJson,
+  run,
+  toPackageName,
+  validateName,
+  warn,
+} from "../src/utils.mjs";
 
-const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8"));
+const pkg = readJson(fileURLToPath(new URL("../package.json", import.meta.url)));
 const VERSION = pkg.version;
 
 const help = `TagTag CLI v${VERSION}
 
 用法:
-  tagtag init <name>        创建新项目
-  tagtag doctor             检查本地环境
-  tagtag --version, -v      查看版本
-  tagtag --help, -h         查看帮助
+  tagtag init <name> [选项]    创建新项目
+  tagtag doctor                检查环境与当前项目
+  tagtag templates             查看可用模板
+  tagtag --version, -v         查看版本
+  tagtag --help, -h            查看帮助
+
+选项:
+  -t, --template <name>        模板：${TEMPLATE_NAMES.join(" | ")}（默认 minimal）
+      --pm <name>              包管理器：pnpm | npm | yarn | bun（默认自动检测）
+      --no-install             只生成文件，不安装依赖
+      --no-git                 不初始化 git 仓库
+      --force                  目标目录非空时仍然生成
 
 示例:
-  tagtag init my-admin`;
+  tagtag init my-admin
+  tagtag init my-admin -t admin
+  tagtag init my-admin --pm npm --no-install`;
 
-function fail(message) {
-  console.error(`\x1b[31m✗\x1b[0m ${message}`);
-  process.exit(1);
-}
-
-function ok(message) {
-  console.log(`\x1b[32m✓\x1b[0m ${message}`);
-}
-
-function info(message) {
-  console.log(`\x1b[36m·\x1b[0m ${message}`);
-}
-
-function pascalCase(value) {
-  return value
-    .split(/[-_\s]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join("");
-}
-
-const files = {
-  "package.json": (name) =>
-    JSON.stringify(
-      {
-        name,
-        private: true,
-        version: "0.1.0",
-        type: "module",
-        scripts: {
-          dev: "vp dev",
-          build: "vp build",
-          preview: "vp preview",
-          check: "vp check",
-        },
-        dependencies: {
-          "@tagjs/core": "^0.0.1",
-          "@tagjs/ui": "^0.0.1",
-          pinia: "^4.1.0",
-          vue: "^3.5.47",
-          "vue-router": "^5.6.1",
-        },
-        devDependencies: {
-          "@iconify-json/lucide": "^1.2.165",
-          "@vitejs/plugin-vue": "^6.1.1",
-          typescript: "^5.9.3",
-          vite: "npm:@voidzero-dev/vite-plus-core@8.4.2000",
-          "vite-plus": "^1.10.0",
-        },
-      },
-      null,
-      2,
-    ) + "\n",
-
-  "index.html": (name) => `<!doctype html>
-<html lang="zh-CN">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>${pascalCase(name)}</title>
-  </head>
-  <body>
-    <div id="app"></div>
-    <script type="module" src="/src/main.ts"></script>
-  </body>
-</html>
-`,
-
-  "vite.config.ts": () => `import { defineConfig } from "vite-plus";
-import vue from "@vitejs/plugin-vue";
-import ui from "@tagjs/ui/vite";
-
-export default defineConfig({
-  plugins: [vue(), ui()],
-  server: { port: 5173 },
-});
-`,
-
-  "src/main.ts": () => `import "./styles.css";
-import { createApp } from "vue";
-import { createPinia } from "pinia";
-import ui from "@tagjs/ui/vue-plugin";
-import { configureTagTag, useThemeStore, createTagTagRouter } from "@tagjs/core";
-import App from "./App.vue";
-
-configureTagTag({ appName: "tagtag-app", storagePrefix: "tagtag-app", demo: true });
-
-const router = createTagTagRouter({
-  homeRouteName: "home",
-  routes: [
-    {
-      path: "/",
-      name: "home",
-      component: () => import("./pages/HomePage.vue"),
-      meta: { title: "首页" },
-    },
-  ],
-});
-
-const app = createApp(App);
-const pinia = createPinia();
-app.use(pinia);
-app.use(router);
-app.use(ui);
-useThemeStore(pinia);
-app.mount("#app");
-`,
-
-  "src/App.vue": () => `<template>
-  <UApp>
-    <RouterView />
-  </UApp>
-</template>
-`,
-
-  "src/pages/HomePage.vue": () => `<script setup lang="ts">
-import { BrandMark } from "@tagjs/ui";
-</script>
-
-<template>
-  <div class="grid min-h-dvh place-items-center bg-canvas">
-    <div class="flex items-center gap-3 rounded-lg border border-default bg-default p-6">
-      <span class="accent-tile grid size-10 place-items-center rounded-xl" style="--accent-h: 243">
-        <BrandMark class="size-5" />
-      </span>
-      <div>
-        <p class="text-lg font-bold text-highlighted">TagTag 项目已就绪</p>
-        <p class="text-sm text-muted">编辑 src/pages/HomePage.vue 开始构建。</p>
-      </div>
-    </div>
-  </div>
-</template>
-`,
-
-  "src/styles.css": () => `@import "@tagjs/ui/styles.css";
-
-@source "./**/*.{vue,ts}";
-`,
-
-  "tsconfig.json": () => `{
-  "compilerOptions": {
-    "target": "ES2023",
-    "module": "ESNext",
-    "moduleResolution": "Bundler",
-    "lib": ["ES2023", "DOM", "DOM.Iterable"],
-    "strict": true,
-    "noEmit": true,
-    "skipLibCheck": true,
-    "types": ["vite/client"]
-  },
-  "include": ["src/**/*.ts", "src/**/*.vue"]
-}
-`,
-};
-
-function commandInit(name) {
-  if (!name) fail("请提供项目名，例如：tagtag init my-admin");
-  const target = resolve(process.cwd(), name);
-  if (existsSync(target)) fail(`目录已存在：${target}`);
-
-  const pkgName = basename(target)
-    .toLowerCase()
-    .replace(/[^a-z0-9-_]/g, "-");
-  info(`在 ${target} 创建项目 ${pkgName}`);
-
-  for (const [relative, render] of Object.entries(files)) {
-    const filePath = join(target, relative);
-    mkdirSync(join(filePath, ".."), { recursive: true });
-    writeFileSync(filePath, render(pkgName), "utf8");
+function installDependencies(pm, target) {
+  const args = INSTALL_COMMANDS[pm] ?? ["install"];
+  info(`使用 ${pm} 安装依赖（可能需要几分钟）`);
+  const result = run(pm, args, { cwd: target });
+  if (result.status === 0) {
+    ok("依赖安装完成");
+    return true;
   }
+  warn(`依赖安装失败（${pm} 退出码 ${result.status ?? "unknown"}）`);
+  return false;
+}
 
-  ok("文件已生成");
+function initGit(target) {
+  if (isInsideGitRepo(target)) {
+    dim("已在 git 仓库内，跳过 git init");
+    return;
+  }
+  if (!hasCommand("git")) {
+    dim("未检测到 git，跳过仓库初始化");
+    return;
+  }
+  if (run("git", ["init", "-q"], { cwd: target }).status !== 0) {
+    warn("git init 失败，已跳过");
+    return;
+  }
+  run("git", ["add", "-A"], { cwd: target });
+  const commit = run("git", ["commit", "-q", "-m", "chore: 由 @tagjs/cli 初始化"], { cwd: target });
+  ok(commit.status === 0 ? "已初始化 git 仓库并提交" : "已初始化 git 仓库（首次提交未完成）");
+}
+
+function renderFiles(name, template, target) {
+  const factory = TEMPLATES[template];
+  const files = factory.files(name, VERSION);
+  for (const [relative, content] of Object.entries(files)) {
+    const filePath = join(target, relative);
+    mkdirSync(dirname(filePath), { recursive: true });
+    writeFileSync(filePath, content, "utf8");
+  }
+  return Object.keys(files);
+}
+
+function printNextSteps(name, pm, needInstall) {
+  const dev = RUN_COMMANDS[pm]("dev").join(" ");
+  const install = [pm, ...(INSTALL_COMMANDS[pm] ?? ["install"])].join(" ");
   console.log("\n下一步：");
   console.log(`  cd ${name}`);
-  console.log("  pnpm install");
-  console.log("  pnpm dev\n");
+  if (needInstall) console.log(`  ${install}`);
+  console.log(`  ${dev}`);
+  console.log("");
 }
 
-function commandDoctor() {
-  info(`Node ${process.version}`);
-  const pnpm = spawnSync("pnpm", ["--version"], { encoding: "utf8" });
-  if (pnpm.status === 0) ok(`pnpm ${pnpm.stdout.trim()}`);
-  else console.log("\x1b[33m!\x1b[0m 未检测到 pnpm，建议使用 corepack enable");
+function commandInit(positionals, options) {
+  const name = positionals[0];
+  if (!name) fail(`请提供项目名，例如：tagtag init my-admin\n\n${help}`);
 
-  if (existsSync(join(process.cwd(), "package.json"))) {
-    const pkg = JSON.parse(readFileSync(join(process.cwd(), "package.json"), "utf8"));
-    const deps = { ...pkg.dependencies, ...pkg.devDependencies };
-    for (const name of ["vue", "vue-router", "pinia", "@tagjs/core", "@tagjs/ui"]) {
-      if (deps[name]) ok(`${name} ${deps[name]}`);
-      else console.log(`\x1b[33m!\x1b[0m 缺少 ${name}`);
-    }
+  const nameError = validateName(name);
+  if (nameError) fail(`${nameError}：${name}`);
+
+  const template = options.template ?? "minimal";
+  if (!TEMPLATES[template]) {
+    fail(`未知模板：${template}（可选：${TEMPLATE_NAMES.join("、")}）`);
+  }
+
+  const pm = options.pm ?? detectPackageManager();
+  if (!INSTALL_COMMANDS[pm]) fail(`不支持的包管理器：${pm}（可选：pnpm、npm、yarn、bun）`);
+
+  const target = resolve(process.cwd(), name);
+  if (!isDirEmpty(target) && !options.force) {
+    fail(`目录非空：${target}\n如需覆盖已有文件，追加 --force`);
+  }
+
+  const pkgName = toPackageName(basename(target));
+  info(`创建 ${TEMPLATES[template].description} 项目 ${pkgName}`);
+  info(`目标目录 ${target}`);
+
+  const written = renderFiles(pkgName, template, target);
+  if (pm === "pnpm") {
+    writeFileSync(join(target, "pnpm-workspace.yaml"), pnpmWorkspaceYaml(), "utf8");
+  }
+  ok(`已生成 ${written.length} 个文件`);
+
+  let installed = true;
+  if (options.install) {
+    installed = installDependencies(pm, target);
   } else {
-    console.log("\x1b[33m!\x1b[0m 当前目录没有 package.json");
+    dim("已跳过依赖安装（--no-install）");
+  }
+
+  if (options.git) initGit(target);
+
+  if (installed) ok(`项目已就绪：${pkgName}@${template}`);
+  printNextSteps(name, pm, !installed);
+  if (!installed) process.exitCode = 1;
+}
+
+function commandTemplates() {
+  for (const name of TEMPLATE_NAMES) {
+    console.log(`  ${name.padEnd(10)} ${TEMPLATES[name].description}`);
   }
 }
 
-const [command, ...args] = process.argv.slice(2);
+let parsed;
+try {
+  parsed = parseArgs({
+    args: process.argv.slice(2),
+    allowPositionals: true,
+    options: {
+      help: { type: "boolean", short: "h" },
+      version: { type: "boolean", short: "v" },
+      template: { type: "string", short: "t" },
+      pm: { type: "string" },
+      force: { type: "boolean" },
+      "no-install": { type: "boolean" },
+      "no-git": { type: "boolean" },
+    },
+  });
+} catch (error) {
+  fail(`${error.message}\n\n${help}`);
+}
+
+const { values, positionals } = parsed;
+const [command, ...rest] = positionals;
+
+if (values.version) {
+  console.log(VERSION);
+  process.exit(0);
+}
+if (values.help) {
+  console.log(help);
+  process.exit(0);
+}
+
+const options = {
+  template: values.template,
+  pm: values.pm,
+  force: Boolean(values.force),
+  install: !values["no-install"],
+  git: !values["no-git"],
+};
 
 switch (command) {
   case "init":
   case "create":
-    commandInit(args[0]);
+    commandInit(rest, options);
     break;
   case "doctor":
-    commandDoctor();
+    process.exitCode = doctor();
+    break;
+  case "templates":
+  case "template":
+    commandTemplates();
     break;
   case "-v":
   case "--version":
