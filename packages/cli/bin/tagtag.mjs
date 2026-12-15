@@ -4,7 +4,13 @@ import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { doctor } from "../src/doctor.mjs";
-import { TEMPLATES, TEMPLATE_NAMES, pnpmWorkspaceYaml } from "../src/templates.mjs";
+import {
+  TEMPLATES,
+  TEMPLATE_ALIASES,
+  TEMPLATE_NAMES,
+  pnpmWorkspaceYaml,
+  resolveTemplate,
+} from "../src/templates.mjs";
 import {
   INSTALL_COMMANDS,
   RUN_COMMANDS,
@@ -36,16 +42,17 @@ const help = `TagTag CLI v${VERSION}
   tagtag --help, -h            查看帮助
 
 选项:
-  -t, --template <name>        模板：${TEMPLATE_NAMES.join(" | ")}（默认 minimal）
+  -t, --template <name>        模板：${TEMPLATE_NAMES.join(" | ")}（默认 blank）
       --pm <name>              包管理器：pnpm | npm | yarn | bun（默认自动检测）
       --no-install             只生成文件，不安装依赖
       --no-git                 不初始化 git 仓库
       --force                  目标目录非空时仍然生成
 
 示例:
-  tagtag init my-admin
-  tagtag init my-admin -t admin
-  tagtag init my-admin --pm npm --no-install`;
+  tagtag init my-app
+  tagtag init my-vue-admin -t vue
+  tagtag init my-nuxt-admin -t nuxt
+  tagtag init my-app --pm npm --no-install`;
 
 function installDependencies(pm, target) {
   const args = INSTALL_COMMANDS[pm] ?? ["install"];
@@ -105,9 +112,10 @@ function commandInit(positionals, options) {
   const nameError = validateName(name);
   if (nameError) fail(`${nameError}：${name}`);
 
-  const template = options.template ?? "minimal";
-  if (!TEMPLATES[template]) {
-    fail(`未知模板：${template}（可选：${TEMPLATE_NAMES.join("、")}）`);
+  const requested = options.template ?? "blank";
+  const template = resolveTemplate(requested);
+  if (!template) {
+    fail(`未知模板：${requested}（可选：${TEMPLATE_NAMES.join("、")}）`);
   }
 
   const pm = options.pm ?? detectPackageManager();
@@ -144,8 +152,12 @@ function commandInit(positionals, options) {
 
 function commandTemplates() {
   for (const name of TEMPLATE_NAMES) {
-    console.log(`  ${name.padEnd(10)} ${TEMPLATES[name].description}`);
+    console.log(`  ${name.padEnd(8)} ${TEMPLATES[name].description}`);
   }
+  const aliases = Object.entries(TEMPLATE_ALIASES)
+    .map(([alias, target]) => `${alias} → ${target}`)
+    .join("，");
+  console.log(`\n别名：${aliases}`);
 }
 
 let parsed;

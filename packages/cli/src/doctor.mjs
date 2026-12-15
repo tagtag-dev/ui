@@ -28,6 +28,18 @@ const REQUIRED = [
 
 const REQUIRED_DEV = [["vite-plus", "开发与构建命令 vp"]];
 
+const NUXT_REQUIRED = [
+  ["@tagjs/core", "运行时（框架状态与路由）"],
+  ["@tagjs/ui", "运行时（组件与样式）"],
+  ["vue", "运行时"],
+  ["vue-router", "运行时"],
+  ["pinia", "运行时"],
+  ["@nuxt/ui", "@tagjs/ui 的 peer 依赖"],
+  ["tailwindcss", "样式管线"],
+  ["nuxt", "Nuxt 运行时"],
+  ["@pinia/nuxt", "Pinia 的 Nuxt 集成"],
+];
+
 function parseVersion(value) {
   return value
     .replace(/^[^\d]*/, "")
@@ -69,12 +81,26 @@ function checkPackageManager() {
 
 function checkConfig(cwd) {
   const problems = [];
+  const nuxtConfig = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].find((file) =>
+    existsSync(join(cwd, file)),
+  );
   const viteConfig = ["vite.config.ts", "vite.config.js", "vite.config.mts"].find((file) =>
     existsSync(join(cwd, file)),
   );
-  if (!viteConfig) {
-    warn("未找到 vite.config.*");
-    problems.push("缺少 vite 配置");
+
+  if (nuxtConfig) {
+    const source = readFileSync(join(cwd, nuxtConfig), "utf8");
+    if (source.includes("@tagjs/ui/nuxt")) {
+      ok(`${nuxtConfig} 已启用 @tagjs/ui/nuxt`);
+    } else {
+      warn(`${nuxtConfig} 的 modules 未包含 @tagjs/ui/nuxt`);
+    }
+    if (!source.includes("@pinia/nuxt")) {
+      warn(`${nuxtConfig} 未启用 @pinia/nuxt（主题与标签 Store 依赖 Pinia）`);
+    }
+  } else if (!viteConfig) {
+    warn("未找到 vite.config.* 或 nuxt.config.*");
+    problems.push("缺少构建配置");
   } else {
     const source = readFileSync(join(cwd, viteConfig), "utf8");
     if (!source.includes("@tagjs/ui/vite")) {
@@ -87,23 +113,29 @@ function checkConfig(cwd) {
     }
   }
 
-  const styles = ["src/styles.css", "src/style.css"].find((file) => existsSync(join(cwd, file)));
+  const styles = [
+    "src/styles.css",
+    "src/style.css",
+    "app/assets/main.css",
+    "assets/css/main.css",
+  ].find((file) => existsSync(join(cwd, file)));
   if (!styles) {
-    warn("未找到 src/styles.css（样式入口）");
+    warn("未找到样式入口（src/styles.css 或 app/assets/main.css）");
   } else if (!readFileSync(join(cwd, styles), "utf8").includes("@tagjs/ui")) {
-    warn(`${styles} 未引入 @tagjs/ui 样式`);
+    warn(`${styles} 未引入 @tagjs/ui`);
   } else {
     ok(`${styles} 已引入 @tagjs/ui`);
   }
   return problems;
 }
 
-function checkDependencies(cwd) {
+function checkDependencies(cwd, isNuxt) {
   const pkg = readJson(join(cwd, "package.json"));
   const declared = { ...pkg.dependencies, ...pkg.devDependencies, ...pkg.peerDependencies };
   const problems = [];
+  const required = isNuxt ? NUXT_REQUIRED : [...REQUIRED, ...REQUIRED_DEV];
 
-  for (const [name, role] of [...REQUIRED, ...REQUIRED_DEV]) {
+  for (const [name, role] of required) {
     const installed = installedVersion(cwd, name);
     if (!declared[name]) {
       warn(`未声明 ${name}（${role}）`);
@@ -122,6 +154,10 @@ function checkDependencies(cwd) {
     }
   }
 
+  if (isNuxt && !declared["vue-tsc"]) {
+    dim("  Nuxt 项目建议安装 vue-tsc，pnpm check 才能做类型检查");
+  }
+
   if (!existsSync(join(cwd, "node_modules"))) {
     dim("  尚未安装依赖，运行安装命令后会得到更完整的检查结果");
   }
@@ -133,8 +169,11 @@ export function doctor(cwd = process.cwd()) {
   const problems = [...checkNode(), ...checkPackageManager()];
 
   if (existsSync(join(cwd, "package.json"))) {
+    const isNuxt = ["nuxt.config.ts", "nuxt.config.js", "nuxt.config.mjs"].some((file) =>
+      existsSync(join(cwd, file)),
+    );
     problems.push(...checkConfig(cwd));
-    problems.push(...checkDependencies(cwd));
+    problems.push(...checkDependencies(cwd, isNuxt));
   } else {
     warn("当前目录没有 package.json，跳过项目检查");
   }

@@ -42,16 +42,18 @@ describe("基础命令", () => {
   it("帮助中包含全部子命令", () => {
     const result = cli(["--help"]);
     assert.equal(result.status, 0);
-    for (const word of ["init", "doctor", "templates", "doctor", "minimal", "admin"]) {
+    for (const word of ["init", "doctor", "templates", "blank", "vue", "nuxt"]) {
       assert.match(result.stdout, new RegExp(word));
     }
   });
 
-  it("列出模板", () => {
+  it("列出模板与别名", () => {
     const result = cli(["templates"]);
     assert.equal(result.status, 0);
-    assert.match(result.stdout, /minimal/);
-    assert.match(result.stdout, /admin/);
+    assert.match(result.stdout, /blank/);
+    assert.match(result.stdout, /vue/);
+    assert.match(result.stdout, /nuxt/);
+    assert.match(result.stdout, /admin → vue/);
   });
 
   it("未知命令返回非零退出码", () => {
@@ -62,7 +64,7 @@ describe("基础命令", () => {
 });
 
 describe("init", () => {
-  it("生成 minimal 模板并写入关键依赖", () => {
+  it("生成 blank 模板并写入关键依赖", () => {
     const cwd = sandbox();
     const result = cli(["init", "my-app", "--no-install", "--no-git"], cwd);
     assert.equal(result.status, 0, result.stderr);
@@ -97,9 +99,9 @@ describe("init", () => {
     assert.match(readFileSync(join(dir, "vite.config.ts"), "utf8"), /dedupe/);
   });
 
-  it("生成 admin 模板并提供侧栏与路由", () => {
+  it("生成 vue 后台模板并提供侧栏与路由", () => {
     const cwd = sandbox();
-    const result = cli(["init", "back-office", "-t", "admin", "--no-install", "--no-git"], cwd);
+    const result = cli(["init", "back-office", "-t", "vue", "--no-install", "--no-git"], cwd);
     assert.equal(result.status, 0, result.stderr);
 
     const dir = join(cwd, "back-office");
@@ -112,6 +114,43 @@ describe("init", () => {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
     assert.match(readFileSync(join(dir, "src/router.ts"), "utf8"), /createTagTagRouter/);
+  });
+
+  it("生成 nuxt 后台模板并接入 @tagjs/ui/nuxt", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "nuxt-back", "-t", "nuxt", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+
+    const dir = join(cwd, "nuxt-back");
+    for (const file of [
+      "nuxt.config.ts",
+      "tsconfig.json",
+      "app/app.vue",
+      "app/assets/main.css",
+      "app/layouts/admin.vue",
+      "app/pages/index.vue",
+      "app/pages/settings.vue",
+    ]) {
+      assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
+    }
+
+    const config = readFileSync(join(dir, "nuxt.config.ts"), "utf8");
+    assert.match(config, /@tagjs\/ui\/nuxt/);
+    assert.match(config, /@pinia\/nuxt/);
+    assert.match(config, /ssr: false/);
+
+    const pkg = readJson(join(dir, "package.json"));
+    for (const name of ["nuxt", "@pinia/nuxt", "@tagjs/core", "@tagjs/ui"]) {
+      assert.ok(pkg.dependencies[name], `dependencies 缺少 ${name}`);
+    }
+    assert.ok(!existsSync(join(dir, "index.html")), "nuxt 模板不应生成 index.html");
+  });
+
+  it("支持模板别名 admin → vue", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "legacy-name", "-t", "admin", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    assert.ok(existsSync(join(cwd, "legacy-name", "src", "router.ts")));
   });
 
   it("非 pnpm 时不写 pnpm-workspace.yaml", () => {
