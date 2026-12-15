@@ -1,5 +1,5 @@
 /** 模板清单：`blank`（空白脚手架）、`vue` / `nuxt`（后台骨架）。 */
-import { pascalCase } from "./utils.mjs";
+import { INSTALL_COMMANDS, RUN_COMMANDS, pascalCase } from "./utils.mjs";
 
 const VERSIONS = {
   tagjs: (version) => `^${version}`,
@@ -189,14 +189,23 @@ function indexHtml(name) {
 `;
 }
 
-function projectReadme(name, commands) {
+/** README 中的命令跟随实际包管理器，避免生成 npm 项目却提示 pnpm。 */
+function installCommand(pm) {
+  return [pm, ...(INSTALL_COMMANDS[pm] ?? ["install"])].join(" ");
+}
+
+function scriptCommand(pm, script) {
+  return (RUN_COMMANDS[pm] ?? RUN_COMMANDS.pnpm)(script).join(" ");
+}
+
+function projectReadme(name, pm, commands) {
   return `# ${name}
 
 由 \`@tagjs/cli\` 生成的 TagTag Framework 项目。
 
 \`\`\`bash
-pnpm install
-pnpm dev
+${installCommand(pm)}
+${scriptCommand(pm, "dev")}
 \`\`\`
 
 | 命令 | 说明 |
@@ -207,18 +216,18 @@ ${commands.map(([command, text]) => `| \`${command}\` | ${text} |`).join("\n")}
 `;
 }
 
-function vueReadme(name) {
-  return projectReadme(name, [
-    ["pnpm dev", "启动开发服务器"],
-    ["pnpm build", "生产构建"],
-    ["pnpm preview", "预览构建产物"],
-    ["pnpm check", "类型与规范检查"],
+function vueReadme(name, pm) {
+  return projectReadme(name, pm, [
+    [scriptCommand(pm, "dev"), "启动开发服务器"],
+    [scriptCommand(pm, "build"), "生产构建"],
+    [scriptCommand(pm, "preview"), "预览构建产物"],
+    [scriptCommand(pm, "check"), "类型与规范检查"],
   ]);
 }
 
 const blank = {
   description: "空白脚手架（@tagjs/ui + 路由 + 主题，最小可运行）",
-  files(name, version) {
+  files(name, version, pm = "pnpm") {
     return {
       "package.json": packageJson(name, version),
       "index.html": indexHtml(name),
@@ -226,7 +235,7 @@ const blank = {
       "tsconfig.json": tsconfig(),
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
-      "README.md": vueReadme(name),
+      "README.md": vueReadme(name, pm),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
 import { createApp } from "vue";
@@ -287,7 +296,7 @@ import { BrandMark, PageShell } from "@tagjs/ui";
 
 const vue = {
   description: "Vue 3 后台模板（侧栏 + 概览/设置两页）",
-  files(name, version) {
+  files(name, version, pm = "pnpm") {
     return {
       "package.json": packageJson(name, version),
       "index.html": indexHtml(name),
@@ -295,7 +304,7 @@ const vue = {
       "tsconfig.json": tsconfig(),
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
-      "README.md": vueReadme(name),
+      "README.md": vueReadme(name, pm),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
 import { createApp } from "vue";
@@ -459,7 +468,7 @@ const config = useTagTagConfig();
 
 const nuxt = {
   description: "Nuxt 4 后台模板（SPA + 静态产物，侧栏 + 两页）",
-  files(name, version) {
+  files(name, version, pm = "pnpm") {
     return {
       "package.json": nuxtPackageJson(name, version),
       "nuxt.config.ts": `export default defineNuxtConfig({
@@ -503,11 +512,11 @@ const nuxt = {
 `,
       "tsconfig.json": nuxtTsconfig(),
       ".gitignore": gitignore([".nuxt"]),
-      "README.md": projectReadme(name, [
-        ["pnpm dev", "启动 Nuxt 开发服务器"],
-        ["pnpm build", "静态构建（输出 .output/public）"],
-        ["pnpm preview", "预览构建产物"],
-        ["pnpm check", "Nuxt 类型检查"],
+      "README.md": projectReadme(name, pm, [
+        [scriptCommand(pm, "dev"), "启动 Nuxt 开发服务器"],
+        [scriptCommand(pm, "build"), "静态构建（输出 .output/public）"],
+        [scriptCommand(pm, "preview"), "预览构建产物"],
+        [scriptCommand(pm, "check"), "Nuxt 类型检查"],
       ]),
       "app/assets/main.css": nuxtStyles(),
       "app/app.vue": `<template>

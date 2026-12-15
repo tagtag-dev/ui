@@ -179,6 +179,18 @@ export function isInsideGitRepo(dir) {
   return probe.status === 0 && probe.stdout.trim() === "true";
 }
 
+/** 未配置 user.name/user.email 时 `git commit` 会失败，提前判断以便给出提示。 */
+export function hasGitIdentity(dir) {
+  return ["user.name", "user.email"].every((key) => {
+    const probe = spawnSync("git", ["config", key], {
+      cwd: dir,
+      encoding: "utf8",
+      stdio: ["ignore", "pipe", "ignore"],
+    });
+    return probe.status === 0 && probe.stdout.trim() !== "";
+  });
+}
+
 /** 取已安装版本；未安装返回 undefined。 */
 export function installedVersion(cwd, name) {
   const file = join(cwd, "node_modules", ...name.split("/"), "package.json");

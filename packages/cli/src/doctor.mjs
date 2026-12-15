@@ -180,7 +180,7 @@ function checkDependencies(cwd, isNuxt) {
   return problems;
 }
 
-export function doctor(cwd = process.cwd()) {
+function runDoctor(cwd = process.cwd()) {
   info(`工作目录 ${cwd}`);
   const problems = [...checkNode(), ...checkPackageManager()];
   const pkgFile = join(cwd, "package.json");
@@ -216,4 +216,45 @@ export function doctor(cwd = process.cwd()) {
   console.log("");
   if (hasCommand(detectPackageManager())) ok("环境与项目检查通过");
   return 0;
+}
+
+// eslint-disable-next-line no-control-regex -- 仅用于去除 JSON 输出里的 ANSI 颜色码
+const ANSI_PATTERN = /\u001B\[[0-9;]*m/g;
+
+/** 捕获文本输出，转换为结构化结果（JSON 模式与文本模式共用同一套检查逻辑）。 */
+function collect(cwd) {
+  const lines = [];
+  const original = console.log;
+  console.log = (...args) => lines.push(args.map(String).join(" "));
+  let code;
+  try {
+    code = runDoctor(cwd);
+  } finally {
+    console.log = original;
+  }
+  const plainLines = lines.map((line) => line.replace(ANSI_PATTERN, ""));
+  const problems = [];
+  let inSummary = false;
+  for (const line of plainLines) {
+    const trimmed = line.trimStart();
+    if (trimmed.startsWith("发现") && trimmed.includes("个问题")) {
+      inSummary = true;
+      continue;
+    }
+    if (inSummary && trimmed.startsWith("- ")) problems.push(trimmed.slice(2));
+  }
+  return { code, lines: plainLines, problems };
+}
+
+export function doctor(cwd = process.cwd(), options = {}) {
+  if (!options.json) return runDoctor(cwd);
+  const { code, lines, problems } = collect(cwd);
+  console.log(
+    JSON.stringify(
+      { cwd, node: process.versions.node, ok: code === 0, problems, checks: lines },
+      null,
+      2,
+    ),
+  );
+  return code;
 }

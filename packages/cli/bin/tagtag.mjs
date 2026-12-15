@@ -1,6 +1,6 @@
 #!/usr/bin/env node
-import { mkdirSync, writeFileSync } from "node:fs";
-import { dirname, join } from "node:path";
+import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { doctor } from "../src/doctor.mjs";
@@ -18,6 +18,7 @@ import {
   dim,
   fail,
   hasCommand,
+  hasGitIdentity,
   info,
   isDirEmpty,
   isInsideGitRepo,
@@ -25,6 +26,7 @@ import {
   readJson,
   resolveProjectTarget,
   run,
+  warn,
 } from "../src/utils.mjs";
 
 const pkg = readJson(fileURLToPath(new URL("../package.json", import.meta.url)));
@@ -34,7 +36,7 @@ const help = `TagTag CLI v${VERSION}
 
 用法:
   tagtag init <name|path> [选项] 创建新项目
-  tagtag doctor                检查环境与当前项目
+  tagtag doctor [path] [--json] 检查环境与项目（默认当前目录）
   tagtag templates             查看可用模板
   tagtag --version, -v         查看版本
   tagtag --help, -h            查看帮助
@@ -45,6 +47,7 @@ const help = `TagTag CLI v${VERSION}
       --no-install             只生成文件，不安装依赖
       --no-git                 不初始化 git 仓库
       --force                  目标目录非空时仍然生成
+      --json                   doctor 以 JSON 输出（便于 CI 解析）
 
 示例:
   tagtag init my-app
@@ -73,18 +76,26 @@ function initGit(target) {
     dim("未检测到 git，跳过仓库初始化");
     return;
   }
-  if (run("git", ["init", "-q"], { cwd: target }).status !== 0) {
+  const quiet = { cwd: target, stdio: "ignore" };
+  const initialized =
+    run("git", ["init", "-q", "-b", "main"], quiet).status === 0 ||
+    run("git", ["init", "-q"], quiet).status === 0;
+  if (!initialized) {
     warn("git init 失败，已跳过");
     return;
   }
-  run("git", ["add", "-A"], { cwd: target });
-  const commit = run("git", ["commit", "-q", "-m", "chore: 由 @tagjs/cli 初始化"], { cwd: target });
+  run("git", ["add", "-A"], quiet);
+  if (!hasGitIdentity(target)) {
+    ok("已初始化 git 仓库（未配置 user.name/user.email，跳过首次提交）");
+    return;
+  }
+  const commit = run("git", ["commit", "-q", "-m", "chore: 由 @tagjs/cli 初始化"], quiet);
   ok(commit.status === 0 ? "已初始化 git 仓库并提交" : "已初始化 git 仓库（首次提交未完成）");
 }
 
-function renderFiles(name, template, target) {
+function renderFiles(name, template, target, pm) {
   const factory = TEMPLATES[template];
-  const files = factory.files(name, VERSION);
+  const files = factory.files(name, VERSION, pm);
   for (const [relative, content] of Object.entries(files)) {
     const filePath = join(target, relative);
     mkdirSync(dirname(filePath), { recursive: true });
@@ -131,7 +142,7 @@ function commandInit(positionals, options) {
   info(`创建 ${TEMPLATES[template].description} 项目 ${pkgName}`);
   info(`目标目录 ${target}`);
 
-  const written = renderFiles(pkgName, template, target);
+  const written = renderFiles(pkgName, template, target, pm);
   if (pm === "pnpm") {
     writeFileSync(join(target, "pnpm-workspace.yaml"), pnpmWorkspaceYaml(), "utf8");
   }
@@ -154,7 +165,8 @@ function commandInit(positionals, options) {
 
 function commandTemplates() {
   for (const name of TEMPLATE_NAMES) {
-    console.log(`  ${name.padEnd(8)} ${TEMPLATES[name].description}`);
+    const suffix = name === "blank" ? "（默认）" : "";
+    console.log(`  ${name.padEnd(8)} ${TEMPLATES[name].description}${suffix}`);
   }
   const aliases = Object.entries(TEMPLATE_ALIASES)
     .map(([alias, target]) => `${alias} → ${target}`)
@@ -173,6 +185,7 @@ try {
       template: { type: "string", short: "t" },
       pm: { type: "string" },
       force: { type: "boolean" },
+      json: { type: "boolean" },
       "no-install": { type: "boolean" },
       "no-git": { type: "boolean" },
     },
@@ -206,9 +219,12 @@ switch (command) {
   case "create":
     commandInit(rest, options);
     break;
-  case "doctor":
-    process.exitCode = doctor();
+  case "doctor": {
+    const target = rest[0] ? resolve(process.cwd(), rest[0]) : process.cwd();
+    if (!existsSync(target)) fail(`目录不存在：${target}`);
+    process.exitCode = doctor(target, { json: Boolean(values.json) });
     break;
+  }
   case "templates":
   case "template":
     commandTemplates();

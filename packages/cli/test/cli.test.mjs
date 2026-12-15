@@ -54,6 +54,7 @@ describe("基础命令", () => {
     assert.match(result.stdout, /vue/);
     assert.match(result.stdout, /nuxt/);
     assert.match(result.stdout, /admin → vue/);
+    assert.match(result.stdout, /（默认）/);
   });
 
   it("未知命令返回非零退出码", () => {
@@ -242,6 +243,28 @@ describe("init", () => {
     assert.match(result.stdout, /  src\/main\.ts/);
     assert.match(result.stdout, /  package\.json/);
   });
+
+  it("README 命令跟随所选包管理器", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "npm-readme", "--pm", "npm", "--no-install", "--no-git"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    const readme = readFileSync(join(cwd, "npm-readme", "README.md"), "utf8");
+    assert.match(readme, /npm run dev/);
+    assert.doesNotMatch(readme, /pnpm/);
+  });
+
+  it("默认把 git 仓库初始化为 main 分支", () => {
+    const cwd = sandbox();
+    const result = cli(["init", "git-app", "--no-install"], cwd);
+    assert.equal(result.status, 0, result.stderr);
+    const dir = join(cwd, "git-app");
+    if (!existsSync(join(dir, ".git"))) return;
+    const head = spawnSync("git", ["symbolic-ref", "--short", "HEAD"], {
+      cwd: dir,
+      encoding: "utf8",
+    });
+    assert.equal(head.stdout.trim(), "main");
+  });
 });
 
 describe("doctor", () => {
@@ -280,5 +303,33 @@ describe("doctor", () => {
     );
     const result = cli(["doctor"], cwd);
     assert.match(result.stdout, /@tagjs 包版本不一致/);
+  });
+
+  it("--json 输出结构化结果并保留退出码", () => {
+    const cwd = sandbox();
+    assert.equal(cli(["init", "json-app", "--no-install", "--no-git"], cwd).status, 0);
+    const result = cli(["doctor", "json-app", "--json"], cwd);
+    assert.equal(result.status, 1);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.ok, false);
+    assert.ok(report.problems.some((item) => item.includes("@tagjs/ui")));
+    assert.ok(Array.isArray(report.checks));
+
+    const healthy = cli(["doctor", "--json"], sandbox());
+    assert.equal(healthy.status, 0);
+    const emptyReport = JSON.parse(healthy.stdout);
+    assert.equal(emptyReport.ok, true);
+    assert.deepEqual(emptyReport.problems, []);
+  });
+
+  it("可以指定待检查目录", () => {
+    const cwd = sandbox();
+    assert.equal(cli(["init", "scan-me", "--no-install", "--no-git"], cwd).status, 0);
+    const result = cli(["doctor", "scan-me"], cwd);
+    assert.match(result.stdout, /未安装 @tagjs\/ui/);
+
+    const missing = cli(["doctor", "nope"], cwd);
+    assert.equal(missing.status, 1);
+    assert.match(missing.stderr, /目录不存在/);
   });
 });
