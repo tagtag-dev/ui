@@ -24,6 +24,8 @@ export default defineConfig({
   // 顶层插件只在 `vp test` 等 dev-server 场景生效：`vp pack` 走下面的 `pack.plugins`。
   // 测试需要真实的 Nuxt UI 原语（`#build/ui/*` 与 `#imports` 由 `@nuxt/ui/vite` 提供）。
   plugins: [Vue(), ui()],
+  // pinia / vue-router 通过 @tagjs/core 间接引入，去重保证测试与宿主只有一份运行时。
+  resolve: { dedupe: ["vue", "vue-router", "pinia"] },
   test: {
     projects: [
       {

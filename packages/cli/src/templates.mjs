@@ -198,7 +198,7 @@ function scriptCommand(pm, script) {
   return (RUN_COMMANDS[pm] ?? RUN_COMMANDS.pnpm)(script).join(" ");
 }
 
-function projectReadme(name, pm, commands) {
+function projectReadme(name, pm, commands, notes = []) {
   return `# ${name}
 
 由 \`@tagjs/cli\` 生成的 TagTag Framework 项目。
@@ -213,16 +213,29 @@ ${scriptCommand(pm, "dev")}
 ${commands.map(([command, text]) => `| \`${command}\` | ${text} |`).join("\n")}
 
 文档：https://ui.tagtag.cn
-`;
+${notes.length ? `\n${notes.join("\n\n")}\n` : ""}`;
 }
 
-function vueReadme(name, pm) {
-  return projectReadme(name, pm, [
-    [scriptCommand(pm, "dev"), "启动开发服务器"],
-    [scriptCommand(pm, "build"), "生产构建"],
-    [scriptCommand(pm, "preview"), "预览构建产物"],
-    [scriptCommand(pm, "check"), "类型与规范检查"],
-  ]);
+function vueReadme(name, pm, routesFile = "src/routes.ts") {
+  return projectReadme(
+    name,
+    pm,
+    [
+      [scriptCommand(pm, "dev"), "启动开发服务器"],
+      [scriptCommand(pm, "build"), "生产构建"],
+      [scriptCommand(pm, "preview"), "预览构建产物"],
+      [scriptCommand(pm, "check"), "类型与规范检查"],
+    ],
+    [
+      "## 目录",
+      [
+        "- `src/main.ts`：`createTagTagApp` 装配入口（配置、Pinia、主题、路由）",
+        `- \`${routesFile}\`：路由表，新增页面时在这里注册`,
+        "- `src/pages/`：页面组件",
+        "- `src/styles.css`：Tailwind 与 `@tagjs/ui` 样式入口",
+      ].join("\n"),
+    ],
+  );
 }
 
 const blank = {
@@ -292,7 +305,7 @@ const vue = {
       "tsconfig.json": tsconfig(),
       "env.d.ts": envDts(),
       ".gitignore": gitignore(),
-      "README.md": vueReadme(name, pm),
+      "README.md": vueReadme(name, pm, "src/router.ts"),
       "src/styles.css": styles(),
       "src/main.ts": `import "./styles.css";
 import { createTagTagApp } from "@tagjs/ui/vue";
@@ -478,12 +491,26 @@ const nuxt = {
 `,
       "tsconfig.json": nuxtTsconfig(),
       ".gitignore": gitignore([".nuxt"]),
-      "README.md": projectReadme(name, pm, [
-        [scriptCommand(pm, "dev"), "启动 Nuxt 开发服务器"],
-        [scriptCommand(pm, "build"), "静态构建（输出 .output/public）"],
-        [scriptCommand(pm, "preview"), "预览构建产物"],
-        [scriptCommand(pm, "check"), "Nuxt 类型检查"],
-      ]),
+      "README.md": projectReadme(
+        name,
+        pm,
+        [
+          [scriptCommand(pm, "dev"), "启动 Nuxt 开发服务器"],
+          [scriptCommand(pm, "build"), "静态构建（输出 .output/public）"],
+          [scriptCommand(pm, "preview"), "预览构建产物"],
+          [scriptCommand(pm, "check"), "Nuxt 类型检查"],
+        ],
+        [
+          "## 目录",
+          [
+            "- `app/pages/`：页面即路由",
+            "- `app/layouts/`：布局组件",
+            "- `app/assets/main.css`：Tailwind 与 `@tagjs/ui` 样式入口",
+            "- `nuxt.config.ts` 的 `tagtag` 字段：应用名、存储前缀与业务配置",
+            "`useTagTagConfig`、`useThemeStore` 等由 `@tagjs/ui/nuxt` 自动导入。",
+          ].join("\n"),
+        ],
+      ),
       "app/assets/main.css": nuxtStyles(),
       "app/app.vue": `<template>
   <UApp>

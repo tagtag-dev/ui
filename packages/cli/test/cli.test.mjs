@@ -100,6 +100,7 @@ describe("init", () => {
     const main = readFileSync(join(dir, "src/main.ts"), "utf8");
     assert.match(main, /createTagTagApp/);
     assert.doesNotMatch(main, /createApp\(/);
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /src\/routes\.ts/);
 
     const viteConfig = readFileSync(join(dir, "vite.config.ts"), "utf8");
     assert.match(viteConfig, /dedupe/);
@@ -151,6 +152,7 @@ describe("init", () => {
     assert.match(styles, /@import "@tagjs\/ui\/styles\.css"/);
     const layout = readFileSync(join(dir, "app/layouts/admin.vue"), "utf8");
     assert.doesNotMatch(layout, /from "@tagjs\/core"/);
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /自动导入/);
 
     const pkg = readJson(join(dir, "package.json"));
     for (const name of ["nuxt", "@pinia/nuxt", "@tagjs/core", "@tagjs/ui"]) {
