@@ -21,8 +21,44 @@ interface Release {
 const releases: Release[] = [
   {
     version: SITE.version,
-    date: "2026-12-15",
+    date: "2026-12-16",
     latest: true,
+    summary:
+      "脚手架一致性补丁：修复独立项目消费 @tagjs/ui 源码时 U* 组件不被自动导入、整页布局塌陷的问题，补齐抽屉与侧栏高度滚动，模板快照改为目录自动发现并在发布前自动同步。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.4",
+    groups: [
+      {
+        title: "修复",
+        icon: "i-lucide-wrench",
+        items: [
+          "生成的 vue-full / nuxt-full 项目外壳、侧栏与卡片大面积不渲染，控制台报 Failed to resolve component: UButton / UIcon / UTooltip。",
+          "根因是独立项目经 development 条件消费 node_modules 内源码，而 Nuxt UI 自动导入默认排除 node_modules；ui() 现在默认把 @tagjs/ui、@tagjs/core 并入 scanPackages。",
+          "ShellNavList 的 drawer 变体补 min-h-0，内容超长时正常收缩与滚动。",
+          "Drawer 主体补 h-full min-h-0，修复高度塌陷与内容无法滚动。",
+        ],
+      },
+      {
+        title: "改进",
+        icon: "i-lucide-sliders-horizontal",
+        items: [
+          "sync-templates.mjs 由硬编码文件清单改为目录自动发现 + 忽略清单，新增页面与组件无需手工登记。",
+          "@tagjs/cli 新增 prepack，发布前自动重建 vue-full / nuxt-full 快照；根仓库新增 pnpm gen:templates。",
+          "生成项目的 @tagjs/core / @tagjs/ui 依赖范围由 FRAMEWORK_VERSION 统一为 ^0.0.4。",
+        ],
+      },
+      {
+        title: "文档",
+        icon: "i-lucide-book-open",
+        items: [
+          "根 README、UI-INTEGRATION 与 cli / ui 包 README、文档站 CLI 与快速开始页新增 pnpm 11+ minimumReleaseAge 提示。",
+          "提示不写死版本号，统一说明「需立即使用新版请显式指定版本」；发布说明归档到 docs/release-notes/0.0.4。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.3",
+    date: "2026-12-15",
     summary:
       "脚手架与跨平台体验版本：CLI 扩展到五个模板，轻量模板补齐可登录后台；集中修复 Windows / macOS 初始化、pnpm 构建审批与 doctor 自检问题。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.3",
