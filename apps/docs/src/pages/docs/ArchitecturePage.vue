@@ -32,14 +32,14 @@ const layers = [
     title: "增强与工具层",
     icon: "i-lucide-box",
     packages: "@tagjs/pro · @tagjs/cli",
-    summary: "商业增强与脚手架命令，按需接入，不进入基础运行时。",
+    summary: "免费开源增强组件（低代码通用拖拽等）与脚手架命令，按需接入，不进入基础运行时。",
   },
 ];
 
 const responsibilities = [
   { label: "@tagjs/core", value: "配置 / HTTP / 鉴权 / 菜单 / 标签 / 主题 / 路由", mono: true },
   { label: "@tagjs/ui", value: "组件与设计令牌，建立在 Nuxt UI 之上", mono: true },
-  { label: "@tagjs/pro", value: "许可证、审计、高级主题、团队协作", mono: true },
+  { label: "@tagjs/pro", value: "低代码通用拖拽等增强组件（免费开源）", mono: true },
   { label: "@tagjs/cli", value: "脚手架与工程命令", mono: true },
 ];
 
@@ -60,8 +60,9 @@ const directory = `TagTag-Framework/
 │  ├─ core/           # 运行时：应用上下文、HTTP、鉴权 / 菜单适配器、主题
 │  ├─ ui/             # 组件库与设计令牌
 │  ├─ demo/           # 演示应用共享层（admin / nuxt 共用页面与外壳）
-│  ├─ pro/            # 商业增强
+│  ├─ pro/            # 低代码通用拖拽等增强组件（免费开源）
 │  └─ cli/            # 脚手架
+├─ skills/            # AI Skills：接入 / 配置 / 页面开发
 └─ pnpm-workspace.yaml`;
 
 const tokenFlow = `/* 应用样式入口：一行按顺序引入 tailwindcss、@nuxt/ui 与设计令牌 */

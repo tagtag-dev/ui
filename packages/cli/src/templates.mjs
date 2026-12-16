@@ -191,6 +191,22 @@ function nuxtConfig(name) {
     },
   },
   css: ["~/assets/main.css"],
+  // 图标离线：ssr: false 时 @nuxt/icon 默认走 Iconify 在线 API，这里改为只从本地
+  // @iconify-json/lucide 的 clientBundle 出图，构建期扫描源码并打包，不再请求外网。
+  icon: {
+    provider: "none",
+    fallbackToApi: false,
+    clientBundle: {
+      scan: {
+        globInclude: [
+          "app/**/*.{vue,ts,jsx,tsx,md}",
+          "node_modules/@tagjs/ui/src/**/*.{vue,ts}",
+          "node_modules/@tagjs/core/src/**/*.{vue,ts}",
+        ],
+        globExclude: ["dist", "coverage", "test", "tests", ".*"],
+      },
+    },
+  },
   // 纯静态产物：可直接托管到任意静态站点 / CDN / 对象存储。
   nitro: {
     preset: "static",

@@ -103,6 +103,7 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "无障碍与键盘",
     "相关",
   ],
+  "/docs/skills": ["什么是 Skills", "三个技能", "用法", "安装", "模块划分", "目录约定"],
   "/docs/architecture": [
     "分层模型",
     "包职责",

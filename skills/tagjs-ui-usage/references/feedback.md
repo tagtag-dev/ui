@@ -1,0 +1,77 @@
+# 反馈与确认
+
+## Alert
+
+| 属性                       | 默认                   | 说明                                                               |
+| -------------------------- | ---------------------- | ------------------------------------------------------------------ |
+| `title` / `description`    | `""`                   | 文案                                                               |
+| `tone`                     | `"info"`               | `DialogTone`：primary / success / info / warning / error / neutral |
+| `variant`                  | `"soft"`               | solid / outline / soft / subtle                                    |
+| `icon` / `showIcon`        | — / `true`             | 图标                                                               |
+| `closable` / `orientation` | `false` / `"vertical"` | 关闭按钮与排列                                                     |
+
+事件：`close`；插槽：`leading`、`title`、`description`、`actions`、`close`。
+
+```vue
+<Alert tone="info" title="推荐从这里开始" description="CLI 生成的入口已包含全部装配。" />
+```
+
+## Dialog
+
+| 属性                                          | 默认                  | 说明                           |
+| --------------------------------------------- | --------------------- | ------------------------------ |
+| `v-model:open`                                | `false`               | 开关                           |
+| `title` / `subtitle` / `description` / `icon` | —                     | 标题与说明                     |
+| `tone` / `danger`                             | `"primary"` / `false` | 语义色                         |
+| `size`                                        | `"md"`                | sm / md / lg / xl / full       |
+| `loading` / `lockWhileLoading`                | `false` / `true`      | 异步确认                       |
+| `confirmLabel` / `cancelLabel`                | —                     | 按钮文案                       |
+| `showConfirm` / `showCancel` / `showFooter`   | `true`                | 按钮与页脚                     |
+| `closeOnConfirm`                              | `true`                | 确认后关闭；异步场景设 `false` |
+| `beforeClose`                                 | —                     | 关闭守卫，返回 `false` 取消    |
+
+- 事件：`confirm`、`cancel`；插槽：`default`、`subtitle`、`header-actions`、`footer`、`actions`、`confirm`。
+- `Drawer` 同 `Dialog`，额外 `side: "left" \| "right" \| "top" \| "bottom"`（默认 right）。
+
+## ConfirmDialog
+
+二次确认预设（`Dialog` 语义化）：
+
+`title`（必填）、`subtitle`、`description`、`confirmLabel`、`cancelLabel`、`danger`、`loading`、`closeOnConfirm`；事件 `confirm` / `cancel`。
+
+```vue
+<ConfirmDialog
+  v-model:open="deleteOpen"
+  :title="`删除「${pendingDelete?.name}」？`"
+  description="删除后不可恢复。"
+  danger
+  :loading="deleting"
+  @confirm="confirmDelete"
+/>
+```
+
+## Popconfirm
+
+气泡确认：默认插槽为触发器；`title`、`description`、`confirmLabel`、`cancelLabel`、`tone`、`danger`、`loading`、`placement`（top / right / bottom / left）、`closeOnConfirm`；事件 `confirm` / `cancel`。适合表格行内轻量操作。
+
+## Result
+
+结果页 / 结果块：`status`（`success` / `error` / `warning` / `info`（默认）/ `403` / `404` / `500` / `empty`）、`title`、`description`、`icon`、`bordered`（`false`）、`level`（`"h3"`，整页 404 可提升为 `h1`）；插槽 `icon`、`title`、`description`、`extra`、`default`。状态自带图标与默认文案（可被同名字段覆盖）。
+
+## 全局消息
+
+```ts
+import { message } from "@tagjs/core";
+
+message.success("已保存");
+message.error("保存失败", { description: "请检查网络" });
+message.promise(save(), { loading: "提交中", success: "已完成", error: "提交失败" });
+```
+
+`message` 只维护状态，展示由 `@tagjs/ui` 的 `MessageProvider` 渲染（`TagTagRoot` 已内置）。
+
+## 其他
+
+- `LoadingOverlay`：局部遮罩加载。
+- `ErrorBoundary`：捕获子树渲染错误并展示兜底。
+- `MessageProvider`：消息容器，无自有 DOM。

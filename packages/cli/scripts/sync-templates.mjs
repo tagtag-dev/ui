@@ -90,9 +90,11 @@ function patchIconScan(code) {
                 "src/**/*.{vue,ts,jsx,tsx,md}",
                 "../../packages/ui/src/**/*.{vue,ts}",
                 "../../packages/core/src/**/*.{vue,ts}",
+                "../../packages/demo/src/**/*.{vue,ts}",
               ],
             },`;
-  // 独立项目里组件库来自 node_modules，默认 globExclude 会把它们排除掉。
+  // 独立项目里组件库来自 node_modules，默认 globExclude 会把它们排除掉；
+  // demo 已复制到 src/demo，由 src/** 一并覆盖。
   const to = `            scan: {
               globInclude: [
                 "src/**/*.{vue,ts,jsx,tsx,md}",
@@ -171,6 +173,24 @@ function nuxtFullFile(rel, code) {
         "apps/nuxt/nuxt.config.ts 的 transpile 配置已变更，请同步 sync-templates.mjs",
       );
     out = out.replace(block, "");
+
+    const scanFrom = `        globInclude: [
+          "app/**/*.{vue,ts,jsx,tsx,md}",
+          "../../packages/ui/src/**/*.{vue,ts}",
+          "../../packages/core/src/**/*.{vue,ts}",
+          "../../packages/demo/src/**/*.{vue,ts}",
+        ],`;
+    // 独立项目里组件库来自 node_modules，默认 globExclude 会排除它们；
+    // demo 已复制到 app/demo，由 app/** 一并覆盖。
+    const scanTo = `        globInclude: [
+          "app/**/*.{vue,ts,jsx,tsx,md}",
+          "node_modules/@tagjs/ui/src/**/*.{vue,ts}",
+          "node_modules/@tagjs/core/src/**/*.{vue,ts}",
+        ],
+        globExclude: ["dist", "coverage", "test", "tests", ".*"],`;
+    if (!out.includes(scanFrom))
+      throw new Error("apps/nuxt/nuxt.config.ts 的图标扫描配置已变更，请同步 sync-templates.mjs");
+    out = out.replace(scanFrom, scanTo);
   }
   if (rel === "app/assets/main.css") {
     const workspaceBlock = `/* 页面与外壳来自共享工作区包 @tagjs/demo，也需要纳入 Tailwind 扫描。 */
@@ -228,8 +248,7 @@ const NUXT_IGNORED_DIRS = new Set([...BUILD_DIRS, "scripts"]);
 function discoverFiles(app, ignoredFiles, ignoredDirs) {
   const root = join(repoRoot, "apps", app);
   return walk(root).filter(
-    (rel) =>
-      !ignoredFiles.has(rel) && !rel.split("/").some((segment) => ignoredDirs.has(segment)),
+    (rel) => !ignoredFiles.has(rel) && !rel.split("/").some((segment) => ignoredDirs.has(segment)),
   );
 }
 

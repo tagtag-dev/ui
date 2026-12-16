@@ -240,6 +240,13 @@ const faqs = [
     <div class="flex flex-wrap gap-2">
       <UButton to="/docs/getting-started" label="手动接入步骤" icon="i-lucide-book-open" />
       <UButton
+        to="/docs/skills"
+        color="neutral"
+        variant="soft"
+        label="Skills"
+        icon="i-lucide-sparkles"
+      />
+      <UButton
         to="/docs/architecture"
         color="neutral"
         variant="soft"

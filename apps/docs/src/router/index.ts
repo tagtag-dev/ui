@@ -102,6 +102,12 @@ export function createAppRouter() {
             meta: { title: "外壳与权限" },
           },
           {
+            path: "skills",
+            name: "docs-skills",
+            component: () => import("@/pages/docs/SkillsPage.vue"),
+            meta: { title: "Skills" },
+          },
+          {
             path: "architecture",
             name: "docs-architecture",
             component: () => import("@/pages/docs/ArchitecturePage.vue"),

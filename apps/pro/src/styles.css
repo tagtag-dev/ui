@@ -1,0 +1,6 @@
+@import "@tagjs/ui";
+
+/* 扫描应用自身的类名。 */
+@source "./**/*.{vue,ts}";
+/* Pro 是独立工作区包，源码不在应用根目录内，需要显式纳入扫描。 */
+@source "../../../packages/pro/src/**/*.{vue,ts}";

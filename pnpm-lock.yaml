@@ -465,6 +465,52 @@ importers:
         specifier: 'catalog:'
         version: 3.4.1(typescript@5.9.3)
 
+  apps/pro:
+    dependencies:
+      '@tagjs/core':
+        specifier: workspace:*
+        version: link:../../packages/core
+      '@tagjs/pro':
+        specifier: workspace:*
+        version: link:../../packages/pro
+      '@tagjs/ui':
+        specifier: workspace:*
+        version: link:../../packages/ui
+      pinia:
+        specifier: 'catalog:'
+        version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
+      vue:
+        specifier: 'catalog:'
+        version: 3.5.47(typescript@5.9.3)
+      vue-router:
+        specifier: 'catalog:'
+        version: 5.6.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(@vue/compiler-sfc@3.5.47)(esbuild@0.28.2)(pinia@4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3)))(rolldown@1.4.0)(rollup@4.70.2)(vue@3.5.47(typescript@5.9.3))
+    devDependencies:
+      '@iconify-json/lucide':
+        specifier: 'catalog:'
+        version: 1.2.165
+      '@nuxt/ui':
+        specifier: 'catalog:'
+        version: 4.13.2(ee915779915c452ea181b8f7171c1af9)
+      '@vitejs/plugin-vue':
+        specifier: 'catalog:'
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
+      tailwindcss:
+        specifier: 'catalog:'
+        version: 4.3.5
+      typescript:
+        specifier: 'catalog:'
+        version: 5.9.3
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))'
+      vite-plus:
+        specifier: 'catalog:'
+        version: 1.10.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.64.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))
+      vue-tsc:
+        specifier: 'catalog:'
+        version: 3.4.1(typescript@5.9.3)
+
   packages/cli: {}
 
   packages/core:
@@ -524,21 +570,39 @@ importers:
 
   packages/pro:
     devDependencies:
+      '@nuxt/ui':
+        specifier: 'catalog:'
+        version: 4.13.2(ee915779915c452ea181b8f7171c1af9)
       '@tagjs/core':
         specifier: workspace:*
         version: link:../core
+      '@tagjs/ui':
+        specifier: workspace:*
+        version: link:../ui
+      '@vitejs/plugin-vue':
+        specifier: 'catalog:'
+        version: 6.1.1(@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
       pinia:
         specifier: 'catalog:'
         version: 4.1.0(@vue/devtools-api@8.2.1)(typescript@5.9.3)(vue@3.5.47(typescript@5.9.3))
       typescript:
         specifier: 'catalog:'
         version: 5.9.3
+      unplugin-vue:
+        specifier: 'catalog:'
+        version: 8.0.1(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(rolldown@1.4.0)(rollup@4.70.2)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))(vue@3.5.47(typescript@5.9.3))
+      vite:
+        specifier: 'catalog:'
+        version: '@voidzero-dev/vite-plus-core@8.4.2000(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(jiti@2.7.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))'
       vite-plus:
         specifier: 'catalog:'
         version: 1.10.0(@arethetypeswrong/core@0.18.5)(@types/node@26.6.12)(@vitest/coverage-v8@5.1.2)(@vitest/ui@5.1.2)(@volar/typescript@2.4.33(typescript@5.9.3))(@vue/language-core@3.4.1)(esbuild@0.28.2)(happy-dom@21.0.4)(jiti@2.7.0)(playwright@1.64.0)(publint@0.3.25)(terser@5.51.4)(typescript@5.9.3)(vue-tsc@3.4.1(typescript@5.9.3))
       vue:
         specifier: 'catalog:'
         version: 3.5.47(typescript@5.9.3)
+      vue-tsc:
+        specifier: 'catalog:'
+        version: 3.4.1(typescript@5.9.3)
 
   packages/ui:
     dependencies:

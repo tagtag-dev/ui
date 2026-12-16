@@ -29,6 +29,13 @@ const entries = [
     description: `按设计系统、表单、数据、反馈、布局与外壳浏览 ${TOTAL_COMPONENTS} 个组件。`,
   },
   {
+    to: "/docs/skills",
+    icon: "i-lucide-sparkles",
+    title: "Skills",
+    description:
+      "三个可直接安装的 Skills：接入、应用配置与页面开发，按模块渐进加载准确的 API 与示例。",
+  },
+  {
     to: "/docs/architecture",
     icon: "i-lucide-network",
     title: "架构与约定",
@@ -41,8 +48,9 @@ const structure = `TagTag-Framework/
 ├─ packages/
 │  ├─ core/        # 无渲染运行时：配置 / 请求 / 鉴权 / 菜单 / 标签页 / 主题
 │  ├─ ui/          # 展示组件与设计令牌（本站的全部视觉来源）
-│  ├─ pro/         # 商业能力骨架
+│  ├─ pro/         # 低代码通用拖拽等增强组件（免费开源）
 │  └─ cli/         # 脚手架与工程命令
+├─ skills/         # 可安装的 AI Skills（SKILL.md + references）
 └─ apps/
    ├─ admin/       # 企业级管理后台示例（Vite + Vue）
    ├─ nuxt/        # Nuxt 4 真实集成示例（SPA + 静态产物）
@@ -132,6 +140,7 @@ const structure = `TagTag-Framework/
               '要做业务页：从设计系统与表单开始，再按需接入数据表。',
               '要统一视觉：读主题与令牌，只改一处配置。',
               '要做多语言：读文案与本地化，切换语言包或按分区覆盖。',
+              '想让 AI 一起写页面：安装 Skills，让助手按模块加载 API 与示例。',
               '要扩展框架：读架构与约定，先满足组件泛用性契约。',
             ]"
             :key="item"

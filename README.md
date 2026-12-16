@@ -27,7 +27,7 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
   ├── Nuxt    ──  Nuxt 4.7+ 真实集成示例（后台 + 纯静态产物）
   ├── Demo    ──  admin / nuxt 共用的演示页面与数据
   ├── Docs    ──  官方站点与组件文档
-  ├── Pro     ──  商业增强（许可证 / 审计 / 协作 / SSO）
+  ├── Pro     ──  低代码通用拖拽等增强组件（免费开源）
   └── CLI     ──  脚手架与工程命令
 ```
 
@@ -53,6 +53,7 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
 pnpm install
 pnpm dev          # 启动 Admin（http://localhost:5173）
 pnpm dev:docs     # 启动文档站（http://localhost:5180）
+pnpm dev:pro      # 启动 Pro 低代码设计器演示（http://localhost:5190）
 pnpm dev:nuxt     # 启动 Nuxt 4 集成示例
 pnpm build        # 递归构建所有包
 pnpm check        # 类型与代码检查
@@ -74,14 +75,16 @@ TagTag-Framework/
 ├── apps/
 │   ├── admin/              # @tagjs/admin —— 门户 + 后台应用
 │   ├── nuxt/               # @tagjs/nuxt-example —— Nuxt 4 真实集成示例
+│   ├── pro/                # @tagjs/pro-example —— 低代码表单设计器演示
 │   └── docs/               # @tagjs/docs  —— 官方站点 + 组件文档
 ├── packages/
 │   ├── core/               # @tagjs/core  —— 框架运行时
 │   ├── ui/                 # @tagjs/ui    —— AppShell + 通用组件 + 设计令牌
 │   ├── demo/               # @tagjs/demo  —— admin / nuxt 共用的演示页面与数据
-│   ├── pro/                # @tagjs/pro   —— 商业增强（骨架）
+│   ├── pro/                # @tagjs/pro   —— 低代码通用拖拽等增强组件（免费开源）
 │   └── cli/                # @tagjs/cli   —— 脚手架（init 多模板 / doctor）
 ├── docs/                   # 架构、接入、组件 API 与版本策略
+├── skills/                 # 可安装的 AI Skills（接入 / 配置 / 页面开发）
 ├── pnpm-workspace.yaml     # catalog 统一依赖版本
 └── tsconfig.base.json
 ```
@@ -96,7 +99,8 @@ TagTag-Framework/
 | `@tagjs/admin`        | 门户工作台与企业后台页面、布局装配                              | MIT  |
 | `@tagjs/nuxt-example` | Nuxt 4 真实集成示例，覆盖后台、纯静态产物与模块接入             | MIT  |
 | `@tagjs/docs`         | 官方站点与组件文档，全程使用 `@tagjs/ui` 构建                   | MIT  |
-| `@tagjs/pro`          | 许可证、审计、协作、SSO 等商业能力                              | 商业 |
+| `@tagjs/pro-example`  | 低代码表单设计器演示站（`apps/pro`）                            | 内部 |
+| `@tagjs/pro`          | 低代码通用拖拽（表单 / 流程设计器）等免费开源增强组件           | MIT  |
 | `@tagjs/cli`          | `tagtag init / doctor`                                          | MIT  |
 
 ## 技术栈
@@ -199,6 +203,7 @@ pnpm verify:size
 - [docs/BUILD-AND-BOOTSTRAP.md](./docs/BUILD-AND-BOOTSTRAP.md) —— 构建与启动流程
 - [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与发布门禁
 - [docs/DEPLOY-CLOUDFLARE.md](./docs/DEPLOY-CLOUDFLARE.md) —— 用 Cloudflare Workers 部署 admin、nuxt 与 docs
+- [docs/SKILLS.md](./docs/SKILLS.md) —— Skills 与安装方式
 - [BUSINESS-GOALS.md](./BUSINESS-GOALS.md) —— 商业模式与阶段目标
 
 ## 贡献
@@ -209,4 +214,4 @@ pnpm verify:size
 
 ## 许可
 
-Core / UI / Admin / Nuxt / Docs / CLI 采用 MIT；`@tagjs/demo` 为内部私有包；Pro 采用商业许可，详见 `packages/pro/LICENSE.md`。
+Core / UI / Admin / Nuxt / Docs / CLI / Pro 均采用 MIT；`@tagjs/demo` 为内部私有包。

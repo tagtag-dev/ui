@@ -9,7 +9,7 @@ const milestones: TimelineItem[] = [
     date: "当前版本",
     title: `v${SITE.version} · 基础能力`,
     description:
-      "外壳、设计系统、表单、表格、数据展示、反馈、布局、图表与主题令牌全部就位；本地化与 Pro 许可骨架同步落地。",
+      "外壳、设计系统、表单、表格、数据展示、反馈、布局、图表与主题令牌全部就位；本地化落地，Pro 增强组件按免费开源方向建设。",
     icon: "i-lucide-circle-check",
   },
   {
@@ -39,9 +39,9 @@ const milestones: TimelineItem[] = [
   {
     value: "0.5",
     date: "规划中",
-    title: "Pro 能力与生态",
+    title: "Pro 免费开源增强与生态",
     description:
-      "以许可证校验为入口补齐审计日志、团队协作与配额、授权服务对接、CLI 升级脚本与行业模板，形成可交付的 Pro 版本。",
+      "建设 @tagjs/pro 免费开源增强组件：通用低代码拖拽设计器（表单 / 流程设计器）等，后续基于这些组件构建 BPM 等业务系统；同步完善 CLI 升级脚本与行业模板。",
     icon: "i-lucide-sparkles",
   },
 ];
@@ -81,7 +81,13 @@ const columns = [
     title: "计划中",
     tone: "idle" as const,
     icon: "i-lucide-clock",
-    items: ["审计日志与权限", "团队协作与配额", "授权服务对接", "CLI 升级脚本", "行业模板与白标"],
+    items: [
+      "低代码通用拖拽设计器",
+      "Pro 免费开源增强组件",
+      "基于 Pro 的 BPM 系统",
+      "CLI 升级脚本",
+      "行业模板与白标",
+    ],
   },
 ];
 </script>

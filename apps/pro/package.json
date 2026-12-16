@@ -1,0 +1,32 @@
+{
+  "name": "@tagjs/pro-example",
+  "version": "0.1.0",
+  "private": true,
+  "description": "TagTag Pro 演示站 —— 低代码表单设计器实例",
+  "type": "module",
+  "scripts": {
+    "dev": "vp dev",
+    "build": "pnpm -w run build:libs && vp build",
+    "preview": "vp preview",
+    "check": "vp check",
+    "typecheck": "vue-tsc --noEmit"
+  },
+  "dependencies": {
+    "@tagjs/core": "workspace:*",
+    "@tagjs/pro": "workspace:*",
+    "@tagjs/ui": "workspace:*",
+    "pinia": "catalog:",
+    "vue": "catalog:",
+    "vue-router": "catalog:"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "catalog:",
+    "@nuxt/ui": "catalog:",
+    "@vitejs/plugin-vue": "catalog:",
+    "tailwindcss": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vue-tsc": "catalog:"
+  }
+}

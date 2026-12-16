@@ -3,6 +3,7 @@ import appPkg from "./package.json";
 import uiPkg from "@tagjs/ui/package.json";
 import { APP_NAME, APP_STORAGE_PREFIX, resolveAppConfig } from "./app/config/app";
 import { APP_ENV } from "./app/config/env";
+import { SAFE_ICONS } from "./build/icon-safelist";
 
 export default defineNuxtConfig({
   compatibilityDate: "2025-12-01",
@@ -19,6 +20,24 @@ export default defineNuxtConfig({
   modules: ["@pinia/nuxt", "@tagjs/ui/nuxt"],
   // 共享演示应用以源码形式消费（workspace 包），由 Nuxt 构建器编译其 .vue。
   build: { transpile: ["@tagjs/demo"] },
+  // 图标离线：ssr: false 时 @nuxt/icon 默认走 Iconify 在线 API，这里改为只从本地
+  // @iconify-json/lucide 的 clientBundle 出图，构建期扫描源码并打包，不再请求外网。
+  icon: {
+    provider: "none",
+    fallbackToApi: false,
+    clientBundle: {
+      scan: {
+        globInclude: [
+          "app/**/*.{vue,ts,jsx,tsx,md}",
+          "../../packages/ui/src/**/*.{vue,ts}",
+          "../../packages/core/src/**/*.{vue,ts}",
+          "../../packages/demo/src/**/*.{vue,ts}",
+        ],
+      },
+      // @nuxt/icon 的 clientBundle.icons 要求 `prefix:name` 形式。
+      icons: SAFE_ICONS.map((name) => name.replace(/^i-lucide-/, "lucide:")),
+    },
+  },
   // 由 @tagjs/ui/nuxt 统一注入：会以 colorMode: false 安装 @nuxt/ui，
   // 并注册 Tag* 自动导入、运行时配置与首屏主题脚本。
   tagtag: {

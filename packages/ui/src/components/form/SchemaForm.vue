@@ -544,6 +544,7 @@ function fieldDisabled(field: FormFieldSchema): boolean {
             v-bind="controlProps(field)"
             class="w-full"
             :items="field.options ?? []"
+            value-key="value"
             :model-value="state[field.name]"
             :disabled="fieldDisabled(field)"
             @update:model-value="(v: unknown) => setFieldValue(field.name, v)"

@@ -9,6 +9,7 @@
     "dev": "vp dev",
     "dev:admin": "vp -C apps/admin dev",
     "dev:docs": "vp -C apps/docs dev",
+    "dev:pro": "vp -C apps/pro dev",
     "dev:nuxt": "pnpm --filter @tagjs/nuxt-example dev",
     "build": "vp run -r build",
     "build:admin": "vp build",

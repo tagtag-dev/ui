@@ -51,6 +51,7 @@ export const DOCS_NAV: ShellNavSection[] = [
     key: "more",
     title: "更多",
     items: [
+      { label: "Skills", to: "/docs/skills", icon: "i-lucide-sparkles" },
       { label: "架构与约定", to: "/docs/architecture", icon: "i-lucide-network" },
       { label: "路线图", to: "/docs/roadmap", icon: "i-lucide-map" },
       { label: "更新日志", to: "/docs/changelog", icon: "i-lucide-history" },
@@ -72,6 +73,7 @@ export const PAGE_TITLES: Record<string, string> = {
   "/docs/components/feedback": "反馈",
   "/docs/components/layout": "布局与导航",
   "/docs/components/shell": "外壳与权限",
+  "/docs/skills": "Skills",
   "/docs/architecture": "架构与约定",
   "/docs/roadmap": "路线图",
   "/docs/changelog": "更新日志",

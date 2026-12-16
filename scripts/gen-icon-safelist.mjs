@@ -1,4 +1,4 @@
-import { readFileSync, writeFileSync } from "node:fs";
+import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 
@@ -7,8 +7,13 @@ const sources = [
   "packages/core/src/menu.ts",
   "packages/core/src/theme/options.ts",
   "packages/core/src/theme/presets.ts",
+  "packages/core/src/demo.ts",
 ];
-const outputFile = join(repoRoot, "apps/admin/build/icon-safelist.ts");
+const outputFiles = [
+  "apps/admin/build/icon-safelist.ts",
+  "apps/nuxt/build/icon-safelist.ts",
+  "apps/pro/build/icon-safelist.ts",
+];
 const iconPattern = /icon:\s*["'`]([^"'`]+)["'`]/g;
 const icons = new Set(["i-lucide-circle"]);
 
@@ -22,5 +27,9 @@ for (const source of sources) {
 }
 
 const entries = [...icons].sort().map((icon) => `  "${icon}",`);
-writeFileSync(outputFile, `export const SAFE_ICONS = [\n${entries.join("\n")}\n];\n`);
-console.log(`[icons] ${icons.size} icons -> apps/admin/build/icon-safelist.ts`);
+for (const outputFile of outputFiles) {
+  const target = join(repoRoot, outputFile);
+  mkdirSync(dirname(target), { recursive: true });
+  writeFileSync(target, `export const SAFE_ICONS = [\n${entries.join("\n")}\n];\n`);
+}
+console.log(`[icons] ${icons.size} icons -> ${outputFiles.join(", ")}`);

@@ -276,7 +276,7 @@ function statToneClass(tone?: StatItem["tone"]): string {
               </div>
             </section>
 
-            <div class="grid grid-cols-2 gap-2">
+            <div class="hidden grid-cols-2 gap-2 sm:grid">
               <section class="rounded-lg border border-default">
                 <div class="px-3 py-2 text-[12px] font-medium text-highlighted">最近动态</div>
                 <ul class="divide-y divide-default">

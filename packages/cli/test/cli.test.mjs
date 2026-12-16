@@ -218,6 +218,9 @@ describe("init", () => {
     assert.match(config, /@pinia\/nuxt/);
     assert.match(config, /ssr: false/);
     assert.match(config, /demo: false/);
+    // 图标必须离线：关闭 Iconify 在线兜底并启用本地 clientBundle 扫描。
+    assert.match(config, /provider: "none"/);
+    assert.match(config, /clientBundle/);
 
     const app = readFileSync(join(dir, "app/app.vue"), "utf8");
     assert.match(app, /zh_cn/);

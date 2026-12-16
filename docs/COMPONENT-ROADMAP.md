@@ -9,18 +9,18 @@
 
 ### 1.1 已有能力
 
-| 层       | 已有                                                                                                                                        | 说明                                         |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------- |
-| 外壳     | `AppShell` / `AppLauncher` / `ShellNavList` / `ShellSearchPanel` / `ShellUserMenu` / `TabsBar` / `NotificationBell` / `ThemeSettingsButton` | 门户与后台双壳共用，完成度高，是本项目最强项 |
-| 页面骨架 | `PageShell` / `PageHeader` / `PageTabs` / `ToolbarBand` / `DataPanel` / `StatStrip` / `KeyValueGrid`                                        | 偏「页面拼装」，不是可组合的通用基元         |
-| 状态     | `EmptyState` / `LoadingSkeleton` / `StatusDot` / `ConfirmDialog` / `TablePagination`                                                        | 覆盖空态/加载/确认，但缺少错误态、抽屉、通知 |
-| 运行时   | 配置 / HTTP / 鉴权 / 菜单 / 标签页 / 主题 / 路由工厂                                                                                        | Store 与路由完成度高                         |
-| 横向     | `@tagjs/pro`（许可证骨架）/ `@tagjs/cli`（init 五模板：blank / vue / nuxt / vue-full / nuxt-full，交互选择，doctor，自动安装与 git 初始化） | pro 待补；cli 已可用并有测试                 |
+| 层       | 已有                                                                                                                                                          | 说明                                                                                                                                        |
+| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 外壳     | `AppShell` / `AppLauncher` / `ShellNavList` / `ShellSearchPanel` / `ShellUserMenu` / `TabsBar` / `NotificationBell` / `ThemeSettingsButton`                   | 门户与后台双壳共用，完成度高，是本项目最强项                                                                                                |
+| 页面骨架 | `PageShell` / `PageHeader` / `PageTabs` / `ToolbarBand` / `DataPanel` / `StatStrip` / `KeyValueGrid`                                                          | 偏「页面拼装」，不是可组合的通用基元                                                                                                        |
+| 状态     | `EmptyState` / `LoadingSkeleton` / `StatusDot` / `ConfirmDialog` / `TablePagination`                                                                          | 覆盖空态/加载/确认，但缺少错误态、抽屉、通知                                                                                                |
+| 运行时   | 配置 / HTTP / 鉴权 / 菜单 / 标签页 / 主题 / 路由工厂                                                                                                          | Store 与路由完成度高                                                                                                                        |
+| 横向     | `@tagjs/pro`（免费开源增强，低代码通用拖拽）/ `@tagjs/cli`（init 五模板：blank / vue / nuxt / vue-full / nuxt-full，交互选择，doctor，自动安装与 git 初始化） | pro 表单设计器、运行态渲染器、流程设计器与流程运行态引擎已落地（支持驳回回退、画布联动与实例持久化；17 个内置表单物料）；cli 已可用并有测试 |
 
 ### 1.2 一句话结论
 
 > **底层原语（ReKa UI / Nuxt UI）已经具备，表格 / 表单 / 弹层的高阶封装也已落地**。
-> 剩余差距主要是 Pro 能力（审计 / 协作 / 授权）、行业模板与 i18n 全量推广（基础已落地）；单测、E2E、视觉回归与文档站已就位。
+> 剩余差距主要是 Pro 增强组件（低代码通用拖拽等）、行业模板与 i18n 全量推广（基础已落地）；单测、E2E、视觉回归与文档站已就位。
 
 ## 2. 对标结论（主流开源后台）
 
@@ -136,7 +136,7 @@
 
 ### 4.7 P2 生态
 
-富文本 / 代码编辑器、Cropper、Diff 查看器、Tour 引导、Map 适配、审批流画布（vue-flow 封装，放在 Pro 而非核心）、Pro 组件包、主题市场。
+富文本 / 代码编辑器、Cropper、Diff 查看器、Tour 引导、Map 适配、Pro 组件包、主题市场。
 
 ## 5. 分阶段路线图
 

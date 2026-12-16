@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="11 15 144 125" fill="none" role="img" aria-labelledby="title desc">
+  <title id="title">tagtag 吉祥物</title>
+  <desc id="desc">一枚微笑的正方形标签小人，背后叠着第二枚标签，挥手示意。</desc>
+  <defs>
+    <rect id="mascot-body" x="44" y="34" width="86" height="86" rx="20" />
+  </defs>
+
+  <g transform="translate(-22 -16)">
+    <g transform="rotate(-12 87 77)">
+      <use href="#mascot-body" transform="translate(13.05 11.55) scale(.85)" fill="var(--tagtag-mascot-tint, #C7D2FE)" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="5" />
+    </g>
+  </g>
+
+  <path d="M48 96Q26 104 22 116" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="7" stroke-linecap="round" />
+  <circle cx="21" cy="119" r="7" fill="var(--tagtag-mascot-surface, #FFFFFF)" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="5" />
+  <path d="M126 58Q142 46 144 32" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="7" stroke-linecap="round" />
+  <circle cx="145" cy="29" r="7" fill="var(--tagtag-mascot-surface, #FFFFFF)" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="5" />
+  <path d="M67 118V134M107 118V134" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="10" stroke-linecap="round" />
+
+  <use href="#mascot-body" fill="var(--tagtag-mascot-surface, #FFFFFF)" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="6" />
+
+  <circle cx="57" cy="82" r="5" fill="var(--tagtag-mascot-blush, #C7D2FE)" />
+  <circle cx="117" cy="82" r="5" fill="var(--tagtag-mascot-blush, #C7D2FE)" />
+  <circle cx="71" cy="65" r="6" fill="var(--tagtag-mascot-eye, #312E81)" />
+  <circle cx="103" cy="65" r="6" fill="var(--tagtag-mascot-eye, #312E81)" />
+  <circle cx="73" cy="62.8" r="1.8" fill="var(--tagtag-mascot-surface, #FFFFFF)" />
+  <circle cx="105" cy="62.8" r="1.8" fill="var(--tagtag-mascot-surface, #FFFFFF)" />
+  <path d="M69 85Q87 97 105 85" stroke="var(--tagtag-mascot-ink, #4338CA)" stroke-width="5" stroke-linecap="round" />
+</svg>

@@ -56,7 +56,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
     <div class="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-2 px-4 sm:px-6">
       <RouterLink
         to="/"
-        class="group flex shrink-0 items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+        class="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
       >
         <span class="sr-only">TAGTAG UI 首页</span>
         <BrandTile />
@@ -69,7 +69,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
         </UBadge>
       </RouterLink>
 
-      <nav class="ml-4 hidden items-center gap-0.5 md:flex" aria-label="主导航">
+      <nav class="ml-4 hidden items-center gap-0.5 whitespace-nowrap lg:flex" aria-label="主导航">
         <RouterLink
           v-for="link in HEADER_LINKS"
           :key="link.to"
@@ -208,7 +208,7 @@ onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
           label="开始使用"
           icon="i-lucide-rocket"
           size="sm"
-          class="hidden lg:inline-flex"
+          class="hidden xl:inline-flex"
         />
 
         <UButton

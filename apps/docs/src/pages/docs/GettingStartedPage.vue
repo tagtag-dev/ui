@@ -273,6 +273,13 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
     <div class="mt-8 flex flex-wrap gap-2">
       <UButton to="/docs/components" label="浏览组件" icon="i-lucide-layout-grid" />
       <UButton
+        to="/docs/skills"
+        color="neutral"
+        variant="soft"
+        label="用 Skills 辅助开发"
+        icon="i-lucide-sparkles"
+      />
+      <UButton
         to="/docs/architecture"
         color="neutral"
         variant="soft"

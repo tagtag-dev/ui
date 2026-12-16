@@ -16,6 +16,7 @@ const componentLinks = COMPONENT_CATEGORIES.map((category) => ({
 
 const resourceLinks = [
   { label: "组件总览", to: "/docs/components" },
+  { label: "Skills", to: "/docs/skills" },
   { label: "架构与约定", to: "/docs/architecture" },
   { label: "路线图", to: "/docs/roadmap" },
   { label: "更新日志", to: "/docs/changelog" },

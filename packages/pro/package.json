@@ -2,8 +2,8 @@
   "name": "@tagjs/pro",
   "version": "0.0.1",
   "private": true,
-  "description": "TagTag Pro —— 商业增强版：许可证、审计、高级主题与团队协作",
-  "license": "SEE LICENSE IN LICENSE.md",
+  "description": "TagTag Pro —— 免费开源增强层：低代码通用拖拽等组件",
+  "license": "MIT",
   "files": [
     "dist",
     "src",
@@ -18,22 +18,41 @@
       "development": "./src/index.ts",
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js"
+    },
+    "./designer": {
+      "development": "./src/designer.ts",
+      "types": "./dist/designer.d.ts",
+      "import": "./dist/designer.js"
+    },
+    "./flow": {
+      "development": "./src/flow.ts",
+      "types": "./dist/flow.d.ts",
+      "import": "./dist/flow.js"
     }
   },
   "scripts": {
     "build": "vp pack",
     "check": "vp check",
-    "typecheck": "tsc --noEmit"
+    "test": "vp test run",
+    "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
+    "@nuxt/ui": "catalog:",
     "@tagjs/core": "workspace:*",
+    "@tagjs/ui": "workspace:*",
+    "@vitejs/plugin-vue": "catalog:",
     "pinia": "catalog:",
     "typescript": "catalog:",
+    "unplugin-vue": "catalog:",
+    "vite": "catalog:",
     "vite-plus": "catalog:",
-    "vue": "catalog:"
+    "vue": "catalog:",
+    "vue-tsc": "catalog:"
   },
   "peerDependencies": {
+    "@nuxt/ui": "catalog:",
     "@tagjs/core": "workspace:^",
+    "@tagjs/ui": "workspace:^",
     "pinia": "catalog:",
     "vue": "catalog:"
   }

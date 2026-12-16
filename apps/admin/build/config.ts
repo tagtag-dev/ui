@@ -41,6 +41,7 @@ export function createAppConfig(env: AppBuildEnv): UserConfig {
                 "src/**/*.{vue,ts,jsx,tsx,md}",
                 "../../packages/ui/src/**/*.{vue,ts}",
                 "../../packages/core/src/**/*.{vue,ts}",
+                "../../packages/demo/src/**/*.{vue,ts}",
               ],
             },
             icons: SAFE_ICONS,
