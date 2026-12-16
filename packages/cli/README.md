@@ -22,6 +22,8 @@ pnpm dlx @tagjs/cli init my-console -t vue-full
 pnpm dlx @tagjs/cli init my-nuxt-console -t nuxt-full
 ```
 
+> 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-app`。
+
 不带 `-t` 时在终端里交互选择模板；非交互环境（CI、管道）保持默认 `blank`。
 
 `init` 默认自动安装依赖、初始化 git，并检测当前环境使用的包管理器（pnpm / npm / yarn / bun）。

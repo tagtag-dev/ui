@@ -67,6 +67,10 @@ const faqs = [
     text: "生成项目里的 `@tagjs/core` / `@tagjs/ui` 版本跟随框架的发布版本（而非 `@tagjs/cli` 自身），由 CLI 内置的 `FRAMEWORK_VERSION` 决定并随每次发布同步，确保脚手架不会指向不存在的依赖版本。",
   },
   {
+    title: "为什么 @latest 装到的不是最新版本",
+    text: "pnpm 11+ 默认开启 `minimumReleaseAge=1440`（1 天）供应链延迟：`@latest` 只会解析到发布满 24 小时的最新版。要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-app`；或在 pnpm-workspace.yaml 里用 `minimumReleaseAgeExclude` 放行 @tagjs/*。",
+  },
+  {
     title: "可以在已有项目里用吗",
     text: "CLI 只负责新建项目。已有工程请按「快速开始」手动接入：安装依赖、注册 ui() 插件（Nuxt 注册模块）、引入样式入口，再调用 createTagTagApp。",
   },
@@ -113,6 +117,19 @@ const faqs = [
         分支）。
       </p>
       <CodeBlock :code="createCode" lang="bash" filename="terminal" />
+      <p class="text-sm leading-relaxed text-muted">
+        pnpm 11+ 默认
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          >minimumReleaseAge=1440</code
+        >
+        （1 天），<code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          >@latest</code
+        >
+        只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          >pnpm dlx @tagjs/cli@&lt;version&gt; init my-app</code
+        >。
+      </p>
     </section>
 
     <section class="space-y-3">

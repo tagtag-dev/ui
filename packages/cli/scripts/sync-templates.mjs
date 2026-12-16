@@ -198,66 +198,47 @@ function nuxtFullFile(rel, code) {
   return out;
 }
 
-const ADMIN_FILES = [
-  "index.html",
-  "vite.config.ts",
-  ".env.example",
-  "public/favicon.svg",
-  "public/avatar-lin.svg",
-  "build/chunks.ts",
-  "build/config.ts",
-  "build/env.ts",
-  "build/icon-safelist.ts",
-  "build/index.ts",
-  "build/vite-plus.d.ts",
-  "build/plugins/html.ts",
-  "build/plugins/proxy.ts",
-  "src/main.ts",
-  "src/styles.css",
-  "src/env.d.ts",
-  "src/bootstrap/errors.ts",
-  "src/bootstrap/index.ts",
-  "src/bootstrap/session.ts",
-  "src/config/app.ts",
-  "src/config/env.ts",
-  "src/router/index.ts",
-];
+/**
+ * 由 CLI 生成、属于仓库/部署配置或系统缓存的文件不进入快照；其余文件全部自动收录。
+ *
+ * <p>这样在 apps/admin、apps/nuxt 里新增页面/组件时无需再维护文件清单，
+ * 只有需要排除的文件才登记在这里。
+ */
+const ADMIN_IGNORED = new Set([
+  "package.json", // 由 CLI 生成，依赖版本跟随发布
+  "tsconfig.json", // 由 vueFullTsconfig() 内联生成
+  "wrangler.jsonc", // 仓库部署配置
+  "auto-imports.d.ts", // 构建产物
+  "components.d.ts", // 构建产物
+  "public/favicon.miora", // 系统缩略图缓存
+]);
 
-const NUXT_FILES = [
-  "nuxt.config.ts",
-  "tsconfig.json",
-  "app/app.vue",
-  "app/app.config.ts",
-  "app/error.vue",
-  "app/assets/main.css",
-  "app/config/app.ts",
-  "app/config/env.ts",
-  "app/layouts/admin.vue",
-  "app/middleware/auth.global.ts",
-  "app/plugins/tagtag.ts",
-  "app/pages/index.vue",
-  "app/pages/integration.vue",
-  "app/pages/login.vue",
-  "app/pages/admin/index.vue",
-  "app/pages/admin/dashboard.vue",
-  "app/pages/admin/departments.vue",
-  "app/pages/admin/menus.vue",
-  "app/pages/admin/profile.vue",
-  "app/pages/admin/roles.vue",
-  "app/pages/admin/settings.vue",
-  "app/pages/admin/users.vue",
-  "app/pages/admin/components/index.vue",
-  "app/pages/admin/components/[category].vue",
-  "public/favicon.svg",
-  "public/avatar-lin.svg",
-];
+const NUXT_IGNORED = new Set([
+  "package.json", // 由 CLI 生成
+  "README.md", // 由 CLI 生成
+  "wrangler.jsonc", // 仓库部署配置
+  "public/.gitkeep", // 仅用于占位
+]);
+
+const BUILD_DIRS = ["node_modules", "dist", ".output", ".vite", ".nuxt"];
+const ADMIN_IGNORED_DIRS = new Set([...BUILD_DIRS, "scripts"]);
+const NUXT_IGNORED_DIRS = new Set([...BUILD_DIRS, "scripts"]);
+
+/** 按目录自动发现要快照的文件：新增文件默认收录，避免清单漂移。 */
+function discoverFiles(app, ignoredFiles, ignoredDirs) {
+  const root = join(repoRoot, "apps", app);
+  return walk(root).filter(
+    (rel) =>
+      !ignoredFiles.has(rel) && !rel.split("/").some((segment) => ignoredDirs.has(segment)),
+  );
+}
 
 /** 计算全部模板文件：相对路径 → 内容。生成与校验共用同一份计算。 */
 function buildTemplateFiles() {
   const demoDir = join(repoRoot, "packages", "demo", "src");
 
   const vue = {};
-  for (const rel of ADMIN_FILES) {
+  for (const rel of discoverFiles("admin", ADMIN_IGNORED, ADMIN_IGNORED_DIRS)) {
     vue[rel] = vueFullFile(rel, read(join(repoRoot, "apps", "admin", rel)));
   }
   vue["tsconfig.json"] = vueFullTsconfig();
@@ -266,7 +247,7 @@ function buildTemplateFiles() {
   }
 
   const nuxt = {};
-  for (const rel of NUXT_FILES) {
+  for (const rel of discoverFiles("nuxt", NUXT_IGNORED, NUXT_IGNORED_DIRS)) {
     nuxt[rel] = nuxtFullFile(rel, read(join(repoRoot, "apps", "nuxt", rel)));
   }
   for (const rel of walk(demoDir)) {

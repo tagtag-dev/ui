@@ -149,7 +149,7 @@ useOverlayFocus(open, `.${instanceClass}`);
     </template>
 
     <template v-if="description || $slots.default" #body>
-      <div class="flex flex-col gap-3">
+      <div class="flex h-full min-h-0 flex-col gap-3">
         <p v-if="description" class="text-sm leading-relaxed text-muted">{{ description }}</p>
         <slot />
       </div>

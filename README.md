@@ -124,6 +124,8 @@ pnpm dlx @tagjs/cli init my-app                 # blank 空白脚手架
 pnpm dlx @tagjs/cli doctor my-admin             # 检查依赖 / 插件 / 入口文件
 ```
 
+> 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-admin -t vue`。
+
 生成的工程已包含 Vite / Nuxt 配置、`createTagTagApp` 入口、路由表、样式入口与 README，并默认安装依赖、初始化 `main` 分支。下面的两节适用于向已有工程手动接入或理解装配细节。
 
 ### Vite + Vue 3

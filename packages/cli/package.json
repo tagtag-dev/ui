@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/cli",
-  "version": "0.0.3",
+  "version": "0.0.4",
   "description": "TagTag CLI —— 脚手架与工程命令",
   "keywords": [
     "admin",
@@ -40,6 +40,7 @@
     "build": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check scripts/sync-templates.mjs",
     "check": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check scripts/sync-templates.mjs && node scripts/sync-templates.mjs --check",
     "sync:templates": "node scripts/sync-templates.mjs",
+    "prepack": "node scripts/sync-templates.mjs",
     "test": "node --test test/*.test.mjs"
   },
   "engines": {

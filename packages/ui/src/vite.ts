@@ -34,6 +34,7 @@ export default function ui(options: TagTagUIOptions = {}) {
     tagtagPrefix = "Tag",
     components,
     themeBoot: themeBootOption,
+    scanPackages,
     ...nuxtOptions
   } = options;
 
@@ -52,6 +53,11 @@ export default function ui(options: TagTagUIOptions = {}) {
     // 因此默认关闭，宿主如需 Nuxt UI 原生 color mode 可显式传 colorMode: true。
     colorMode: false,
     ...nuxtOptions,
+    // @tagjs/ui 的组件源码模板里直接使用 U*（依赖 Nuxt UI 自动导入）。独立项目通过
+    // `development` 条件消费到 node_modules 内的 src 时，Nuxt UI 默认会把 node_modules
+    // 排除在自动导入之外，导致 U* 无法解析、整块页面内容缺失。列入 scanPackages 后
+    // 这些源码会参与扫描，行为与 workspace 内消费源码一致。
+    scanPackages: [...new Set(["@tagjs/ui", "@tagjs/core", ...(scanPackages ?? [])])],
     components: nuxtComponents,
   });
 

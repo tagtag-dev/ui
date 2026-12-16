@@ -10,6 +10,8 @@ TagTag 企业级 Vue 3 组件库：AppShell 外壳、导航、标签栏、启动
 pnpm dlx @tagjs/cli init my-admin -t vue
 ```
 
+> 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-admin -t vue`。
+
 向已有工程手动接入时：
 
 ```bash

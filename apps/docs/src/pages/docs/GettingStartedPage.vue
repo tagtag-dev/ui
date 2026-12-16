@@ -208,6 +208,20 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
       />
     </div>
 
+    <p class="mt-3 text-xs leading-relaxed text-muted">
+      安装依赖同样受 pnpm 11+ 默认的
+      <code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]"
+        >minimumReleaseAge=1440</code
+      >
+      （1 天）影响，<code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]"
+        >pnpm add</code
+      >
+      默认不会选发布未满 24 小时的版本；要立即用上新版，请显式加上版本号，如
+      <code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]"
+        >pnpm add @tagjs/ui@&lt;version&gt; @tagjs/core@&lt;version&gt;</code
+      >。
+    </p>
+
     <div class="mt-6 space-y-8">
       <section
         v-for="(step, index) in steps"

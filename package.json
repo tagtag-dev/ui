@@ -20,6 +20,7 @@
     "typecheck": "vp run -r typecheck",
     "fmt": "vp fmt --write",
     "gen:icons": "node scripts/gen-icon-safelist.mjs",
+    "gen:templates": "pnpm --filter @tagjs/cli sync:templates",
     "test": "vp run -r test",
     "test:visual": "playwright test",
     "test:visual:update": "playwright test --update-snapshots",
