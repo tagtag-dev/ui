@@ -1,4 +1,5 @@
 import type { FormFieldSchema } from "@tagjs/ui/form";
+import { leafFields } from "./operations";
 import type { DesignField, SchemaRule } from "./types";
 
 const REQUIRED_MESSAGE = "此项为必填项";
@@ -121,13 +122,14 @@ function compileValidator(field: DesignField): FormFieldSchema["validate"] | und
   };
 }
 
-/** 把设计期字段编译为 SchemaForm 可消费的字段（剥离设计期 key）。 */
+/** 把设计期字段编译为 SchemaForm 可消费的字段（剥离设计期 key，递归编译容器）。 */
 export function toFormField(field: DesignField): FormFieldSchema {
-  const { key: _key, rules: _rules, visible, disabled, widget, ...rest } = field;
+  const { key: _key, rules: _rules, visible, disabled, widget, children, ...rest } = field;
   const compiled: FormFieldSchema = {
     ...rest,
     widget: (widget || "input") as FormFieldSchema["widget"],
   };
+  if (children) compiled.children = toFormFields(children);
   if (visible !== undefined) {
     compiled.visible = (state) => evaluateFieldRule(visible, state, true);
   }
@@ -144,10 +146,10 @@ export function toFormFields(fields: DesignField[]): FormFieldSchema[] {
   return fields.map(toFormField);
 }
 
-/** 生成预览/运行态初始数据。 */
+/** 生成预览/运行态初始数据（容器不取数，只遍历叶子字段）。 */
 export function createFormState(fields: DesignField[]): Record<string, unknown> {
   const state: Record<string, unknown> = {};
-  for (const field of fields) {
+  for (const field of leafFields(fields)) {
     switch (field.widget) {
       case "switch":
       case "checkbox":

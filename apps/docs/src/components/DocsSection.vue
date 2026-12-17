@@ -16,11 +16,11 @@ const anchorId = computed(() => props.id ?? slugify(props.title));
 </script>
 
 <template>
-  <section class="docs-anchor group/section space-y-4">
-    <header class="space-y-1.5">
+  <section class="docs-anchor group/section space-y-5">
+    <header class="space-y-2">
       <h2
         :id="anchorId"
-        class="flex items-center gap-1.5 text-lg font-semibold tracking-tight text-highlighted"
+        class="flex items-center gap-2 text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl"
       >
         {{ title }}
         <a
@@ -32,11 +32,11 @@ const anchorId = computed(() => props.id ?? slugify(props.title));
           <UIcon name="i-lucide-link" class="size-3.5" />
         </a>
       </h2>
-      <p v-if="description" class="max-w-3xl text-sm leading-relaxed text-muted">
+      <p v-if="description" class="max-w-3xl text-base leading-[1.75] text-pretty text-muted">
         {{ description }}
       </p>
     </header>
-    <div class="space-y-6">
+    <div class="space-y-8">
       <slot />
     </div>
   </section>

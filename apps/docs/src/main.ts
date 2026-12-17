@@ -12,7 +12,7 @@ async function bootstrap(): Promise<void> {
     titleSuffix: SITE.title,
     adminTitle: SITE.name,
     adminSubtitle: "官网与组件文档",
-    colors: { primary: "indigo", neutral: "slate" },
+    colors: { primary: "teal", neutral: "slate" },
     footer: {
       left: `${SITE.name} ${SITE.version}`,
       right: "基于 Vite+ · Vue 3 · Nuxt UI",

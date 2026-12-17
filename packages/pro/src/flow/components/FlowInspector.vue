@@ -5,7 +5,7 @@ import UIcon from "@nuxt/ui/components/Icon.vue";
 import UFormField from "@nuxt/ui/components/FormField.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
 import UTextarea from "@nuxt/ui/components/Textarea.vue";
-import type { FlowEdge, FlowNode, FlowNodeDefinition } from "../types";
+import type { FlowEdge, FlowNode, FlowNodeDefinition, FlowNodeType } from "../types";
 
 const props = defineProps<{
   node: FlowNode | null;
@@ -25,6 +25,16 @@ const emit = defineEmits<{
 const isHumanNode = computed(() => props.node?.type === "approval" || props.node?.type === "task");
 const isCondition = computed(() => props.node?.type === "condition");
 
+const TONE: Record<FlowNodeType, string> = {
+  start: "bg-success/10 text-success ring-success/20",
+  end: "bg-elevated text-muted ring-default",
+  task: "bg-primary/10 text-primary ring-primary/20",
+  approval: "bg-primary/10 text-primary ring-primary/20",
+  condition: "bg-warning/10 text-warning ring-warning/20",
+  cc: "bg-info/10 text-info ring-info/20",
+  service: "bg-success/10 text-success ring-success/20",
+};
+
 function updateNode(patch: Partial<Omit<FlowNode, "key">>, field: string): void {
   if (!props.node) return;
   emit("update-node", patch, `node:${props.node.key}:${field}`);
@@ -37,21 +47,27 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
 </script>
 
 <template>
-  <aside class="rounded-xl border border-default bg-default p-3" data-flow-inspector>
+  <aside
+    class="flex h-full flex-col rounded-2xl border border-default bg-elevated/20 p-3"
+    data-flow-inspector
+  >
     <template v-if="node">
-      <div class="mb-3 flex items-center gap-2">
-        <span class="flex size-7 items-center justify-center rounded-lg bg-primary/10 text-primary">
+      <div class="flex items-start gap-2.5">
+        <span
+          class="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1"
+          :class="TONE[node.type]"
+        >
           <UIcon :name="definition?.icon ?? 'i-lucide-square'" class="size-4" />
         </span>
-        <div class="min-w-0">
-          <p class="text-xs font-semibold text-highlighted">节点属性</p>
-          <p class="truncate text-[11px] text-dimmed">
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-semibold text-highlighted">节点属性</p>
+          <p class="truncate text-[10px] text-dimmed">
             {{ definition?.label ?? node.type }} · {{ node.key }}
           </p>
         </div>
       </div>
 
-      <div class="space-y-2.5">
+      <div class="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
         <UFormField label="标题" size="sm" class="w-full">
           <UInput
             :model-value="node.label"
@@ -104,47 +120,60 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
             "
           />
         </UFormField>
-        <p class="text-[11px] text-dimmed">
-          位置：x {{ Math.round(node.x) }} · y {{ Math.round(node.y) }}
-        </p>
+
+        <div
+          class="flex items-center gap-2 rounded-lg bg-default/60 px-2.5 py-2 text-[10px] text-dimmed"
+        >
+          <UIcon name="i-lucide-move" class="size-3.5 shrink-0" />
+          位置
+          <span class="font-mono text-muted">x {{ Math.round(node.x) }}</span>
+          <span class="font-mono text-muted">y {{ Math.round(node.y) }}</span>
+          <span class="ml-auto">Alt + 方向键可微调</span>
+        </div>
       </div>
 
-      <div class="mt-3 flex gap-1.5 border-t border-default pt-3">
+      <div class="mt-3 flex gap-1.5 border-t border-default/70 pt-3">
         <UButton
           icon="i-lucide-copy-plus"
-          label="复制"
+          label="复制节点"
           color="neutral"
           variant="soft"
           size="xs"
+          block
           @click="emit('duplicate')"
         />
         <UButton
           icon="i-lucide-trash-2"
           label="删除"
           color="error"
-          variant="ghost"
+          variant="soft"
           size="xs"
+          block
           @click="emit('remove')"
         />
       </div>
     </template>
 
     <template v-else-if="edge">
-      <div class="mb-3 flex items-center gap-2">
-        <span class="flex size-7 items-center justify-center rounded-lg bg-elevated text-muted">
+      <div class="flex items-start gap-2.5">
+        <span
+          class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-elevated text-muted ring-1 ring-default"
+        >
           <UIcon name="i-lucide-spline" class="size-4" />
         </span>
-        <div class="min-w-0">
-          <p class="text-xs font-semibold text-highlighted">连线属性</p>
-          <p class="truncate text-[11px] text-dimmed">{{ edge.key }}</p>
+        <div class="min-w-0 flex-1">
+          <p class="truncate text-sm font-semibold text-highlighted">连线属性</p>
+          <p class="truncate text-[10px] text-dimmed">{{ edge.key }}</p>
         </div>
       </div>
 
-      <p class="mb-2 truncate rounded-lg bg-elevated/60 px-2 py-1.5 text-[11px] text-muted">
-        {{ upstream?.label ?? edge.from }} → {{ downstream?.label ?? edge.to }}
-      </p>
+      <div class="mt-3 flex items-center gap-1.5 rounded-lg bg-default/60 px-2.5 py-2 text-[10px]">
+        <span class="truncate text-muted">{{ upstream?.label ?? edge.from }}</span>
+        <UIcon name="i-lucide-arrow-right" class="size-3 shrink-0 text-dimmed" />
+        <span class="truncate text-highlighted">{{ downstream?.label ?? edge.to }}</span>
+      </div>
 
-      <div class="space-y-2.5">
+      <div class="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
         <UFormField label="标签" size="sm" class="w-full">
           <UInput
             :model-value="edge.label ?? ''"
@@ -168,22 +197,46 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
         </UFormField>
       </div>
 
-      <div class="mt-3 border-t border-default pt-3">
+      <div class="mt-3 border-t border-default/70 pt-3">
         <UButton
           icon="i-lucide-trash-2"
           label="删除连线"
           color="error"
-          variant="ghost"
+          variant="soft"
           size="xs"
+          block
           @click="emit('remove')"
         />
       </div>
     </template>
 
-    <div v-else class="flex flex-col items-center gap-2 py-8 text-center">
-      <UIcon name="i-lucide-mouse-pointer-click" class="size-6 text-dimmed" />
-      <p class="text-xs text-muted">选中节点或连线后</p>
-      <p class="text-[11px] text-dimmed">在这里编辑属性</p>
+    <div
+      v-else
+      class="flex h-full flex-col items-center justify-center gap-4 px-3 py-8 text-center"
+    >
+      <span
+        class="flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-primary/12 to-primary/5 text-primary ring-1 ring-primary/15"
+      >
+        <UIcon name="i-lucide-mouse-pointer-click" class="size-5" />
+      </span>
+      <div class="space-y-1">
+        <p class="text-sm font-semibold text-highlighted">选中节点或连线</p>
+        <p class="text-[11px] leading-5 text-muted">属性会显示在这里，改完立即同步到画布。</p>
+      </div>
+      <div class="w-full space-y-1.5 rounded-xl bg-default/60 p-3 text-left">
+        <p class="flex items-center gap-1.5 text-[10px] text-muted">
+          <UIcon name="i-lucide-link" class="size-3.5 shrink-0 text-dimmed" />
+          点击右侧圆点开始连线
+        </p>
+        <p class="flex items-center gap-1.5 text-[10px] text-muted">
+          <UIcon name="i-lucide-copy" class="size-3.5 shrink-0 text-dimmed" />
+          ⌘/Ctrl + D 复制节点
+        </p>
+        <p class="flex items-center gap-1.5 text-[10px] text-muted">
+          <UIcon name="i-lucide-layout-dashboard" class="size-3.5 shrink-0 text-dimmed" />
+          顶部「自动布局」一键整理
+        </p>
+      </div>
     </div>
   </aside>
 </template>

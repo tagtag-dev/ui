@@ -4,15 +4,15 @@
 
 组合 `UForm`，内置栅格、页脚与提交态。
 
-| 属性                                         | 默认                      | 说明                                |
-| -------------------------------------------- | ------------------------- | ----------------------------------- |
-| `state`                                      | —                         | 必填，响应式表单对象                |
-| `schema`                                     | —                         | Standard Schema（zod / valibot 等） |
-| `validate` / `validateOn`                    | —                         | 自定义校验与时机                    |
-| `loading` / `loadingAuto` / `disabled`       | `false`                   | 提交态 / 自动禁用字段               |
-| `columns`                                    | `1`                       | `1 \| 2 \| 3`，`sm` 起生效          |
-| `showFooter` / `showCancel` / `align`        | `true` / `true` / `"end"` | 页脚                                |
-| `submitLabel` / `cancelLabel` / `submitIcon` | —                         | 按钮                                |
+| 属性                                         | 默认                      | 说明                                                          |
+| -------------------------------------------- | ------------------------- | ------------------------------------------------------------- |
+| `state`                                      | —                         | 必填，响应式表单对象                                          |
+| `schema`                                     | —                         | Standard Schema（zod / valibot 等）                           |
+| `validate` / `validateOn`                    | —                         | 自定义校验与时机                                              |
+| `loading` / `loadingAuto` / `disabled`       | `false`                   | 提交态 / 自动禁用字段                                         |
+| `columns`                                    | `1`                       | `number`，1–4 用预设类，其余走 CSS 栅格（如 24），`sm` 起生效 |
+| `showFooter` / `showCancel` / `align`        | `true` / `true` / `"end"` | 页脚                                                          |
+| `submitLabel` / `cancelLabel` / `submitIcon` | —                         | 按钮                                                          |
 
 - 事件：`submit`、`error`、`cancel`；插槽：`default`、`footer`、`actions`、`submit`
 
@@ -75,8 +75,8 @@
 
 ```ts
 const fields: FormFieldSchema[] = [
-  { name: "name", label: "姓名", widget: "input", required: true, span: 1 },
-  { name: "status", label: "状态", widget: "select", options: statusOptions },
+  { name: "name", label: "姓名", widget: "input", required: true, span: 12 },
+  { name: "status", label: "状态", widget: "select", options: statusOptions, span: 12 },
   { name: "amount", label: "金额", widget: "amount", props: { currency: "¥" } },
   {
     name: "proof",
@@ -90,7 +90,9 @@ const fields: FormFieldSchema[] = [
 
 **控件**（`widget`，默认 `input`）：`input`、`textarea`、`number`、`date`、`time`、`datetime`、`color`、`select`、`remote`、`switch`、`checkbox`、`radio`、`slider`、`tags`、`rating`、`amount`、`file`、`phone`、`dict`。
 
-**字段属性**：`name`、`label`、`description`、`help`、`hint`、`placeholder`、`widget`、`options`、`dict`、`props`（透传控件）、`span`、`required`、`visible`、`disabled`、`validate`。
+**字段属性**：`name`、`label`、`description`、`help`、`hint`、`placeholder`、`widget`、`options`、`dict`、`props`（透传控件）、`span`（1–24，`"full"` 为整行）、`required`、`visible`、`disabled`、`validate`、`container`（`group` / `grid` / `tabs` / `collapse`）、`children`。
+
+**24 栅格与容器**：页面默认按 `columns` 排布；布局容器只排版、不收集数据，容器内部同样使用 24 栅格。需要固定 24 栅格时传 `columns: 24`，字段用 `span: 12` 表示半行。
 
 **规则**：`visible` / `disabled` 接受布尔或 `(state) => boolean`；隐藏或禁用的字段不渲染、不参与校验。`validate(value, state)` 返回错误文案表示不通过，可与表单级 `schema` / `validate` 叠加。
 

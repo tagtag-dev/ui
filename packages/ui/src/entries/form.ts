@@ -50,6 +50,8 @@ export type {
   FormFieldDisabled,
   FormFieldValidator,
   FormFieldSchema,
+  FormContainerKind,
+  FormContainerTab,
   FieldError,
 } from "../ui";
 export type { FormDialogProps, SearchFormProps } from "../props";

@@ -165,6 +165,11 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
         : '把 @tagjs/ui 接入一个已有的 Vite+ / Vue 3 项目，只需要安装一个包、两处注册和一行样式。'
     "
     size="md"
+    :ui="{
+      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
+      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
+      wrapper: 'gap-5',
+    }"
   >
     <template #actions>
       <UButton

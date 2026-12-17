@@ -22,7 +22,7 @@ describe("createFormSchema", () => {
     const schema = createFormSchema({ fields: [field({ key: "" }), field({ key: "f1" })] });
     expect(schema.version).toBe(1);
     expect(schema.id).toBe("form");
-    expect(schema.columns).toBe(1);
+    expect(schema.columns).toBe(24);
     expect(schema.fields.map((item) => item.key)).toEqual(["f1", "f1_2"]);
   });
 
@@ -106,6 +106,7 @@ describe("validateFormSchema", () => {
       "invalid-name",
       "duplicate-name",
     ]);
+    expect(issues.map((item) => item.key)).toEqual(["f1", "f2", "f4"]);
   });
 
   it("发现非法范围与非法正则", () => {

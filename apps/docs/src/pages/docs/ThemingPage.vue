@@ -108,6 +108,11 @@ configureUi({
     title="主题与令牌"
     description="TAGTAG UI 不定义第二套颜色。所有组件只消费 Nuxt UI 的 --ui-* 语义变量，主题引擎在运行时改写这些变量。"
     size="md"
+    :ui="{
+      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
+      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
+      wrapper: 'gap-5',
+    }"
   >
     <template #actions>
       <ThemeSettingsButton />

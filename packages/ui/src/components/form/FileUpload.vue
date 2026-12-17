@@ -13,7 +13,6 @@ import {
   type ControlColor,
   type ControlSize,
   type FileRejectReason,
-  type InputVariant,
   type UIProp,
 } from "../../ui";
 import { describeFileReject, validateFiles } from "./file";
@@ -37,7 +36,7 @@ const props = withDefaults(
     icon?: string | boolean;
     size?: ControlSize;
     color?: ControlColor;
-    variant?: InputVariant;
+    variant?: "area" | "button";
     layout?: "grid" | "list";
     position?: "inside" | "outside";
     ui?: UIProp;

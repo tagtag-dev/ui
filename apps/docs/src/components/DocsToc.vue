@@ -114,11 +114,7 @@ watch(
 </script>
 
 <template>
-  <nav
-    v-if="props.variant === 'aside' && items.length > 1"
-    aria-label="本页目录"
-    class="sticky top-20"
-  >
+  <nav v-if="props.variant === 'aside' && items.length > 1" aria-label="本页目录">
     <p class="mb-3 text-10 font-semibold tracking-widest text-dimmed uppercase">本页目录</p>
     <ul class="space-y-0.5 border-l border-default">
       <li v-for="item in items" :key="item.id">

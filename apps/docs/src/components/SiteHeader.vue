@@ -14,6 +14,7 @@ const theme = useThemeStore();
 
 const searchOpen = ref(false);
 const navOpen = ref(false);
+const scrolled = ref(false);
 const shortcutKey = ref("⌘");
 
 const searchGroups = computed(() =>
@@ -42,18 +43,32 @@ function onKeydown(event: KeyboardEvent): void {
   }
 }
 
+function onScroll(): void {
+  scrolled.value = window.scrollY > 8;
+}
+
 onMounted(() => {
   window.addEventListener("keydown", onKeydown);
+  window.addEventListener("scroll", onScroll, { passive: true });
+  onScroll();
   if (!/Mac|iPhone|iPad|iPod/i.test(navigator.userAgent)) shortcutKey.value = "Ctrl";
 });
-onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+  window.removeEventListener("scroll", onScroll);
+});
 </script>
 
 <template>
-  <header
-    class="sticky top-0 z-40 border-b border-default/70 bg-default/85 backdrop-blur-md supports-[backdrop-filter]:bg-default/70"
-  >
-    <div class="mx-auto flex h-14 w-full max-w-[1400px] items-center gap-2 px-4 sm:px-6">
+  <header class="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+    <div
+      class="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-2 rounded-2xl px-3 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 sm:px-4"
+      :class="
+        scrolled
+          ? 'border border-default/70 bg-default/80 shadow-lg shadow-black/5 backdrop-blur-xl supports-[backdrop-filter]:bg-default/70'
+          : 'border border-transparent bg-transparent'
+      "
+    >
       <RouterLink
         to="/"
         class="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"

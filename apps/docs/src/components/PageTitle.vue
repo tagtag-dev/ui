@@ -19,7 +19,15 @@ withDefaults(
 </script>
 
 <template>
-  <PageShell :title="title" :description="description">
+  <PageShell
+    :title="title"
+    :description="description"
+    :ui="{
+      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
+      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
+      wrapper: 'gap-5',
+    }"
+  >
     <template v-if="actionTo" #actions>
       <UButton
         :to="actionTo"

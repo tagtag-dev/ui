@@ -1,6 +1,6 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
-import { Grid, StatStrip } from "@tagjs/ui";
+import { computed, onBeforeUnmount, ref } from "vue";
+import { Grid } from "@tagjs/ui";
 import type { StatItem } from "@tagjs/ui";
 import { useThemeStore } from "@tagjs/core";
 import AdminPreview from "@/components/AdminPreview.vue";
@@ -57,41 +57,21 @@ const copyMessage = computed(
 );
 
 const mascotCheering = ref(false);
-const mascotResting = ref(true);
-const walkDir = ref<"left" | "right">("left");
-const mascotPose = computed<"sit" | "walk" | "cheer">(() =>
-  mascotCheering.value ? "cheer" : mascotResting.value ? "sit" : "walk",
-);
+const mascotPose = computed<"perch" | "cheer">(() => (mascotCheering.value ? "cheer" : "perch"));
 const codeCopied = ref(false);
 const skillsCopied = ref(false);
 const theme = useThemeStore();
-const reduceMotion =
-  typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 let cheerTimer: number | undefined;
-let restTimer: number | undefined;
-let startTimer: number | undefined;
 let codeTimer: number | undefined;
 let skillsTimer: number | undefined;
 
-function onPaceIteration(event: AnimationEvent): void {
-  if (!event.animationName.includes("hero-mascot-pace")) return;
-  walkDir.value = walkDir.value === "left" ? "right" : "left";
-}
-
 function pokeMascot(): void {
   window.clearTimeout(cheerTimer);
-  window.clearTimeout(restTimer);
-  window.clearTimeout(startTimer);
   mascotCheering.value = false;
-  mascotResting.value = true;
   window.requestAnimationFrame(() => {
     mascotCheering.value = true;
     cheerTimer = window.setTimeout(() => {
       mascotCheering.value = false;
-      if (reduceMotion) return;
-      restTimer = window.setTimeout(() => {
-        mascotResting.value = false;
-      }, 900);
     }, 1500);
   });
 }
@@ -118,17 +98,8 @@ async function copySkills(): Promise<void> {
   }, 1600);
 }
 
-onMounted(() => {
-  if (reduceMotion) return;
-  startTimer = window.setTimeout(() => {
-    mascotResting.value = false;
-  }, 2400);
-});
-
 onBeforeUnmount(() => {
   window.clearTimeout(cheerTimer);
-  window.clearTimeout(restTimer);
-  window.clearTimeout(startTimer);
   window.clearTimeout(codeTimer);
   window.clearTimeout(skillsTimer);
 });
@@ -313,13 +284,13 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
     <main id="main-content" tabindex="-1" class="focus:outline-none">
       <!-- Hero -->
       <section
-        class="relative overflow-hidden border-b border-default"
+        class="relative -mt-[4.75rem] overflow-hidden border-b border-default pt-[4.75rem]"
         aria-labelledby="hero-title"
       >
         <div class="pointer-events-none absolute inset-0 docs-glow" aria-hidden="true" />
         <div class="pointer-events-none absolute inset-0 docs-grid" aria-hidden="true" />
         <div
-          class="relative mx-auto grid w-full max-w-[1400px] items-center gap-10 px-4 py-12 sm:gap-12 sm:px-6 sm:py-16 lg:grid-cols-[0.92fr_1.08fr] lg:py-24"
+          class="relative mx-auto grid w-full max-w-[1500px] items-center gap-12 px-4 pt-12 pb-16 sm:gap-16 sm:px-6 sm:pt-16 sm:pb-20 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pt-20 lg:pb-24"
         >
           <div class="min-w-0">
             <UBadge color="primary" variant="subtle" size="sm" class="rounded-full">
@@ -332,55 +303,24 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
             <h1
               id="hero-title"
-              class="mt-5 text-4xl leading-[1.12] font-semibold tracking-tight text-balance text-highlighted sm:text-5xl lg:text-[3.4rem]"
+              class="mt-6 text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-highlighted sm:text-6xl lg:text-[3rem] xl:text-[3.75rem] 2xl:text-[4rem]"
             >
-              企业后台的每一块<span class="relative inline-flex">
-                <span
-                  class="hero-mascot-track absolute bottom-full left-1/2 z-10 hidden -translate-x-1/2 translate-y-[18px] xl:block"
-                  :class="{ 'is-resting': mascotCheering || mascotResting }"
-                >
-                  <span class="hero-mascot-pace block" @animationiteration="onPaceIteration">
-                    <span
-                      class="hero-mascot-lean block"
-                      :class="{
-                        'is-leaning-left': !mascotResting && walkDir === 'left',
-                        'is-leaning-right': !mascotResting && walkDir === 'right',
-                      }"
-                    >
-                      <button
-                        type="button"
-                        class="block cursor-pointer rounded-full focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
-                        title="点我一下"
-                        aria-label="和 TAGTAG 吉祥物打个招呼"
-                        @click="pokeMascot"
-                      >
-                        <Mascot
-                          :pose="mascotPose"
-                          :look="mascotResting ? 'center' : walkDir"
-                          :shades="theme.isDark"
-                          legs
-                          class="w-[104px] transition-transform duration-200 motion-safe:hover:scale-[1.03]"
-                        />
-                      </button>
-                    </span>
-                  </span>
-                </span>
-                <span>拼图</span> </span
-              ><br />
+              <span class="lg:whitespace-nowrap">企业后台的每一块拼图</span><br />
               <span class="text-primary">都在 TAGTAG UI</span>
             </h1>
 
-            <p class="mt-5 max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
+            <p class="mt-6 max-w-2xl text-base leading-[1.8] text-pretty text-muted sm:text-lg">
               从外壳、设计系统到表单、表格与主题令牌，一套建立在 Nuxt UI
               语义令牌之上、可以直接落地的 Vue 3 组件库。网站本身也完全由它构建。
             </p>
 
-            <div class="mt-7 flex flex-wrap items-center gap-3">
+            <div class="mt-9 flex flex-wrap items-center gap-3">
               <UButton
                 to="/docs/getting-started"
                 size="lg"
                 icon="i-lucide-rocket"
                 label="开始使用"
+                class="min-h-12 px-6"
               />
               <UButton
                 to="/docs/components"
@@ -389,6 +329,7 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
                 variant="soft"
                 icon="i-lucide-layout-grid"
                 label="浏览组件"
+                class="min-h-12 px-6"
               />
               <UButton
                 :to="SITE.repoUrl"
@@ -407,7 +348,7 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
               type="button"
               :title="installCommand"
               :aria-label="copyState === 'copied' ? '安装命令已复制' : '复制安装命令'"
-              class="mt-6 inline-flex max-w-full items-center gap-2 rounded-xl border border-default bg-default/80 py-2 ps-3 pe-2 font-mono text-xs text-muted backdrop-blur transition-[color,border-color,transform] hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none motion-safe:active:scale-[0.99]"
+              class="mt-8 inline-flex max-w-full items-center gap-2.5 rounded-xl border border-default bg-default/80 py-2.5 ps-4 pe-2.5 font-mono text-[13px] text-muted backdrop-blur transition-[color,border-color,transform] hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none motion-safe:active:scale-[0.99]"
               @click="copyInstall"
             >
               <span class="text-dimmed">$</span>
@@ -424,14 +365,14 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
             <RouterLink
               to="/docs/cli"
-              class="mt-3 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+              class="mt-4 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
             >
               <UIcon name="i-lucide-terminal" class="size-3.5 shrink-0" />
               <span class="truncate">或 pnpm dlx @tagjs/cli init my-admin</span>
               <UIcon name="i-lucide-arrow-right" class="size-3.5 shrink-0" />
             </RouterLink>
 
-            <details class="group mt-2 max-w-full">
+            <details class="group mt-3 max-w-full">
               <summary
                 class="inline-flex cursor-pointer list-none items-center gap-1 py-1 text-xs text-dimmed transition-colors hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
               >
@@ -449,7 +390,7 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 {{ installOptional }}</pre>
             </details>
 
-            <div class="mt-6 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-dimmed">
+            <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-dimmed">
               <span class="inline-flex items-center gap-1.5">
                 <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
                 MIT 开源
@@ -466,14 +407,35 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
           </div>
 
           <!-- Product preview -->
-          <AdminPreview />
+          <div class="relative min-w-0">
+            <AdminPreview />
+            <div
+              class="pointer-events-none absolute bottom-full left-1/2 z-10 hidden translate-x-[-50%] translate-y-[28px] lg:block xl:translate-y-[32px]"
+            >
+              <button
+                type="button"
+                class="pointer-events-auto block cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+                title="点我一下"
+                aria-label="和 TAGTAG 吉祥物打个招呼"
+                @click="pokeMascot"
+              >
+                <Mascot
+                  :pose="mascotPose"
+                  :look="'center'"
+                  :shades="theme.isDark"
+                  legs
+                  class="w-[76px] transition-transform duration-200 motion-safe:hover:scale-[1.03] xl:w-[88px]"
+                />
+              </button>
+            </div>
+          </div>
         </div>
       </section>
 
       <!-- Stack -->
       <section class="border-b border-default bg-default/40" aria-label="技术栈">
         <div
-          class="mx-auto flex w-full max-w-[1400px] flex-wrap items-center justify-center gap-x-8 gap-y-3 px-4 py-6 sm:px-6"
+          class="mx-auto flex w-full max-w-[1500px] flex-wrap items-center justify-center gap-x-10 gap-y-4 px-4 py-8 sm:px-6 lg:px-8"
         >
           <span class="text-10 font-semibold tracking-widest text-dimmed uppercase">Built on</span>
           <div
@@ -489,37 +451,39 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
       <!-- Features -->
       <section
-        class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20"
+        class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
         aria-labelledby="features-title"
       >
-        <div class="max-w-2xl">
-          <p class="text-xs font-semibold tracking-widest text-primary uppercase">Capabilities</p>
+        <div class="max-w-3xl">
+          <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
+            Capabilities
+          </p>
           <h2
             id="features-title"
-            class="mt-2 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+            class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
           >
             业务页需要的，已经组合好了
           </h2>
-          <p class="mt-3 text-sm leading-relaxed text-pretty text-muted sm:text-base">
+          <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
             TAGTAG UI 不做零散的原语堆叠，而是把企业后台高频出现的组合固化下来；
             底层仍是 Nuxt UI 与 ReKa UI，保留完整的可访问性与可覆盖性。
           </p>
         </div>
 
-        <Grid :columns="1" :sm="2" :lg="3" :gap="4" class="mt-8">
+        <Grid :columns="1" :sm="2" :lg="3" :gap="5" class="mt-12">
           <component
             :is="feature.to ? 'RouterLink' : 'article'"
             v-for="feature in featureCards"
             :key="feature.title"
             v-bind="feature.to ? { to: feature.to } : {}"
-            class="group flex flex-col rounded-xl border border-default bg-default p-4 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-5"
+            class="group flex flex-col rounded-2xl border border-default bg-default p-6 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-7"
           >
             <span
-              class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-inset ring-transparent transition-colors group-hover:bg-primary/20 group-hover:ring-primary/25"
+              class="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-transparent transition-colors group-hover:bg-primary/20 group-hover:ring-primary/25"
             >
-              <UIcon :name="feature.icon" class="size-4.5" />
+              <UIcon :name="feature.icon" class="size-5" />
             </span>
-            <h3 class="mt-4 flex items-center gap-1 text-sm font-semibold text-highlighted">
+            <h3 class="mt-5 flex items-center gap-1 text-base font-semibold text-highlighted">
               {{ feature.title }}
               <UIcon
                 v-if="feature.to"
@@ -527,10 +491,10 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
                 class="size-3.5 text-primary transition-all sm:opacity-0 sm:group-hover:translate-x-0.5 sm:group-hover:opacity-100"
               />
             </h3>
-            <p class="mt-1.5 flex-1 text-sm leading-relaxed text-pretty text-muted">
+            <p class="mt-2 flex-1 text-[15px] leading-7 text-pretty text-muted">
               {{ feature.description }}
             </p>
-            <div class="mt-4 flex flex-wrap gap-1.5">
+            <div class="mt-5 flex flex-wrap gap-1.5">
               <UBadge
                 v-for="tag in feature.tags"
                 :key="tag"
@@ -547,20 +511,20 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
         <RouterLink
           :to="themeFeature.to"
-          class="group relative mt-4 flex flex-col gap-4 overflow-hidden rounded-2xl border border-primary/15 bg-gradient-to-br from-primary/[0.07] via-default to-default p-5 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:flex-row sm:items-center sm:gap-5 sm:p-6"
+          class="group relative mt-5 flex flex-col gap-5 overflow-hidden rounded-[1.5rem] border border-primary/15 bg-gradient-to-br from-primary/[0.07] via-default to-default p-6 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:flex-row sm:items-center sm:gap-6 sm:p-8"
         >
           <div
-            class="pointer-events-none absolute -top-12 -right-10 size-40 rounded-full bg-primary/10 blur-2xl"
+            class="pointer-events-none absolute -top-16 -right-12 size-48 rounded-full bg-primary/10 blur-2xl"
             aria-hidden="true"
           />
           <span
-            class="relative grid size-10 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/15 transition-colors group-hover:bg-primary/15"
+            class="relative grid size-12 shrink-0 place-items-center rounded-2xl bg-primary/10 text-primary ring-1 ring-inset ring-primary/15 transition-colors group-hover:bg-primary/15"
           >
-            <UIcon :name="themeFeature.icon" class="size-5" />
+            <UIcon :name="themeFeature.icon" class="size-6" />
           </span>
           <div class="relative min-w-0 flex-1">
-            <h3 class="text-sm font-semibold text-highlighted">{{ themeFeature.title }}</h3>
-            <p class="mt-1 max-w-2xl text-sm leading-relaxed text-pretty text-muted">
+            <h3 class="text-base font-semibold text-highlighted">{{ themeFeature.title }}</h3>
+            <p class="mt-2 max-w-2xl text-[15px] leading-7 text-pretty text-muted">
               {{ themeFeature.description }}
             </p>
             <div class="mt-3 flex flex-wrap gap-1.5">
@@ -577,7 +541,7 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
             </div>
           </div>
           <span
-            class="relative inline-flex shrink-0 items-center gap-1 text-xs font-medium text-primary"
+            class="relative inline-flex shrink-0 items-center gap-1 text-sm font-medium text-primary"
           >
             阅读主题文档
             <UIcon
@@ -594,17 +558,19 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
         class="border-y border-default bg-elevated/20"
         aria-labelledby="catalog-title"
       >
-        <div class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
+        <div class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
           <div class="flex flex-wrap items-end justify-between gap-4">
-            <div class="max-w-2xl">
-              <p class="text-xs font-semibold tracking-widest text-primary uppercase">Catalog</p>
+            <div class="max-w-3xl">
+              <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
+                Catalog
+              </p>
               <h2
                 id="catalog-title"
-                class="mt-2 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+                class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
               >
                 {{ TOTAL_COMPONENTS }} 个组件，{{ COMPONENT_CATEGORIES.length }} 个清晰的组件域
               </h2>
-              <p class="mt-3 text-sm leading-relaxed text-pretty text-muted sm:text-base">
+              <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
                 每个组件都能脱离 admin 应用工作：数据 props 进、事件 out，样式只依赖语义令牌。
               </p>
             </div>
@@ -618,28 +584,28 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
             />
           </div>
 
-          <Grid :columns="1" :sm="2" :lg="3" :gap="4" class="mt-8">
+          <Grid :columns="1" :sm="2" :lg="3" :gap="5" class="mt-12">
             <RouterLink
               v-for="category in COMPONENT_CATEGORIES"
               :key="category.key"
               :to="`/docs/components/${category.key}`"
-              class="group flex flex-col rounded-xl border border-default bg-default p-4 transition-[transform,box-shadow,border-color] hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-5"
+              class="group flex flex-col rounded-2xl border border-default bg-default p-6 transition-[transform,box-shadow,border-color] hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-7"
             >
               <div class="flex items-start justify-between gap-3">
                 <span
-                  class="grid size-9 place-items-center rounded-lg bg-elevated text-primary transition-colors group-hover:bg-primary/10"
+                  class="grid size-11 place-items-center rounded-xl bg-elevated text-primary transition-colors group-hover:bg-primary/10"
                 >
-                  <UIcon :name="category.icon" class="size-4.5" />
+                  <UIcon :name="category.icon" class="size-5" />
                 </span>
                 <span class="rounded-full border border-default px-2 py-0.5 text-11 text-dimmed">
                   {{ category.components.length }} 个
                 </span>
               </div>
-              <h3 class="mt-4 text-sm font-semibold text-highlighted">{{ category.title }}</h3>
-              <p class="mt-1.5 flex-1 text-sm leading-relaxed text-pretty text-muted">
+              <h3 class="mt-5 text-base font-semibold text-highlighted">{{ category.title }}</h3>
+              <p class="mt-2 flex-1 text-[15px] leading-7 text-pretty text-muted">
                 {{ category.summary }}
               </p>
-              <div class="mt-4 flex flex-wrap gap-1.5">
+              <div class="mt-5 flex flex-wrap gap-1.5">
                 <span
                   v-for="name in category.components.slice(0, 3)"
                   :key="name"
@@ -652,7 +618,7 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
                 </span>
               </div>
               <div
-                class="mt-4 flex items-center gap-1 text-xs font-medium text-dimmed transition-colors group-hover:text-primary"
+                class="mt-5 flex items-center gap-1 text-xs font-medium text-dimmed transition-colors group-hover:text-primary"
               >
                 浏览组件
                 <UIcon
@@ -667,19 +633,21 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
       <!-- Quick start -->
       <section
-        class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20"
+        class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
         aria-labelledby="quickstart-title"
       >
-        <div class="grid items-center gap-10 lg:grid-cols-2">
+        <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
           <div class="min-w-0">
-            <p class="text-xs font-semibold tracking-widest text-primary uppercase">Quick start</p>
+            <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
+              Quick start
+            </p>
             <h2
               id="quickstart-title"
-              class="mt-2 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+              class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
             >
               接入只需四步，或一条命令生成
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-pretty text-muted sm:text-base">
+            <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
               新项目用
               <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
                 >tagtag init</code
@@ -687,18 +655,18 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
               直接得到可运行的 vue / nuxt 后台；已有工程按下面四步接入，不需要迁移设计体系。
             </p>
 
-            <ol class="mt-7 space-y-4">
-              <li v-for="(step, index) in quickStartSteps" :key="step" class="flex gap-3">
+            <ol class="mt-9 space-y-5">
+              <li v-for="(step, index) in quickStartSteps" :key="step" class="flex gap-3.5">
                 <span
-                  class="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full border border-primary/20 bg-primary/10 text-11 font-semibold text-primary"
+                  class="mt-0.5 grid size-7 shrink-0 place-items-center rounded-full border border-primary/20 bg-primary/10 text-xs font-semibold text-primary"
                 >
                   {{ index + 1 }}
                 </span>
-                <span class="text-sm leading-relaxed text-pretty text-muted">{{ step }}</span>
+                <span class="text-[15px] leading-7 text-pretty text-muted">{{ step }}</span>
               </li>
             </ol>
 
-            <div class="mt-7 flex flex-wrap gap-2">
+            <div class="mt-9 flex flex-wrap gap-2.5">
               <UButton to="/docs/cli" label="用 CLI 一键生成" icon="i-lucide-terminal" />
               <UButton
                 to="/docs/getting-started"
@@ -738,31 +706,53 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
       <!-- Principles + stats -->
       <section class="border-y border-default bg-default/60" aria-labelledby="principles-title">
-        <div class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20">
-          <div class="max-w-2xl">
-            <p class="text-xs font-semibold tracking-widest text-primary uppercase">Principles</p>
+        <div class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
+          <div class="max-w-3xl">
+            <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
+              Principles
+            </p>
             <h2
               id="principles-title"
-              class="mt-2 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+              class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
             >
               先解决企业后台的硬约束
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-pretty text-muted sm:text-base">
+            <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
               业务无关、原语优先、令牌化——这三条决定了组件能否被安全地复制到下一个项目。
             </p>
           </div>
-          <StatStrip :items="heroStats" class="mt-8" />
-          <Grid :columns="1" :md="3" :gap="4" class="mt-8">
+
+          <div
+            class="mt-12 grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-default bg-default/60 sm:grid-cols-4"
+          >
+            <div
+              v-for="stat in heroStats"
+              :key="stat.label"
+              class="bg-default px-5 py-6 sm:px-7 sm:py-8"
+            >
+              <p class="flex items-center gap-2 text-xs text-muted">
+                <UIcon :name="stat.icon" class="size-3.5 text-dimmed" />
+                {{ stat.label }}
+              </p>
+              <p
+                class="mt-3 text-4xl leading-none font-semibold tracking-[-0.04em] text-highlighted tabular-nums sm:text-[3.25rem]"
+              >
+                {{ stat.value }}
+              </p>
+            </div>
+          </div>
+
+          <Grid :columns="1" :md="3" :gap="5" class="mt-12">
             <div
               v-for="item in principles"
               :key="item.title"
-              class="rounded-xl border border-default bg-default p-4 transition-colors hover:border-primary/25 sm:p-5"
+              class="rounded-2xl border border-default bg-default p-6 transition-colors hover:border-primary/25 sm:p-7"
             >
-              <div class="flex items-center gap-2">
-                <UIcon :name="item.icon" class="size-4 text-primary" />
-                <h3 class="text-sm font-semibold text-highlighted">{{ item.title }}</h3>
+              <div class="flex items-center gap-2.5">
+                <UIcon :name="item.icon" class="size-4.5 text-primary" />
+                <h3 class="text-base font-semibold text-highlighted">{{ item.title }}</h3>
               </div>
-              <p class="mt-2 text-sm leading-relaxed text-pretty text-muted">
+              <p class="mt-2.5 text-[15px] leading-7 text-pretty text-muted">
                 {{ item.description }}
               </p>
             </div>
@@ -772,35 +762,35 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
       <!-- Live examples -->
       <section
-        class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-14 lg:py-16"
+        class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-24"
         aria-labelledby="examples-title"
       >
         <div class="flex flex-wrap items-end justify-between gap-4">
-          <div class="max-w-2xl">
-            <p class="text-xs font-semibold tracking-widest text-primary uppercase">
+          <div class="max-w-3xl">
+            <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
               Live examples
             </p>
             <h2
               id="examples-title"
-              class="mt-2 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+              class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
             >
               两套在线示例，同一套组件
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-pretty text-muted sm:text-base">
+            <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
               Vue 3 与 Nuxt 4 各有一个可直接访问的样板站：路由、主题接入与组件组合都能对照着看，
               选好路线再动手。
             </p>
           </div>
         </div>
 
-        <div class="mt-8 grid gap-4 sm:grid-cols-2">
+        <div class="mt-12 grid gap-5 sm:grid-cols-2">
           <a
             v-for="site in EXAMPLE_SITES"
             :key="site.key"
             :href="site.url"
             target="_blank"
             rel="noopener noreferrer"
-            class="group relative flex flex-col overflow-hidden rounded-2xl border border-default bg-default p-4 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-6"
+            class="group relative flex flex-col overflow-hidden rounded-2xl border border-default bg-default p-6 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-8"
           >
             <div
               class="pointer-events-none absolute -top-16 -right-16 size-40 rounded-full bg-primary/5 blur-2xl transition-opacity group-hover:bg-primary/10"
@@ -808,16 +798,16 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
             />
             <div class="relative flex items-start justify-between gap-3">
               <span
-                class="grid size-10 place-items-center rounded-xl bg-primary/10 text-primary ring-1 ring-primary/15"
+                class="grid size-12 place-items-center rounded-2xl bg-primary/10 text-primary ring-1 ring-primary/15"
               >
-                <UIcon :name="site.icon" class="size-5" />
+                <UIcon :name="site.icon" class="size-6" />
               </span>
               <UBadge color="neutral" variant="subtle" size="xs" class="font-mono">
                 {{ site.badge }}
               </UBadge>
             </div>
             <h3
-              class="relative mt-4 flex items-center gap-1.5 text-sm font-semibold text-highlighted"
+              class="relative mt-5 flex items-center gap-1.5 text-base font-semibold text-highlighted"
             >
               {{ site.label }}
               <UIcon
@@ -825,12 +815,12 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
                 class="size-3.5 text-primary transition-all sm:opacity-0 sm:group-hover:translate-x-0.5 sm:group-hover:opacity-100"
               />
             </h3>
-            <p class="relative mt-0.5 font-mono text-xs text-dimmed">{{ site.host }}</p>
-            <p class="relative mt-2 flex-1 text-sm leading-relaxed text-pretty text-muted">
+            <p class="relative mt-1 font-mono text-xs text-dimmed">{{ site.host }}</p>
+            <p class="relative mt-2.5 flex-1 text-[15px] leading-7 text-pretty text-muted">
               {{ site.description }}
             </p>
             <span
-              class="relative mt-4 inline-flex items-center gap-1 text-xs font-medium text-primary"
+              class="relative mt-5 inline-flex items-center gap-1 text-sm font-medium text-primary"
             >
               打开示例站
               <UIcon
@@ -845,26 +835,28 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
       <!-- AI skills -->
       <section class="border-y border-default bg-default/60" aria-labelledby="skills-title">
         <div
-          class="mx-auto grid w-full max-w-[1400px] items-center gap-10 px-4 py-12 sm:px-6 sm:py-14 lg:grid-cols-[1.05fr_0.95fr] lg:py-16"
+          class="mx-auto grid w-full max-w-[1500px] items-center gap-12 px-4 py-16 sm:px-6 sm:py-20 lg:grid-cols-[1.05fr_0.95fr] lg:gap-20 lg:px-8 lg:py-24"
         >
           <div class="min-w-0">
-            <p class="text-xs font-semibold tracking-widest text-primary uppercase">AI Skills</p>
+            <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
+              AI Skills
+            </p>
             <h2
               id="skills-title"
-              class="mt-2 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+              class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
             >
               把接入与用法知识装进 AI 助手
             </h2>
-            <p class="mt-3 text-sm leading-relaxed text-pretty text-muted sm:text-base">
+            <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
               三个纯 Markdown Skills
               覆盖接入、应用配置与页面开发，按模块渐进加载。安装后，让助手写列表页、排查 U*
               未解析或对齐鉴权约定时，都能引用准确的 API 与示例。
             </p>
-            <div class="mt-6 flex flex-wrap items-center gap-2">
+            <div class="mt-8 flex flex-wrap items-center gap-2.5">
               <UButton to="/docs/skills" label="浏览 Skills" icon="i-lucide-sparkles" />
               <button
                 type="button"
-                class="inline-flex max-w-full items-center gap-2 rounded-lg border border-default bg-default px-2.5 py-1.5 font-mono text-xs text-muted transition-[color,border-color,transform] hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none motion-safe:active:scale-[0.98]"
+                class="inline-flex max-w-full items-center gap-2 rounded-lg border border-default bg-default px-3 py-2 font-mono text-xs text-muted transition-[color,border-color,transform] hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none motion-safe:active:scale-[0.98]"
                 :title="skillsCopied ? '已复制' : '复制 Skills 安装命令'"
                 :aria-label="skillsCopied ? 'Skills 安装命令已复制' : '复制 Skills 安装命令'"
                 @click="copySkills"
@@ -882,23 +874,23 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
             }}</span>
           </div>
 
-          <div class="grid gap-3">
+          <div class="grid gap-4">
             <RouterLink
               v-for="skill in skills"
               :key="skill.name"
               to="/docs/skills"
-              class="group rounded-xl border border-default bg-default p-4 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-lg hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5"
+              class="group rounded-2xl border border-default bg-default p-5 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none motion-safe:hover:-translate-y-0.5 sm:p-6"
             >
               <div class="flex items-start justify-between gap-3">
-                <UIcon :name="skill.icon" class="size-4 text-primary" />
+                <UIcon :name="skill.icon" class="size-5 text-primary" />
                 <UIcon
                   name="i-lucide-arrow-up-right"
-                  class="size-3.5 text-dimmed transition-colors group-hover:text-primary"
+                  class="size-4 text-dimmed transition-colors group-hover:text-primary"
                 />
               </div>
-              <h3 class="mt-3 text-sm font-semibold text-highlighted">{{ skill.title }}</h3>
+              <h3 class="mt-4 text-base font-semibold text-highlighted">{{ skill.title }}</h3>
               <code class="mt-1 block font-mono text-11 text-dimmed">{{ skill.name }}</code>
-              <p class="mt-2 text-xs leading-relaxed text-pretty text-muted">
+              <p class="mt-2 text-sm leading-6 text-pretty text-muted">
                 {{ skill.description }}
               </p>
             </RouterLink>
@@ -908,54 +900,49 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
 
       <!-- CTA -->
       <section
-        class="mx-auto w-full max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16 lg:py-20"
+        class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
         aria-labelledby="cta-title"
       >
         <div
-          class="relative overflow-hidden rounded-2xl border border-primary/15 bg-primary/5 px-6 py-12 text-center sm:px-12 sm:py-16"
+          class="relative overflow-hidden rounded-[2rem] border border-white/10 bg-[#0b1524] px-6 py-16 text-center shadow-2xl shadow-primary/10 sm:px-12 sm:py-24"
         >
           <div
-            class="pointer-events-none absolute inset-0 docs-dots opacity-30"
+            class="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_60%_70%_at_50%_0%,rgba(20,184,166,0.32),transparent_72%)]"
+            aria-hidden="true"
+          />
+          <div
+            class="pointer-events-none absolute inset-0 docs-dots opacity-20"
             aria-hidden="true"
           />
           <div class="relative">
             <UBadge color="primary" variant="subtle" size="sm">TAGTAG UI {{ SITE.version }}</UBadge>
             <h2
               id="cta-title"
-              class="mt-4 text-2xl font-semibold tracking-tight text-balance text-highlighted sm:text-3xl"
+              class="mt-5 text-3xl font-semibold tracking-[-0.03em] text-balance text-white sm:text-5xl"
             >
               把重复搭页面的时间，留给业务
             </h2>
             <p
-              class="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-pretty text-muted sm:text-base"
+              class="mx-auto mt-4 max-w-2xl text-base leading-[1.8] text-pretty text-white/65 sm:text-lg"
             >
               从外壳到表格、从表单到主题，TAGTAG UI 已经准备了企业后台最常用的那一层。
             </p>
-            <div class="mt-6 flex flex-wrap items-center justify-center gap-3">
+            <div class="mt-9 flex flex-wrap items-center justify-center gap-3">
               <UButton
                 to="/docs/getting-started"
                 size="lg"
                 icon="i-lucide-rocket"
                 label="开始使用"
+                class="min-h-12 px-6"
               />
               <UButton
                 to="/docs/components"
                 size="lg"
                 color="neutral"
-                variant="soft"
+                variant="solid"
                 icon="i-lucide-layout-grid"
                 label="浏览组件"
-              />
-              <UButton
-                :to="SITE.repoUrl"
-                target="_blank"
-                rel="noopener noreferrer"
-                size="lg"
-                color="neutral"
-                variant="ghost"
-                icon="i-lucide-github"
-                label="GitHub"
-                aria-label="在 GitHub 上查看源码"
+                class="min-h-12 bg-white px-6 text-slate-900 hover:bg-white/90"
               />
             </div>
           </div>
@@ -966,63 +953,3 @@ const rows = [{ id: 1, no: "SO-2026-001", amount: "¥1,280" }];
     <SiteFooter />
   </div>
 </template>
-
-<style scoped>
-.hero-mascot-pace {
-  animation: hero-mascot-pace 8.3s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
-  will-change: transform;
-}
-
-.hero-mascot-lean {
-  transition: transform 0.25s ease;
-}
-
-.hero-mascot-lean.is-leaning-left {
-  transform: rotate(-2.5deg);
-}
-
-.hero-mascot-lean.is-leaning-right {
-  transform: rotate(2.5deg);
-}
-
-.hero-mascot-track:hover .hero-mascot-pace,
-.hero-mascot-track:has(:focus-visible) .hero-mascot-pace,
-.hero-mascot-track.is-resting .hero-mascot-pace {
-  animation-play-state: paused;
-}
-
-.hero-mascot-track:hover :deep(.mascot--walk),
-.hero-mascot-track:hover :deep(.mascot--walk .mascot-leg),
-.hero-mascot-track:hover :deep(.mascot--walk .mascot-arm),
-.hero-mascot-track:has(:focus-visible) :deep(.mascot--walk),
-.hero-mascot-track:has(:focus-visible) :deep(.mascot--walk .mascot-leg),
-.hero-mascot-track:has(:focus-visible) :deep(.mascot--walk .mascot-arm) {
-  animation-play-state: paused;
-}
-
-@keyframes hero-mascot-pace {
-  0%,
-  8% {
-    transform: translateX(0);
-  }
-  92%,
-  100% {
-    transform: translateX(-186px);
-  }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-mascot-pace {
-    animation: none;
-  }
-
-  .hero-mascot-lean {
-    transition: none;
-  }
-
-  .hero-mascot-lean.is-leaning-left,
-  .hero-mascot-lean.is-leaning-right {
-    transform: none;
-  }
-}
-</style>

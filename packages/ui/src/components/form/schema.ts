@@ -35,11 +35,21 @@ export function isFieldDisabled(field: FormFieldSchema, state: Record<string, un
   return resolveRule(field.disabled, state, false);
 }
 
+/** 展平布局容器，只返回真正收集数据的字段。 */
+export function flattenFormFields(fields: FormFieldSchema[]): FormFieldSchema[] {
+  const leaves: FormFieldSchema[] = [];
+  for (const field of fields) {
+    if (field.container) leaves.push(...flattenFormFields(field.children ?? []));
+    else leaves.push(field);
+  }
+  return leaves;
+}
+
 /**
  * 依次运行可见、非禁用字段的校验，收集错误。
  *
  * <p>字段提供 `validate` 时以它为准；否则 `required: true` 会执行内置非空校验。
- * 隐藏或禁用的字段不参与校验（与 UI 一致性优先）。
+ * 隐藏或禁用的字段不参与校验（与 UI 一致性优先）。容器本身不校验，只校验子字段。
  */
 export async function validateFields(
   fields: FormFieldSchema[],
@@ -47,6 +57,11 @@ export async function validateFields(
 ): Promise<FieldError[]> {
   const errors: FieldError[] = [];
   for (const field of fields) {
+    if (field.container) {
+      if (!isFieldVisible(field, state)) continue;
+      errors.push(...(await validateFields(field.children ?? [], state)));
+      continue;
+    }
     if (!isFieldVisible(field, state)) continue;
     if (isFieldDisabled(field, state)) continue;
 

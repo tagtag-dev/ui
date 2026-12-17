@@ -4,260 +4,308 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import type { FormFieldSchema } from "@tagjs/ui/form";
 import { SchemaForm } from "@tagjs/ui/form";
-import { createFormState, toFormField } from "../rules";
-import type { DesignField, DesignerDragPayload, FormColumns } from "../types";
+import { createFormState } from "../rules";
+import { toSubmitData } from "../runtime";
+import {
+  FORM_GRID_COLUMNS,
+  type DesignField,
+  type DesignerDragPayload,
+  type DesignerDropTarget,
+} from "../types";
+import DesignerNode from "./DesignerNode.vue";
 
 const props = defineProps<{
   fields: DesignField[];
-  columns: FormColumns;
   selectedKey: string | null;
-  dropIndex: number | null;
+  addTargetKey?: string | null;
+  showGuides?: boolean;
+  dropTarget: DesignerDropTarget | null;
   mode: "design" | "preview";
   previewFields: FormFieldSchema[];
   previewState: Record<string, unknown>;
+  activeTabs?: Record<string, string>;
 }>();
 
 const emit = defineEmits<{
   select: [key: string];
   remove: [key: string];
   duplicate: [key: string];
-  shift: [key: string, delta: number];
   "preview-reset": [];
   "drag-start": [payload: DesignerDragPayload];
   "drag-end": [];
-  "drop-index": [index: number];
-  "drop-at": [index: number];
+  "drop-index": [target: DesignerDropTarget];
+  "drop-at": [target: DesignerDropTarget];
+  "tab-change": [key: string, tab: string];
 }>();
 
-const previewColumns = computed(() => Math.min(props.columns, 3) as 1 | 2 | 3);
-
-/** 设计态预览：真实控件，但去掉标题与校验，避免与卡片头重复。 */
 const designState = computed(() => createFormState(props.fields));
-
-function previewField(field: DesignField): FormFieldSchema {
-  const compiled = toFormField(field);
-  return {
-    ...compiled,
-    label: undefined,
-    description: undefined,
-    help: undefined,
-    hint: undefined,
-    required: false,
-    span: 1,
-  };
-}
 
 const previewMessage = ref("");
 
+type PreviewDevice = "desktop" | "tablet" | "mobile";
+
+const PREVIEW_DEVICES: Array<{
+  key: PreviewDevice;
+  label: string;
+  icon: string;
+  width: string;
+}> = [
+  { key: "desktop", label: "桌面", icon: "i-lucide-monitor", width: "max-w-3xl" },
+  { key: "tablet", label: "平板", icon: "i-lucide-tablet", width: "max-w-xl" },
+  { key: "mobile", label: "手机", icon: "i-lucide-smartphone", width: "max-w-sm" },
+];
+
+const previewDevice = ref<PreviewDevice>("desktop");
+const previewWidth = computed(
+  () => PREVIEW_DEVICES.find((item) => item.key === previewDevice.value)?.width ?? "max-w-3xl",
+);
+
+const submitted = ref("");
+const copied = ref(false);
+
 function onPreviewSubmit(): void {
   previewMessage.value = "校验通过，表单可以提交";
+  submitted.value = JSON.stringify(
+    toSubmitData({ fields: props.fields }, props.previewState),
+    null,
+    2,
+  );
 }
 
 function onPreviewError(): void {
   previewMessage.value = "存在未通过的字段，请检查提示";
+  submitted.value = "";
 }
 
 function resetPreview(): void {
   previewMessage.value = "";
+  submitted.value = "";
   emit("preview-reset");
 }
 
-function gridSpan(field: DesignField): string {
-  if (field.span === "full") return `span ${props.columns}`;
-  const span = typeof field.span === "number" ? field.span : 1;
-  return `span ${Math.max(1, Math.min(span, props.columns))}`;
-}
-
-function resolveDropIndex(event: DragEvent, index: number): number {
-  const target = event.currentTarget as HTMLElement | null;
-  if (!target) return index;
-  const rect = target.getBoundingClientRect();
-  return event.clientY < rect.top + rect.height / 2 ? index : index + 1;
-}
-
-function onFieldDragStart(event: DragEvent, key: string): void {
-  if (event.dataTransfer) {
-    event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", key);
+async function copySubmitted(): Promise<void> {
+  if (!submitted.value) return;
+  try {
+    await navigator.clipboard?.writeText(submitted.value);
+    copied.value = true;
+    window.setTimeout(() => {
+      copied.value = false;
+    }, 1500);
+  } catch {
+    copied.value = false;
   }
-  emit("drag-start", { type: "move", key });
-}
-
-function onFieldDragOver(event: DragEvent, index: number): void {
-  if (props.mode !== "design") return;
-  const resolved = resolveDropIndex(event, index);
-  if (props.dropIndex !== resolved) emit("drop-index", resolved);
-}
-
-function onFieldDrop(event: DragEvent, index: number): void {
-  if (props.mode !== "design") return;
-  emit("drop-at", resolveDropIndex(event, index));
 }
 
 function onRootDragOver(): void {
   if (props.mode !== "design") return;
-  if (props.dropIndex !== props.fields.length) emit("drop-index", props.fields.length);
+  emit("drop-index", { parentKey: null, index: props.fields.length });
 }
 
 function onRootDrop(): void {
   if (props.mode !== "design") return;
-  emit("drop-at", props.fields.length);
+  emit("drop-at", { parentKey: null, index: props.fields.length });
 }
+
+const dotGrid = {
+  backgroundImage: "radial-gradient(circle, var(--ui-border-accented) 0.75px, transparent 0.75px)",
+  backgroundSize: "20px 20px",
+};
+
+const isRootDrop = computed(
+  () =>
+    props.dropTarget?.parentKey === null &&
+    props.dropTarget.index === props.fields.length &&
+    props.fields.length > 0,
+);
 </script>
 
 <template>
-  <div v-if="mode === 'preview'" class="space-y-3 p-1">
-    <div class="flex items-center justify-between gap-2">
-      <p class="text-xs" :class="previewMessage ? 'text-primary' : 'text-dimmed'">
-        {{ previewMessage || "预览态使用真实 SchemaForm 渲染，可直接校验字段" }}
-      </p>
-      <UButton
-        icon="i-lucide-rotate-ccw"
-        label="重置"
-        color="neutral"
-        variant="ghost"
-        size="xs"
-        @click="resetPreview"
-      />
-    </div>
-    <SchemaForm
-      :state="previewState"
-      :fields="previewFields"
-      :columns="previewColumns"
-      submit-label="校验预览"
-      :show-cancel="false"
-      @submit="onPreviewSubmit"
-      @error="onPreviewError"
-    />
-  </div>
-  <div
-    v-else
-    class="min-h-64 rounded-xl border border-dashed p-3 transition-colors"
-    :class="
-      dropIndex === fields.length && fields.length > 0
-        ? 'border-primary bg-primary/5'
-        : 'border-default bg-elevated/30'
-    "
-    @dragover.prevent="onRootDragOver"
-    @drop.prevent="onRootDrop"
-  >
-    <p v-if="fields.length === 0" class="py-12 text-center text-sm text-muted">
-      从左侧拖入或点击组件添加字段
-    </p>
+  <div v-if="mode === 'preview'" class="flex justify-center px-1 py-2 sm:px-4 sm:py-6">
     <div
-      v-else
-      class="grid gap-3"
-      :style="{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }"
+      class="w-full overflow-hidden rounded-2xl border border-default bg-default shadow-sm transition-[max-width] duration-300"
+      :class="previewWidth"
     >
-      <div
-        v-for="(field, index) in fields"
-        :key="field.key"
-        class="group relative cursor-grab rounded-lg border bg-default p-3 transition-colors focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none active:cursor-grabbing"
-        :class="
-          selectedKey === field.key
-            ? 'border-primary ring-2 ring-primary/20'
-            : 'border-default hover:border-primary/40'
-        "
-        :style="{ gridColumn: gridSpan(field) }"
-        draggable="true"
-        tabindex="0"
-        role="group"
-        :aria-current="selectedKey === field.key ? 'true' : undefined"
-        :aria-label="`字段：${field.label || field.name}`"
-        @click="emit('select', field.key)"
-        @keydown.enter.prevent="emit('select', field.key)"
-        @keydown.delete.prevent="emit('remove', field.key)"
-        @keydown.backspace.prevent="emit('remove', field.key)"
-        @dragstart="onFieldDragStart($event, field.key)"
-        @dragend="emit('drag-end')"
-        @dragover.prevent.stop="onFieldDragOver($event, index)"
-        @drop.prevent.stop="onFieldDrop($event, index)"
-      >
-        <span
-          v-if="dropIndex === index"
-          class="pointer-events-none absolute inset-x-0 -top-2 h-0.5 rounded bg-primary"
-        />
-        <div class="flex items-start gap-2">
-          <UIcon name="i-lucide-grip-vertical" class="mt-0.5 size-4 shrink-0 text-dimmed" />
-          <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1 text-sm font-medium text-highlighted">
-              <span class="truncate">{{ field.label || field.name || "未命名字段" }}</span>
-              <span v-if="field.required" class="text-error">*</span>
-            </div>
-            <div class="mt-1 flex flex-wrap items-center gap-1.5 text-xs text-muted">
-              <span class="rounded bg-elevated px-1.5 py-0.5 font-mono text-[11px]">
-                {{ field.widget }}
-              </span>
-              <span class="truncate font-mono text-[11px] text-dimmed">{{ field.name }}</span>
-              <span
-                v-if="field.span === 'full' || (typeof field.span === 'number' && field.span > 1)"
-                class="rounded bg-elevated px-1.5 py-0.5 text-[11px]"
-              >
-                跨 {{ field.span === "full" ? columns : field.span }} 列
-              </span>
-              <span
-                v-if="field.visible && typeof field.visible === 'object'"
-                class="rounded bg-primary/10 px-1.5 py-0.5 text-[11px] text-primary"
-              >
-                条件字段
-              </span>
-            </div>
-          </div>
-          <div v-if="selectedKey === field.key" class="flex shrink-0 items-center gap-0.5">
-            <UButton
-              icon="i-lucide-arrow-up"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              aria-label="上移"
-              tabindex="-1"
-              draggable="false"
-              @click.stop="emit('shift', field.key, -1)"
-              @keydown.stop
-            />
-            <UButton
-              icon="i-lucide-arrow-down"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              aria-label="下移"
-              tabindex="-1"
-              draggable="false"
-              @click.stop="emit('shift', field.key, 1)"
-              @keydown.stop
-            />
-            <UButton
-              icon="i-lucide-copy"
-              color="neutral"
-              variant="ghost"
-              size="xs"
-              aria-label="复制"
-              tabindex="-1"
-              draggable="false"
-              @click.stop="emit('duplicate', field.key)"
-              @keydown.stop
-            />
-            <UButton
-              icon="i-lucide-trash-2"
-              color="error"
-              variant="ghost"
-              size="xs"
-              aria-label="删除"
-              tabindex="-1"
-              draggable="false"
-              @click.stop="emit('remove', field.key)"
-              @keydown.stop
-            />
-          </div>
+      <div class="flex items-center gap-2 border-b border-default/70 bg-elevated/40 px-5 py-3">
+        <span class="flex size-8 items-center justify-center rounded-lg bg-primary/10 text-primary">
+          <UIcon name="i-lucide-scan-eye" class="size-4" />
+        </span>
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-highlighted">实时预览</p>
+          <p class="truncate text-[11px] text-dimmed">
+            {{ previewMessage || "容器与字段均按真实布局渲染，可直接点击校验" }}
+          </p>
         </div>
-        <div class="pointer-events-none mt-2" inert>
-          <SchemaForm :state="designState" :fields="[previewField(field)]" :show-footer="false" />
+        <div class="ml-auto flex items-center gap-1.5">
+          <div class="flex rounded-lg bg-elevated/70 p-0.5">
+            <button
+              v-for="device in PREVIEW_DEVICES"
+              :key="device.key"
+              type="button"
+              class="flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium transition-all"
+              :class="
+                previewDevice === device.key
+                  ? 'bg-default text-highlighted shadow-xs'
+                  : 'text-muted hover:text-highlighted'
+              "
+              :aria-pressed="previewDevice === device.key"
+              :title="`${device.label}预览`"
+              @click="previewDevice = device.key"
+            >
+              <UIcon :name="device.icon" class="size-3.5" />
+              <span class="hidden sm:inline">{{ device.label }}</span>
+            </button>
+          </div>
+          <UButton
+            icon="i-lucide-rotate-ccw"
+            label="重置"
+            color="neutral"
+            variant="soft"
+            size="xs"
+            @click="resetPreview"
+          />
+        </div>
+      </div>
+      <div class="p-5">
+        <SchemaForm
+          :state="previewState"
+          :fields="previewFields"
+          :columns="FORM_GRID_COLUMNS"
+          submit-label="校验预览"
+          :show-cancel="false"
+          @submit="onPreviewSubmit"
+          @error="onPreviewError"
+        />
+
+        <div v-if="submitted" class="mt-4 overflow-hidden rounded-xl border border-default">
+          <div
+            class="flex items-center gap-1.5 border-b border-default/70 bg-elevated/40 px-3 py-2"
+          >
+            <UIcon name="i-lucide-braces" class="size-3.5 text-dimmed" />
+            <span class="text-[11px] font-medium text-muted">提交数据</span>
+            <span v-if="copied" class="text-[10px] text-success">已复制</span>
+            <UButton
+              class="ml-auto"
+              icon="i-lucide-copy"
+              label="复制"
+              color="neutral"
+              variant="ghost"
+              size="xs"
+              @click="copySubmitted"
+            />
+          </div>
+          <pre
+            class="max-h-64 overflow-auto bg-default p-3 font-mono text-[11px] leading-5 text-muted"
+            >{{ submitted }}</pre>
         </div>
       </div>
     </div>
+  </div>
+
+  <div
+    v-else
+    class="relative min-h-[440px] rounded-2xl p-3 ring-1 ring-inset ring-default/60 transition-colors sm:p-4"
+    :class="isRootDrop ? 'bg-primary/[0.04] ring-primary/30' : 'bg-default'"
+    :style="dotGrid"
+    @dragover.prevent="onRootDragOver"
+    @drop.prevent="onRootDrop"
+  >
     <div
-      v-if="dropIndex === fields.length && fields.length > 0"
-      class="mt-2 h-0.5 rounded bg-primary"
-    />
+      v-if="showGuides"
+      data-testid="grid-guides"
+      class="pointer-events-none absolute inset-3 z-0 grid sm:inset-4"
+      :style="{ gridTemplateColumns: `repeat(${FORM_GRID_COLUMNS}, minmax(0, 1fr))` }"
+      aria-hidden="true"
+    >
+      <span
+        v-for="column in FORM_GRID_COLUMNS"
+        :key="column"
+        class="border-r border-dashed border-primary/15 last:border-r-0"
+      />
+    </div>
+
+    <div
+      v-if="fields.length === 0"
+      class="relative z-10 flex min-h-[400px] flex-col items-center justify-center gap-6 px-4 text-center"
+    >
+      <span
+        class="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-inner ring-1 ring-primary/15"
+      >
+        <UIcon name="i-lucide-layout-template" class="size-6" />
+      </span>
+      <div class="space-y-1">
+        <p class="text-base font-semibold text-highlighted">先搭结构，再填字段</p>
+        <p class="text-xs text-muted">布局容器决定排版，字段只负责收集数据。</p>
+      </div>
+      <ol class="grid w-full max-w-lg gap-2 text-left sm:grid-cols-3">
+        <li
+          v-for="(step, index) in [
+            { title: '放入容器', tip: '分组 / 分栏 / 标签页' },
+            { title: '拖入字段', tip: '拖到容器内部' },
+            { title: '右侧调参', tip: '宽度、校验、逻辑' },
+          ]"
+          :key="step.title"
+          class="flex items-center gap-2 rounded-xl border border-default bg-default/80 px-3 py-2.5"
+        >
+          <span
+            class="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary"
+          >
+            {{ index + 1 }}
+          </span>
+          <span class="min-w-0">
+            <span class="block text-[11px] font-medium text-highlighted">{{ step.title }}</span>
+            <span class="block truncate text-[10px] text-dimmed">{{ step.tip }}</span>
+          </span>
+        </li>
+      </ol>
+    </div>
+
+    <div v-else class="canvas-grid relative z-10" :style="{ '--cols': FORM_GRID_COLUMNS }">
+      <DesignerNode
+        v-for="(field, index) in fields"
+        :key="field.key"
+        :field="field"
+        :index="index"
+        :parent-key="null"
+        :depth="0"
+        :selected-key="selectedKey"
+        :add-target-key="addTargetKey ?? null"
+        :drop-target="dropTarget"
+        :state="designState"
+        :active-tabs="activeTabs"
+        @select="emit('select', $event)"
+        @remove="emit('remove', $event)"
+        @duplicate="emit('duplicate', $event)"
+        @drag-start="emit('drag-start', $event)"
+        @drag-end="emit('drag-end')"
+        @drop-index="emit('drop-index', $event)"
+        @drop-at="emit('drop-at', $event)"
+        @tab-change="(key, tab) => emit('tab-change', key, tab)"
+      />
+    </div>
+
+    <div
+      v-if="isRootDrop"
+      class="pointer-events-none relative z-10 mt-2 flex items-center gap-1.5 px-2"
+    >
+      <span class="size-1.5 rounded-full bg-primary" />
+      <span class="h-0.5 flex-1 rounded-full bg-primary" />
+      <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+        放在末尾
+      </span>
+    </div>
   </div>
 </template>
+
+<style scoped>
+.canvas-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 640px) {
+  .canvas-grid {
+    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
+  }
+}
+</style>

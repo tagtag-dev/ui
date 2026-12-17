@@ -12,9 +12,9 @@ describe("serializeFormSchema", () => {
     const serialized = serializeFormSchema(
       createFormSchema({ id: "user", title: "用户", columns: 2, fields: [field()] }),
     );
-    expect(serialized).toMatchObject({ version: 1, id: "user", title: "用户", columns: 2 });
+    expect(serialized).toMatchObject({ version: 1, id: "user", title: "用户", columns: 24 });
     expect(serialized.fields[0]).not.toHaveProperty("key");
-    expect(serialized.fields[0]).toMatchObject({ name: "name", widget: "input" });
+    expect(serialized.fields[0]).toMatchObject({ name: "name", widget: "input", span: 12 });
   });
 
   it("导出 JSON 字符串可读", () => {
@@ -36,7 +36,8 @@ describe("parseFormSchema", () => {
       ],
     });
     expect(parsed.fields.map((item) => item.key)).toEqual(["f1", "f2"]);
-    expect(parsed.columns).toBe(3);
+    expect(parsed.columns).toBe(24);
+    expect(parsed.fields.every((item) => item.span === 8)).toBe(true);
   });
 
   it("忽略白名单之外的字段", () => {
@@ -47,8 +48,8 @@ describe("parseFormSchema", () => {
     expect(parsed.fields[0]).not.toHaveProperty("evil");
   });
 
-  it("列数非法时回退到 1", () => {
-    expect(parseFormSchema({ version: 1, columns: 9, fields: [] }).columns).toBe(1);
+  it("列数非法时回退到 24 栅格", () => {
+    expect(parseFormSchema({ version: 1, columns: 9, fields: [] }).columns).toBe(24);
   });
 
   it("拒绝非法 JSON、结构或版本", () => {

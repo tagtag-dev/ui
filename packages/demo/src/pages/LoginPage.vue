@@ -61,7 +61,15 @@ watch([username, password], () => {
   error.value = "";
 });
 
-function trackCapsLock(event: KeyboardEvent): void {
+/**
+ * 大写锁定提示。
+ *
+ * <p>密码管理器、输入法或浏览器扩展会在登录页派发合成的 `keydown`/`keyup`（普通
+ * `Event`），它们没有 `getModifierState`，直接调用会抛 TypeError。先收窄事件类型，
+ * 只处理真实的键盘事件。
+ */
+function trackCapsLock(event: Event): void {
+  if (!(event instanceof KeyboardEvent)) return;
   capsLock.value = event.getModifierState("CapsLock");
 }
 

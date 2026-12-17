@@ -34,10 +34,10 @@ function isActive(to: string): boolean {
 
     <SiteHeader />
 
-    <div class="mx-auto flex w-full max-w-[1400px] gap-8 px-4 sm:px-6">
+    <div class="mx-auto flex w-full max-w-[1500px] gap-8 px-4 sm:px-6 lg:gap-12 lg:px-8">
       <aside class="hidden w-60 shrink-0 lg:block">
-        <div class="sticky top-14 flex h-[calc(100vh-3.5rem)] flex-col pt-6">
-          <p class="px-2.5 pb-1 text-10 font-semibold tracking-widest text-dimmed uppercase">
+        <div class="sticky top-[5.5rem] flex h-[calc(100vh-6.5rem)] flex-col pt-8">
+          <p class="px-2.5 pb-2 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase">
             Documentation
           </p>
           <div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-2">
@@ -84,19 +84,21 @@ function isActive(to: string): boolean {
       <main
         id="docs-content"
         tabindex="-1"
-        class="min-w-0 flex-1 py-5 pb-16 focus:outline-none sm:py-6 sm:pb-20"
+        class="min-w-0 flex-1 py-8 pb-20 focus:outline-none sm:py-10 sm:pb-24"
       >
-        <DocsToc variant="inline" class="mb-4 xl:hidden" />
-        <Breadcrumb :items="crumbs" class="mb-4" />
+        <DocsToc variant="inline" class="mb-5 xl:hidden" />
+        <Breadcrumb :items="crumbs" class="mb-6" />
         <RouterView />
-        <DocsPager class="mt-12" />
+        <DocsPager class="mt-16" />
       </main>
 
-      <aside class="hidden w-52 shrink-0 xl:block">
-        <div class="sticky top-20 flex flex-col gap-5 py-6">
-          <DocsToc />
+      <aside class="hidden w-56 shrink-0 xl:block">
+        <div class="sticky top-[5.75rem] flex max-h-[calc(100vh-7rem)] flex-col gap-4 py-8">
+          <div class="min-h-0 flex-1 overflow-y-auto pr-1 empty:hidden [scrollbar-width:thin]">
+            <DocsToc />
+          </div>
 
-          <div class="rounded-xl border border-default bg-elevated/30 p-1.5">
+          <div class="shrink-0 rounded-xl border border-default bg-elevated/30 p-1.5">
             <p
               class="px-1.5 pt-0.5 pb-1 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
             >

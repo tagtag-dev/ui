@@ -127,7 +127,7 @@ export const ROOT_EXPORTS: readonly string[] = [
   'export type {\n  CommandPaletteGroup,\n  CommandPaletteItem,\n  ContextMenuItem,\n  DropdownMenuItem,\n} from "@nuxt/ui";',
   'export type {\n  ShellNavSection,\n  ShellSidebarConfig,\n  ShellSearchConfig,\n  LauncherConfig,\n  ShellUserConfig,\n  ShellUserPanelItem,\n} from "./types";',
   'export type { TagTagLinkTarget, TagTagModule, TagTagNavSection } from "./types";',
-  'export type {\n  PortalLayoutMode,\n  PageTabItem,\n  StatItem,\n  KeyValueItem,\n  DescriptionsItem,\n  DataTableColumn,\n  DataTableDensity,\n  DataTableExpanded,\n  DataTableSubRows,\n  DataTableSort,\n  DataTablePinning,\n  DataTableCellEditor,\n  DataTableEditOption,\n  DataTableFilterKind,\n  BreadcrumbItem,\n  DialogTone,\n  DialogSize,\n  ControlSize,\n  ControlColor,\n  InputVariant,\n  NumberRange,\n  FileRejectReason,\n  TreeNode,\n  TimelineItem,\n  StepItem,\n  StatisticTone,\n  StatisticTrend,\n  FormFieldWidget,\n  FormFieldOption,\n  DictOption,\n  DictSource,\n  FormFieldVisibility,\n  FormFieldDisabled,\n  FormFieldValidator,\n  FormFieldSchema,\n  FieldError,\n  SpaceSize,\n  StackDirection,\n  StackAlign,\n  StackJustify,\n  GridAlign,\n  GridColumns,\n  NavMenuItem,\n} from "./ui";',
+  'export type {\n  PortalLayoutMode,\n  PageTabItem,\n  StatItem,\n  KeyValueItem,\n  DescriptionsItem,\n  DataTableColumn,\n  DataTableDensity,\n  DataTableExpanded,\n  DataTableSubRows,\n  DataTableSort,\n  DataTablePinning,\n  DataTableCellEditor,\n  DataTableEditOption,\n  DataTableFilterKind,\n  BreadcrumbItem,\n  DialogTone,\n  DialogSize,\n  ControlSize,\n  ControlColor,\n  InputVariant,\n  NumberRange,\n  FileRejectReason,\n  TreeNode,\n  TimelineItem,\n  StepItem,\n  StatisticTone,\n  StatisticTrend,\n  FormFieldWidget,\n  FormFieldOption,\n  DictOption,\n  DictSource,\n  FormFieldVisibility,\n  FormFieldDisabled,\n  FormFieldValidator,\n  FormFieldSchema,\n  FormContainerKind,\n  FormContainerTab,\n  FieldError,\n  SpaceSize,\n  StackDirection,\n  StackAlign,\n  StackJustify,\n  GridAlign,\n  GridColumns,\n  NavMenuItem,\n} from "./ui";',
 ];
 
 /** 各子路径入口的附加导出（仅类型 / 工具，不含组件）。 */
@@ -146,7 +146,7 @@ export const GROUP_EXPORTS: Record<ComponentGroup, readonly string[]> = {
     'export type {\n  SearchStateQuery,\n  SearchStateQueryRaw,\n  SearchStateQueryValue,\n  UseSearchStateOptions,\n  UseSearchStateReturn,\n} from "../composables/useSearchState";',
     'export {\n  digitsOnly,\n  formatChinaPhone,\n  isChinaMobile,\n  normalizePhone,\n  PHONE_LENGTH,\n} from "../components/form/phone";',
     'export {\n  clearDicts,\n  getDict,\n  hasDict,\n  listDicts,\n  registerDict,\n  registerDicts,\n  resolveDict,\n} from "../components/form/dict";',
-    'export type {\n  ControlSize,\n  ControlColor,\n  InputVariant,\n  NumberRange,\n  FileRejectReason,\n  FormFieldWidget,\n  FormFieldOption,\n  DictOption,\n  DictSource,\n  FormFieldVisibility,\n  FormFieldDisabled,\n  FormFieldValidator,\n  FormFieldSchema,\n  FieldError,\n} from "../ui";',
+    'export type {\n  ControlSize,\n  ControlColor,\n  InputVariant,\n  NumberRange,\n  FileRejectReason,\n  FormFieldWidget,\n  FormFieldOption,\n  DictOption,\n  DictSource,\n  FormFieldVisibility,\n  FormFieldDisabled,\n  FormFieldValidator,\n  FormFieldSchema,\n  FormContainerKind,\n  FormContainerTab,\n  FieldError,\n} from "../ui";',
     'export type { FormDialogProps, SearchFormProps } from "../props";',
   ],
   data: [

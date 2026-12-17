@@ -44,13 +44,23 @@ const drag = ref<{
 } | null>(null);
 
 const TONE: Record<FlowNodeType, string> = {
-  start: "bg-success/10 text-success",
-  end: "bg-elevated text-muted",
-  task: "bg-primary/10 text-primary",
-  approval: "bg-primary/10 text-primary",
-  condition: "bg-warning/10 text-warning",
-  cc: "bg-elevated text-muted",
-  service: "bg-success/10 text-success",
+  start: "bg-success/10 text-success ring-success/20",
+  end: "bg-elevated text-muted ring-default",
+  task: "bg-primary/10 text-primary ring-primary/20",
+  approval: "bg-primary/10 text-primary ring-primary/20",
+  condition: "bg-warning/10 text-warning ring-warning/20",
+  cc: "bg-info/10 text-info ring-info/20",
+  service: "bg-success/10 text-success ring-success/20",
+};
+
+const ACCENT: Record<FlowNodeType, string> = {
+  start: "bg-success",
+  end: "bg-muted",
+  task: "bg-primary",
+  approval: "bg-primary",
+  condition: "bg-warning",
+  cc: "bg-info",
+  service: "bg-success",
 };
 
 const planeSize = computed(() => {
@@ -63,13 +73,29 @@ const planeSize = computed(() => {
   return { width: Math.max(900, maxX + 160), height: Math.max(520, maxY + 140) };
 });
 
+const dotGrid = {
+  backgroundImage: "radial-gradient(circle, var(--ui-border-accented) 0.75px, transparent 0.75px)",
+  backgroundSize: "22px 22px",
+};
+
 const renderedEdges = computed(() =>
   props.schema.edges.flatMap((edge) => {
     const from = nodeByKey(edge.from);
     const to = nodeByKey(edge.to);
     if (!from || !to) return [];
     const label = flowEdgeLabelPoint(from, to);
-    return [{ edge, path: flowEdgePath(from, to), labelX: label.x, labelY: label.y }];
+    const text = edge.label || edge.condition || "";
+    const labelWidth = Math.min(180, Math.max(38, text.length * 12 + 18));
+    return [
+      {
+        edge,
+        path: flowEdgePath(from, to),
+        text,
+        labelX: label.x,
+        labelY: label.y,
+        labelWidth,
+      },
+    ];
   }),
 );
 
@@ -114,15 +140,15 @@ function nodeRuntimeState(node: FlowNode): NodeRuntimeState {
 function nodeClass(node: FlowNode): string {
   switch (nodeRuntimeState(node)) {
     case "issue":
-      return "border-error ring-2 ring-error/30";
+      return "border-error/70 ring-2 ring-error/20";
     case "active":
-      return "border-primary ring-2 ring-primary/40 shadow-md";
+      return "border-primary ring-2 ring-primary/30 shadow-lg";
     case "completed":
-      return "border-success/60 ring-1 ring-success/20";
+      return "border-success/50 ring-1 ring-success/15";
     default:
       return isNodeSelected(node)
-        ? "border-primary ring-2 ring-primary/30"
-        : "border-default hover:border-primary/40";
+        ? "border-primary ring-2 ring-primary/25 shadow-md"
+        : "border-default hover:border-primary/40 hover:shadow-md";
   }
 }
 
@@ -252,14 +278,14 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="relative overflow-auto rounded-xl border border-default bg-elevated/20"
+    class="relative overflow-auto rounded-2xl border border-default bg-default"
     style="max-height: 640px"
   >
     <div
       ref="plane"
       class="relative"
       data-flow-plane
-      :style="{ width: `${planeSize.width}px`, height: `${planeSize.height}px` }"
+      :style="{ width: `${planeSize.width}px`, height: `${planeSize.height}px`, ...dotGrid }"
       @pointermove="onPlanePointerMove"
       @pointerdown.self="emit('clear')"
       @dragover.prevent
@@ -315,6 +341,7 @@ onBeforeUnmount(() => {
             :d="item.path"
             fill="none"
             stroke="currentColor"
+            stroke-linecap="round"
             :stroke-width="isEdgeSelected(item.edge.key) ? 2.5 : 1.5"
             :marker-end="edgeMarker(item.edge)"
           />
@@ -322,20 +349,32 @@ onBeforeUnmount(() => {
             :d="item.path"
             fill="none"
             stroke="transparent"
-            stroke-width="14"
+            stroke-width="16"
             class="pointer-events-auto cursor-pointer"
             :data-flow-edge="item.edge.key"
             @pointerdown.stop="emit('select-edge', item.edge.key)"
           />
-          <text
-            v-if="item.edge.label || item.edge.condition"
-            :x="item.labelX"
-            :y="item.labelY - 6"
-            text-anchor="middle"
-            class="pointer-events-none fill-current text-[11px]"
-          >
-            {{ item.edge.label || item.edge.condition }}
-          </text>
+          <g v-if="item.text" class="pointer-events-none">
+            <rect
+              :x="item.labelX - item.labelWidth / 2"
+              :y="item.labelY - 10"
+              :width="item.labelWidth"
+              height="20"
+              rx="10"
+              fill="var(--ui-bg)"
+              stroke="var(--ui-border)"
+              :stroke-width="isEdgeSelected(item.edge.key) ? 1.5 : 1"
+            />
+            <text
+              :x="item.labelX"
+              :y="item.labelY + 0.5"
+              text-anchor="middle"
+              dominant-baseline="middle"
+              class="fill-current text-[10px] font-medium"
+            >
+              {{ item.text }}
+            </text>
+          </g>
         </g>
 
         <path
@@ -345,6 +384,7 @@ onBeforeUnmount(() => {
           class="pointer-events-none text-primary"
           stroke="currentColor"
           stroke-width="2"
+          stroke-linecap="round"
           stroke-dasharray="6 5"
         />
       </svg>
@@ -352,7 +392,7 @@ onBeforeUnmount(() => {
       <div
         v-for="node in schema.nodes"
         :key="node.key"
-        class="absolute select-none rounded-xl border bg-default shadow-sm transition-shadow"
+        class="group absolute select-none rounded-xl border bg-default shadow-xs transition-shadow"
         :class="nodeClass(node)"
         :style="{
           left: `${node.x}px`,
@@ -367,16 +407,23 @@ onBeforeUnmount(() => {
         @pointerdown="startDrag($event, node)"
         @click.stop="emit('select-node', node.key)"
       >
-        <div class="flex h-full items-center gap-2 px-3">
+        <span
+          class="pointer-events-none absolute top-3 bottom-3 left-0 w-0.5 rounded-full"
+          :class="ACCENT[node.type]"
+        />
+        <div class="flex h-full items-center gap-2.5 px-3.5">
           <span
-            class="flex size-8 shrink-0 items-center justify-center rounded-lg"
+            class="flex size-9 shrink-0 items-center justify-center rounded-xl ring-1"
             :class="TONE[node.type]"
           >
             <UIcon :name="definition(node.type)?.icon ?? 'i-lucide-square'" class="size-4" />
           </span>
           <div class="min-w-0">
+            <p class="truncate text-[9px] font-semibold tracking-[0.12em] text-dimmed uppercase">
+              {{ definition(node.type)?.label }}
+            </p>
             <p class="truncate text-xs font-semibold text-highlighted">{{ node.label }}</p>
-            <p class="truncate text-[11px] text-dimmed">
+            <p class="truncate text-[10px] text-dimmed">
               {{ node.description || definition(node.type)?.description }}
             </p>
           </div>
@@ -384,7 +431,7 @@ onBeforeUnmount(() => {
 
         <span
           v-if="nodeRuntimeState(node) !== 'idle'"
-          class="absolute -top-2 -right-2 flex size-4 items-center justify-center rounded-full border border-default bg-default shadow-sm"
+          class="absolute -top-2 -right-2 flex size-5 items-center justify-center rounded-full border border-default bg-default shadow-sm"
           :class="stateTone(nodeRuntimeState(node))"
           aria-hidden="true"
         >
@@ -394,8 +441,12 @@ onBeforeUnmount(() => {
         <button
           v-if="hasFlowInput(node.type)"
           type="button"
-          class="absolute top-1/2 -left-2 size-3.5 -translate-y-1/2 rounded-full border-2 border-default bg-default transition-colors hover:border-primary hover:bg-primary"
-          :class="connectingFrom ? 'border-primary ring-2 ring-primary/40' : ''"
+          class="absolute top-1/2 -left-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition-all hover:scale-110 hover:border-primary hover:bg-primary"
+          :class="
+            connectingFrom
+              ? 'border-primary ring-2 ring-primary/30'
+              : 'border-default hover:ring-2 hover:ring-primary/20'
+          "
           :aria-label="`连接到 ${node.label}`"
           data-flow-input
           @pointerdown.stop
@@ -404,8 +455,12 @@ onBeforeUnmount(() => {
         <button
           v-if="hasFlowOutput(node.type)"
           type="button"
-          class="absolute top-1/2 -right-2 size-3.5 -translate-y-1/2 rounded-full border-2 border-default bg-default transition-colors hover:border-primary hover:bg-primary"
-          :class="connectingFrom === node.key ? 'border-primary bg-primary' : ''"
+          class="absolute top-1/2 -right-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition-all hover:scale-110 hover:border-primary hover:bg-primary"
+          :class="
+            connectingFrom === node.key
+              ? 'border-primary bg-primary ring-2 ring-primary/30'
+              : 'border-default hover:ring-2 hover:ring-primary/20'
+          "
           :aria-label="`从 ${node.label} 开始连线`"
           data-flow-output
           @pointerdown.stop
@@ -415,18 +470,27 @@ onBeforeUnmount(() => {
 
       <div
         v-if="schema.nodes.length === 0"
-        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2 text-center"
+        class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 text-center"
       >
-        <UIcon name="i-lucide-workflow" class="size-8 text-dimmed" />
-        <p class="text-sm font-medium text-muted">从左侧拖入节点开始编排</p>
-        <p class="text-xs text-dimmed">先放一个「开始」节点，再逐步添加审批与结束节点</p>
+        <span
+          class="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/15"
+        >
+          <UIcon name="i-lucide-workflow" class="size-6" />
+        </span>
+        <div class="space-y-1">
+          <p class="text-sm font-semibold text-highlighted">从左侧拖入第一个节点</p>
+          <p class="text-xs text-muted">建议先放「开始」，再逐步添加审批、条件与结束。</p>
+        </div>
       </div>
 
       <div
         v-if="connectingFrom"
-        class="pointer-events-none absolute bottom-3 left-1/2 z-10 w-max -translate-x-1/2 rounded-full bg-primary px-3 py-1 text-xs text-inverted shadow"
+        class="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-max -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[11px] font-medium text-inverted shadow-lg"
       >
-        点击目标节点左侧圆点完成连线 · Esc 取消
+        <UIcon name="i-lucide-link" class="size-3.5" />
+        点击目标节点左侧圆点完成连线
+        <span class="mx-0.5 h-3 w-px bg-white/30" />
+        Esc 取消
       </div>
     </div>
   </div>

@@ -7,6 +7,7 @@
  * 不传 `loader` 时退化为普通 `USelectMenu`，直接消费 `items`。
  */
 import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
+import type { SelectMenuItem } from "@nuxt/ui";
 import { uiConfig } from "../../config";
 import {
   resolveUi,
@@ -151,7 +152,7 @@ defineExpose({
   <USelectMenu
     v-model="model"
     v-model:search-term="query"
-    :items="options"
+    :items="options as SelectMenuItem[]"
     :multiple="multiple"
     :placeholder="placeholder ?? uiConfig.form.selectPlaceholder"
     :label-key="labelKey"

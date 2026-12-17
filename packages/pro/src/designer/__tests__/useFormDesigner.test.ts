@@ -95,12 +95,14 @@ describe("useFormDesigner", () => {
     expect(designer.fields.value).toHaveLength(1);
   });
 
-  it("调整列数与标题", () => {
+  it("调整字段宽度与标题", () => {
     const designer = useFormDesigner();
-    designer.setColumns(2);
-    expect(designer.schema.value.columns).toBe(2);
-    designer.setColumns(9 as never);
-    expect(designer.schema.value.columns).toBe(2);
+    designer.add("input");
+    const key = designer.selectedKey.value!;
+    designer.update(key, { span: 12 }, null);
+    expect(designer.selectedField.value?.span).toBe(12);
+    designer.update(key, { span: 24 }, null);
+    expect(designer.selectedField.value?.span).toBe(24);
 
     designer.setTitle("注册");
     expect(designer.schema.value.title).toBe("注册");

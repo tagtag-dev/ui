@@ -128,7 +128,7 @@ export interface FormDialogProps {
   schema?: unknown;
   validate?: (state: Record<string, unknown>) => unknown;
   validateOn?: ("blur" | "change" | "input")[];
-  columns?: 1 | 2 | 3;
+  columns?: 1 | 2 | 3 | 4;
   size?: DialogSize;
   tone?: DialogTone;
   submitLabel?: string;

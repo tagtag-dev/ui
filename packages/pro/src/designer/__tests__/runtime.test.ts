@@ -38,13 +38,13 @@ describe("createRuntimeState", () => {
 });
 
 describe("toRuntimeForm", () => {
-  it("编译字段并把列数限制在 3 以内", () => {
+  it("统一使用 24 栅格", () => {
     const schema = createFormSchema({
       columns: 4,
       fields: [field({ visible: { field: "kind", op: "eq", value: "custom" } })],
     });
     const runtime = toRuntimeForm(schema);
-    expect(runtime.columns).toBe(3);
+    expect(runtime.columns).toBe(24);
     expect(typeof runtime.fields[0]!.visible).toBe("function");
   });
 });

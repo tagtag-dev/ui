@@ -159,100 +159,152 @@ defineExpose({ designer });
 </script>
 
 <template>
-  <div class="space-y-3">
+  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-sm">
     <div
-      class="flex flex-wrap items-center gap-2 rounded-xl border border-default bg-default px-3 py-2"
+      class="relative border-b border-default/70 bg-linear-to-r from-primary/[0.06] via-default to-default px-3 py-2.5 sm:px-4"
     >
-      <UIcon name="i-lucide-workflow" class="size-4 shrink-0 text-primary" />
-      <UInput
-        :model-value="schema.title ?? ''"
-        placeholder="流程名称"
-        size="sm"
-        class="w-44"
-        @update:model-value="onTitleUpdate"
-      />
-      <span class="text-xs text-muted">{{ nodes.length }} 节点 · {{ edges.length }} 连线</span>
-      <div class="ml-auto flex flex-wrap items-center gap-1">
-        <UButton
-          icon="i-lucide-undo-2"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          aria-label="撤销"
-          :disabled="!canUndo"
-          @click="designer.undo"
-        />
-        <UButton
-          icon="i-lucide-redo-2"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          aria-label="重做"
-          :disabled="!canRedo"
-          @click="designer.redo"
-        />
-        <UButton
-          icon="i-lucide-layout-dashboard"
-          label="自动布局"
-          color="neutral"
-          variant="soft"
-          size="sm"
-          @click="designer.autoLayout"
-        />
-        <UButton
-          icon="i-lucide-keyboard"
-          color="neutral"
-          variant="ghost"
-          size="sm"
-          aria-label="快捷键"
-          @click="shortcutsOpen = true"
-        />
-        <UButton
-          icon="i-lucide-upload"
-          label="导入"
-          color="neutral"
-          variant="soft"
-          size="sm"
-          @click="openImport"
-        />
-        <UButton
-          icon="i-lucide-download"
-          label="导出 JSON"
-          color="neutral"
-          variant="soft"
-          size="sm"
-          @click="handleExport"
-        />
-        <span v-if="exportHint" class="text-xs text-primary">{{ exportHint }}</span>
+      <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <span
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-xs ring-1 ring-primary/15"
+        >
+          <UIcon name="i-lucide-workflow" class="size-5" />
+        </span>
+        <div class="flex min-w-0 flex-col gap-0.5">
+          <UInput
+            :model-value="schema.title ?? ''"
+            placeholder="未命名流程"
+            size="sm"
+            class="w-44 sm:w-52"
+            @update:model-value="onTitleUpdate"
+          />
+          <p class="flex items-center gap-1.5 pl-0.5 text-[11px] text-dimmed">
+            <span>{{ nodes.length }} 个节点</span>
+            <span class="size-0.5 rounded-full bg-current" />
+            <span>{{ edges.length }} 条连线</span>
+            <span class="size-0.5 rounded-full bg-current" />
+            <span class="inline-flex items-center gap-1">
+              <span
+                class="size-1.5 rounded-full"
+                :class="issues.length === 0 ? 'bg-success' : 'bg-warning'"
+              />
+              {{ issues.length === 0 ? "校验通过" : `${issues.length} 个问题` }}
+            </span>
+          </p>
+        </div>
+
+        <div class="ml-auto flex flex-wrap items-center gap-1.5">
+          <UButton
+            icon="i-lucide-undo-2"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            aria-label="撤销"
+            :disabled="!canUndo"
+            @click="designer.undo"
+          />
+          <UButton
+            icon="i-lucide-redo-2"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            aria-label="重做"
+            :disabled="!canRedo"
+            @click="designer.redo"
+          />
+          <UButton
+            icon="i-lucide-layout-dashboard"
+            label="自动布局"
+            color="primary"
+            variant="soft"
+            size="sm"
+            @click="designer.autoLayout"
+          />
+          <UButton
+            icon="i-lucide-keyboard"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            aria-label="快捷键"
+            @click="shortcutsOpen = true"
+          />
+          <span class="mx-0.5 h-5 w-px bg-default" />
+          <UButton
+            icon="i-lucide-upload"
+            label="导入"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            @click="openImport"
+          />
+          <UButton
+            icon="i-lucide-download"
+            label="导出 JSON"
+            color="primary"
+            size="sm"
+            @click="handleExport"
+          />
+          <span v-if="exportHint" class="text-xs font-medium text-primary">{{ exportHint }}</span>
+        </div>
       </div>
     </div>
 
     <div
-      v-if="issues.length > 0"
-      class="space-y-1 rounded-xl border border-warning/30 bg-warning/10 px-3 py-2 text-sm text-warning"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-elevated/30 px-3 py-1.5 text-[11px] text-dimmed sm:px-4"
     >
-      <p v-for="issue in issues" :key="`${issue.path}-${issue.code}`">{{ issue.message }}</p>
+      <span class="inline-flex items-center gap-1.5">
+        <UIcon name="i-lucide-mouse-pointer-2" class="size-3.5" />
+        拖入节点编排
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <UIcon name="i-lucide-link" class="size-3.5" />
+        圆点连线
+      </span>
+      <span class="inline-flex items-center gap-1.5">
+        <UIcon name="i-lucide-layout-dashboard" class="size-3.5" />
+        自动布局一键整理
+      </span>
+      <button
+        type="button"
+        class="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-primary transition-colors hover:bg-primary/10"
+        @click="shortcutsOpen = true"
+      >
+        全部快捷键
+        <UIcon name="i-lucide-arrow-right" class="size-3" />
+      </button>
+    </div>
+
+    <div
+      v-if="issues.length > 0"
+      class="flex gap-2 border-b border-warning/20 bg-warning/[0.07] px-3 py-2 text-xs text-warning sm:px-4"
+    >
+      <UIcon name="i-lucide-circle-alert" class="mt-0.5 size-3.5 shrink-0" />
+      <ul class="space-y-0.5">
+        <li v-for="issue in issues" :key="`${issue.path}-${issue.code}`">{{ issue.message }}</li>
+      </ul>
     </div>
 
     <div
       v-if="runtime"
-      class="flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-default bg-default px-3 py-2 text-xs text-muted"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-primary/[0.035] px-3 py-2 text-[11px] text-muted sm:px-4"
     >
-      <span class="font-medium text-highlighted">运行态</span>
-      <span class="flex items-center gap-1.5">
-        <span class="size-2 rounded-full bg-primary" />进行中
+      <span class="font-semibold text-highlighted">运行态</span>
+      <span class="inline-flex items-center gap-1.5">
+        <span class="size-2 rounded-full bg-primary ring-2 ring-primary/20" />
+        当前节点
       </span>
-      <span class="flex items-center gap-1.5">
-        <span class="size-2 rounded-full bg-success" />已完成
+      <span class="inline-flex items-center gap-1.5">
+        <span class="size-2 rounded-full bg-success" />
+        已完成
       </span>
-      <span class="flex items-center gap-1.5">
-        <span class="size-2 rounded-full bg-error" />异常
+      <span class="inline-flex items-center gap-1.5">
+        <span class="size-2 rounded-full bg-error" />
+        异常
       </span>
       <span class="ml-auto text-dimmed">已走过的连线转为绿色</span>
     </div>
 
-    <div class="grid gap-3 lg:grid-cols-[190px_minmax(0,1fr)_268px]">
-      <FlowPalette @add="(type: FlowNodeType) => designer.addNode(type)" />
+    <div class="grid gap-3 p-3 lg:grid-cols-[200px_minmax(0,1fr)_288px]">
+      <FlowPalette class="min-w-0" @add="(type: FlowNodeType) => designer.addNode(type)" />
 
       <section class="min-w-0">
         <FlowCanvas
@@ -284,23 +336,18 @@ defineExpose({ designer });
       </aside>
     </div>
 
-    <p class="text-xs text-dimmed">
-      提示：从左侧拖入节点；点击节点右侧圆点再点目标左侧圆点连线；Delete 删除选中，Alt +
-      方向键微调位置。
-    </p>
-
     <UModal v-model:open="shortcutsOpen" title="快捷键" description="焦点不在输入框时生效">
       <template #body>
-        <dl class="space-y-2">
+        <dl class="space-y-1.5">
           <div
             v-for="item in shortcuts"
             :key="item.label"
-            class="flex items-center justify-between gap-4 text-sm"
+            class="flex items-center justify-between gap-4 rounded-lg px-2 py-1.5 odd:bg-elevated/40"
           >
-            <dt class="text-muted">{{ item.label }}</dt>
+            <dt class="text-sm text-muted">{{ item.label }}</dt>
             <dd>
               <kbd
-                class="rounded border border-default bg-elevated px-1.5 py-0.5 font-mono text-[11px] text-highlighted"
+                class="rounded border border-default bg-default px-1.5 py-0.5 font-mono text-[11px] text-highlighted shadow-xs"
               >
                 {{ item.keys }}
               </kbd>

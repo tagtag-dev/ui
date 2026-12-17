@@ -1,7 +1,16 @@
-import type { FormFieldSchema } from "@tagjs/ui/form";
+import type { FormContainerKind, FormContainerTab, FormFieldSchema } from "@tagjs/ui/form";
 
-/** 表单栅格列数。 */
-export type FormColumns = 1 | 2 | 3 | 4;
+/** 统一栅格列数：页面与容器都使用 24 栅格。 */
+export const FORM_GRID_COLUMNS = 24;
+
+/** 表单栅格列数：Schema 始终保存为 24，旧数据（1–4）在解析时迁移。 */
+export type FormColumns = number;
+
+/** 布局容器类型。 */
+export type ContainerKind = FormContainerKind;
+
+/** 标签页定义。 */
+export type ContainerTab = FormContainerTab;
 
 /** 控件的值类型，用于属性面板选择校验项。 */
 export type WidgetValueType = "text" | "number" | "choice" | "date" | "boolean" | "collection";
@@ -38,10 +47,12 @@ export interface SchemaValidationRules {
 /** 设计期字段：在 FormFieldSchema 基础上增加稳定 key 与可序列化规则。 */
 export interface DesignField extends Omit<
   FormFieldSchema,
-  "widget" | "visible" | "disabled" | "validate"
+  "widget" | "visible" | "disabled" | "validate" | "children"
 > {
   key: string;
   widget: string;
+  /** 容器子节点继续使用设计期字段，递归携带 key。 */
+  children?: DesignField[];
   visible?: boolean | SchemaRule;
   disabled?: boolean | SchemaRule;
   rules?: SchemaValidationRules;
@@ -69,9 +80,18 @@ export interface SchemaIssue {
     | "unknown-rule-field";
   path: string;
   message: string;
+  /** 问题所属字段的稳定 key，便于点击问题直接定位。 */
+  key?: string;
 }
 
 /** 画布拖拽载荷：从物料面板新增或画布内移动。 */
 export type DesignerDragPayload =
   | { type: "widget"; widget: string }
   | { type: "move"; key: string };
+
+/** 画布落点：目标容器（null 表示顶层）、同级下标与标签页。 */
+export interface DesignerDropTarget {
+  parentKey: string | null;
+  index: number;
+  tab?: string;
+}

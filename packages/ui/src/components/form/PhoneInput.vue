@@ -6,7 +6,7 @@
  * `maxlength` 截断，失焦后按 3-4-4 分组展示。校验辅助函数 `isChinaMobile`
  * 单独导出，供表单 `validate` 复用。
  */
-import { computed, ref, watch } from "vue";
+import { computed, ref, useSlots, watch } from "vue";
 import { uiConfig } from "../../config";
 import {
   resolveUi,
@@ -61,6 +61,18 @@ const props = withDefaults(
 const focused = ref(false);
 const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
 
+/**
+ * 国家码前缀内嵌在 `UInput` 的 leading 槽里，而 Nuxt UI 的 `ps-*` 只按图标宽度预留，
+ * 文案前缀（如 `+86`）比图标宽，会压住首个字符。这里按前缀字符数动态补足左内边距，
+ * 留出前缀宽度与一个呼吸间距；自定义 leading 或隐藏前缀时交还原生行为。
+ */
+const slots = useSlots();
+const prefix = computed(() => `+${props.countryCode}`);
+const inputStyle = computed(() => {
+  if (!props.showCountryCode || slots.leading) return undefined;
+  return { paddingInlineStart: `calc(${prefix.value.length}ch + 1.25rem)` };
+});
+
 function display(value: string | null | undefined): string {
   return props.format ? formatChinaPhone(value) : digitsOnly(value, props.maxlength);
 }
@@ -113,6 +125,7 @@ function handleBlur(): void {
     :disabled="disabled"
     :readonly="readonly"
     :ui="resolvedUi"
+    :style="inputStyle"
     @update:model-value="handleInput"
     @focus="handleFocus"
     @blur="handleBlur"

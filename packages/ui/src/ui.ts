@@ -310,6 +310,15 @@ export type FormFieldValidator = (
   state: Record<string, unknown>,
 ) => string | undefined | null | Promise<string | undefined | null>;
 
+/** 布局容器类型：只负责排版，不收集数据。 */
+export type FormContainerKind = "group" | "grid" | "tabs" | "collapse";
+
+/** 标签页定义。 */
+export interface FormContainerTab {
+  key: string;
+  label: string;
+}
+
 /** 声明式表单的一列。 */
 export interface FormFieldSchema {
   /** 字段名，同时作为 `state` 的键与错误归属名。 */
@@ -327,8 +336,8 @@ export interface FormFieldSchema {
   dict?: DictSource;
   /** 透传给控件原语的属性。 */
   props?: Record<string, unknown>;
-  /** 在栅格里跨列。 */
-  span?: 1 | 2 | 3 | "full";
+  /** 在栅格里跨列：1–24；`"full"` 表示占满整行。 */
+  span?: number | "full";
   /** 必填：渲染星号，并在无自定义校验时参与非空校验。 */
   required?: boolean;
   /** 条件显示：为 false 时该字段不渲染、不参与校验。 */
@@ -337,6 +346,18 @@ export interface FormFieldSchema {
   disabled?: FormFieldDisabled;
   /** 字段级异步校验，可与表单级 `schema`/`validate` 叠加。 */
   validate?: FormFieldValidator;
+  /** 布局容器：设置后该字段只负责排版，不收集数据。 */
+  container?: FormContainerKind;
+  /** 容器内的子字段。 */
+  children?: FormFieldSchema[];
+  /** 容器列数（1–4），对 `group` / `grid` 生效；不填时继承外层列数。 */
+  columns?: 1 | 2 | 3 | 4;
+  /** 标签页定义，仅 `tabs` 容器使用。 */
+  tabs?: FormContainerTab[];
+  /** 子字段所属标签页 key，仅作为 `tabs` 容器的子字段时生效。 */
+  tab?: string;
+  /** 折叠面板默认是否收起，仅 `collapse` 容器使用。 */
+  collapsed?: boolean;
 }
 
 /** 一条表单错误：与 Nuxt UI `FormError` 形状一致。 */

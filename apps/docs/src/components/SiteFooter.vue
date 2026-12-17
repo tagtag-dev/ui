@@ -25,8 +25,8 @@ const resourceLinks = [
 
 <template>
   <footer class="border-t border-default bg-elevated/20">
-    <div class="mx-auto w-full max-w-[1400px] px-4 py-10 sm:px-6 sm:py-12">
-      <div class="grid gap-8 md:grid-cols-2 md:gap-10 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
+    <div class="mx-auto w-full max-w-[1500px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+      <div class="grid gap-10 md:grid-cols-2 md:gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div class="max-w-sm">
           <RouterLink
             to="/"

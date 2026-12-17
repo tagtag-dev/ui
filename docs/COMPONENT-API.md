@@ -470,23 +470,23 @@ interface DataTableColumn {
 
 组合 `UForm`，内置栅格、页脚与提交态。
 
-| 属性           | 类型                                | 默认    | 说明                                |
-| -------------- | ----------------------------------- | ------- | ----------------------------------- |
-| `state`        | `Record<string, unknown>`           | —       | 必填，响应式表单对象                |
-| `schema`       | `unknown`                           | —       | Standard Schema（zod / valibot 等） |
-| `validate`     | `(state) => unknown`                | —       | 自定义校验                          |
-| `validateOn`   | `("blur" \| "change" \| "input")[]` | —       | 校验时机                            |
-| `loading`      | `boolean`                           | `false` | 提交 loading                        |
-| `disabled`     | `boolean`                           | `false` | 整体禁用                            |
-| `columns`      | `1 \| 2 \| 3`                       | `1`     | 字段栅格列数（`sm` 起生效）         |
-| `showFooter`   | `boolean`                           | `true`  | 显示页脚                            |
-| `submitLabel`  | `string`                            | —       | 提交文案                            |
-| `cancelLabel`  | `string`                            | —       | 取消文案                            |
-| `showCancel`   | `boolean`                           | `true`  | 显示取消                            |
-| `align`        | `"start" \| "end" \| "between"`     | `"end"` | 页脚对齐                            |
-| `submitIcon`   | `string`                            | —       | 提交按钮图标                        |
-| `loadingAuto`  | `boolean`                           | `false` | 提交时自动禁用字段                  |
-| `ui` / `class` | —                                   | —       | 槽位覆写 / 根类名                   |
+| 属性           | 类型                                | 默认    | 说明                                                              |
+| -------------- | ----------------------------------- | ------- | ----------------------------------------------------------------- |
+| `state`        | `Record<string, unknown>`           | —       | 必填，响应式表单对象                                              |
+| `schema`       | `unknown`                           | —       | Standard Schema（zod / valibot 等）                               |
+| `validate`     | `(state) => unknown`                | —       | 自定义校验                                                        |
+| `validateOn`   | `("blur" \| "change" \| "input")[]` | —       | 校验时机                                                          |
+| `loading`      | `boolean`                           | `false` | 提交 loading                                                      |
+| `disabled`     | `boolean`                           | `false` | 整体禁用                                                          |
+| `columns`      | `number`                            | `1`     | 字段栅格列数（`sm` 起生效；1–4 用预设类，其余走 CSS 栅格，如 24） |
+| `showFooter`   | `boolean`                           | `true`  | 显示页脚                                                          |
+| `submitLabel`  | `string`                            | —       | 提交文案                                                          |
+| `cancelLabel`  | `string`                            | —       | 取消文案                                                          |
+| `showCancel`   | `boolean`                           | `true`  | 显示取消                                                          |
+| `align`        | `"start" \| "end" \| "between"`     | `"end"` | 页脚对齐                                                          |
+| `submitIcon`   | `string`                            | —       | 提交按钮图标                                                      |
+| `loadingAuto`  | `boolean`                           | `false` | 提交时自动禁用字段                                                |
+| `ui` / `class` | —                                   | —       | 槽位覆写 / 根类名                                                 |
 
 - 事件：`submit`、`error`
 - 插槽：`default`、`footer`、`actions`、`submit`
@@ -505,7 +505,7 @@ interface DataTableColumn {
 | `required`             | `boolean`                    | `false`      | 必填              |
 | `size`                 | `"sm" \| "md" \| "lg"`       | `"md"`       | 尺寸              |
 | `orientation`          | `"vertical" \| "horizontal"` | `"vertical"` | 排列              |
-| `span`                 | `1 \| 2 \| 3 \| "full"`      | `1`          | 跨列              |
+| `span`                 | `1 \| 2 \| 3 \| 4 \| "full"` | `1`          | 跨列              |
 | `errorPattern`         | `RegExp`                     | —            | 错误匹配          |
 | `eagerValidation`      | `boolean`                    | `false`      | 提前校验          |
 | `validateOnInputDelay` | `number`                     | —            | 输入校验防抖      |
@@ -522,7 +522,7 @@ interface DataTableColumn {
 | `subtitle` / `description`           | `string`                           | `""`        | 副标题 / 说明          |
 | `state`                              | `Record<string, unknown>`          | —           | 必填                   |
 | `schema` / `validate` / `validateOn` | —                                  | —           | 同 `Form`              |
-| `columns`                            | `1 \| 2 \| 3`                      | `1`         | 栅格列数               |
+| `columns`                            | `1 \| 2 \| 3 \| 4`                 | `1`         | 栅格列数               |
 | `size`                               | `DialogSize`                       | `"md"`      | 弹窗尺寸               |
 | `tone`                               | `DialogTone`                       | `"primary"` | 语义色                 |
 | `submitLabel` / `cancelLabel`        | `string`                           | —           | 按钮文案               |

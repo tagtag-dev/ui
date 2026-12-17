@@ -1,6 +1,12 @@
 import type { FormFieldSchema } from "@tagjs/ui/form";
-import { nextFieldKey, uniqueFieldName } from "./operations";
-import type { DesignField, FormSchemaV1, WidgetValueType } from "./types";
+import { flattenFields, nextFieldKey, uniqueFieldName } from "./operations";
+import {
+  FORM_GRID_COLUMNS,
+  type ContainerKind,
+  type DesignField,
+  type FormSchemaV1,
+  type WidgetValueType,
+} from "./types";
 
 /** 控件定义：物料面板、默认字段与属性面板都由它驱动。 */
 export interface WidgetDefinition {
@@ -9,6 +15,8 @@ export interface WidgetDefinition {
   icon?: string;
   group: string;
   valueType?: WidgetValueType;
+  /** 布局容器类型；设置后该物料只排版、不取数。 */
+  container?: ContainerKind;
   defaults?: Partial<Omit<DesignField, "key" | "name" | "widget">> & { label?: string };
   /** 属性面板字段（复用 SchemaForm 渲染）。 */
   inspector?: FormFieldSchema[];
@@ -27,6 +35,7 @@ export interface WidgetRegistry {
 }
 
 export const WIDGET_GROUP_LABELS: Record<string, string> = {
+  layout: "布局",
   basic: "基础",
   choice: "选择",
   date: "日期",
@@ -34,7 +43,7 @@ export const WIDGET_GROUP_LABELS: Record<string, string> = {
 };
 
 /** 控件分组展示顺序。 */
-const GROUP_ORDER = ["basic", "choice", "date", "advanced"];
+const GROUP_ORDER = ["layout", "basic", "choice", "date", "advanced"];
 
 /** 声明控件定义的辅助函数（保留字面量类型推断）。 */
 export function defineWidget<T extends WidgetDefinition>(definition: T): T {
@@ -51,13 +60,15 @@ export function commonInspectorFields(): FormFieldSchema[] {
     { name: "required", label: "必填", widget: "switch" },
     {
       name: "span",
-      label: "跨列",
+      label: "字段宽度",
       widget: "select",
       options: [
-        { label: "1 列", value: 1 },
-        { label: "2 列", value: 2 },
-        { label: "3 列", value: 3 },
-        { label: "整行", value: "full" },
+        { label: "整行 (24)", value: 24 },
+        { label: "1/2 (12)", value: 12 },
+        { label: "2/3 (16)", value: 16 },
+        { label: "3/4 (18)", value: 18 },
+        { label: "1/3 (8)", value: 8 },
+        { label: "1/4 (6)", value: 6 },
       ],
     },
   ];
@@ -75,6 +86,46 @@ function choiceDefaults(label: string) {
 
 /** 内置物料：覆盖 SchemaForm 的常用控件子集。 */
 export const builtInWidgets: WidgetDefinition[] = [
+  defineWidget({
+    widget: "group",
+    label: "分组",
+    icon: "i-lucide-layout-panel-top",
+    group: "layout",
+    container: "group",
+    defaults: { label: "分组", span: FORM_GRID_COLUMNS, children: [] },
+  }),
+  defineWidget({
+    widget: "grid",
+    label: "分栏",
+    icon: "i-lucide-columns-2",
+    group: "layout",
+    container: "grid",
+    defaults: { label: "分栏", span: FORM_GRID_COLUMNS, children: [] },
+  }),
+  defineWidget({
+    widget: "tabs",
+    label: "标签页",
+    icon: "i-lucide-app-window",
+    group: "layout",
+    container: "tabs",
+    defaults: {
+      label: "标签页",
+      span: FORM_GRID_COLUMNS,
+      children: [],
+      tabs: [
+        { key: "tab1", label: "基本信息" },
+        { key: "tab2", label: "扩展信息" },
+      ],
+    },
+  }),
+  defineWidget({
+    widget: "collapse",
+    label: "折叠面板",
+    icon: "i-lucide-chevrons-up-down",
+    group: "layout",
+    container: "collapse",
+    defaults: { label: "折叠面板", span: FORM_GRID_COLUMNS, collapsed: true, children: [] },
+  }),
   defineWidget({
     widget: "input",
     label: "单行文本",
@@ -287,11 +338,14 @@ export function createFieldFromWidget(
   schema: Pick<FormSchemaV1, "fields">,
 ): DesignField {
   const defaults = JSON.parse(JSON.stringify(definition.defaults ?? {})) as Partial<DesignField>;
+  const names = flattenFields(schema.fields);
   return {
     ...defaults,
     key: nextFieldKey(schema),
-    name: uniqueFieldName(definition.widget, schema.fields),
+    name: uniqueFieldName(definition.container ?? definition.widget, names),
     widget: definition.widget,
     label: defaults.label ?? definition.label,
+    span: defaults.span ?? FORM_GRID_COLUMNS,
+    ...(definition.container ? { container: definition.container } : {}),
   };
 }

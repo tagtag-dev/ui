@@ -47,11 +47,11 @@
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 70%);
   }
 
-  /* 首屏只保留一层极淡的主色光晕，避免多色叠加。 */
+  /* 首屏光晕从页面顶端向下铺开，浮动顶栏在未滚动时融进这层背景。 */
   .docs-glow {
     background: radial-gradient(
-      ellipse 55% 60% at 75% 8%,
-      color-mix(in oklab, var(--ui-primary) 10%, transparent),
+      ellipse 65% 75% at 76% -8%,
+      color-mix(in oklab, var(--ui-primary) 13%, transparent),
       transparent 70%
     );
   }
@@ -64,12 +64,12 @@
 
   .docs-prose {
     color: var(--ui-text);
-    font-size: 0.9375rem;
-    line-height: 1.75;
+    font-size: 1rem;
+    line-height: 1.8;
   }
 
   .docs-prose p + p {
-    margin-top: 0.75rem;
+    margin-top: 0.875rem;
   }
 
   .docs-prose strong {
@@ -93,7 +93,7 @@
   }
 
   .docs-anchor {
-    scroll-margin-top: 5.5rem;
+    scroll-margin-top: 7rem;
   }
 }
 
@@ -114,13 +114,13 @@
 
 /* 锚点跳转时给吸顶导航留出空间。 */
 #docs-content :is(h1, h2, h3)[id] {
-  scroll-margin-top: 5.5rem;
+  scroll-margin-top: 7rem;
 }
 
 /* 移动端基础排版：避免 iOS 旋转后字号被放大，并让正文更易读。 */
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 5rem;
+  scroll-padding-top: 6.5rem;
 }
 
 @media (max-width: 639px) {

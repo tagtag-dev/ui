@@ -210,6 +210,8 @@ export type {
   FormFieldDisabled,
   FormFieldValidator,
   FormFieldSchema,
+  FormContainerKind,
+  FormContainerTab,
   FieldError,
   SpaceSize,
   StackDirection,

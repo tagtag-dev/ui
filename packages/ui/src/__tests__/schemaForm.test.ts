@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { FormFieldSchema } from "../ui";
 import {
+  flattenFormFields,
   isFieldDisabled,
   isFieldVisible,
   resolveRule,
@@ -95,5 +96,59 @@ describe("字段级异步校验", () => {
     await expect(validateFields(fields, { name: "Tom", email: "a@b.com" })).resolves.toEqual([
       { name: "email", message: "格式错误" },
     ]);
+  });
+});
+
+describe("布局容器", () => {
+  const fields: FormFieldSchema[] = [
+    {
+      name: "layout",
+      container: "grid",
+      columns: 2,
+      children: [
+        { name: "firstName", required: true },
+        {
+          name: "group",
+          container: "group",
+          children: [{ name: "email", required: true }],
+        },
+      ],
+    },
+    { name: "note", required: true },
+  ];
+
+  it("flattenFormFields 只保留叶子字段并保持顺序", () => {
+    expect(flattenFormFields(fields).map((field) => field.name)).toEqual([
+      "firstName",
+      "email",
+      "note",
+    ]);
+  });
+
+  it("flattenFormFields 处理空容器", () => {
+    expect(flattenFormFields([{ name: "empty", container: "tabs" }])).toEqual([]);
+  });
+
+  it("validateFields 递归校验容器子字段但不校验容器本身", async () => {
+    const errors = await validateFields(fields, {});
+    expect(errors.map((error) => error.name)).toEqual(["firstName", "email", "note"]);
+  });
+
+  it("容器隐藏时跳过其全部子字段", async () => {
+    const hidden: FormFieldSchema[] = [
+      {
+        name: "layout",
+        container: "group",
+        visible: false,
+        children: [{ name: "email", required: true }],
+      },
+    ];
+    await expect(validateFields(hidden, {})).resolves.toEqual([]);
+  });
+
+  it("容器内必填字段有值时通过", async () => {
+    await expect(
+      validateFields(fields, { firstName: "Tom", email: "a@b.com", note: "ok" }),
+    ).resolves.toEqual([]);
   });
 });

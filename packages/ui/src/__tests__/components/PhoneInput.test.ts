@@ -50,6 +50,18 @@ describe("PhoneInput", () => {
     expect(mountPhone({ showCountryCode: false }).text()).not.toContain("+86");
   });
 
+  it("按前缀字符数预留左内边距，避免前缀与输入内容重叠", () => {
+    expect(mountPhone().find("input").attributes("style")).toContain(
+      "padding-inline-start: calc(3ch + 1.25rem)",
+    );
+    expect(mountPhone({ countryCode: "886" }).find("input").attributes("style")).toContain(
+      "calc(4ch + 1.25rem)",
+    );
+    expect(
+      mountPhone({ showCountryCode: false }).find("input").attributes("style"),
+    ).toBeUndefined();
+  });
+
   it("初始值按 3-4-4 分组展示", () => {
     const wrapper = mountPhone({ modelValue: "13800138000" });
 

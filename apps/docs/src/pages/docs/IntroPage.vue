@@ -62,6 +62,11 @@ const structure = `TagTag-Framework/
     title="TAGTAG UI 文档"
     description="一套建立在 Nuxt UI 之上、同时支持 Vite+ / Vue 3 与 Nuxt 4 的企业级组件库。文档本身也完全由 @tagjs/ui 构建。"
     size="md"
+    :ui="{
+      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
+      description: 'mt-4 max-w-3xl text-base leading-[1.75]',
+      wrapper: 'gap-5',
+    }"
   >
     <template #actions>
       <UButton to="/docs/cli" icon="i-lucide-terminal" label="用 CLI 创建项目" />

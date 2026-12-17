@@ -1,6 +1,7 @@
 import type { FormFieldSchema } from "@tagjs/ui/form";
+import { leafFields } from "./operations";
 import { createFormState, evaluateFieldRule, toFormFields } from "./rules";
-import type { FormSchemaV1 } from "./types";
+import { FORM_GRID_COLUMNS, type DesignField, type FormSchemaV1 } from "./types";
 
 /** 运行态表单：可直接交给 `SchemaForm` 渲染。 */
 export interface RuntimeForm {
@@ -8,8 +9,8 @@ export interface RuntimeForm {
   state: Record<string, unknown>;
   /** 编译后的字段（条件与校验已转为函数）。 */
   fields: FormFieldSchema[];
-  /** `SchemaForm` 支持的列数上限为 3。 */
-  columns: 1 | 2 | 3;
+  /** 统一 24 栅格。 */
+  columns: number;
 }
 
 export interface RuntimeFormOptions {
@@ -23,7 +24,7 @@ function pickKnownValues(
   source: Record<string, unknown>,
 ): Record<string, unknown> {
   const values: Record<string, unknown> = {};
-  for (const field of schema.fields) {
+  for (const field of leafFields(schema.fields)) {
     if (Object.prototype.hasOwnProperty.call(source, field.name)) {
       values[field.name] = source[field.name];
     }
@@ -50,8 +51,13 @@ export function toRuntimeForm(schema: FormSchemaV1, options: RuntimeFormOptions 
   return {
     state: createRuntimeState(schema, options.initialState),
     fields: toFormFields(schema.fields),
-    columns: Math.min(schema.columns, 3) as 1 | 2 | 3,
+    columns: FORM_GRID_COLUMNS,
   };
+}
+
+/** 收集叶子字段（含容器内部）。 */
+function submitLeaves(fields: DesignField[]): DesignField[] {
+  return leafFields(fields);
 }
 
 /**
@@ -64,7 +70,7 @@ export function toSubmitData(
   state: Record<string, unknown>,
 ): Record<string, unknown> {
   const data: Record<string, unknown> = {};
-  for (const field of schema.fields) {
+  for (const field of submitLeaves(schema.fields)) {
     if (!evaluateFieldRule(field.visible, state, true)) continue;
     data[field.name] = state[field.name];
   }

@@ -14,8 +14,8 @@ const props = withDefaults(
     schema: FormSchemaV1;
     /** 覆盖默认值的初始数据（例如编辑已有记录）。 */
     initialState?: Record<string, unknown>;
-    /** 覆盖 Schema 的列数。 */
-    columns?: 1 | 2 | 3;
+    /** 覆盖 Schema 的列数（默认 24 栅格）。 */
+    columns?: number;
     title?: string;
     description?: string;
     disabled?: boolean;
@@ -51,7 +51,7 @@ const state = reactive<Record<string, unknown>>({});
 const formKey = ref(0);
 
 const fields = computed(() => toRuntimeForm(props.schema).fields);
-const columns = computed(() => props.columns ?? (Math.min(props.schema.columns, 3) as 1 | 2 | 3));
+const columns = computed(() => props.columns ?? props.schema.columns);
 
 function applyState(next: Record<string, unknown>): void {
   for (const key of Object.keys(state)) delete state[key];

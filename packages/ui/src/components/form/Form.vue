@@ -27,8 +27,8 @@ const props = withDefaults(
     validateOn?: ("blur" | "change" | "input")[];
     loading?: boolean;
     disabled?: boolean;
-    /** 字段栅格列数（>=640px 生效）。 */
-    columns?: 1 | 2 | 3;
+    /** 字段栅格列数（>=640px 生效；1–4 使用预设类，其余走 CSS 栅格）。 */
+    columns?: number;
     showFooter?: boolean;
     submitLabel?: string;
     cancelLabel?: string;
@@ -86,11 +86,19 @@ const formState = computed(() => props.state as never);
 const formSchema = computed(() => props.schema as never);
 const formValidate = computed(() => props.validate as never);
 
+const isPresetColumns = computed(() => props.columns >= 1 && props.columns <= 4);
+
 const gridClass = computed(() => {
+  if (props.columns === 4) return "sm:grid-cols-4";
   if (props.columns === 3) return "sm:grid-cols-3";
   if (props.columns === 2) return "sm:grid-cols-2";
-  return "grid-cols-1";
+  if (props.columns === 1) return "grid-cols-1";
+  return "";
 });
+
+const gridStyle = computed<Record<string, string> | undefined>(() =>
+  isPresetColumns.value ? undefined : { "--form-cols": String(Math.max(1, props.columns)) },
+);
 
 const alignClass = computed(() => {
   if (props.align === "start") return "justify-start";
@@ -124,7 +132,11 @@ defineExpose({
     @submit="handleSubmit"
     @error="emit('error', $event)"
   >
-    <div class="grid gap-4" :class="gridClass">
+    <div
+      class="grid gap-4"
+      :class="[gridClass, isPresetColumns ? '' : 'form-grid-dynamic']"
+      :style="gridStyle"
+    >
       <slot />
     </div>
 
@@ -168,3 +180,15 @@ defineExpose({
     </div>
   </UForm>
 </template>
+
+<style scoped>
+.form-grid-dynamic {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+@media (min-width: 640px) {
+  .form-grid-dynamic {
+    grid-template-columns: repeat(var(--form-cols, 1), minmax(0, 1fr));
+  }
+}
+</style>
