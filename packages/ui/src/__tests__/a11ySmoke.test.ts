@@ -10,6 +10,17 @@ import AppShell from "../components/AppShell.vue";
 import AppLauncher from "../components/AppLauncher.vue";
 import ConfirmDialog from "../components/ui/ConfirmDialog.vue";
 import Dialog from "../components/feedback/Dialog.vue";
+import Alert from "../components/feedback/Alert.vue";
+import Result from "../components/feedback/Result.vue";
+import EmptyState from "../components/ui/EmptyState.vue";
+import Progress from "../components/data/Progress.vue";
+import Statistic from "../components/data/Statistic.vue";
+import Descriptions from "../components/data/Descriptions.vue";
+import Steps from "../components/data/Steps.vue";
+import KeyValueGrid from "../components/ui/KeyValueGrid.vue";
+import PageHeader from "../components/ui/PageHeader.vue";
+import ToolbarBand from "../components/ui/ToolbarBand.vue";
+import TablePagination from "../components/ui/TablePagination.vue";
 import FileUpload from "../components/form/FileUpload.vue";
 import Form from "../components/form/Form.vue";
 import FormDialog from "../components/form/FormDialog.vue";
@@ -385,6 +396,108 @@ describe("a11y 冒烟", () => {
           ShellSearchPanel: { template: '<div data-test="search-panel" />' },
         },
       },
+    });
+    await settle(2);
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it("Alert：标题、描述与关闭按钮可被识别", async () => {
+    mountComponent(Alert, {
+      props: {
+        title: "保存成功",
+        description: "配置已写入本地存储",
+        tone: "success",
+        closable: true,
+      },
+    });
+    await settle(2);
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it("Result / EmptyState：异常页与空态标题语义完整", async () => {
+    const Harness = defineComponent({
+      render: () =>
+        h("div", null, [
+          h(Result, { status: "404", title: "页面不存在", description: "请检查访问地址" }),
+          h(EmptyState, { title: "暂无记录", description: "试试调整筛选条件" }),
+        ]),
+    });
+    mountComponent(Harness);
+    await settle(2);
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it("Progress / Statistic：进度与指标数值可被识别", async () => {
+    const Harness = defineComponent({
+      render: () =>
+        h("div", null, [
+          h(Progress, { modelValue: 60, label: "完成度" }),
+          h(Statistic, { label: "活跃用户", value: 1280, trend: "up" }),
+        ]),
+    });
+    mountComponent(Harness);
+    await settle(2);
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it("Descriptions / KeyValueGrid：描述列表语义完整", async () => {
+    const Harness = defineComponent({
+      render: () =>
+        h("div", null, [
+          h(Descriptions, {
+            title: "基本信息",
+            bordered: true,
+            items: [
+              { key: "name", label: "姓名", value: "张三" },
+              { key: "role", label: "角色", value: "管理员" },
+            ],
+          }),
+          h(KeyValueGrid, {
+            items: [
+              { label: "所属部门", value: "研发中心" },
+              { label: "入职时间", value: "2024-03-01" },
+            ],
+          }),
+        ]),
+    });
+    mountComponent(Harness);
+    await settle(2);
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it("Steps / PageHeader / ToolbarBand：步骤、页头与工具栏语义完整", async () => {
+    const Harness = defineComponent({
+      render: () =>
+        h(UApp, null, {
+          default: () => [
+            h(Steps, {
+              items: [
+                { value: 1, title: "填写信息" },
+                { value: 2, title: "确认提交" },
+              ],
+              modelValue: 1,
+            }),
+            h(PageHeader, { title: "用户管理", description: "管理所有用户" }),
+            h(ToolbarBand, null, {
+              default: () => h(UInput as unknown as Component, { modelValue: "" }),
+            }),
+          ],
+        }),
+    });
+    mountComponent(Harness);
+    await settle(2);
+
+    await expectNoA11yViolations(document.body);
+  });
+
+  it("TablePagination：总数、区间与页码器语义完整", async () => {
+    mountComponent(TablePagination, {
+      props: { total: 42, page: 1, pageSize: 10 },
     });
     await settle(2);
 

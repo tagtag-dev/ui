@@ -46,20 +46,23 @@ const stats = computed<StatItem[]>(() => [
 ]);
 
 const quickActions = [
-  { label: "新增用户", icon: "i-lucide-user-plus", to: "/admin/users" },
+  {
+    label: "新增用户",
+    icon: "i-lucide-user-plus",
+    to: { path: "/admin/users", query: { action: "create" } },
+  },
   { label: "角色权限", icon: "i-lucide-shield", to: "/admin/roles" },
   { label: "系统设置", icon: "i-lucide-settings-2", to: "/admin/settings" },
 ];
 
-const trend = [
-  { day: "周六", value: 248 },
-  { day: "周日", value: 214 },
-  { day: "周一", value: 302 },
-  { day: "周二", value: 318 },
-  { day: "周三", value: 286 },
-  { day: "周四", value: 331 },
-  { day: "周五", value: 326 },
-].map((point) => ({ ...point, pct: 0 }));
+const WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const trendValues = [248, 214, 302, 318, 286, 331, 326];
+const trendNow = new Date();
+const trend = trendValues.map((value, index) => {
+  const date = new Date(trendNow);
+  date.setDate(trendNow.getDate() - (trendValues.length - 1 - index));
+  return { day: WEEKDAYS[date.getDay()] ?? "", value, pct: 0 };
+});
 
 const trendPeak = Math.max(...trend.map((point) => point.value));
 const trendFloor = Math.min(...trend.map((point) => point.value));
@@ -69,6 +72,9 @@ for (const point of trend) {
 }
 const trendAverage = Math.round(trend.reduce((sum, point) => sum + point.value, 0) / trend.length);
 const trendTotal = trend.reduce((sum, point) => sum + point.value, 0);
+const trendSummary = computed(
+  () => `近 7 日活跃会话：${trend.map((point) => `${point.day} ${point.value}`).join("，")}`,
+);
 
 const activities: TimelineItem[] = [
   {
@@ -148,7 +154,7 @@ const todos = [
     <template #actions>
       <UButton
         v-for="action in quickActions"
-        :key="action.to"
+        :key="action.label"
         :to="action.to"
         :icon="action.icon"
         :label="action.label"
@@ -168,7 +174,7 @@ const todos = [
             <UBadge color="success" variant="soft" size="sm">+8.2%</UBadge>
           </template>
 
-          <div class="flex items-end gap-2">
+          <div class="flex items-end gap-2" role="img" :aria-label="trendSummary">
             <div
               v-for="(point, index) in trend"
               :key="point.day"
@@ -194,7 +200,7 @@ const todos = [
           </div>
 
           <p class="mt-3 border-t border-default pt-3 text-11 text-dimmed">
-            本周累计 {{ trendTotal }} 次会话，周末回落符合预期。
+            近 7 日累计 {{ trendTotal }} 次会话，单日峰值 {{ trendPeak }} 次。
           </p>
         </DataPanel>
 

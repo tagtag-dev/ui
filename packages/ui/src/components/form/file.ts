@@ -1,4 +1,5 @@
 import type { FileRejectReason } from "../../ui";
+import { uiConfig } from "../../config";
 
 /** 人类可读的文件大小，如 `1.5 MB`。 */
 export function formatBytes(bytes?: number | null): string {
@@ -49,12 +50,16 @@ export function describeFileReject(
   files: File[],
   options: { maxSize?: number; maxFiles?: number } = {},
 ): string {
-  const names = files.map((file) => file.name).join("、");
+  const names = files.map((file) => file.name).join(uiConfig.common.listSeparator);
   if (reason === "size") {
-    return `文件大小超出限制（单个不超过 ${formatBytes(options.maxSize)}）：${names}`;
+    return uiConfig.fileUpload.sizeLimit
+      .replace("{max}", formatBytes(options.maxSize))
+      .replace("{names}", names);
   }
   if (reason === "count") {
-    return `文件数量超出限制（最多 ${options.maxFiles} 个）：${names}`;
+    return uiConfig.fileUpload.countLimit
+      .replace("{max}", String(options.maxFiles))
+      .replace("{names}", names);
   }
-  return `文件类型不支持：${names}`;
+  return uiConfig.fileUpload.unsupportedType.replace("{names}", names);
 }

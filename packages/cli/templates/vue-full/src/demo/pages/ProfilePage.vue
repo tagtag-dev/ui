@@ -1,7 +1,16 @@
 <script setup lang="ts">
 import { reactive, ref, watch } from "vue";
 import { MODE_OPTIONS, useAuthStore, useThemeStore } from "@tagjs/core";
-import { Alert, DataPanel, Form, FormItem, PageShell, PhoneInput, UserAvatar } from "@tagjs/ui";
+import {
+  Alert,
+  DataPanel,
+  Form,
+  FormItem,
+  PageShell,
+  PhoneInput,
+  UserAvatar,
+  isChinaMobile,
+} from "@tagjs/ui";
 import type { PageTabItem } from "@tagjs/ui";
 import FlashBanner from "../components/FlashBanner.vue";
 import { useFlash } from "../composables/useFlash";
@@ -45,8 +54,8 @@ function validateProfile(state: Record<string, unknown>): { name: string; messag
     errors.push({ name: "email", message: "邮箱格式不正确" });
   }
   const phone = String(state.phone ?? "");
-  if (phone && !/^1[3-9]\d{9}$/.test(phone)) {
-    errors.push({ name: "phone", message: "请输入 11 位手机号" });
+  if (phone && !isChinaMobile(phone)) {
+    errors.push({ name: "phone", message: "请输入正确的 11 位手机号" });
   }
   return errors;
 }
@@ -63,15 +72,28 @@ function saveProfile(): void {
 
 const password = reactive({ current: "", next: "", confirm: "" });
 
+function validatePassword(state: Record<string, unknown>): { name: string; message: string }[] {
+  const errors: { name: string; message: string }[] = [];
+  const current = String(state.current ?? "");
+  const next = String(state.next ?? "");
+  const confirm = String(state.confirm ?? "");
+  if (!current) errors.push({ name: "current", message: "请输入当前密码" });
+  if (!next) errors.push({ name: "next", message: "请输入新密码" });
+  else {
+    if (next.length < 8) errors.push({ name: "next", message: "新密码至少 8 位" });
+    if (!/[A-Za-z]/.test(next) || !/\d/.test(next)) {
+      errors.push({ name: "next", message: "新密码需同时包含字母与数字" });
+    }
+    if (current && next === current) {
+      errors.push({ name: "next", message: "新密码不能与当前密码相同" });
+    }
+  }
+  if (!confirm) errors.push({ name: "confirm", message: "请再次输入新密码" });
+  else if (confirm !== next) errors.push({ name: "confirm", message: "两次输入的新密码不一致" });
+  return errors;
+}
+
 function savePassword(): void {
-  if (!password.current || !password.next) {
-    notify("请填写完整的密码信息");
-    return;
-  }
-  if (password.next !== password.confirm) {
-    notify("两次输入的新密码不一致");
-    return;
-  }
   password.current = "";
   password.next = "";
   password.confirm = "";
@@ -209,6 +231,7 @@ function savePassword(): void {
         <DataPanel title="修改密码" description="定期更新密码以提升账号安全" padding="md">
           <Form
             :state="password"
+            :validate="validatePassword"
             :columns="1"
             :show-cancel="false"
             submit-label="更新密码"

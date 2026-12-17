@@ -1,8 +1,9 @@
 <script setup lang="ts">
 /** 菜单管理 —— 导航目录与菜单的树形编辑器，改动即时反映到后台侧栏。 */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import {
   cloneMenuTree,
+  hueFromString,
   message,
   useMenuStore,
   type MenuNode,
@@ -96,6 +97,24 @@ function toTreeNodes(nodes: MenuNode[]): TreeNode[] {
 const treeItems = computed<TreeNode[]>(() =>
   toTreeNodes(filterTree(menu.adminTree, query.value.trim().toLowerCase())),
 );
+
+function collectBranchKeys(nodes: TreeNode[], out: unknown[] = []): unknown[] {
+  for (const node of nodes) {
+    if (node.children?.length) {
+      out.push(node.value);
+      collectBranchKeys(node.children, out);
+    }
+  }
+  return out;
+}
+
+watch(query, (value) => {
+  if (!value.trim()) {
+    expanded.value = collectDirectoryIds(menu.adminTree);
+    return;
+  }
+  expanded.value = collectBranchKeys(treeItems.value);
+});
 
 function countNodes(node: MenuNode): number {
   const children = node.children ?? [];
@@ -353,17 +372,26 @@ function resetMenus(): void {
             placeholder="搜索名称、路由或权限"
             size="sm"
             class="w-full"
+            aria-label="搜索菜单"
           />
         </div>
 
         <div class="max-h-[32rem] overflow-auto p-2">
           <Tree
+            v-if="treeItems.length"
             :model-value="selectedKey"
             v-model:expanded="expanded"
             :items="treeItems"
             :get-key="treeKey"
             size="sm"
             @update:model-value="onTreeSelect"
+          />
+          <EmptyState
+            v-else
+            inline
+            icon="i-lucide-search-x"
+            title="没有匹配的菜单"
+            description="换个关键词再试"
           />
         </div>
 
@@ -402,6 +430,7 @@ function resetMenus(): void {
               color="neutral"
               variant="ghost"
               aria-label="上移"
+              title="上移"
               :disabled="!canMoveUp"
               @click="move(-1)"
             />
@@ -411,6 +440,7 @@ function resetMenus(): void {
               color="neutral"
               variant="ghost"
               aria-label="下移"
+              title="下移"
               :disabled="!canMoveDown"
               @click="move(1)"
             />
@@ -420,6 +450,7 @@ function resetMenus(): void {
               color="neutral"
               variant="ghost"
               aria-label="编辑"
+              title="编辑"
               @click="openEdit(current)"
             />
             <UButton
@@ -428,6 +459,7 @@ function resetMenus(): void {
               color="error"
               variant="ghost"
               aria-label="删除"
+              title="删除"
               @click="askDelete(current)"
             />
           </template>
@@ -435,7 +467,7 @@ function resetMenus(): void {
           <div class="mb-4 flex items-center gap-3">
             <span
               class="accent-tile grid size-10 shrink-0 place-items-center rounded-lg"
-              style="--accent-h: 243"
+              :style="{ '--accent-h': hueFromString(current.id) }"
             >
               <UIcon :name="nodeIcon(current)" class="size-5" />
             </span>
@@ -467,7 +499,7 @@ function resetMenus(): void {
             >
               <span
                 class="accent-tile grid size-8 shrink-0 place-items-center rounded-lg"
-                style="--accent-h: 262"
+                :style="{ '--accent-h': hueFromString(child.id) }"
               >
                 <UIcon :name="nodeIcon(child)" class="size-4" />
               </span>

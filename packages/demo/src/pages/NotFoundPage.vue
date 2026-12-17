@@ -22,7 +22,9 @@ function goBack(): void {
         class="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-default bg-default px-3 py-1.5"
       >
         <BrandMark class="size-4 text-primary" />
-        <span class="text-xs font-semibold tracking-wide text-default">{{ config.adminTitle }}</span>
+        <span class="text-xs font-semibold tracking-wide text-default">{{
+          config.adminTitle
+        }}</span>
       </div>
 
       <p

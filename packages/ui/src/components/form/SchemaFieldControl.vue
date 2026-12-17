@@ -13,11 +13,13 @@ import {
   type Time,
 } from "@internationalized/date";
 import type { FormFieldSchema } from "../../ui";
+import { uiConfig } from "../../config";
 import AmountInput from "./AmountInput.vue";
 import DictSelect from "./DictSelect.vue";
 import FileUpload from "./FileUpload.vue";
 import PhoneInput from "./PhoneInput.vue";
 import RemoteSelect from "./RemoteSelect.vue";
+import SchemaTimeColumns from "./SchemaTimeColumns.vue";
 
 const props = defineProps<{
   field: FormFieldSchema;
@@ -31,21 +33,6 @@ function controlProps(field: FormFieldSchema): Record<string, unknown> {
   if (field.placeholder !== undefined) base.placeholder = field.placeholder;
   return base;
 }
-
-/** 时/分两列：左侧 00–23，右侧 00–59。 */
-const HOUR_OPTIONS = Array.from({ length: 24 }, (_, index) => String(index).padStart(2, "0"));
-const MINUTE_OPTIONS = Array.from({ length: 60 }, (_, index) => String(index).padStart(2, "0"));
-
-/** 弹层打开时把当前选中项滚到可视区中间。 */
-const vReveal = {
-  mounted(el: HTMLElement) {
-    const active = el.querySelector<HTMLElement>("[data-active]");
-    if (!active) return;
-    const item = active.getBoundingClientRect();
-    const box = el.getBoundingClientRect();
-    el.scrollTop += item.top - box.top - (box.height - item.height) / 2;
-  },
-};
 
 /** 日期输入只取日期部分。 */
 function datePart(field: FormFieldSchema): DateValue | null {
@@ -217,7 +204,7 @@ function temporalProps(
             color="neutral"
             variant="ghost"
             size="xs"
-            aria-label="选择日期和时间"
+            :aria-label="uiConfig.schema.selectDateTime"
           />
           <template #content="{ close }">
             <div class="flex flex-col">
@@ -230,50 +217,16 @@ function temporalProps(
                   @update:model-value="(v: unknown) => setDatePart(field, v)"
                 />
                 <div class="flex shrink-0 border-t border-default sm:border-s sm:border-t-0">
-                  <div class="flex w-20 flex-col">
-                    <div class="border-b border-default py-1 text-center text-10 text-muted">
-                      时
-                    </div>
-                    <div v-reveal class="flex max-h-56 flex-col gap-1 overflow-y-auto p-1.5">
-                      <UButton
-                        v-for="hour in HOUR_OPTIONS"
-                        :key="hour"
-                        :label="hour"
-                        :aria-label="`${hour} 时`"
-                        size="xs"
-                        block
-                        class="justify-center font-mono"
-                        :data-active="hour === hourText(field) || undefined"
-                        :color="hour === hourText(field) ? 'primary' : 'neutral'"
-                        :variant="hour === hourText(field) ? 'soft' : 'ghost'"
-                        @click="setHour(field, hour)"
-                      />
-                    </div>
-                  </div>
-                  <div class="flex w-20 flex-col border-s border-default">
-                    <div class="border-b border-default py-1 text-center text-10 text-muted">
-                      分
-                    </div>
-                    <div v-reveal class="flex max-h-56 flex-col gap-1 overflow-y-auto p-1.5">
-                      <UButton
-                        v-for="minute in MINUTE_OPTIONS"
-                        :key="minute"
-                        :label="minute"
-                        :aria-label="`${minute} 分`"
-                        size="xs"
-                        block
-                        class="justify-center font-mono"
-                        :data-active="minute === minuteText(field) || undefined"
-                        :color="minute === minuteText(field) ? 'primary' : 'neutral'"
-                        :variant="minute === minuteText(field) ? 'soft' : 'ghost'"
-                        @click="setMinute(field, minute)"
-                      />
-                    </div>
-                  </div>
+                  <SchemaTimeColumns
+                    :hour="hourText(field)"
+                    :minute="minuteText(field)"
+                    @update:hour="setHour(field, $event)"
+                    @update:minute="setMinute(field, $event)"
+                  />
                 </div>
               </div>
               <div class="flex justify-end border-t border-default p-1.5">
-                <UButton size="xs" variant="soft" label="完成" @click="close()" />
+                <UButton size="xs" variant="soft" :label="uiConfig.schema.done" @click="close()" />
               </div>
             </div>
           </template>
@@ -295,7 +248,7 @@ function temporalProps(
             color="neutral"
             variant="ghost"
             size="xs"
-            aria-label="选择日期"
+            :aria-label="uiConfig.schema.selectDate"
           />
           <template #content="{ close }">
             <UCalendar
@@ -329,50 +282,20 @@ function temporalProps(
             color="neutral"
             variant="ghost"
             size="xs"
-            aria-label="选择时间"
+            :aria-label="uiConfig.schema.selectTime"
           />
           <template #content="{ close }">
             <div class="flex flex-col">
               <div class="flex">
-                <div class="flex w-20 flex-col">
-                  <div class="border-b border-default py-1 text-center text-10 text-muted">时</div>
-                  <div v-reveal class="flex max-h-56 flex-col gap-1 overflow-y-auto p-1.5">
-                    <UButton
-                      v-for="hour in HOUR_OPTIONS"
-                      :key="hour"
-                      :label="hour"
-                      :aria-label="`${hour} 时`"
-                      size="xs"
-                      block
-                      class="justify-center font-mono"
-                      :data-active="hour === hourText(field) || undefined"
-                      :color="hour === hourText(field) ? 'primary' : 'neutral'"
-                      :variant="hour === hourText(field) ? 'soft' : 'ghost'"
-                      @click="setHour(field, hour)"
-                    />
-                  </div>
-                </div>
-                <div class="flex w-20 flex-col border-s border-default">
-                  <div class="border-b border-default py-1 text-center text-10 text-muted">分</div>
-                  <div v-reveal class="flex max-h-56 flex-col gap-1 overflow-y-auto p-1.5">
-                    <UButton
-                      v-for="minute in MINUTE_OPTIONS"
-                      :key="minute"
-                      :label="minute"
-                      :aria-label="`${minute} 分`"
-                      size="xs"
-                      block
-                      class="justify-center font-mono"
-                      :data-active="minute === minuteText(field) || undefined"
-                      :color="minute === minuteText(field) ? 'primary' : 'neutral'"
-                      :variant="minute === minuteText(field) ? 'soft' : 'ghost'"
-                      @click="setMinute(field, minute)"
-                    />
-                  </div>
-                </div>
+                <SchemaTimeColumns
+                  :hour="hourText(field)"
+                  :minute="minuteText(field)"
+                  @update:hour="setHour(field, $event)"
+                  @update:minute="setMinute(field, $event)"
+                />
               </div>
               <div class="flex justify-end border-t border-default p-1.5">
-                <UButton size="xs" variant="soft" label="完成" @click="close()" />
+                <UButton size="xs" variant="soft" :label="uiConfig.schema.done" @click="close()" />
               </div>
             </div>
           </template>

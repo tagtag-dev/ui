@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, onBeforeUnmount, ref, watch } from "vue";
 import { useRoute } from "vue-router";
 import {
   FONT_SIZE_OPTIONS,
@@ -10,9 +10,13 @@ import {
   PRIMARY_PALETTES,
   RADIUS_OPTIONS,
   isLightPalette,
+  message,
+  readStorage,
+  storageKey,
   swatchGradient,
   useTagTag,
   useThemeStore,
+  writeStorage,
 } from "@tagjs/core";
 import { Alert, DataPanel, PageShell } from "@tagjs/ui";
 import type { PageTabItem } from "@tagjs/ui";
@@ -35,8 +39,27 @@ const customColor = computed(() =>
   /^#[0-9a-f]{6}$/i.test(theme.settings.primary) ? theme.settings.primary : "#4f46e5",
 );
 
+const hexDraft = ref(customColor.value);
+
+watch(customColor, (value) => {
+  hexDraft.value = value;
+});
+
 function onCustomColor(value: unknown): void {
-  theme.applyPrimary(String(value));
+  const color = String(value).toLowerCase();
+  theme.applyPrimary(color);
+  hexDraft.value = color;
+}
+
+function applyHexDraft(): void {
+  const value = hexDraft.value.trim().toLowerCase();
+  if (/^#[0-9a-f]{6}$/.test(value)) {
+    theme.applyPrimary(value);
+    hexDraft.value = value;
+  } else {
+    hexDraft.value = customColor.value;
+    message.warning("请输入 6 位十六进制色值，如 #4f46e5");
+  }
 }
 
 const tabs: PageTabItem[] = [
@@ -48,11 +71,21 @@ const tabs: PageTabItem[] = [
 
 const active = ref("brand");
 const saved = ref(false);
+let savedTimer: number | undefined;
 
 function save(): void {
+  applyBrandSettings({ ...brand.value });
+  syncDocumentTitle();
+  writeJson("integration", integration.value);
+  writeJson("security", security.value);
   saved.value = true;
-  window.setTimeout(() => (saved.value = false), 1800);
+  if (savedTimer) window.clearTimeout(savedTimer);
+  savedTimer = window.setTimeout(() => (saved.value = false), 1800);
 }
+
+onBeforeUnmount(() => {
+  if (savedTimer) window.clearTimeout(savedTimer);
+});
 
 const brand = ref<BrandSettings>(currentBrandSettings());
 
@@ -75,19 +108,37 @@ function resetBrand(): void {
   brand.value = defaultBrandSettings();
 }
 
-const integration = ref({
-  apiBase: "/api",
-  smtp: "smtp.tagtag.cn",
-  webhook: "https://hooks.tagtag.cn/events",
-  ssoEnabled: true,
-  webhookEnabled: false,
-});
+function readJson<T extends object>(suffix: string, fallback: T): T {
+  try {
+    const raw = readStorage(storageKey(config.storagePrefix, suffix));
+    if (!raw) return { ...fallback };
+    return { ...fallback, ...(JSON.parse(raw) as object) } as T;
+  } catch {
+    return { ...fallback };
+  }
+}
 
-const security = ref({
-  mfa: true,
-  sessionMinutes: 120,
-  policy: "strong",
-});
+function writeJson(suffix: string, value: object): void {
+  writeStorage(storageKey(config.storagePrefix, suffix), JSON.stringify(value));
+}
+
+const integration = ref(
+  readJson("integration", {
+    apiBase: "/api",
+    smtp: "smtp.tagtag.cn",
+    webhook: "https://hooks.tagtag.cn/events",
+    ssoEnabled: true,
+    webhookEnabled: false,
+  }),
+);
+
+const security = ref(
+  readJson("security", {
+    mfa: true,
+    sessionMinutes: 120,
+    policy: "strong",
+  }),
+);
 
 const sessionOptions = [
   { label: "30 分钟", value: 30 },
@@ -149,12 +200,12 @@ const policyOptions = [
           <DataPanel title="页脚文案" description="左右两段，用于版本与版权。" padding="md">
             <div class="space-y-4">
               <div class="space-y-1.5">
-                <label class="text-sm font-medium text-default">页脚左侧</label>
-                <UInput v-model="brand.footerLeft" size="sm" class="w-full" />
+                <label class="text-sm font-medium text-default" for="footer-left">页脚左侧</label>
+                <UInput id="footer-left" v-model="brand.footerLeft" size="sm" class="w-full" />
               </div>
               <div class="space-y-1.5">
-                <label class="text-sm font-medium text-default">页脚右侧</label>
-                <UInput v-model="brand.footerRight" size="sm" class="w-full" />
+                <label class="text-sm font-medium text-default" for="footer-right">页脚右侧</label>
+                <UInput id="footer-right" v-model="brand.footerRight" size="sm" class="w-full" />
               </div>
             </div>
           </DataPanel>
@@ -299,7 +350,26 @@ const policyOptions = [
                   />
                   自定义品牌色
                 </label>
-                <span class="text-11 text-dimmed">输入任意品牌色，自动生成 11 阶色板</span>
+                <span class="text-11 text-dimmed">自定义品牌色，自动生成 11 阶色板</span>
+              </div>
+              <div class="flex flex-wrap items-center gap-2">
+                <UInput
+                  v-model="hexDraft"
+                  placeholder="#4f46e5"
+                  size="xs"
+                  class="w-28 font-mono"
+                  aria-label="品牌色十六进制值"
+                  @keydown.enter.prevent="applyHexDraft"
+                  @blur="applyHexDraft"
+                />
+                <UButton
+                  label="应用色值"
+                  size="xs"
+                  color="neutral"
+                  variant="soft"
+                  @click="applyHexDraft"
+                />
+                <span class="text-11 text-dimmed">支持输入 6 位十六进制色值</span>
               </div>
             </div>
 

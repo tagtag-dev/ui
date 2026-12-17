@@ -30,6 +30,7 @@ jobs:
       - run: pnpm --filter @tagjs/cli check
       - run: pnpm docs:check
       - run: pnpm --filter @tagjs/nuxt-example check
+      - run: pnpm --filter @tagjs/pro-example check
 
   test:
     name: Test
@@ -61,6 +62,7 @@ jobs:
       - run: pnpm --filter @tagjs/docs build
       - run: pnpm --filter @tagjs/admin build
       - run: pnpm --filter @tagjs/nuxt-example build
+      - run: pnpm --filter @tagjs/pro-example exec vp build
 
   pack:
     name: Pack

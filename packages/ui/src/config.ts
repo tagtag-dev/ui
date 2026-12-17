@@ -63,6 +63,30 @@ export interface UiConfig {
     minPlaceholder: string;
     maxPlaceholder: string;
   };
+  schema: {
+    defaultGroup: string;
+    collapsiblePanel: string;
+    group: string;
+    tab: string;
+    fieldCount: string;
+    emptyTab: string;
+    selectDateTime: string;
+    selectDate: string;
+    selectTime: string;
+    hour: string;
+    minute: string;
+    hourOption: string;
+    minuteOption: string;
+    done: string;
+  };
+  fileUpload: {
+    sizeLimit: string;
+    countLimit: string;
+    unsupportedType: string;
+  };
+  request: {
+    failed: string;
+  };
   pageHeader: {
     back: string;
   };
@@ -107,6 +131,7 @@ export interface UiConfig {
     confirm: string;
     cancel: string;
     user: string;
+    listSeparator: string;
   };
   breadcrumb: {
     home: string;
@@ -133,6 +158,14 @@ export interface UiConfig {
     backToParent: string;
     userMenu: string;
     resizeSidebar: string;
+    portalNav: string;
+    adminNav: string;
+    portalPages: string;
+    adminPages: string;
+    actions: string;
+    logout: string;
+    logoutDescription: string;
+    footerTagline: string;
   };
   result: {
     success: string;

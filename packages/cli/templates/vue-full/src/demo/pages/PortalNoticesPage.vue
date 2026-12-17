@@ -73,10 +73,11 @@ async function refresh(): Promise<void> {
             aria-label="搜索公告"
           />
           <UButton
-            :icon="pinnedOnly ? 'i-lucide-pin' : 'i-lucide-pin-off'"
-            :label="pinnedOnly ? '仅看置顶' : '全部公告'"
+            icon="i-lucide-pin"
+            label="仅看置顶"
             :color="pinnedOnly ? 'primary' : 'neutral'"
             :variant="pinnedOnly ? 'soft' : 'outline'"
+            :aria-pressed="pinnedOnly"
             size="sm"
             @click="pinnedOnly = !pinnedOnly"
           />
@@ -92,15 +93,16 @@ async function refresh(): Promise<void> {
         <li v-for="notice in filtered" :key="notice.id">
           <button
             type="button"
-            class="block w-full px-5 py-4 text-left transition-colors hover:bg-elevated/40"
+            class="block w-full px-5 py-4 text-left transition-colors hover:bg-elevated/40 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset"
             :class="notice.pinned ? 'bg-primary/5' : ''"
+            :aria-label="`${portal.isNoticeRead(notice.id) ? '' : '未读公告：'}${notice.title}`"
             @click="openNotice(notice)"
           >
             <div class="flex items-center gap-2">
               <span
                 v-if="!portal.isNoticeRead(notice.id)"
                 class="size-1.5 shrink-0 rounded-full bg-primary"
-                aria-label="未读"
+                aria-hidden="true"
               />
               <UIcon
                 v-if="notice.pinned"

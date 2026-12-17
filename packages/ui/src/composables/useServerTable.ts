@@ -7,6 +7,7 @@
  */
 import { computed, ref, shallowRef, watch, type ComputedRef, type Ref } from "vue";
 import { createRequestGate } from "@tagjs/core";
+import { uiConfig } from "../config";
 import type { DataTableSort } from "../ui";
 
 /** 一次服务端查询的入参。 */
@@ -73,9 +74,9 @@ function normalizeError(error: unknown): Error | string | null {
   if (typeof error === "string") return error;
   if (typeof error === "number" || typeof error === "boolean") return String(error);
   try {
-    return JSON.stringify(error) ?? "请求失败";
+    return JSON.stringify(error) ?? uiConfig.request.failed;
   } catch {
-    return "请求失败";
+    return uiConfig.request.failed;
   }
 }
 

@@ -72,6 +72,9 @@ describe("setUiLocale", () => {
     expect(uiConfig).toBe(ref);
     expect(uiConfig.dataTable.retry).toBe("Retry");
     expect(uiConfig.common.confirm).toBe("OK");
+    expect(uiConfig.schema.done).toBe("Done");
+    expect(uiConfig.fileUpload.unsupportedType).toContain("{names}");
+    expect(uiConfig.shell.logout).toBe("Sign out");
   });
 
   it("支持叠加局部覆盖", () => {

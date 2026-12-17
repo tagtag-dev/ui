@@ -73,9 +73,13 @@ function trackCapsLock(event: Event): void {
   capsLock.value = event.getModifierState("CapsLock");
 }
 
-const redirect = computed(() =>
-  typeof route.query.redirect === "string" ? route.query.redirect : "/admin/dashboard",
-);
+const redirect = computed(() => {
+  const target = route.query.redirect;
+  if (typeof target === "string" && target.startsWith("/") && !target.startsWith("//")) {
+    return target;
+  }
+  return "/admin/dashboard";
+});
 
 async function submit(): Promise<void> {
   if (auth.loading) return;
@@ -101,6 +105,7 @@ async function demoLogin(): Promise<void> {
   demoLoading.value = true;
   try {
     await auth.login({ username: "admin", password: "admin123" });
+    persistRemembered("admin");
     await router.push(redirect.value);
   } catch {
     error.value = "演示登录失败，请检查后端服务";

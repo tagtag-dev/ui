@@ -92,7 +92,7 @@ function appIcon(icon: string): string {
           :class="
             isFavorite(app.id)
               ? 'text-warning opacity-100'
-              : 'text-dimmed opacity-0 hover:text-default focus-visible:opacity-100 group-hover:opacity-100'
+              : 'text-dimmed opacity-100 hover:text-default focus-visible:opacity-100 sm:opacity-0 sm:group-hover:opacity-100'
           "
           :aria-label="isFavorite(app.id) ? `取消常用 ${app.name}` : `设为常用 ${app.name}`"
           :aria-pressed="isFavorite(app.id)"
@@ -147,6 +147,7 @@ function appIcon(icon: string): string {
             class="shrink-0 rounded p-1 transition-colors hover:bg-elevated"
             :class="isFavorite(app.id) ? 'text-warning' : 'text-dimmed hover:text-highlighted'"
             :aria-label="isFavorite(app.id) ? '取消常用' : '设为常用'"
+            :aria-pressed="isFavorite(app.id)"
             @click="emit('toggleFavorite', app.id)"
           >
             <UIcon

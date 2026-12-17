@@ -30,6 +30,11 @@ function resetFilters(): void {
   onlyFavorite.value = false;
 }
 
+function browseAll(): void {
+  keyword.value = "";
+  onlyFavorite.value = false;
+}
+
 function toggleFavorite(id: string): void {
   portal.toggleFavorite(id);
   const app = portal.apps.find((item) => item.id === id);
@@ -71,10 +76,11 @@ async function refresh(): Promise<void> {
             aria-label="搜索应用"
           />
           <UButton
-            :icon="onlyFavorite ? 'i-lucide-star' : 'i-lucide-star-off'"
-            :label="onlyFavorite ? '仅看常用' : '全部应用'"
+            icon="i-lucide-star"
+            label="仅看常用"
             :color="onlyFavorite ? 'primary' : 'neutral'"
             :variant="onlyFavorite ? 'soft' : 'outline'"
+            :aria-pressed="onlyFavorite"
             size="sm"
             @click="onlyFavorite = !onlyFavorite"
           />
@@ -93,7 +99,7 @@ async function refresh(): Promise<void> {
         :loading="portal.loading"
         @open="openApp"
         @toggle-favorite="toggleFavorite"
-        @browse="onlyFavorite = false"
+        @browse="browseAll"
       />
     </DataPanel>
 

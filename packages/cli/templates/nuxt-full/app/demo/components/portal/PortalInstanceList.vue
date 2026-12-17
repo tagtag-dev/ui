@@ -35,7 +35,7 @@ const emit = defineEmits<{ open: [item: PortalInstance]; start: [] }>();
       <UButton
         size="xs"
         variant="soft"
-        class="opacity-0 transition-opacity group-hover:opacity-100 focus-visible:opacity-100"
+        class="opacity-100 transition-opacity sm:opacity-0 sm:group-hover:opacity-100 sm:focus-visible:opacity-100"
         @click="emit('open', item)"
       >
         查看

@@ -1,8 +1,18 @@
 <script setup lang="ts">
 import { useRouter } from "vue-router";
+import { useTagTag } from "@tagjs/core";
 import { BrandMark } from "@tagjs/ui";
 
 const router = useRouter();
+const config = useTagTag().config;
+
+function goBack(): void {
+  if (window.history.state?.back) {
+    router.back();
+    return;
+  }
+  void router.push("/admin/dashboard");
+}
 </script>
 
 <template>
@@ -12,7 +22,9 @@ const router = useRouter();
         class="mx-auto mb-6 flex w-fit items-center gap-2 rounded-full border border-default bg-default px-3 py-1.5"
       >
         <BrandMark class="size-4 text-primary" />
-        <span class="text-xs font-semibold tracking-wide text-default">TAGTAG ADMIN</span>
+        <span class="text-xs font-semibold tracking-wide text-default">{{
+          config.adminTitle
+        }}</span>
       </div>
 
       <p
@@ -32,7 +44,7 @@ const router = useRouter();
           color="neutral"
           variant="outline"
           size="sm"
-          @click="router.back()"
+          @click="goBack"
         />
         <UButton icon="i-lucide-home" label="回到看板" size="sm" to="/admin/dashboard" />
       </div>

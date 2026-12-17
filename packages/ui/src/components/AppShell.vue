@@ -22,6 +22,7 @@ import type {
 } from "../types";
 import RouteTransition from "./RouteTransition.vue";
 import ShellFooter from "./ShellFooter.vue";
+import { uiConfig } from "../config";
 import ShellSearchPanel from "./ShellSearchPanel.vue";
 import ShellDesktopSidebarHeader from "./shell/ShellDesktopSidebarHeader.vue";
 import ShellDesktopTopNav from "./shell/ShellDesktopTopNav.vue";
@@ -68,7 +69,7 @@ const props = withDefaults(
     topNav: undefined,
     glow: "always",
     contentMaxWidth: false,
-    footer: () => ({ left: "TagTag Framework", right: "开源 · 可扩展 · 企业级" }),
+    footer: undefined,
   },
 );
 
@@ -99,6 +100,9 @@ const fallbackSidebar: ShellSidebarConfig = {
 };
 
 const sidebarCfg = computed(() => props.sidebar ?? fallbackSidebar);
+const footerCfg = computed(
+  () => props.footer ?? { left: "TagTag Framework", right: uiConfig.shell.footerTagline },
+);
 const hasSidebar = computed(() => props.showSidebar !== false && Boolean(props.sidebar));
 const sidebarFixed = computed(() => props.sidebar?.position === "fixed");
 const showTopNav = computed(() => Boolean(props.topNav));
@@ -452,7 +456,7 @@ defineExpose({
           <footer
             class="mt-6 -mx-4 -mb-6 hidden items-center justify-between border-t border-default/60 px-4 py-4 text-11 text-dimmed sm:-mx-6 sm:px-6 lg:flex"
           >
-            <ShellFooter :left="footer.left" :right="footer.right" />
+            <ShellFooter :left="footerCfg.left" :right="footerCfg.right" />
           </footer>
         </div>
       </section>
@@ -483,7 +487,7 @@ defineExpose({
           v-if="!flush"
           class="hidden items-center justify-between border-t border-default/60 px-4 py-3 text-11 text-dimmed sm:px-6 lg:flex"
         >
-          <ShellFooter :left="footer.left" :right="footer.right" />
+          <ShellFooter :left="footerCfg.left" :right="footerCfg.right" />
         </footer>
       </template>
     </div>

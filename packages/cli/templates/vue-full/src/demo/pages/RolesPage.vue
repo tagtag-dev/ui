@@ -6,14 +6,16 @@ import { message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
+  Drawer,
   EmptyState,
   FormDialog,
   FormItem,
   KeyValueGrid,
   PageShell,
+  Timeline,
   useSearchState,
 } from "@tagjs/ui";
-import type { KeyValueItem } from "@tagjs/ui";
+import type { KeyValueItem, TimelineItem } from "@tagjs/ui";
 import { useDetail } from "../composables/useDetail";
 
 interface PermissionDef {
@@ -228,6 +230,58 @@ const dirty = computed(() => {
   return [...role.grants].sort().join("|") !== [...grants.value].sort().join("|");
 });
 
+// 切换角色时若存在未保存修改，先确认再放弃
+const pendingSwitch = ref<Role | null>(null);
+const switchOpen = computed({
+  get: () => pendingSwitch.value !== null,
+  set: (value: boolean) => {
+    if (!value) pendingSwitch.value = null;
+  },
+});
+
+function selectRole(role: Role): void {
+  if (role.key === activeRole.value?.key) return;
+  if (dirty.value) {
+    pendingSwitch.value = role;
+    return;
+  }
+  selectedKey.value = role.key;
+}
+
+function confirmSwitch(): void {
+  const role = pendingSwitch.value;
+  pendingSwitch.value = null;
+  if (role) selectedKey.value = role.key;
+}
+
+// 变更记录
+const history = ref<TimelineItem[]>([
+  {
+    icon: "i-lucide-shield-check",
+    title: "初始化内置角色",
+    description: "系统内置超级管理员、运营管理员、审计员与访客",
+    date: "系统初始化",
+  },
+]);
+const historyOpen = ref(false);
+
+function pushHistory(title: string, description: string): void {
+  history.value = [
+    {
+      icon: "i-lucide-history",
+      title,
+      description,
+      date: new Intl.DateTimeFormat("zh-CN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+      }).format(new Date()),
+    },
+    ...history.value,
+  ];
+}
+
 function isGranted(key: string): boolean {
   return grants.value.includes(key);
 }
@@ -263,6 +317,7 @@ function saveGrants(): void {
   const role = activeRole.value;
   if (!role || role.builtin) return;
   role.grants = [...grants.value];
+  pushHistory("权限已更新", `${role.name} · ${role.grants.length} 项权限`);
   message.success("权限已保存", { description: `${role.name} · ${role.grants.length} 项权限` });
 }
 
@@ -303,7 +358,11 @@ function openEdit(role: Role): void {
 
 function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
   const errors: { name: string; message: string }[] = [];
-  if (!String(state.name ?? "").trim()) errors.push({ name: "name", message: "请填写角色名称" });
+  const name = String(state.name ?? "").trim();
+  if (!name) errors.push({ name: "name", message: "请填写角色名称" });
+  else if (roles.value.some((role) => role.key !== editingKey.value && role.name === name)) {
+    errors.push({ name: "name", message: "该角色名称已存在" });
+  }
   return errors;
 }
 
@@ -318,6 +377,7 @@ function handleSubmit(): void {
         description: d.description.trim() || "暂无描述",
       });
     }
+    pushHistory("角色已更新", name);
     message.success("角色已更新", { description: name });
     return;
   }
@@ -334,6 +394,7 @@ function handleSubmit(): void {
     grants: template ? [...template.grants] : ["dashboard:view"],
   });
   selectedKey.value = key;
+  pushHistory("角色已创建", name);
   message.success("角色已创建", { description: name });
 }
 
@@ -352,6 +413,7 @@ function confirmDelete(): void {
     selectedKey.value = roles.value[0]?.key ?? "";
   }
   pendingDelete.value = null;
+  pushHistory("角色已删除", `「${role.name}」已移除`);
   message.success("角色已删除", { description: `「${role.name}」已移除` });
 }
 </script>
@@ -369,6 +431,7 @@ function confirmDelete(): void {
         color="neutral"
         variant="outline"
         size="sm"
+        @click="historyOpen = true"
       />
       <UButton
         v-permission="'role:create'"
@@ -388,6 +451,7 @@ function confirmDelete(): void {
             color="neutral"
             variant="ghost"
             aria-label="新建角色"
+            title="新建角色"
             @click="openCreate"
           />
         </template>
@@ -399,6 +463,7 @@ function confirmDelete(): void {
             placeholder="搜索角色"
             size="sm"
             class="w-full"
+            aria-label="搜索角色"
           />
         </div>
 
@@ -406,14 +471,14 @@ function confirmDelete(): void {
           <li v-for="role in filteredRoles" :key="role.key">
             <button
               type="button"
-              class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition"
+              class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
               :class="
                 activeRole?.key === role.key
                   ? 'bg-primary/10 ring-1 ring-primary/30'
                   : 'hover:bg-elevated/60'
               "
               :aria-pressed="activeRole?.key === role.key"
-              @click="selectedKey = role.key"
+              @click="selectRole(role)"
             >
               <span
                 class="accent-tile grid size-9 shrink-0 place-items-center rounded-lg"
@@ -476,6 +541,8 @@ function confirmDelete(): void {
               color="neutral"
               variant="ghost"
               aria-label="编辑角色"
+              :title="activeRole.builtin ? '内置角色不可编辑' : '编辑角色'"
+              :disabled="activeRole.builtin"
               @click="openEdit(activeRole)"
             />
             <UButton
@@ -610,5 +677,17 @@ function confirmDelete(): void {
       confirm-label="删除"
       @confirm="confirmDelete"
     />
+
+    <ConfirmDialog
+      v-model:open="switchOpen"
+      title="放弃未保存的修改？"
+      :description="`当前角色有未保存的权限变更，切换到「${pendingSwitch?.name ?? ''}」后将丢失。`"
+      confirm-label="放弃并切换"
+      @confirm="confirmSwitch"
+    />
+
+    <Drawer v-model:open="historyOpen" title="变更记录" subtitle="最近的权限与角色调整" size="md">
+      <Timeline :items="history" size="sm" />
+    </Drawer>
   </PageShell>
 </template>

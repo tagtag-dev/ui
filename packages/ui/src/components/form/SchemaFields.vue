@@ -6,6 +6,7 @@
  * 子字段仍写入同一个 `state`，因此校验、条件与提交逻辑无需感知层级。
  */
 import { computed, h, reactive, useSlots, type Slot, type VNode } from "vue";
+import { uiConfig } from "../../config";
 import type { FormFieldSchema } from "../../ui";
 import { isFieldDisabled, isFieldVisible } from "./schema";
 import FormItem from "./FormItem.vue";
@@ -59,7 +60,7 @@ function spanValue(field: FormFieldSchema): number {
 
 function tabsOf(field: FormFieldSchema): Array<{ key: string; label: string }> {
   if (field.tabs && field.tabs.length > 0) return field.tabs;
-  return [{ key: "default", label: field.label || "默认分组" }];
+  return [{ key: "default", label: field.label || uiConfig.schema.defaultGroup }];
 }
 
 function activeTabOf(field: FormFieldSchema): string {
@@ -123,7 +124,7 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
           v-if="field.container === 'collapse'"
           class="flex cursor-pointer items-center gap-2 rounded-xl px-4 py-3 text-sm font-medium text-highlighted marker:content-none"
         >
-          <span class="truncate">{{ field.label || "折叠面板" }}</span>
+          <span class="truncate">{{ field.label || uiConfig.schema.collapsiblePanel }}</span>
           <span v-if="field.description" class="truncate text-xs font-normal text-muted">
             {{ field.description }}
           </span>
@@ -145,10 +146,14 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
           v-else
           class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5 border-b border-default/60 px-4 py-2.5"
         >
-          <span class="text-sm font-semibold text-highlighted">{{ field.label || "分组" }}</span>
+          <span class="text-sm font-semibold text-highlighted">
+            {{ field.label || uiConfig.schema.group }}
+          </span>
           <span v-if="field.description" class="text-xs text-muted">{{ field.description }}</span>
           <span class="ml-auto text-[11px] text-dimmed">
-            {{ visibleChildren(field).length }} 个字段
+            {{
+              uiConfig.schema.fieldCount.replace("{count}", String(visibleChildren(field).length))
+            }}
           </span>
         </header>
         <div
@@ -194,7 +199,7 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
           {{ tab.label }}
         </button>
         <span class="ml-auto pb-2 text-[11px] text-dimmed">
-          {{ field.label || "标签页" }}
+          {{ field.label || uiConfig.schema.tab }}
         </span>
       </div>
       <div
@@ -211,7 +216,9 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
           @change="(name, value) => emit('change', name, value, state)"
         />
       </div>
-      <p v-else class="px-4 py-6 text-center text-xs text-dimmed">当前标签页暂无字段</p>
+      <p v-else class="px-4 py-6 text-center text-xs text-dimmed">
+        {{ uiConfig.schema.emptyTab }}
+      </p>
     </section>
 
     <div

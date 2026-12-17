@@ -28,6 +28,7 @@ import {
   type TagTabScope,
 } from "@tagjs/core";
 import type { ShellBrand, ShellNav } from "../components/shell/shell-types";
+import { uiConfig } from "../config";
 import type {
   LauncherConfig,
   ShellSearchConfig,
@@ -212,7 +213,7 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
   const nav = computed<ShellNav>(() => ({
     sections: sections.value,
     active: isActive,
-    label: isPortal ? "门户导航" : "后台导航",
+    label: isPortal ? uiConfig.shell.portalNav : uiConfig.shell.adminNav,
   }));
 
   /* ── 品牌与侧栏 ── */
@@ -292,7 +293,7 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
           ]
         : []),
       {
-        label: "退出登录",
+        label: uiConfig.shell.logout,
         icon: "i-lucide-log-out",
         onSelect: () => {
           void handleLogout();
@@ -300,8 +301,8 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
       },
     ] satisfies DropdownMenuItem[],
     logout: {
-      label: "退出登录",
-      description: "安全退出系统",
+      label: uiConfig.shell.logout,
+      description: uiConfig.shell.logoutDescription,
       icon: "i-lucide-log-out",
       onSelect: () => {
         void handleLogout();
@@ -316,7 +317,7 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
     const groups: CommandPaletteGroup<CommandPaletteItem>[] = [
       {
         id: "pages",
-        label: isPortal ? "门户页面" : "后台页面",
+        label: isPortal ? uiConfig.shell.portalPages : uiConfig.shell.adminPages,
         items: sections.value.flatMap((section) =>
           flattenNavItems(section.items).map((item) => ({
             id: item.to,
@@ -329,7 +330,8 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
         ),
       },
     ];
-    if (actions.length) groups.push({ id: "actions", label: "操作", items: actions });
+    if (actions.length)
+      groups.push({ id: "actions", label: uiConfig.shell.actions, items: actions });
     return groups;
   }
 

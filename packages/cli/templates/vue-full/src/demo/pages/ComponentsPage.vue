@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed, type Component } from "vue";
+import { computed, watchEffect, type Component } from "vue";
 import { useRoute, useRouter } from "vue-router";
+import { PageShell } from "@tagjs/ui";
 import DesignSystemGallery from "../components/gallery/DesignSystemGallery.vue";
 import FormGallery from "../components/gallery/FormGallery.vue";
 import DataGallery from "../components/gallery/DataGallery.vue";
@@ -59,25 +60,29 @@ const navItems = computed(() =>
 function switchCategory(value: string | number): void {
   void router.push(`/admin/components/${String(value)}`);
 }
+
+watchEffect(() => {
+  if (!galleries[category.value]) {
+    void router.replace("/admin/components/design-system");
+  }
+});
 </script>
 
 <template>
-  <div class="animate-page-enter motion-reduce:animate-none space-y-5">
-    <header class="flex flex-wrap items-end justify-between gap-3">
-      <div>
-        <h1 class="text-2xl font-bold tracking-tight text-highlighted">{{ current.title }}</h1>
-        <p class="mt-1 text-sm text-muted">{{ current.description }}</p>
+  <PageShell :title="current.title" :description="current.description" size="sm">
+    <template #actions>
+      <div class="max-w-full overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        <UTabs
+          :model-value="category"
+          :items="navItems"
+          variant="pill"
+          size="sm"
+          :content="false"
+          @update:model-value="switchCategory"
+        />
       </div>
-      <UTabs
-        :model-value="category"
-        :items="navItems"
-        variant="pill"
-        size="sm"
-        :content="false"
-        @update:model-value="switchCategory"
-      />
-    </header>
+    </template>
 
     <component :is="current.component" />
-  </div>
+  </PageShell>
 </template>

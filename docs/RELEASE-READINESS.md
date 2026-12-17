@@ -78,7 +78,7 @@ pnpm release:beta
 
 | 项                          | 状态   | 说明                                                                                                                                                                                                                                     |
 | --------------------------- | ------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 覆盖率阈值                  | 已完成 | 接入 `@vitest/coverage-v8` 与 `test:coverage`；阈值 statements 65 / branches 55 / functions 58 / lines 68，当前 69.09 / 60.26 / 63.95 / 71.13；1.0 目标 lines ≥ 80                                                                       |
+| 覆盖率阈值                  | 已完成 | 接入 `@vitest/coverage-v8` 与 `test:coverage`；阈值已提升至 statements 80 / branches 70 / functions 78 / lines 82，当前 83.59 / 72.84 / 80 / 85.56（1.0 目标 lines ≥ 80 已达成）；a11y 冒烟覆盖 20 例                                    |
 | SSR 冒烟 / Nuxt 集成        | 已完成 | 7 个组件服务端渲染 + 无 DOM 环境用例共 8 条；`apps/nuxt` 真实 Nuxt 4 应用构建通过，以 `ssr: false` + `nitro.preset: static` 产出纯静态 SPA（`/admin/*` 已完整迁移后台：登录校验、AppShell、9 个功能页与组件画廊），`nuxt typecheck` 通过 |
 | 视觉回归 / E2E              | 已完成 | 视觉回归由 `playwright.config.ts` + `.github/workflows/visual.yml`（`macos-latest`，基线为 `*-darwin.png`）承担；E2E 走 `playwright.e2e.config.ts` 与 `tests/e2e`，CI 覆盖 Chromium 与 WebKit                                            |
 | 文档覆盖门禁                | 已完成 | `docs:check` 校验 62 个公开组件全部登记到文档分类                                                                                                                                                                                        |

@@ -1,13 +1,14 @@
 <script setup lang="ts">
 /** 组织架构 —— 部门树 + 详情面板，层级选择与成员列表同屏呈现。 */
-import { computed, ref } from "vue";
+import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@tagjs/core";
+import { hueFromString, message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
   DataTable,
   Descriptions,
+  EmptyState,
   FormDialog,
   FormItem,
   PageShell,
@@ -300,7 +301,26 @@ function toTreeNodes(nodes: DepartmentNode[]): TreeNode[] {
 const treeItems = computed<TreeNode[]>(() =>
   toTreeNodes(filterTree(buildTree(departments.value), query.value.trim().toLowerCase())),
 );
-const expanded = ref<unknown[]>(["root", "rd", "product"]);
+const DEFAULT_EXPANDED = ["root", "rd", "product"];
+const expanded = ref<unknown[]>([...DEFAULT_EXPANDED]);
+
+function collectBranchKeys(nodes: TreeNode[], out: unknown[] = []): unknown[] {
+  for (const node of nodes) {
+    if (node.children?.length) {
+      out.push(node.value);
+      collectBranchKeys(node.children, out);
+    }
+  }
+  return out;
+}
+
+watch(query, (value) => {
+  if (!value.trim()) {
+    expanded.value = [...DEFAULT_EXPANDED];
+    return;
+  }
+  expanded.value = collectBranchKeys(treeItems.value);
+});
 
 const currentId = computed(() => String(selectedKey.value ?? ""));
 const current = computed(
@@ -415,15 +435,33 @@ function openEdit(node: Department): void {
   formOpen.value = true;
 }
 
-const parentOptions = computed(() => [
-  { label: "顶级部门", value: ROOT_PARENT },
-  ...departments.value
-    .filter((item) => item.id !== editingId.value)
-    .map((item) => ({
-      label: `${"　".repeat(depthOf(item.id))}${item.name}`,
-      value: item.id,
-    })),
-]);
+function descendantIds(id: string): Set<string> {
+  const result = new Set<string>([id]);
+  let changed = true;
+  while (changed) {
+    changed = false;
+    for (const item of departments.value) {
+      if (item.parentId && result.has(item.parentId) && !result.has(item.id)) {
+        result.add(item.id);
+        changed = true;
+      }
+    }
+  }
+  return result;
+}
+
+const parentOptions = computed(() => {
+  const excluded = editingId.value ? descendantIds(editingId.value) : new Set<string>();
+  return [
+    { label: "顶级部门", value: ROOT_PARENT },
+    ...departments.value
+      .filter((item) => !excluded.has(item.id))
+      .map((item) => ({
+        label: `${"　".repeat(depthOf(item.id))}${item.name}`,
+        value: item.id,
+      })),
+  ];
+});
 
 function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
   const errors: { name: string; message: string }[] = [];
@@ -434,6 +472,43 @@ function validateDraft(state: Record<string, unknown>): { name: string; message:
   if (!Number.isFinite(members) || members < 0)
     errors.push({ name: "members", message: "人数需为不小于 0 的数字" });
   return errors;
+}
+
+function expandAncestors(id: string): void {
+  const keys = new Set(expanded.value);
+  let node = departments.value.find((item) => item.id === id);
+  while (node?.parentId) {
+    keys.add(node.parentId);
+    node = departments.value.find((item) => item.id === node?.parentId);
+  }
+  expanded.value = [...keys];
+}
+
+function exportDepartments(): void {
+  const header = ["部门编号", "部门名称", "上级部门", "负责人", "成员人数", "成立时间", "职责描述"];
+  const escape = (value: string | number): string => `"${String(value).replace(/"/g, '""')}"`;
+  const rows = departments.value.map((item) =>
+    [
+      item.code,
+      item.name,
+      parentLabel(item),
+      item.leader,
+      item.members,
+      item.since,
+      item.description,
+    ]
+      .map(escape)
+      .join(","),
+  );
+  const csv = `\uFEFF${[header.map(escape).join(","), ...rows].join("\r\n")}`;
+  const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `departments-${new Date().toISOString().slice(0, 10)}.csv`;
+  link.click();
+  URL.revokeObjectURL(url);
+  message.success("已导出部门数据", { description: `${departments.value.length} 条记录` });
 }
 
 function handleSubmit(): void {
@@ -455,6 +530,7 @@ function handleSubmit(): void {
               ? ""
               : d.parentId,
       });
+      expandAncestors(target.id);
     }
     message.success("部门已更新", { description: d.name.trim() });
     return;
@@ -471,6 +547,7 @@ function handleSubmit(): void {
     description: d.description.trim() || "暂无描述",
   });
   selectedKey.value = id;
+  expandAncestors(id);
   message.success("部门已创建", { description: d.name.trim() });
 }
 
@@ -498,7 +575,14 @@ function confirmDelete(): void {
     size="sm"
   >
     <template #actions>
-      <UButton icon="i-lucide-download" label="导出" color="neutral" variant="outline" size="sm" />
+      <UButton
+        icon="i-lucide-download"
+        label="导出"
+        color="neutral"
+        variant="outline"
+        size="sm"
+        @click="exportDepartments"
+      />
       <UButton
         v-permission="'dept:create'"
         icon="i-lucide-plus"
@@ -517,6 +601,7 @@ function confirmDelete(): void {
             color="neutral"
             variant="ghost"
             aria-label="新增顶级部门"
+            title="新增顶级部门"
             @click="openCreate()"
           />
         </template>
@@ -528,17 +613,26 @@ function confirmDelete(): void {
             placeholder="搜索部门、编号或负责人"
             size="sm"
             class="w-full"
+            aria-label="搜索部门"
           />
         </div>
 
         <div class="max-h-[32rem] overflow-auto p-2">
           <Tree
+            v-if="treeItems.length"
             :model-value="selectedKey"
             v-model:expanded="expanded"
             :items="treeItems"
             :get-key="treeKey"
             size="sm"
             @update:model-value="onTreeSelect"
+          />
+          <EmptyState
+            v-else
+            inline
+            icon="i-lucide-search-x"
+            title="没有匹配的部门"
+            description="换个关键词再试"
           />
         </div>
 
@@ -572,6 +666,7 @@ function confirmDelete(): void {
               color="neutral"
               variant="ghost"
               aria-label="编辑部门"
+              title="编辑部门"
               @click="openEdit(current)"
             />
             <UButton
@@ -581,6 +676,7 @@ function confirmDelete(): void {
               color="error"
               variant="ghost"
               aria-label="删除部门"
+              :title="canDelete ? '删除部门' : '存在下级部门或为顶级部门，不可删除'"
               :disabled="!canDelete"
               @click="askDelete(current)"
             />
@@ -607,7 +703,7 @@ function confirmDelete(): void {
               <div class="flex items-center gap-2.5">
                 <span
                   class="accent-tile grid size-7 shrink-0 place-items-center rounded-full text-11 font-semibold"
-                  style="--accent-h: 262"
+                  :style="{ '--accent-h': hueFromString(row.original.id) }"
                 >
                   {{ row.original.name.charAt(0) }}
                 </span>
@@ -647,7 +743,7 @@ function confirmDelete(): void {
             >
               <span
                 class="accent-tile grid size-8 shrink-0 place-items-center rounded-lg"
-                style="--accent-h: 243"
+                :style="{ '--accent-h': hueFromString(child.id) }"
               >
                 <UIcon name="i-lucide-building-2" class="size-4" />
               </span>
