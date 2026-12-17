@@ -15,6 +15,7 @@ export default defineConfig({
     ignorePatterns: [
       "**/auto-imports.d.ts",
       "**/components.d.ts",
+      "docs/API.md",
       "**/.nuxt/**",
       "**/.output/**",
       "**/.data/**",

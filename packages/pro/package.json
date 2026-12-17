@@ -1,12 +1,34 @@
 {
   "name": "@tagjs/pro",
-  "version": "0.0.1",
-  "private": true,
+  "version": "0.0.4",
   "description": "TagTag Pro —— 免费开源增强层：低代码通用拖拽等组件",
+  "keywords": [
+    "admin",
+    "drag-and-drop",
+    "form-builder",
+    "low-code",
+    "nuxt-ui",
+    "typescript",
+    "vite",
+    "vue",
+    "vue3",
+    "workflow-designer"
+  ],
+  "homepage": "https://ui.tagtag.cn",
+  "bugs": {
+    "url": "https://github.com/tagtag-dev/ui/issues"
+  },
   "license": "MIT",
+  "author": "TAGTAG UI Contributors",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/tagtag-dev/ui.git",
+    "directory": "packages/pro"
+  },
   "files": [
     "dist",
     "src",
+    "!src/**/__tests__",
     "README.md",
     "LICENSE.md"
   ],
@@ -29,6 +51,9 @@
       "types": "./dist/flow.d.ts",
       "import": "./dist/flow.js"
     }
+  },
+  "publishConfig": {
+    "access": "public"
   },
   "scripts": {
     "build": "vp pack",

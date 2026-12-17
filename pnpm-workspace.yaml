@@ -36,6 +36,8 @@ catalog:
   vue: ^3.5.47
   vue-router: ^5.7.1
   "@playwright/test": 1.66.0
+  "@changesets/changelog-github": ^2.0.1
+  "@changesets/cli": ^3.2.0
 
 # 统一把 vite 解析到 Vite+ 内核，避免插件链里混入两套 vite。
 # Nuxt 4 依赖 Vite 8 的上游实现与 Nitro 构建钩子，Vite+ 内核在 SSR 客户端产出上不兼容，
