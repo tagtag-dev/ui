@@ -3,6 +3,14 @@ import { useRouter } from "vue-router";
 import { BrandMark } from "@tagjs/ui";
 
 const router = useRouter();
+
+function goBack(): void {
+  if (window.history.state?.back) {
+    router.back();
+    return;
+  }
+  void router.push("/admin/dashboard");
+}
 </script>
 
 <template>
@@ -32,7 +40,7 @@ const router = useRouter();
           color="neutral"
           variant="outline"
           size="sm"
-          @click="router.back()"
+          @click="goBack"
         />
         <UButton icon="i-lucide-home" label="回到看板" size="sm" to="/admin/dashboard" />
       </div>

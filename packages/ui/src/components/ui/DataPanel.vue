@@ -47,7 +47,10 @@ const resolvedUi = computed(() =>
 <template>
   <UCard as="section" :ui="resolvedUi">
     <template v-if="title || description || $slots.actions" #header>
-      <div data-slot="header-content" class="flex w-full items-center justify-between gap-3">
+      <div
+        data-slot="header-content"
+        class="flex w-full flex-wrap items-center justify-between gap-x-3 gap-y-1.5"
+      >
         <div class="min-w-0">
           <component :is="level" v-if="title" data-slot="title" :class="resolvedUi.title">
             {{ title }}
@@ -56,7 +59,7 @@ const resolvedUi = computed(() =>
             {{ description }}
           </p>
         </div>
-        <div data-slot="actions" class="flex shrink-0 items-center gap-1.5">
+        <div data-slot="actions" class="flex max-w-full flex-wrap items-center justify-end gap-1.5">
           <slot name="actions" />
         </div>
       </div>

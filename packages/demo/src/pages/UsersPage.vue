@@ -1,7 +1,8 @@
 <script setup lang="ts">
 /** 用户管理 —— 账号列表 + 详情抽屉，筛选、分页与状态切换走通用组件。 */
-import { computed, ref } from "vue";
-import { message } from "@tagjs/core";
+import { computed, ref, watch } from "vue";
+import { useRoute, useRouter } from "vue-router";
+import { hueFromString, message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataTable,
@@ -200,6 +201,33 @@ const {
   normalize: (filters) => ({ ...filters, keyword: filters.keyword.trim() }),
 });
 
+const route = useRoute();
+const router = useRouter();
+
+function nextUserId(): string {
+  const max = users.value.reduce((highest, user) => {
+    const num = Number(user.id.replace(/^U-/, ""));
+    return Number.isFinite(num) ? Math.max(highest, num) : highest;
+  }, 1000);
+  return `U-${max + 1}`;
+}
+
+async function reloadAfterMutation(): Promise<void> {
+  await reload();
+  const lastPage = Math.max(1, Math.ceil(total.value / pageSize.value));
+  if (page.value > lastPage) page.value = lastPage;
+}
+
+function userHue(user: AdminUser): number {
+  return hueFromString(user.username || user.id);
+}
+
+function hasDuplicate(field: "username" | "email", value: string): boolean {
+  const needle = value.trim().toLowerCase();
+  if (!needle) return false;
+  return users.value.some((user) => user[field].trim().toLowerCase() === needle);
+}
+
 const columns: DataTableColumn[] = [
   { key: "name", label: "用户", sortable: true, pinned: "left" },
   { key: "department", label: "部门", sortable: true },
@@ -235,11 +263,16 @@ function openCreate(): void {
 function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
   const errors: { name: string; message: string }[] = [];
   if (!String(state.name ?? "").trim()) errors.push({ name: "name", message: "请填写姓名" });
-  if (!String(state.username ?? "").trim())
-    errors.push({ name: "username", message: "请填写账号" });
+  const username = String(state.username ?? "").trim();
+  if (!username) errors.push({ name: "username", message: "请填写账号" });
+  else if (hasDuplicate("username", username)) {
+    errors.push({ name: "username", message: "该账号已存在" });
+  }
   const email = String(state.email ?? "").trim();
   if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errors.push({ name: "email", message: "邮箱格式不正确" });
+  } else if (email && hasDuplicate("email", email)) {
+    errors.push({ name: "email", message: "该邮箱已被使用" });
   }
   const phone = String(state.phone ?? "").trim();
   if (phone && !isChinaMobile(phone)) {
@@ -251,7 +284,7 @@ function validateDraft(state: Record<string, unknown>): { name: string; message:
 function handleCreate(): void {
   const d = draft.value;
   users.value.unshift({
-    id: `U-${1000 + users.value.length + 1}`,
+    id: nextUserId(),
     name: d.name.trim(),
     username: d.username.trim(),
     email: d.email.trim() || `${d.username.trim()}@tagtag.cn`,
@@ -263,13 +296,13 @@ function handleCreate(): void {
     joinedAt: new Date().toISOString().slice(0, 10),
     lastActive: "尚未登录",
   });
-  void reload();
+  void reloadAfterMutation();
   message.success("用户已创建", { description: `${d.name.trim()} 已加入 ${d.department}` });
 }
 
 function toggleStatus(user: AdminUser): void {
   user.status = user.status === "active" ? "disabled" : "active";
-  void reload();
+  void reloadAfterMutation();
   message.info(`已${user.status === "active" ? "启用" : "停用"}「${user.name}」`);
 }
 
@@ -309,9 +342,48 @@ function confirmDelete(): void {
   if (!user) return;
   users.value = users.value.filter((item) => item.id !== user.id);
   pendingDelete.value = null;
-  void reload();
+  void reloadAfterMutation();
   message.success("用户已删除", { description: `「${user.name}」已从列表移除` });
 }
+
+// 邀请成员：只发送邀请，不直接建号
+const inviteOpen = ref(false);
+const inviteDraft = ref({ email: "", role: "成员" });
+
+function openInvite(): void {
+  inviteDraft.value = { email: "", role: "成员" };
+  inviteOpen.value = true;
+}
+
+function validateInvite(state: Record<string, unknown>): { name: string; message: string }[] {
+  const errors: { name: string; message: string }[] = [];
+  const email = String(state.email ?? "").trim();
+  if (!email) errors.push({ name: "email", message: "请填写受邀人邮箱" });
+  else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+    errors.push({ name: "email", message: "邮箱格式不正确" });
+  } else if (hasDuplicate("email", email)) {
+    errors.push({ name: "email", message: "该邮箱已绑定平台账号" });
+  }
+  return errors;
+}
+
+function handleInvite(): void {
+  const email = inviteDraft.value.email.trim();
+  message.success("邀请已发送", {
+    description: `邀请邮件已发往 ${email}，角色：${inviteDraft.value.role}`,
+  });
+}
+
+// 支持从其它页面以 ?action=create 直接打开新增弹窗
+function consumeCreateQuery(): void {
+  if (route.query.action !== "create") return;
+  openCreate();
+  const nextQuery = { ...route.query };
+  delete nextQuery.action;
+  void router.replace({ query: nextQuery });
+}
+
+watch(() => route.query.action, consumeCreateQuery, { immediate: true });
 
 const statusOptions = [
   { label: "全部状态", value: "all" },
@@ -373,7 +445,7 @@ function statusLabel(status: AdminUser["status"]): string {
         color="neutral"
         variant="outline"
         size="sm"
-        @click="openCreate"
+        @click="openInvite"
       />
       <UButton
         v-permission="'user:create'"
@@ -449,12 +521,12 @@ function statusLabel(status: AdminUser["status"]): string {
       <template #name-cell="{ row }">
         <button
           type="button"
-          class="flex min-w-0 items-center gap-3 text-left"
+          class="flex min-w-0 items-center gap-3 rounded-md text-left focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
           @click="openDetail(row.original)"
         >
           <span
             class="accent-tile grid size-9 shrink-0 place-items-center rounded-full text-sm font-semibold"
-            style="--accent-h: 243"
+            :style="{ '--accent-h': userHue(row.original) }"
           >
             {{ row.original.name.charAt(0) }}
           </span>
@@ -496,6 +568,7 @@ function statusLabel(status: AdminUser["status"]): string {
             color="neutral"
             variant="ghost"
             aria-label="查看详情"
+            title="查看详情"
             @click="openDetail(row.original)"
           />
           <UButton
@@ -504,6 +577,7 @@ function statusLabel(status: AdminUser["status"]): string {
             color="neutral"
             variant="ghost"
             :aria-label="row.original.status === 'active' ? '停用' : '启用'"
+            :title="row.original.status === 'active' ? '停用' : '启用'"
             @click="toggleStatus(row.original)"
           />
           <UButton
@@ -513,6 +587,7 @@ function statusLabel(status: AdminUser["status"]): string {
             color="error"
             variant="ghost"
             aria-label="删除"
+            title="删除"
             @click="askDelete(row.original)"
           />
         </div>
@@ -530,7 +605,7 @@ function statusLabel(status: AdminUser["status"]): string {
         <div class="flex items-center gap-3">
           <span
             class="accent-tile grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold"
-            style="--accent-h: 243"
+            :style="{ '--accent-h': userHue(detailUser) }"
           >
             {{ detailUser.name.charAt(0) }}
           </span>
@@ -607,6 +682,30 @@ function statusLabel(status: AdminUser["status"]): string {
       </FormItem>
       <FormItem name="role" label="角色">
         <DictSelect v-model="draft.role" dict="user-role" size="sm" class="w-full" />
+      </FormItem>
+    </FormDialog>
+
+    <FormDialog
+      v-model:open="inviteOpen"
+      title="邀请成员"
+      subtitle="受邀人将通过邮件完成注册"
+      submit-label="发送邀请"
+      :state="inviteDraft"
+      :validate="validateInvite"
+      :validate-on="['blur']"
+      :on-submit="handleInvite"
+    >
+      <FormItem name="email" label="受邀人邮箱" required span="full">
+        <UInput
+          v-model="inviteDraft.email"
+          type="email"
+          placeholder="name@company.com"
+          size="sm"
+          class="w-full"
+        />
+      </FormItem>
+      <FormItem name="role" label="预设角色" span="full">
+        <DictSelect v-model="inviteDraft.role" dict="user-role" size="sm" class="w-full" />
       </FormItem>
     </FormDialog>
 

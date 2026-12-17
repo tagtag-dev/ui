@@ -59,11 +59,22 @@ function resetFilters(): void {
 
 const { selected, open: detailOpen, show: openTask } = useDetail<PortalTask>();
 
+function clampPage(): void {
+  const lastPage = Math.max(1, Math.ceil(filtered.value.length / pageSize.value));
+  if (page.value > lastPage) page.value = lastPage;
+}
+
 function resolve(approved: boolean): void {
   const task = selected.value;
   if (!task) return;
   portal.resolveTask(task.id, approved);
   selected.value = null;
+  if (rowSelection.value[task.id]) {
+    const next = { ...rowSelection.value };
+    delete next[task.id];
+    rowSelection.value = next;
+  }
+  clampPage();
   notify(approved ? `已通过「${task.name}」` : `已驳回「${task.name}」`);
 }
 
@@ -72,6 +83,7 @@ function approveSelected(rows: unknown[], clear: () => void): void {
   const tasks = rows as PortalTask[];
   tasks.forEach((task) => portal.resolveTask(task.id, true));
   clear();
+  clampPage();
   notify(`已批量通过 ${tasks.length} 项待办`);
 }
 
