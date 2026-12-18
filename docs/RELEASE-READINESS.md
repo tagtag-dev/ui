@@ -14,7 +14,7 @@
 - `pnpm docs:check`：62 个公开组件全部登记到文档分类。
 - `pnpm test:e2e`：`tests/e2e` 共 15 个用例，按 Chromium / WebKit / Pixel 7 三套 project 各跑一遍；本地 Chromium + 移动端 30/30 通过（WebKit 需先 `playwright install webkit`，CI 已覆盖）。
 
-P1 已完成覆盖率阈值、SSR 冒烟、Nuxt 集成示例、E2E、文档覆盖门禁、包元数据与体积预算；Nuxt 示例已完整实现管理后台；剩余 API 表自动生成。
+P1 已完成覆盖率阈值、SSR 冒烟、Nuxt 集成示例、E2E、文档覆盖门禁、包元数据、体积预算与 API 表自动生成；剩余按版本快照的文档。
 
 npm scope `@tagjs` 已注册，发布权限与仓库 Secret `NPM_TOKEN` 均已配置，`@tagjs/{core,ui,cli}` 的 `0.0.1`、`0.0.2` 已发布到 npm，三包当前版本为 `0.0.3`，变更说明已归档在 `docs/release-notes/0.0.3/`。剩余动作是提交并推送本轮改动后，触发 Release 工作流同步发布 `0.0.3`（见 §4）。仓库地址已确定为 `https://github.com/tagtag-dev/ui`。
 
@@ -83,7 +83,7 @@ pnpm release:beta
 | 视觉回归 / E2E              | 已完成 | 视觉回归由 `playwright.config.ts` + `.github/workflows/visual.yml`（`macos-latest`，基线为 `*-darwin.png`）承担；E2E 走 `playwright.e2e.config.ts` 与 `tests/e2e`，CI 覆盖 Chromium 与 WebKit                                            |
 | 文档覆盖门禁                | 已完成 | `docs:check` 校验 62 个公开组件全部登记到文档分类                                                                                                                                                                                        |
 | 包元数据                    | 已完成 | 补 `exports["./package.json"]`、`engines`                                                                                                                                                                                                |
-| 体积预算                    | 已完成 | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 10 KB、组件合计 ≤ 190 KB；当前入口最大 1.6 KB、最大 chunk 7.2 KB、102 个 chunk 合计 172.1 KB                                                                                                      |
+| 体积预算                    | 已完成 | `verify:size`：入口 ≤ 8 KB、单 chunk ≤ 7 KB、组件合计 ≤ 132 KB（构建启用 minify）；当前入口最大 1.6 KB、最大 chunk 5.1 KB、106 个 chunk 合计 114.7 KB（相对当前体积余量约 15%）                                                          |
 | API 表自动生成 / 版本化文档 | 未完成 | API 表仍为手写，尚未提供按版本快照的文档                                                                                                                                                                                                 |
 
 > 上表为 0.0.1 验收快照；0.0.2 的体积预算为 103 个 chunk 合计 172.8 KB / 190 KB（最大 chunk 7.2 KB / 10 KB），文档覆盖 62 个公开组件。`docs/release-notes/0.0.2/` 已与版本号对齐，0.0.2 已发布并创建 `v0.0.2` tag 与 GitHub Release。0.0.3 的体积预算与 0.0.2 持平（103 个 chunk、172.8 KB，最大 chunk 7.2 KB），发布说明已归档到 `docs/release-notes/0.0.3/`，提交推送后由 Release 工作流创建 `v0.0.3` tag 与 GitHub Release。
@@ -179,4 +179,4 @@ pnpm release            # 构建 + 产物校验 + 发布
 | API 表自动生成      | 新增 `scripts/gen-api.mjs`：从 `packages/ui` 组件源码解析 `defineProps` / `defineEmits` / `defineSlots`（含命名类型与 `withDefaults`），生成 `docs/API.md`（62 个组件）；`pnpm gen:api` 更新，`pnpm check:api` 接入 `pnpm check` 防漂移，生成文件不参与格式化。                                                                                                                                                                                                                |
 | 大组件拆分          | `DesignerInspector.vue` 由 858 行降至 221 行，拆出 `DesignerPageSettings`、`DesignerSpanPicker`、`DesignerContainerSection`、`DesignerTabsEditor`、`DesignerFieldSection`、`DesignerOptionsEditor`、`DesignerRulesPanel`、`DesignerLogicPanel`，并提取 `containerMeta.ts` 共享容器元数据；`apps/docs` 的 `HomePage.vue` 由 955 行降至 40 行，拆为 `components/home/*` 9 个板块与 `home-data.ts` 数据模块。对外 props / emits 契约保持不变，Pro 137 个单测全过，docs 构建通过。 |
 | Changeset CI        | `ci.yml` 新增 PR 级 `changeset` job（`changeset status --since=origin/<base>`）；新增 `version.yml`，push `main` 后由 `changesets/action` 自动维护版本 PR，npm 发布仍由 `Release` 工作流人工触发。                                                                                                                                                                                                                                                                             |
-| 体积与门禁          | 语言包已独立为 `dist/locales/{zh-CN,en-US}.js` 按需加载；UI 组件总 gzip 178.3 KB / 190 KB、最大 chunk 7.2 KB / 10 KB，`verify:size` 通过。`pnpm check` 串联 `vp check`、模板快照校验与 API 参考校验。                                                                                                                                                                                                                                                                          |
+| 体积与门禁          | 语言包已独立为 `dist/locales/{zh-CN,en-US}.js` 按需加载；UI / Pro 构建启用 minify，UI 组件总 gzip 由 178.3 KB 降至 114.7 KB / 132 KB（余量约 15%），最大 chunk 由 7.2 KB 降至 5.1 KB / 7 KB，`verify:size` 通过。`pnpm check` 串联 `vp check`、模板快照校验与 API 参考校验。                                                                                                                                                                                                   |

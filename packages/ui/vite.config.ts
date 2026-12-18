@@ -62,6 +62,7 @@ export default defineConfig({
   pack: {
     ...libPack(),
     unbundle: true,
+    minify: true,
     deps: { dts: { neverBundle: true } },
     entry: {
       index: "src/index.ts",

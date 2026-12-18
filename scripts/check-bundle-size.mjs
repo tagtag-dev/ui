@@ -25,11 +25,11 @@ const entryBudget = {
   "chart.js": 6,
 };
 
-/** 全部组件 JS 的 gzip 合计预算（KB）。 */
-const componentsBudget = 190;
+/** 全部组件 JS 的 gzip 合计预算（KB）。构建启用 minify，留出 ≥15% 余量。 */
+const componentsBudget = 132;
 
 /** 单个组件 chunk 的 gzip 上限（KB）。 */
-const chunkBudget = 10;
+const chunkBudget = 7;
 
 function gzipKb(file) {
   return gzipSync(readFileSync(file)).length / 1024;
