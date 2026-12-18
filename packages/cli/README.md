@@ -92,4 +92,4 @@ pnpm --filter @tagjs/cli sync:templates   # 重新生成 packages/cli/templates
 pnpm --filter @tagjs/cli check            # 校验快照是否与 apps/* 一致
 ```
 
-发布时如果 `@tagjs/core` / `@tagjs/ui` 的版本变化，需要同步 `packages/cli/src/templates.mjs` 里的 `FRAMEWORK_VERSION`；`check` 会校验它与两个包的实际版本一致，避免只发 CLI 时脚手架指向不存在的版本。
+发布时如果 `@tagjs/core` / `@tagjs/ui` 的版本变化，`pnpm version:packages` 会在 `changeset version` 之后自动同步 `packages/cli/src/templates.mjs` 里的 `FRAMEWORK_VERSION`（也可单独执行 `node scripts/sync-framework-version.mjs`）；`check` 会校验它与两个包的实际版本一致，避免脚手架指向不存在的版本。

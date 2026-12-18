@@ -28,7 +28,7 @@
 
 ## 4. 发布流程与门禁
 
-1. 变更说明：使用 Changesets（`pnpm changeset` 写入 `.changeset/*.md`，`pnpm version:packages` 提升版本并生成各包 `CHANGELOG.md`）；四个库包（`core` / `ui` / `pro` / `cli`）通过 `fixed` 配置保持同版本，历史说明归档在 `docs/release-notes/<version>/`。
+1. 变更说明：使用 Changesets（`pnpm changeset` 写入 `.changeset/*.md`，`pnpm version:packages` 提升版本、生成各包 `CHANGELOG.md` 并自动同步 CLI 的 `FRAMEWORK_VERSION`）；四个库包（`core` / `ui` / `pro` / `cli`）通过 `fixed` 配置保持同版本，历史说明归档在 `docs/release-notes/<version>/`。
 2. CI 必须通过：`pnpm check`、`pnpm docs:check`、`pnpm test`、`pnpm --filter @tagjs/ui test:coverage`、`pnpm build:libs`、`pnpm build:docs`、`pnpm build:admin`、`pnpm verify:pack`、`pnpm verify:size`、`pnpm test:e2e`。
 3. `pnpm verify:pack` 会实际执行 `pnpm pack`，校验 tarball 中：
    - 不含 `workspace:` / `catalog:` 协议残留；

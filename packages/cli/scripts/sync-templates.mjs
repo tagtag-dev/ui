@@ -362,7 +362,7 @@ function assertFrameworkVersion() {
   if (!mismatched.length) return;
   console.error(`模板依赖范围 ${FRAMEWORK_VERSION} 与 core/ui 的版本不一致：`);
   for (const { name, version } of mismatched) console.error(`  - ${name}@${version}`);
-  console.error("请同步 packages/cli/src/templates.mjs 的 FRAMEWORK_VERSION 后重试。");
+  console.error("请运行 node scripts/sync-framework-version.mjs 后重试。");
   process.exit(1);
 }
 

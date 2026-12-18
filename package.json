@@ -31,7 +31,7 @@
     "test:e2e": "playwright test -c playwright.e2e.config.ts",
     "docs:check": "node scripts/check-doc-coverage.mjs",
     "changeset": "changeset",
-    "version:packages": "changeset version",
+    "version:packages": "changeset version && node scripts/sync-framework-version.mjs",
     "release": "pnpm build:libs && pnpm verify:pack && pnpm verify:size && pnpm publish:libs",
     "publish:libs": "pnpm --filter @tagjs/core publish --access public --no-git-checks && pnpm --filter @tagjs/ui publish --access public --no-git-checks && pnpm --filter @tagjs/pro publish --access public --no-git-checks && pnpm --filter @tagjs/cli publish --access public --no-git-checks",
     "publish:libs:beta": "pnpm --filter @tagjs/core publish --access public --no-git-checks --tag beta && pnpm --filter @tagjs/ui publish --access public --no-git-checks --tag beta && pnpm --filter @tagjs/pro publish --access public --no-git-checks --tag beta && pnpm --filter @tagjs/cli publish --access public --no-git-checks --tag beta",
