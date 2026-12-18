@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/ui",
-  "version": "0.0.4",
+  "version": "0.0.5",
   "description": "TagTag UI —— 企业级组件库：AppShell 外壳、导航、标签栏、启动器与设计令牌",
   "keywords": [
     "admin",
