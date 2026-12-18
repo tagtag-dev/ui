@@ -16,6 +16,7 @@ export default defineConfig({
       "**/auto-imports.d.ts",
       "**/components.d.ts",
       "docs/API.md",
+      "apps/docs/src/data/api.generated.ts",
       "**/.nuxt/**",
       "**/.output/**",
       "**/.data/**",

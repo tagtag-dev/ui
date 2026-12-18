@@ -15,6 +15,13 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
     }"
   >
     <template #actions>
+      <UButton
+        to="/docs/api"
+        color="neutral"
+        variant="outline"
+        icon="i-lucide-braces"
+        label="API 参考"
+      />
       <UButton to="/docs/getting-started" icon="i-lucide-rocket" label="快速开始" />
     </template>
 

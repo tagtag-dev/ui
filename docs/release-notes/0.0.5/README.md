@@ -7,7 +7,7 @@
 ## 新增
 
 - **`@tagjs/pro` 开源发布**：解除 `private`，补齐发布元数据，设计器属性面板拆分为 `DesignerPageSettings`、`DesignerSpanPicker`、`DesignerContainerSection`、`DesignerTabsEditor`、`DesignerFieldSection`、`DesignerOptionsEditor`、`DesignerRulesPanel`、`DesignerLogicPanel` 等子组件，并提取容器元数据模块。
-- **API 参考自动生成**：`pnpm gen:api` 从组件源码解析 props / emits / slots，生成 `docs/API.md`（62 个公开组件），`pnpm check:api` 校验漂移。
+- **API 参考自动生成**：`pnpm gen:api` 从组件源码解析 props / emits / slots，生成 `docs/API.md`（62 个公开组件），并同步生成文档站数据，新增可搜索的 `/docs/api` 页面；`pnpm check:api` 校验漂移。
 - **Changesets 版本流程**：接入 `@changesets/cli` 与 GitHub changelog，新增版本 PR 与 PR 状态检查工作流。
 
 ## 改进

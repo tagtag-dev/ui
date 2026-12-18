@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-import { existsSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const indexPath = join(root, "packages/ui/src/index.ts");
 const outputPath = join(root, "docs/API.md");
+const dataPath = join(root, "apps/docs/src/data/api.generated.ts");
 const checkOnly = process.argv.includes("--check");
 
 function readSource(path) {
@@ -336,6 +337,8 @@ const lines = [
   "",
 ];
 
+const apiComponents = [];
+
 for (const component of components) {
   const source = readSource(component.path);
   const propsBlock = extractDeclaration(source, "defineProps", component.path);
@@ -348,9 +351,18 @@ for (const component of components) {
   }));
   const emits = emitsBlock ? parseMembers(emitsBlock) : [];
   const slots = slotsBlock ? parseMembers(slotsBlock) : [];
+  const sourcePath = relative(root, component.path);
+
+  apiComponents.push({
+    name: component.name,
+    source: sourcePath,
+    props,
+    emits,
+    slots,
+  });
 
   lines.push(`## ${component.name}`, "");
-  lines.push(`源码：\`${relative(root, component.path)}\``, "");
+  lines.push(`源码：\`${sourcePath}\``, "");
   if (props.length) {
     lines.push("### Props", "", propsTable(props), "");
   }
@@ -366,16 +378,41 @@ for (const component of components) {
 }
 
 const output = `${lines.join("\n").trimEnd()}\n`;
+const dataOutput = [
+  "/* 此文件由 scripts/gen-api.mjs 根据组件源码自动生成，请勿手改。 */",
+  "",
+  "export interface ApiMember {",
+  "  name: string;",
+  "  type: string;",
+  "  optional: boolean;",
+  "  description: string;",
+  "  default?: string;",
+  "}",
+  "",
+  "export interface ApiComponent {",
+  "  name: string;",
+  "  source: string;",
+  "  props: ApiMember[];",
+  "  emits: ApiMember[];",
+  "  slots: ApiMember[];",
+  "}",
+  "",
+  `export const API_COMPONENTS: ApiComponent[] = ${JSON.stringify(apiComponents, null, 2)};`,
+  "",
+].join("\n");
 
 if (checkOnly) {
   const current = existsSync(outputPath) ? readSource(outputPath) : "";
-  if (current !== output) {
-    console.error("docs/API.md 与组件源码不一致，请运行 pnpm gen:api 更新。");
+  const currentData = existsSync(dataPath) ? readSource(dataPath) : "";
+  if (current !== output || currentData !== dataOutput) {
+    console.error("API 参考与组件源码不一致，请运行 pnpm gen:api 更新。");
     process.exitCode = 1;
   } else {
     console.log(`API 参考校验通过（${components.length} 个组件）`);
   }
 } else {
   writeFileSync(outputPath, output);
-  console.log(`已生成 docs/API.md（${components.length} 个组件）`);
+  mkdirSync(dirname(dataPath), { recursive: true });
+  writeFileSync(dataPath, dataOutput);
+  console.log(`已生成 docs/API.md 与文档站数据（${components.length} 个组件）`);
 }
