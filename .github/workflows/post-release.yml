@@ -1,0 +1,52 @@
+name: Post-release
+
+on:
+  workflow_run:
+    workflows: [Release]
+    types: [completed]
+  workflow_dispatch:
+
+concurrency:
+  group: post-release
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  smoke:
+    name: Release smoke
+    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+
+      - name: Resolve version
+        id: version
+        run: echo "value=$(node -p \"require('./packages/core/package.json').version\")" >> "$GITHUB_OUTPUT"
+
+      - name: Verify npm registry
+        run: node scripts/verify-release.mjs --version "${{ steps.version.outputs.value }}"
+
+      - name: Verify GitHub release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release view "v${{ steps.version.outputs.value }}" \
+            --json tagName,isDraft,url \
+            --jq '"release \(.tagName) draft=\(.isDraft) \(.url)"'
+
+      - name: Smoke test tagtag example
+        env:
+          VERSION: ${{ steps.version.outputs.value }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/smoke"
+          cd "$RUNNER_TEMP/smoke"
+          pnpm dlx "@tagjs/cli@${VERSION}" example vue app
+          test -f app/src/main.ts
+          node -e "const fs=require('node:fs');const p=JSON.parse(fs.readFileSync('app/package.json','utf8'));const v=process.env.VERSION;const ui=p.dependencies?.['@tagjs/ui'];if(p.name!=='app')throw new Error('项目名未重写: '+p.name);if(ui!=='^'+v)throw new Error('@tagjs/ui 版本不符: '+ui);const s=JSON.stringify(p);for(const bad of ['workspace:','catalog:','@tagjs/demo'])if(s.includes(bad))throw new Error('包含不可移植依赖: '+bad);console.log('example ok',p.name,ui);"

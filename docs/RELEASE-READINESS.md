@@ -183,12 +183,12 @@ pnpm release            # 构建 + 产物校验 + 发布
 
 ## 9. 0.0.5 发布与版本自动化
 
-- 四个包 `@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 已发布 `0.0.5`（`@tagjs/pro` 首次公开发布），通过 Release 工作流的 Trusted Publishing（OIDC）完成，未依赖长期 `NPM_TOKEN`；已创建 `v0.0.5` tag 与 GitHub Release。
+- 四个包 `@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 已通过 Release 工作流（`NPM_TOKEN` 认证 + `NPM_CONFIG_PROVENANCE=true`）发布 `0.0.5`，其中 `@tagjs/pro` 为首次公开发布；已创建 `v0.0.5` tag 与 GitHub Release。后续可迁移至 npm Trusted Publishing（OIDC）以移除长期 `NPM_TOKEN`。
 - 修复版本 PR 遗漏：`pnpm version:packages` 现在会在 `changeset version` 后执行 `scripts/sync-framework-version.mjs`，把 `packages/cli/src/templates.mjs` 的 `FRAMEWORK_VERSION` 自动对齐 core/ui 版本，避免发版时模板版本漂移导致 Check / Test / Pack 失败。
 
-## 10. 0.0.6 待发布状态（2026-12-19）
+## 10. 0.0.6 发布结果（2026-12-19）
 
-> 以下为当前 `main` 的实测结果，待 `changeset version` 后随 0.0.6 发布。
+> 以下为 0.0.6 发布前后的实测结果，已随 `v0.0.6` 正式发布。
 
 - 公开组件 **73 个**（`@tagjs/ui` 73 / `@tagjs/pro` 10），`pnpm docs:check` 校验分类登记、API 与演示完整覆盖，并已接入 `pnpm check`。
 - `@tagjs/ui` 单测 **132 个文件 / 910 个用例**全部通过；覆盖率 statements 89.56% / branches 82.04% / functions 88.11% / lines 92.14%（门槛 85 / 80 / 84 / 88）。Core 87 / Pro 137 / CLI 64 例通过。
@@ -199,3 +199,10 @@ pnpm release            # 构建 + 产物校验 + 发布
 - 发布流程加固：`scripts/sync-framework-version.mjs` 在版本提升后自动重建 `examples/*`，避免版本 PR 里示例依赖仍指向上一个版本；`scripts/verify-packages.mjs` 校验 CLI 包仅含轻量模板、`bin/tagtag.mjs` 与 `giget`；Release 工作流在发布前执行 `check`、Nuxt / Pro 示例检查与 `pnpm test`。
 - 全量验证通过：`pnpm fmt`、`pnpm check`、`pnpm typecheck`、`pnpm test`、`pnpm build:libs`、`pnpm build:docs`、`pnpm build:admin`、`pnpm build:nuxt`、`pnpm verify:pack`、`pnpm verify:size`；本地 E2E 冒烟断言已更新为「三个轻量模板」。
 - 发布注意：已发布的 `v0.0.5` 标签早于 `examples/`，需待 0.0.6 版本 PR 合并并运行 Release 工作流创建 `v0.0.6` 标签后，`tagtag example` 默认拉取才会生效；发布前可用 `--ref main` 验证。
+- 发布执行：版本 PR 将两处 changeset 由 `minor` 修正为 `patch`，四包升至 `0.0.6` 且示例依赖同步为 `^0.0.6`；组织策略禁止 Actions 创建 PR（API 返回 409），版本 PR 由维护者手动创建并合并。Release 工作流先以 `dry_run=true` 验证再正式发布：四包已发布且 `latest=0.0.6`，已创建 `v0.0.6` tag 与 GitHub Release；从 registry 安装 `@tagjs/cli@0.0.6` 执行 `tagtag example vue my-app` 验证通过。Cloudflare Workers 三个站点在版本 PR 阶段因新版本尚未发布失败，发布后在 `main` 已恢复成功。
+
+## 11. 发布后自动校验
+
+- 新增 `scripts/verify-release.mjs`（`pnpm verify:release`）：按 `packages/core/package.json` 版本轮询 npm registry，校验四包 `dist-tags.latest` 与目标版本一致，并确认 tarball 可访问；支持 `--version` 与 `NPM_REGISTRY` / `RELEASE_VERIFY_TIMEOUT_MS` 覆盖。
+- 新增 `.github/workflows/post-release.yml`：在 `Release` 工作流成功完成后自动触发（也支持手动 `workflow_dispatch`），依次执行 npm registry 校验、GitHub Release 校验、以及 `pnpm dlx @tagjs/cli@<version> example vue app` 冒烟（断言项目名重写、`@tagjs/ui` 版本匹配、无 `workspace:` / `catalog:` / `@tagjs/demo` 残留）。
+- CI 工作流统一升级至 Node 24 运行时版本：`actions/checkout@v7`、`actions/setup-node@v7`、`pnpm/action-setup@v6`、`actions/upload-artifact@v7`，消除 Node 20 弃用告警；`Changeset` job 跳过 `changeset-release/*` 分支，避免版本 PR 因 changeset 已被消费而误报失败。
