@@ -13,7 +13,7 @@
     "dev:nuxt": "pnpm --filter @tagjs/nuxt-example dev",
     "build": "vp run -r build",
     "build:admin": "vp build",
-    "build:docs": "vp -C apps/docs build",
+    "build:docs": "pnpm --filter @tagjs/docs build",
     "build:nuxt": "pnpm --filter @tagjs/nuxt-example build",
     "build:libs": "vp run --filter \"./packages/*\" build",
     "preview": "vp preview",
@@ -40,6 +40,7 @@
     "verify:pack": "node scripts/verify-packages.mjs",
     "verify:size": "node scripts/check-bundle-size.mjs",
     "verify:release": "node scripts/verify-release.mjs",
+    "audit": "pnpm audit --registry=https://registry.npmjs.org --audit-level high",
     "clean": "node scripts/clean.mjs",
     "gen:ui-entries": "node packages/ui/scripts/gen-entries.mjs"
   },

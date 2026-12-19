@@ -1,0 +1,97 @@
+[
+  {
+    "path": "/",
+    "description": "外壳、设计系统、表单、表格、数据展示、反馈、布局导航、图表与本地化，一套建立在 Nuxt UI 语义令牌之上、同时支持 Vue 3 与 Nuxt 4 的组件库。",
+    "priority": "1.0"
+  },
+  {
+    "path": "/docs",
+    "description": "TAGTAG UI 文档入口：快速开始、CLI 脚手架、主题令牌、组件目录、API 参考与架构约定。",
+    "priority": "0.9"
+  },
+  {
+    "path": "/docs/cli",
+    "description": "使用 @tagjs/cli 创建 blank / vue / nuxt 轻量项目，或通过 tagtag example 拉取完整示例工程。",
+    "priority": "0.8"
+  },
+  {
+    "path": "/docs/getting-started",
+    "description": "从安装依赖、接入令牌与插件到启动首个页面，完成 Vite+ / Vue 3 与 Nuxt 4 项目的快速接入。",
+    "priority": "0.9"
+  },
+  {
+    "path": "/docs/theming",
+    "description": "了解运行时主题引擎：色板生成、主色与中性色、圆角与字号缩放、明暗模式与存储持久化。",
+    "priority": "0.6"
+  },
+  {
+    "path": "/docs/i18n",
+    "description": "查看组件内置文案、中英文语言包与如何通过应用配置扩展本地化文案。",
+    "priority": "0.6"
+  },
+  {
+    "path": "/docs/components",
+    "description": "按设计系统、表单、数据展示、反馈、布局导航、外壳与权限、Pro 低代码分类浏览全部组件与演示。",
+    "priority": "0.8"
+  },
+  {
+    "path": "/docs/components/design-system",
+    "description": "页面骨架与通用展示组件：PageShell、PageHeader、DataPanel、DataTable、EmptyState 与确认框等。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/components/form",
+    "description": "表单容器、SchemaForm、金额与区间输入、远程选择、电话输入、字典选择与上传裁剪组件。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/components/data",
+    "description": "树、列表、虚拟列表、日历、图片预览、差异对比、描述列表、时间线、步骤、二维码与主题化图表。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/components/feedback",
+    "description": "全局提示、对话框、抽屉、气泡确认、加载遮罩、结果页、Tour 引导与错误边界。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/components/layout",
+    "description": "堆叠、栅格、分栏、滚动区域、固钉、回到顶部、水印、锚点、认证版式、面包屑与导航菜单。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/components/shell",
+    "description": "AppShell 外壳及启动器、通知、搜索、用户菜单、标签页、主题设置与权限占位组件。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/components/pro",
+    "description": "@tagjs/pro 低代码增强层：表单设计器、流程设计器、运行态渲染与纯函数流程引擎。",
+    "priority": "0.7"
+  },
+  {
+    "path": "/docs/api",
+    "description": "按组件检索公开的 props、emits 与 slots API 契约，由源码自动生成并随版本校验。",
+    "priority": "0.8"
+  },
+  {
+    "path": "/docs/skills",
+    "description": "可用于 AI 编码助手的项目 Skills：组件选型、页面搭建、CLI 与集成约定。",
+    "priority": "0.6"
+  },
+  {
+    "path": "/docs/architecture",
+    "description": "TAGTAG UI 的分层、运行时配置、鉴权路由、双壳布局、主题引擎与构建发版约定。",
+    "priority": "0.6"
+  },
+  {
+    "path": "/docs/roadmap",
+    "description": "查看各版本里程碑、当前进度、已完成能力与明确不排期的方向。",
+    "priority": "0.6"
+  },
+  {
+    "path": "/docs/changelog",
+    "description": "按版本查看新增组件、修复、破坏性变更与迁移说明。",
+    "priority": "0.6"
+  }
+]

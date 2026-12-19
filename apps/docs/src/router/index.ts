@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, type RouterScrollBehavior } from "vue-router";
 import { SITE } from "@/config/site";
+import { applyRouteSeo } from "@/lib/seo";
 
 function prefersReducedMotion(): boolean {
   return (
@@ -150,7 +151,9 @@ export function createAppRouter() {
 
   router.afterEach((to) => {
     const title = typeof to.meta.title === "string" ? to.meta.title : "页面不存在";
-    document.title = title === SITE.title ? title : `${title} · ${SITE.name}`;
+    const fullTitle = title === SITE.title ? title : `${title} · ${SITE.name}`;
+    document.title = fullTitle;
+    applyRouteSeo(to.name === "not-found" ? null : to.path, fullTitle);
   });
 
   return router;

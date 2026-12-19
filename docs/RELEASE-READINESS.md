@@ -207,7 +207,14 @@ pnpm release            # 构建 + 产物校验 + 发布
 - 新增 `.github/workflows/post-release.yml`：在 `Release` 工作流成功完成后自动触发（也支持手动 `workflow_dispatch`），依次执行 npm registry 校验、GitHub Release 校验、以及 `pnpm dlx @tagjs/cli@<version> example vue app` 冒烟（断言项目名重写、`@tagjs/ui` 版本匹配、无 `workspace:` / `catalog:` / `@tagjs/demo` 残留）。
 - CI 工作流统一升级至 Node 24 运行时版本：`actions/checkout@v7`、`actions/setup-node@v7`、`pnpm/action-setup@v6`、`actions/upload-artifact@v7`，消除 Node 20 弃用告警；`Changeset` job 跳过 `changeset-release/*` 分支，避免版本 PR 因 changeset 已被消费而误报失败。
 
-## 12. 后续计划（暂缓）
+## 12. 安全、Node 兼容与文档 SEO 加固（2026-12-19）
+
+- **依赖安全**：`pnpm-workspace.yaml` 新增安全覆盖 `tar@<8.0.2 → 8.1.10`、`glob@<14.0.6 → 14.0.9`、`minimatch@<11.0.8 → 11.0.19`，修复经 Nuxt / `@vercel/nft` / `node-pre-gyp` / `js-beautify` 传递引入的 21 high + 6 moderate；`pnpm audit --registry=https://registry.npmjs.org` 现为 0 漏洞。新增根脚本 `audit` 与 `.github/workflows/audit.yml`（每周一及 lockfile / workspace / package 变更的 PR 时执行，按 high 级别阻断）。
+- **Node 最低版本门禁**：CI 的 `Check` 与 `Test` 改为 Node 22 / 24 双版本矩阵，验证 `engines.node >=22.22.3` 承诺；其余构建、E2E、发布任务保持 Node 24。
+- **文档站 SEO**：新增 `apps/docs/src/data/seo-routes.json`（19 条路由描述与优先级）与 `apps/docs/src/lib/seo.ts`，路由切换后同步 `description` / `canonical` / `og:title` / `og:description` / `og:url` / Twitter 卡片，404 输出 `noindex`；首页补 `canonical` / `og:url` / `robots`。新增 `apps/docs/scripts/gen-sitemap.mjs`，文档站构建结束后生成 `dist/sitemap.xml`（19 条 URL），`robots.txt` 增加 `Sitemap` 声明；`build:docs` 改为走 `@tagjs/docs` 包脚本以包含 sitemap 步骤。
+- **静态部署响应头**：`apps/docs` / `apps/admin` / `apps/nuxt` 的 `public/_headers` 增加基础安全头（`nosniff`、`Referrer-Policy`、`X-Frame-Options`、`Permissions-Policy`）与指纹资源一年 immutable 缓存（`/assets/*`、`/_nuxt/*`）；示例快照已同步重建。验证通过：`pnpm check`、`pnpm test`、`pnpm audit`、`pnpm build:docs`（sitemap 19 条）、`pnpm build:admin`、`pnpm build:nuxt`。
+
+## 13. 后续计划（暂缓）
 
 当前项目主要由单人维护、直推 `main` 风险可控，以下工程化措施暂不启用，待出现协作者或发布频率上升后再开启：
 

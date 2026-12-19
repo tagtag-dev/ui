@@ -6,6 +6,7 @@ export const SITE = {
   name: "TAGTAG UI",
   packageName: "@tagjs/ui",
   version: __APP_VERSION__,
+  url: "https://ui.tagtag.cn",
   repoUrl: "https://github.com/tagtag-dev/ui",
   issuesUrl: "https://github.com/tagtag-dev/ui/issues",
   title: "TAGTAG UI · 企业级 Vue 3 / Nuxt 组件库",
