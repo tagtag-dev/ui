@@ -10,8 +10,8 @@
     "check": "vp check"
   },
   "dependencies": {
-    "@tagjs/core": "^0.0.5",
-    "@tagjs/ui": "^0.0.5",
+    "@tagjs/core": "^0.0.6",
+    "@tagjs/ui": "^0.0.6",
     "echarts": "^6.1.0",
     "ofetch": "^1.5.1",
     "pinia": "^4.1.0",
