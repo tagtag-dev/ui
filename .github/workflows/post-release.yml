@@ -28,7 +28,8 @@ jobs:
 
       - name: Resolve version
         id: version
-        run: echo "value=$(node -p \"require('./packages/core/package.json').version\")" >> "$GITHUB_OUTPUT"
+        run: |
+          node -e "console.log('value=' + require('./packages/core/package.json').version)" >> "$GITHUB_OUTPUT"
 
       - name: Verify npm registry
         run: node scripts/verify-release.mjs --version "${{ steps.version.outputs.value }}"
