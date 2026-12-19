@@ -1,0 +1,184 @@
+import { nextTick } from "vue";
+import { createPinia, setActivePinia } from "pinia";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { resetTagTagConfig } from "../config";
+import { useThemeStore } from "../theme/store";
+import { DEFAULT_FONT_SIZE, DEFAULT_SIDEBAR } from "../theme/options";
+
+const KEY = "tagtag:theme";
+
+let storage: Map<string, string>;
+let classList: { toggle: ReturnType<typeof vi.fn> };
+let style: { setProperty: ReturnType<typeof vi.fn> };
+let dataset: Record<string, string>;
+
+function setup(options: { prefersDark?: boolean; stored?: string } = {}) {
+  storage = new Map();
+  if (options.stored !== undefined) storage.set(KEY, options.stored);
+  vi.stubGlobal("localStorage", {
+    getItem: (key: string) => storage.get(key) ?? null,
+    setItem: (key: string, value: string) => storage.set(key, String(value)),
+    removeItem: (key: string) => storage.delete(key),
+  });
+  vi.stubGlobal("window", {
+    matchMedia: () => ({
+      matches: options.prefersDark ?? false,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+    }),
+    addEventListener: () => {},
+    removeEventListener: () => {},
+  });
+  classList = { toggle: vi.fn() };
+  style = { setProperty: vi.fn() };
+  dataset = { themeBoot: "1" };
+  const styleEl = { id: "", textContent: "" };
+  vi.stubGlobal("document", {
+    getElementById: () => null,
+    createElement: () => styleEl,
+    head: { appendChild: () => {} },
+    documentElement: {
+      classList,
+      style: { ...style, length: 0, item: () => "", removeProperty: () => {} },
+      dataset,
+    },
+  });
+
+  const pinia = createPinia();
+  setActivePinia(pinia);
+  return useThemeStore(pinia);
+}
+
+beforeEach(() => {
+  resetTagTagConfig();
+});
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+  resetTagTagConfig();
+});
+
+describe("useThemeStore · 应用主题", () => {
+  it("初始化即应用默认主题并移除首屏兜底标记", () => {
+    const store = setup();
+    expect(store.settings.mode).toBe("system");
+    expect(store.isDark).toBe(false);
+    expect(store.resolvedMode).toBe("light");
+    expect(classList.toggle).toHaveBeenCalledWith("dark", false);
+    expect(classList.toggle).toHaveBeenCalledWith("light", true);
+    expect(classList.toggle).toHaveBeenCalledWith("no-gradients", false);
+    expect(style.setProperty).toHaveBeenCalledWith("--ui-font-scale", "1");
+    expect("themeBoot" in dataset).toBe(false);
+  });
+
+  it("切换外观模式并写入存储", async () => {
+    const store = setup();
+    store.setMode("dark");
+    await nextTick();
+    expect(store.isDark).toBe(true);
+    expect(store.resolvedMode).toBe("dark");
+    expect(classList.toggle).toHaveBeenCalledWith("dark", true);
+    expect(JSON.parse(storage.get(KEY) ?? "{}").mode).toBe("dark");
+
+    store.toggleMode();
+    await nextTick();
+    expect(store.settings.mode).toBe("light");
+    expect(store.isDark).toBe(false);
+  });
+
+  it("跟随系统时读取 matchMedia 偏好", () => {
+    const store = setup({ prefersDark: true });
+    expect(store.isDark).toBe(true);
+    expect(store.resolvedMode).toBe("dark");
+  });
+});
+
+describe("useThemeStore · 设置项", () => {
+  it("套用预设并支持逐项微调", async () => {
+    const store = setup();
+    expect(store.currentPreset?.id).toBe("neutral");
+
+    store.applyPreset("ocean");
+    expect(store.settings.preset).toBe("ocean");
+    expect(store.currentPreset?.id).toBe("ocean");
+    expect(store.themedCustomized).toBe(false);
+    expect(store.isCustomized).toBe(false);
+
+    store.applyPrimary("red");
+    expect(store.settings.primary).toBe("red");
+    expect(store.themedCustomized).toBe(true);
+    expect(store.isCustomized).toBe(true);
+
+    store.applyNeutral("zinc");
+    expect(store.settings.neutral).toBe("zinc");
+
+    store.applyRadius(0.5);
+    expect(store.settings.radius).toBe(0.5);
+    store.applyRadius(0.3);
+    expect(store.settings.radius).toBe(0.5);
+
+    store.applyFontSize(16);
+    expect(store.settings.fontSize).toBe(16);
+    store.applyFontSize(99);
+    expect(store.settings.fontSize).toBe(16);
+    store.applyFontSize(10);
+    expect(store.settings.fontSize).toBe(13);
+
+    store.applySidebar("forest");
+    await nextTick();
+    expect(store.settings.sidebar).toBe("forest");
+    expect(dataset.sidebarBg).toBe("forest");
+
+    store.applyGradients(false);
+    await nextTick();
+    expect(store.settings.gradients).toBe(false);
+    expect(classList.toggle).toHaveBeenCalledWith("no-gradients", true);
+  });
+
+  it("reset 恢复全部默认设置", async () => {
+    const store = setup();
+    store.setMode("dark");
+    store.applyPrimary("red");
+    store.applyFontSize(16);
+    store.applySidebar("sea");
+    store.applyGradients(false);
+    await nextTick();
+
+    store.reset();
+    await nextTick();
+    expect(store.settings.mode).toBe("system");
+    expect(store.settings.fontSize).toBe(DEFAULT_FONT_SIZE);
+    expect(store.settings.sidebar).toBe(DEFAULT_SIDEBAR);
+    expect(store.settings.gradients).toBe(true);
+    expect(store.isCustomized).toBe(false);
+  });
+
+  it("radiusText 输出可读文案", () => {
+    const store = setup();
+    expect(store.radiusText(0)).toBe("直角");
+    expect(store.radiusText(0.375)).toBe("0.375rem 圆角");
+  });
+
+  it("兼容旧版 accent / fontScale 字段", () => {
+    const store = setup({
+      stored: JSON.stringify({
+        mode: "dark",
+        accent: "red",
+        fontScale: 1.1,
+        sidebar: "forest",
+        gradients: false,
+      }),
+    });
+    expect(store.settings.mode).toBe("dark");
+    expect(store.settings.primary).toBe("red");
+    expect(store.settings.fontSize).toBe(15);
+    expect(store.settings.sidebar).toBe("forest");
+    expect(store.settings.gradients).toBe(false);
+  });
+
+  it("损坏的存储回落到默认主题", () => {
+    const store = setup({ stored: "{broken" });
+    expect(store.settings.mode).toBe("system");
+    expect(store.settings.primary).toBe("indigo");
+  });
+});
