@@ -59,6 +59,7 @@
     "build": "vp pack",
     "check": "vp check",
     "test": "vp test run",
+    "test:coverage": "vp test run --coverage",
     "typecheck": "vue-tsc --noEmit"
   },
   "devDependencies": {
@@ -66,6 +67,7 @@
     "@tagjs/core": "workspace:*",
     "@tagjs/ui": "workspace:*",
     "@vitejs/plugin-vue": "catalog:",
+    "@vitest/coverage-v8": "catalog:",
     "pinia": "catalog:",
     "typescript": "catalog:",
     "unplugin-vue": "catalog:",

@@ -9,6 +9,27 @@ export default defineConfig({
   test: {
     include: ["src/**/*.test.ts"],
     environment: "node",
+    coverage: {
+      provider: "v8",
+      reporter: ["text", "json-summary"],
+      reportsDirectory: "./coverage",
+      include: ["src/**/*.ts"],
+      exclude: [
+        "src/**/*.test.ts",
+        "src/**/__tests__/**",
+        "src/**/*.d.ts",
+        "src/**/types.ts",
+        "src/index.ts",
+        "src/designer.ts",
+        "src/flow.ts",
+      ],
+      thresholds: {
+        statements: 84,
+        branches: 73,
+        functions: 82,
+        lines: 88,
+      },
+    },
   },
   pack: {
     ...libPack(),

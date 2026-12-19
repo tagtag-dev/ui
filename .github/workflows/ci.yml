@@ -54,6 +54,10 @@ jobs:
       - run: pnpm build:libs
       - run: pnpm test
       - run: pnpm --filter @tagjs/ui test:coverage
+      - if: matrix.node == 24
+        run: pnpm --filter @tagjs/core test:coverage
+      - if: matrix.node == 24
+        run: pnpm --filter @tagjs/pro test:coverage
 
   build:
     name: Build
