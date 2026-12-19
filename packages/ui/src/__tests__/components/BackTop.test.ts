@@ -72,4 +72,39 @@ describe("BackTop", () => {
 
     expect(remove).toHaveBeenCalledWith("scroll", expect.any(Function));
   });
+
+  it("缺省监听窗口滚动，超过阈值后出现并调用 window.scrollTo", async () => {
+    Object.defineProperty(window, "scrollY", { configurable: true, writable: true, value: 0 });
+    const scrollTo = vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    const wrapper = mountComponent(BackTop, { props: { threshold: 50 } });
+    await settle(1);
+    expect(wrapper.find('[data-slot="root"]').exists()).toBe(false);
+
+    window.scrollY = 120;
+    window.dispatchEvent(new Event("scroll"));
+    await nextTick();
+    await settle(1);
+
+    const button = wrapper.get("button");
+    expect(button.attributes("aria-label")).toBe("回到顶部");
+    await button.trigger("click");
+    expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
+    scrollTo.mockRestore();
+  });
+
+  it("支持 CSS 选择器目标，选择器缺失时回退到窗口", async () => {
+    Object.defineProperty(window, "scrollY", { configurable: true, writable: true, value: 0 });
+    const container = makeContainer(200);
+    container.id = "backtop-selector-target";
+    const wrapper = mountComponent(BackTop, {
+      props: { target: "#backtop-selector-target", threshold: 100 },
+    });
+    await settle(1);
+    expect(wrapper.find('[data-slot="root"]').exists()).toBe(true);
+
+    await wrapper.setProps({ target: "#missing-backtop-target" });
+    await nextTick();
+    await settle(1);
+    expect(wrapper.find('[data-slot="root"]').exists()).toBe(false);
+  });
 });

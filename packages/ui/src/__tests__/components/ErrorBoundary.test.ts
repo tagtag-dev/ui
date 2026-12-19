@@ -89,4 +89,62 @@ describe("ErrorBoundary", () => {
     errorSpy.mockRestore();
     warnSpy.mockRestore();
   });
+
+  it("抛出非 Error 值会归一为错误文案，支持自定义标题/描述/详情与隐藏刷新", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const ThrowString = defineComponent({
+      setup() {
+        throw "字符串异常";
+      },
+    });
+
+    const stringWrapper = mountComponent(ErrorBoundary, {
+      props: {
+        title: "页面出错",
+        description: "请稍后重试",
+        showDetails: true,
+        showReload: false,
+      },
+      slots: { default: () => h(ThrowString) },
+    });
+    await nextTick();
+
+    expect(stringWrapper.text()).toContain("页面出错");
+    expect(stringWrapper.text()).toContain("请稍后重试");
+    expect(stringWrapper.find('[data-slot="detail"]').text()).toContain("字符串异常");
+    expect(stringWrapper.text()).not.toContain(uiConfig.errorBoundary.reload);
+
+    errorSpy.mockRestore();
+    warnSpy.mockRestore();
+  });
+
+  it("抛出对象时回退到未知错误文案，resetKey 变化自动重置", async () => {
+    const errorSpy = vi.spyOn(console, "error").mockImplementation(() => {});
+    const warnSpy = vi.spyOn(console, "warn").mockImplementation(() => {});
+    let shouldThrow = true;
+    const ThrowObject = defineComponent({
+      setup() {
+        if (shouldThrow) throw { code: 500 };
+        return () => h("p", "恢复内容");
+      },
+    });
+
+    const wrapper = mountComponent(ErrorBoundary, {
+      props: { resetKey: 1 },
+      slots: { default: () => h(ThrowObject) },
+    });
+    await nextTick();
+    expect(wrapper.text()).toContain(uiConfig.errorBoundary.unknownError);
+
+    shouldThrow = false;
+    await wrapper.setProps({ resetKey: 2 });
+    await nextTick();
+    expect(wrapper.emitted("reset")).toHaveLength(1);
+    expect(wrapper.find('[data-slot="fallback"]').exists()).toBe(false);
+    expect(wrapper.text()).toContain("恢复内容");
+
+    errorSpy.mockRestore();
+    warnSpy.mockRestore();
+  });
 });

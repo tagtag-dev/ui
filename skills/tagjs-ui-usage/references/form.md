@@ -98,14 +98,19 @@ const fields: FormFieldSchema[] = [
 
 ## 专用输入控件
 
-| 组件               | 用途         | 关键属性                                                          |
-| ------------------ | ------------ | ----------------------------------------------------------------- |
-| `AmountInput`      | 金额         | `precision`（2）、`currency`（¥）、`min` / `max`、`allowNegative` |
-| `NumberRangeInput` | 数值区间     | `separator`（~）、`min` / `max`、`step`                           |
-| `PhoneInput`       | 中国手机号   | `countryCode`（86）、`maxlength`（11）、`format`                  |
-| `DictSelect`       | 字典下拉     | `dict`（数组或注册名）、`multiple`、`max`、`showDot`              |
-| `RemoteSelect`     | 异步搜索下拉 | `loader`、`debounce`（300）、`minChars`、`immediate`              |
-| `FileUpload`       | 文件上传     | `accept`、`multiple`、`maxSize`、`maxFiles`、`dropzone`           |
+| 组件               | 用途         | 关键属性                                                                              |
+| ------------------ | ------------ | ------------------------------------------------------------------------------------- |
+| `AmountInput`      | 金额         | `precision`（2）、`currency`（¥）、`min` / `max`、`allowNegative`                     |
+| `NumberRangeInput` | 数值区间     | `separator`（~）、`min` / `max`、`step`                                               |
+| `PhoneInput`       | 中国手机号   | `countryCode`（86）、`maxlength`（11）、`format`                                      |
+| `DictSelect`       | 字典下拉     | `dict`（数组或注册名）、`multiple`、`max`、`showDot`                                  |
+| `RemoteSelect`     | 异步搜索下拉 | `loader`、`debounce`（300）、`minChars`、`immediate`                                  |
+| `FileUpload`       | 文件上传     | `accept`、`multiple`、`maxSize`、`maxFiles`、`dropzone`、`crop`、`paste`、`upload`    |
+| `Cropper`          | 图片裁剪     | `src`、`aspectRatio`、`frameWidth`、`outputWidth` / `outputHeight`、`quality`、`type` |
+
+`FileUpload` 图片裁剪：`crop` 传 `true` 使用正方形裁剪，或传 `{ aspectRatio, outputWidth, outputHeight, quality, type }`；图片文件选中后先打开裁剪弹窗（拖拽平移、缩放滑块、确认输出新 `File` / 取消恢复旧值），非图片文件直接提交；确认抛出 `crop(file, source)`，取消抛出 `crop-cancel(source)`。`paste` 开启粘贴、`upload` 注入上传函数后自动上报进度并支持失败重试。
+
+`Cropper` 独立裁剪：传入 `src`（URL / data URL / blob URL），按 `aspectRatio` 与 `frameWidth` 渲染内联裁剪框（默认 320px 宽），支持拖拽平移、缩放滑块、重置与确认；确认通过 Canvas 导出 `{ dataUrl, blob, width, height }` 并抛出 `confirm(result, layout)`，加载 / 导出失败抛出 `error` 并展示提示；`showControls=false` 可隐藏默认控件并接管 `actions` 插槽；暴露 `reset()`、`confirm()`、`getLayout()`；工具函数 `cropImageOutput` / `drawCropCanvas` / `createCropLayout` 等可从 `@tagjs/ui` 导入。
 
 字典注册：
 

@@ -1,0 +1,30 @@
+# tagtag-example-vue
+
+由 `@tagjs/cli` 生成的 TagTag Framework 项目。
+
+```bash
+pnpm install
+pnpm dev
+```
+
+| 命令           | 说明           |
+| -------------- | -------------- |
+| `pnpm dev`     | 启动开发服务器 |
+| `pnpm build`   | 生产构建       |
+| `pnpm preview` | 预览构建产物   |
+| `pnpm check`   | 类型与规范检查 |
+
+文档：https://ui.tagtag.cn
+
+## 目录
+
+- `src/main.ts`：入口，`bootstrap()` 按顺序完成装配
+- `src/bootstrap/`：错误处理、演示菜单、401 跳转与挂载
+- `src/router/index.ts`：登录 / 门户 / 后台三层路由，`meta.keepAlive` 控制标签缓存
+- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）
+- `build/`：Vite 构建配置（图标白名单、分包、接口代理、HTML 标题）
+- `src/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码
+
+## 环境变量
+
+复制 `.env.example` 为 `.env` 调整标题、配色、接口地址；保持 `VITE_DEMO=true` 时不请求后端。

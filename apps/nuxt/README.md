@@ -1,10 +1,13 @@
 # TAGTAG UI × Nuxt 集成示例
 
-真实 Nuxt 应用中的完整集成示例，包含两套页面：
+真实 Nuxt 应用中的完整集成示例，包含三套页面：
 
 - **管理后台**（`/admin/*`）：与 `apps/admin` 共用 `@tagjs/demo` 的页面与外壳（基于
   `@tagjs/core` Store 与 `@tagjs/ui` 组件），Nuxt 侧只保留文件路由与薄包装，
-  覆盖登录、看板、用户、角色、组织、菜单、设置与组件画廊。
+  覆盖登录、看板、用户、角色、组织、菜单、设置与组件画廊。菜单新增 / 编辑页内置
+  图标选择器，支持分组浏览、搜索与自定义 `i-lucide-*` 图标名。
+- **门户工作台**（`/portal/*`）：共用 `PortalShell` 与门户页面，覆盖工作台、任务中心、
+  应用中心、我的申请与公告，并与后台互相跳转。
 - **集成演示**（`/integration`）：最小页面，用于验证 Nuxt 集成是否正常挂载。
 
 构建产物是纯静态文件（`ssr: false` + `nitro.preset: "static"`），输出到
@@ -60,17 +63,29 @@ apps/nuxt/
 │  ├─ plugins/tagtag.ts    # 品牌覆盖 / 演示菜单（@tagjs/core/demo）/ ensureUser / 401
 │  ├─ middleware/auth.global.ts
 │  ├─ layouts/admin.vue    # 薄包装：AdminShell（@tagjs/demo）包 <slot />
+│  ├─ layouts/portal.vue   # 薄包装：PortalShell（@tagjs/demo）包 <slot />
 │  ├─ config/              # 应用环境配置（env / app）
 │  └─ pages/
 │     ├─ index.vue         # → /admin/dashboard
 │     ├─ login.vue         # LoginPage（@tagjs/demo），版本号由 runtimeConfig 注入
 │     ├─ integration.vue   # 集成演示
-│     └─ admin/            # 每页 definePageMeta({ layout: "admin" }) + @tagjs/demo 页面薄包装
-│        ├─ index.vue      # → /admin/dashboard
-│        ├─ dashboard.vue  profile.vue  users.vue  roles.vue
-│        ├─ departments.vue  menus.vue  settings.vue
-│        └─ components/[category].vue
+│     ├─ admin/            # 每页 definePageMeta({ layout: "admin" }) + @tagjs/demo 页面薄包装
+│     │  ├─ index.vue      # → /admin/dashboard
+│     │  ├─ dashboard.vue  profile.vue  settings.vue
+│     │  ├─ users/         index.vue  new.vue  [id]/index.vue  [id]/edit.vue
+│     │  ├─ roles/         index.vue  new.vue  [key]/edit.vue
+│     │  ├─ departments/   index.vue  new.vue  [id]/edit.vue
+│     │  ├─ menus/         index.vue  new.vue  [id]/edit.vue
+│     │  └─ components/[category].vue
+│     └─ portal/           # 每页 definePageMeta({ layout: "portal" }) + 门户页面薄包装
+│        ├─ index.vue
+│        ├─ tasks/         index.vue  [id].vue
+│        ├─ apps/          index.vue  [id].vue
+│        ├─ instances/     index.vue  [id].vue
+│        └─ announcements/ index.vue  [id].vue
 └─ error.vue               # 404
+
+新增、编辑与查看详情均为独立路由页面，只有删除确认、邀请成员、发起申请等少量信息交互使用弹框或抽屉。
 
 页面、外壳、画廊、演示数据与状态统一位于工作区包 `packages/demo`（`@tagjs/demo`），
 `apps/admin` 与 `apps/nuxt` 共用同一份实现；Nuxt 侧只保留文件路由、薄包装与业务插件。

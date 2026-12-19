@@ -17,6 +17,7 @@ import {
   type Interceptor,
   type InterceptorHandle,
 } from "./interceptors";
+import type { MockAdapter } from "./mock";
 
 /* ===================== 重试策略 ===================== */
 
@@ -146,6 +147,8 @@ export interface HttpClientOptions {
   onUnauthorized?: () => void;
   /** 默认重试策略，默认 {@link DEFAULT_RETRY}。 */
   retry?: RetryOptions;
+  /** Mock 适配器：命中的请求替换底层 fetch，其余按 `onUnhandled` 策略处理。 */
+  mock?: MockAdapter;
 }
 
 /** 统一 HTTP 客户端：可直接调用，也可用 `.get/.post/...` 或 `.request`。 */
@@ -236,13 +239,98 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
         options: fetchOptions,
       });
       if (status !== 401) return;
-      options.clearToken?.();
-      options.onUnauthorized?.();
-      if (typeof window !== "undefined") {
-        window.dispatchEvent(new CustomEvent("tagtag:unauthorized"));
-      }
+      notifyUnauthorized();
     },
   });
+
+  const notifyUnauthorized = (): void => {
+    options.clearToken?.();
+    options.onUnauthorized?.();
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new CustomEvent("tagtag:unauthorized"));
+    }
+  };
+
+  async function readMockBody(response: Response): Promise<unknown> {
+    if (response.status === 204 || response.status === 205 || response.status === 304) {
+      return undefined;
+    }
+    const text = await response.text();
+    if (!text) return undefined;
+    const contentType = response.headers.get("content-type") ?? "";
+    if (!contentType.includes("json")) return text;
+    try {
+      return JSON.parse(text) as unknown;
+    } catch {
+      return text;
+    }
+  }
+
+  function mockHttpError(path: string, method: string, response: Response, data: unknown): Error {
+    const error = new Error(
+      `[${method}] ${JSON.stringify(path)}: ${response.status} ${response.statusText}`,
+    ) as Error & Record<string, unknown>;
+    error.name = "FetchError";
+    error.status = response.status;
+    error.statusCode = response.status;
+    error.statusText = response.statusText;
+    error.data = data;
+    error.response = response;
+    return error;
+  }
+
+  async function executeMock<T>(
+    mockFetch: typeof fetch,
+    path: string,
+    fetchOptions: FetchOptions,
+  ): Promise<T> {
+    const method = methodOf(fetchOptions);
+    const headers = new Headers(fetchOptions.headers as HeadersInit | undefined);
+    const token = options.getToken?.();
+    if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);
+    const requestContext: HttpRequestContext = {
+      path,
+      method,
+      options: fetchOptions,
+      headers,
+    };
+    await interceptors.request.run(requestContext);
+
+    let response: Response;
+    try {
+      response = await mockFetch(path, {
+        method,
+        headers: requestContext.headers,
+        body: fetchOptions.body as BodyInit | undefined,
+        signal: fetchOptions.signal ?? undefined,
+      } as RequestInit);
+    } catch (error) {
+      await interceptors.error.run({ path, method, error, options: fetchOptions });
+      throw error;
+    }
+
+    const data = await readMockBody(response);
+    if (!response.ok) {
+      const error = mockHttpError(path, method, response, data);
+      await interceptors.error.run({
+        path,
+        method,
+        error,
+        status: response.status,
+        options: fetchOptions,
+      });
+      if (response.status === 401) notifyUnauthorized();
+      throw error;
+    }
+    await interceptors.response.run({
+      path,
+      method,
+      status: response.status,
+      data,
+      options: fetchOptions,
+    });
+    return data as T;
+  }
 
   const request = async <T>(
     path: string,
@@ -250,8 +338,16 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
   ): Promise<T> => {
     const { retryPolicy: _policy, onRetry, ...fetchOptions } = requestOptions;
     const policy = resolvePolicy(requestOptions, defaultRetry);
+    const method = methodOf(fetchOptions);
+    const mockFetch = options.mock?.resolve(method, path, fetchOptions);
+    if (options.mock && !mockFetch && options.mock.onUnhandled === "error") {
+      throw new Error(`未匹配到 Mock 规则：${method} ${path}`);
+    }
     return withRetry<T>(
-      () => raw<T>(path, { ...fetchOptions, retry: 0 } as FetchOptions<"json">),
+      () =>
+        mockFetch
+          ? executeMock<T>(mockFetch, path, fetchOptions)
+          : raw<T>(path, { ...fetchOptions, retry: 0 } as FetchOptions<"json">),
       policy,
       {
         signal: fetchOptions.signal ?? undefined,

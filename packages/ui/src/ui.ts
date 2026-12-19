@@ -225,6 +225,21 @@ export interface TreeNode {
   [key: string]: unknown;
 }
 
+/** 树节点拖拽落点：目标前 / 作为子节点 / 目标后。 */
+export type TreeDropPosition = "before" | "inside" | "after";
+
+/** 树节点拖拽完成事件。 */
+export interface TreeDropEvent {
+  /** 被拖拽的节点。 */
+  item: TreeNode;
+  /** 落点目标节点。 */
+  target: TreeNode;
+  /** 相对目标节点的位置。 */
+  position: TreeDropPosition;
+  /** 重排后的完整树（未修改原数组）。 */
+  items: TreeNode[];
+}
+
 /** 时间线节点：与 `UTimeline` 的 item 形状兼容。 */
 export interface TimelineItem {
   value?: string | number;
@@ -248,6 +263,102 @@ export interface StepItem {
   slot?: string;
   ui?: UIProp;
   [key: string]: unknown;
+}
+
+/** 锚点导航项。 */
+export interface AnchorItem {
+  /** 可选的唯一键，缺省取 `href`。 */
+  key?: string;
+  title: string;
+  /** 目标元素选择器，通常为 `#section-id`。 */
+  href: string;
+  disabled?: boolean;
+  children?: AnchorItem[];
+  [key: string]: unknown;
+}
+
+/** 头像组条目。 */
+export interface AvatarGroupItem {
+  id?: string | null;
+  name?: string | null;
+  src?: string | null;
+  alt?: string | null;
+  [key: string]: unknown;
+}
+
+/** 差异行类型。 */
+export type DiffLineKind = "equal" | "add" | "remove";
+
+/** 单行差异。 */
+export interface DiffLine {
+  kind: DiffLineKind;
+  content: string;
+  oldLine?: number;
+  newLine?: number;
+}
+
+/** 差异统计。 */
+export interface DiffStats {
+  added: number;
+  removed: number;
+  unchanged: number;
+}
+
+/** 并排视图的一行：左右两侧分别对应旧/新版本。 */
+export interface DiffSplitRow {
+  left?: DiffLine;
+  right?: DiffLine;
+}
+
+/** 图片填充方式，对应 `object-fit`。 */
+export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";
+
+/** 日历值：日期对象、可解析字符串或时间戳。 */
+export type CalendarValue = Date | string | number;
+
+/** 图片裁剪选项。 */
+export interface FileCropOptions {
+  /** 裁剪框宽高比（宽 / 高），默认 1。 */
+  aspectRatio?: number;
+  /** 输出宽度（像素）；缺省按选区原始像素。 */
+  outputWidth?: number;
+  /** 输出高度（像素）；缺省按比例推导。 */
+  outputHeight?: number;
+  /** 输出质量（0–1），默认 0.92。 */
+  quality?: number;
+  /** 输出 MIME 类型，默认沿用原文件类型。 */
+  type?: string;
+}
+
+/** 图片裁剪配置：`true` 使用默认正方形裁剪，或传入选项。 */
+export type FileUploadCrop = boolean | FileCropOptions;
+
+/** 图片裁剪选项。 */
+export interface CropLayoutInput {
+  naturalWidth: number;
+  naturalHeight: number;
+  frameWidth: number;
+  frameHeight: number;
+  zoom: number;
+  offsetX: number;
+  offsetY: number;
+  outputWidth?: number;
+  outputHeight?: number;
+}
+
+/** 裁剪布局：预览缩放、限制后的偏移与原始图选区。 */
+export interface CropLayout {
+  scale: number;
+  displayWidth: number;
+  displayHeight: number;
+  offsetX: number;
+  offsetY: number;
+  sourceX: number;
+  sourceY: number;
+  sourceWidth: number;
+  sourceHeight: number;
+  outputWidth: number;
+  outputHeight: number;
 }
 
 /** 指标卡语义色。 */
@@ -420,3 +531,24 @@ export interface AuthFeature {
 
 /** 指标趋势方向。 */
 export type StatisticTrend = "up" | "down" | "flat";
+
+/** 引导卡片相对目标的方位；`center` 表示不绑定目标、居中展示。 */
+export type TourPlacement = "top" | "bottom" | "left" | "right" | "center";
+
+/** 关闭引导的原因。 */
+export type TourCloseReason = "finish" | "skip" | "overlay" | "escape" | "action";
+
+/** 引导步骤。 */
+export interface TourStep {
+  /** 目标元素：CSS 选择器或返回元素的函数；缺省居中展示。 */
+  target?: string | (() => HTMLElement | null);
+  title?: string;
+  description?: string;
+  /** 优先方位；空间不足时自动翻转，默认 `bottom`。 */
+  placement?: TourPlacement;
+  /** 覆盖全局 `mask` 设置。 */
+  mask?: boolean;
+  /** 进入下一步前的守卫：返回 `false` 或 reject 则停留当前步。 */
+  beforeNext?: () => boolean | void | Promise<boolean | void>;
+  [key: string]: unknown;
+}

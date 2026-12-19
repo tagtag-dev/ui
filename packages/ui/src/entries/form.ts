@@ -8,6 +8,7 @@ export { default as AmountInput } from "../components/form/AmountInput.vue";
 export { default as NumberRangeInput } from "../components/form/NumberRangeInput.vue";
 export { default as RemoteSelect } from "../components/form/RemoteSelect.vue";
 export { default as FileUpload } from "../components/form/FileUpload.vue";
+export { default as Cropper } from "../components/form/Cropper.vue";
 export { default as SchemaForm } from "../components/form/SchemaForm.vue";
 export { default as PhoneInput } from "../components/form/PhoneInput.vue";
 export { default as DictSelect } from "../components/form/DictSelect.vue";
@@ -42,6 +43,10 @@ export type {
   InputVariant,
   NumberRange,
   FileRejectReason,
+  FileCropOptions,
+  FileUploadCrop,
+  CropLayout,
+  CropLayoutInput,
   FormFieldWidget,
   FormFieldOption,
   DictOption,
@@ -54,4 +59,15 @@ export type {
   FormContainerTab,
   FieldError,
 } from "../ui";
+export {
+  canvasToBlob,
+  centerCropOffset,
+  createCropLayout,
+  cropImageFile,
+  cropImageOutput,
+  drawCropCanvas,
+  loadCropImage,
+  resolveCropOptions,
+} from "../components/form/crop";
+export type { CropImageOutput, ResolvedCropOptions } from "../components/form/crop";
 export type { FormDialogProps, SearchFormProps } from "../props";

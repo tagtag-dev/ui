@@ -6,10 +6,12 @@ import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { after, describe, it } from "node:test";
+import { defaultExampleRef, exampleSource } from "../src/example.mjs";
 import { detectPackageManager, findWorkspaceRoot, satisfiesVersion } from "../src/utils.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const bin = join(root, "bin", "tagtag.mjs");
+const examplesRoot = join(root, "..", "..", "examples");
 const version = JSON.parse(readFileSync(join(root, "package.json"), "utf8")).version;
 const sandboxes = [];
 
@@ -17,6 +19,11 @@ function sandbox() {
   const dir = mkdtempSync(join(tmpdir(), "tagtag-cli-"));
   sandboxes.push(dir);
   return dir;
+}
+
+/** 测试走本地示例目录，不依赖网络与发布标签。 */
+function localExample(kind) {
+  return { TAGTAG_EXAMPLE_TEMPLATE: join(examplesRoot, kind) };
 }
 
 function cli(args, cwd, env = {}) {
@@ -47,7 +54,7 @@ describe("基础命令", () => {
   it("帮助中包含全部子命令", () => {
     const result = cli(["--help"]);
     assert.equal(result.status, 0);
-    for (const word of ["init", "doctor", "templates", "blank", "vue", "nuxt", "vue-full"]) {
+    for (const word of ["init", "example", "doctor", "templates", "blank", "vue", "nuxt"]) {
       assert.match(result.stdout, new RegExp(word));
     }
   });
@@ -56,10 +63,11 @@ describe("基础命令", () => {
     const result = cli(["templates"]);
     assert.equal(result.status, 0);
     assert.match(result.stdout, /blank/);
-    assert.match(result.stdout, /vue-full/);
-    assert.match(result.stdout, /nuxt-full/);
+    assert.match(result.stdout, /example vue/);
+    assert.match(result.stdout, /example nuxt/);
     assert.match(result.stdout, /admin → vue/);
     assert.match(result.stdout, /（默认）/);
+    assert.doesNotMatch(result.stdout, /vue-full/);
   });
 
   it("未知命令返回非零退出码", () => {
@@ -258,13 +266,26 @@ describe("init", () => {
     assert.ok(!existsSync(join(dir, "index.html")), "nuxt 模板不应生成 index.html");
   });
 
-  it("生成 vue-full 完整实例并内联 demo 源码", () => {
+  it("示例默认拉取框架版本对应的发布标签", () => {
+    const coreVersion = readJson(join(root, "..", "core", "package.json")).version;
+    assert.equal(defaultExampleRef(), `v${coreVersion}`);
+    assert.equal(exampleSource("vue"), `github:tagtag-dev/ui/examples/vue#v${coreVersion}`);
+    assert.equal(exampleSource("nuxt", "main"), "github:tagtag-dev/ui/examples/nuxt#main");
+  });
+
+  it("生成 vue 完整示例并改写项目名", () => {
     const cwd = sandbox();
-    const result = cli(["init", "full-admin", "-t", "vue-full", "--no-install", "--no-git"], cwd);
+    const result = cli(
+      ["example", "vue", "full-admin", "--no-install", "--no-git"],
+      cwd,
+      localExample("vue"),
+    );
     assert.equal(result.status, 0, result.stderr);
 
     const dir = join(cwd, "full-admin");
     for (const file of [
+      "index.html",
+      "tsconfig.json",
       "src/bootstrap/index.ts",
       "src/router/index.ts",
       "src/config/app.ts",
@@ -272,6 +293,7 @@ describe("init", () => {
       "src/demo/shells/AdminShell.vue",
       "src/demo/pages/UsersPage.vue",
       "public/avatar-lin.svg",
+      ".gitignore",
     ]) {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
@@ -283,27 +305,38 @@ describe("init", () => {
     const app = readFileSync(join(dir, "src/config/app.ts"), "utf8");
     assert.match(app, /appName: "full-admin"/);
     assert.match(app, /APP_STORAGE_PREFIX = "full-admin"/);
+    assert.doesNotMatch(app, /tagtag-example-vue/);
+
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    assert.match(html, /<title>FullAdmin<\/title>/);
 
     const build = readFileSync(join(dir, "build/config.ts"), "utf8");
     assert.match(build, /node_modules\/@tagjs\/ui\/src/);
     assert.doesNotMatch(build, /\.\.\/\.\.\/packages\/ui/);
 
     const pkg = readJson(join(dir, "package.json"));
-    assert.ok(pkg.dependencies.echarts, "完整实例需要 echarts");
+    assert.equal(pkg.name, "full-admin");
+    assert.ok(pkg.dependencies.echarts, "完整示例需要 echarts");
     // ofetch 是 @tagjs/core 的 peer，显式声明才能让 npm/yarn 也装上。
-    assert.ok(pkg.dependencies.ofetch, "完整实例需要声明 ofetch");
+    assert.ok(pkg.dependencies.ofetch, "完整示例需要声明 ofetch");
+    assert.match(pkg.packageManager, /^pnpm@\d+\./);
     assert.match(readFileSync(join(dir, "tsconfig.json"), "utf8"), /"@\/\*"/);
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /^# full-admin/);
   });
 
-  it("生成 nuxt-full 完整实例并改写 demo 引用", () => {
+  it("生成 nuxt 完整示例并改写 demo 引用", () => {
     const cwd = sandbox();
-    const result = cli(["init", "full-nuxt", "-t", "nuxt-full", "--no-install", "--no-git"], cwd);
+    const result = cli(
+      ["example", "nuxt", "full-nuxt", "--no-install", "--no-git", "--pm", "npm"],
+      cwd,
+      localExample("nuxt"),
+    );
     assert.equal(result.status, 0, result.stderr);
 
     const dir = join(cwd, "full-nuxt");
     for (const file of [
       "app/layouts/admin.vue",
-      "app/pages/admin/users.vue",
+      "app/pages/admin/users/index.vue",
       "app/demo/pages/UsersPage.vue",
       "app/demo/shells/AdminShell.vue",
       "app/middleware/auth.global.ts",
@@ -311,22 +344,80 @@ describe("init", () => {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
 
-    const users = readFileSync(join(dir, "app/pages/admin/users.vue"), "utf8");
+    const users = readFileSync(join(dir, "app/pages/admin/users/index.vue"), "utf8");
     assert.match(users, /~\/demo\/pages\/UsersPage\.vue/);
     const config = readFileSync(join(dir, "nuxt.config.ts"), "utf8");
     assert.doesNotMatch(config, /@tagjs\/demo/);
     const css = readFileSync(join(dir, "app/assets/main.css"), "utf8");
     assert.match(css, /@source "\.\.\/demo/);
 
+    const app = readFileSync(join(dir, "app/config/app.ts"), "utf8");
+    assert.match(app, /APP_NAME = "full-nuxt"/);
+    assert.match(app, /APP_STORAGE_PREFIX = "full-nuxt"/);
+
     const pkg = readJson(join(dir, "package.json"));
-    assert.ok(pkg.dependencies.uqr, "Nuxt 完整实例需要 uqr");
+    assert.equal(pkg.name, "full-nuxt");
+    assert.ok(pkg.dependencies.uqr, "Nuxt 完整示例需要 uqr");
     assert.equal(pkg.scripts.postinstall, "nuxt prepare");
+    // README 命令跟随所选包管理器，且不再生成 pnpm-workspace.yaml。
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /npm run dev/);
+    assert.ok(!existsSync(join(dir, "pnpm-workspace.yaml")));
   });
 
-  it("完整实例模板快照与 apps/* 同步", () => {
+  it("example 省略目录时使用示例默认名", () => {
+    const cwd = sandbox();
+    const result = cli(["example", "vue", "--no-install", "--no-git"], cwd, localExample("vue"));
+    assert.equal(result.status, 0, result.stderr);
+    const dir = join(cwd, "tagtag-example-vue");
+    assert.equal(readJson(join(dir, "package.json")).name, "tagtag-example-vue");
+    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /^# tagtag-example-vue/);
+  });
+
+  it("example 拒绝未知类型、-t 与非空目录", () => {
+    const cwd = sandbox();
+    const unknown = cli(["example", "svelte", "--no-install", "--no-git"], cwd);
+    assert.equal(unknown.status, 1);
+    assert.match(unknown.stderr, /未知示例/);
+
+    const withTemplate = cli(["example", "vue", "-t", "vue", "--no-install", "--no-git"], cwd);
+    assert.equal(withTemplate.status, 1);
+    assert.match(withTemplate.stderr, /不需要 -t/);
+
+    const dir = join(cwd, "occupied-example");
+    mkdirSync(dir, { recursive: true });
+    writeFileSync(join(dir, "keep.txt"), "x");
+    const blocked = cli(
+      ["example", "vue", "occupied-example", "--no-install", "--no-git"],
+      cwd,
+      localExample("vue"),
+    );
+    assert.equal(blocked.status, 1);
+    assert.match(blocked.stderr, /目录非空/);
+
+    const forced = cli(
+      ["example", "vue", "occupied-example", "--force", "--no-install", "--no-git"],
+      cwd,
+      localExample("vue"),
+    );
+    assert.equal(forced.status, 0, forced.stderr);
+    assert.ok(existsSync(join(dir, "keep.txt")));
+    assert.ok(existsSync(join(dir, "src/config/app.ts")));
+  });
+
+  it("旧完整模板给出 example 迁移提示", () => {
+    const cwd = sandbox();
+    const vue = cli(["init", "old-vue", "-t", "vue-full", "--no-install", "--no-git"], cwd);
+    assert.equal(vue.status, 1);
+    assert.match(vue.stderr, /tagtag example vue old-vue/);
+    const nuxt = cli(["init", "old-nuxt", "-t", "full-nuxt", "--no-install", "--no-git"], cwd);
+    assert.equal(nuxt.status, 1);
+    assert.match(nuxt.stderr, /tagtag example nuxt old-nuxt/);
+  });
+
+  it("完整示例快照与 apps/* 同步", () => {
     const result = spawnSync(
       process.execPath,
-      [join(root, "scripts", "sync-templates.mjs"), "--check"],
+      [join(root, "scripts", "sync-examples.mjs"), "--check"],
       {
         cwd: root,
         encoding: "utf8",
@@ -611,9 +702,13 @@ describe("doctor", () => {
     assert.equal(result.status, 1);
   });
 
-  it("完整实例不误报 peer 依赖与拆分后的构建配置", () => {
+  it("完整示例不误报 peer 依赖与拆分后的构建配置", () => {
     const cwd = sandbox();
-    const init = cli(["init", "full-check", "-t", "vue-full", "--no-install", "--no-git"], cwd);
+    const init = cli(
+      ["example", "vue", "full-check", "--no-install", "--no-git"],
+      cwd,
+      localExample("vue"),
+    );
     assert.equal(init.status, 0, init.stderr);
     const result = cli(["doctor"], join(cwd, "full-check"));
     // ofetch 已显式声明；插件注册在 build/config.ts，不应因 vite.config.ts 是薄入口而误报。

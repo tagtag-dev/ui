@@ -12,13 +12,10 @@ import { useAuthStore } from "@tagjs/core";
 import { DataPanel, FormDialog, FormItem, PageShell, StatStrip } from "@tagjs/ui";
 import type { StatItem } from "@tagjs/ui";
 import FlashBanner from "../components/FlashBanner.vue";
-import PortalAppDrawer from "../components/portal/PortalAppDrawer.vue";
 import PortalAppPanel from "../components/portal/PortalAppPanel.vue";
 import PortalInstanceList from "../components/portal/PortalInstanceList.vue";
-import PortalNoticeDrawer from "../components/portal/PortalNoticeDrawer.vue";
 import PortalNoticePanel from "../components/portal/PortalNoticePanel.vue";
 import PortalProcessPanel from "../components/portal/PortalProcessPanel.vue";
-import PortalTaskDrawer from "../components/portal/PortalTaskDrawer.vue";
 import PortalTodoList from "../components/portal/PortalTodoList.vue";
 import {
   usePortalStore,
@@ -28,7 +25,6 @@ import {
   type PortalTask,
 } from "../stores/portal";
 import { usePortalLayoutStore } from "../stores/portalLayout";
-import { useDetail } from "../composables/useDetail";
 import { useFlash } from "../composables/useFlash";
 
 const auth = useAuthStore();
@@ -100,43 +96,25 @@ const stackInstances = computed(() => portal.instances.slice(0, 4));
 
 const { message: flash, notify } = useFlash();
 
-// 任务详情
-const { selected: selectedTask, open: taskOpen, show: showTask } = useDetail<PortalTask>();
-
+// 待办、公告与应用详情统一走独立页面
 function openTask(task: PortalTask): void {
-  showTask(task);
+  void router.push(`/portal/tasks/${task.id}`);
 }
-
-function resolveTask(approved: boolean): void {
-  const task = selectedTask.value;
-  if (!task) return;
-  portal.resolveTask(task.id, approved);
-  selectedTask.value = null;
-  notify(approved ? `已通过「${task.name}」` : `已驳回「${task.name}」`);
-}
-
-// 公告详情
-const { selected: selectedNotice, open: noticeOpen, show: showNotice } = useDetail<PortalNotice>();
 
 function openNotice(notice: PortalNotice): void {
-  showNotice(notice);
   portal.markNoticeRead(notice.id);
+  void router.push(`/portal/announcements/${notice.id}`);
 }
 
-// 应用详情
-const { selected: selectedApp, open: appOpen, show: showApp } = useDetail<PortalApp>();
+function showApp(app: PortalApp): void {
+  void router.push(`/portal/apps/${app.id}`);
+}
 
 function toggleFavorite(id: string): void {
   portal.toggleFavorite(id);
   const app = portal.apps.find((item) => item.id === id);
   if (app)
     notify(portal.isFavorite(id) ? `已将「${app.name}」设为常用` : `已取消常用「${app.name}」`);
-}
-
-function enterApp(): void {
-  const name = selectedApp.value?.name;
-  appOpen.value = false;
-  notify(`已打开「${name}」（演示）`);
 }
 
 // 发起流程
@@ -303,18 +281,6 @@ function goApps(): void {
         </DataPanel>
       </div>
     </template>
-
-    <PortalTaskDrawer v-model:open="taskOpen" :task="selectedTask" @resolve="resolveTask" />
-
-    <PortalNoticeDrawer v-model:open="noticeOpen" :notice="selectedNotice" />
-
-    <PortalAppDrawer
-      v-model:open="appOpen"
-      :app="selectedApp"
-      :favorite="selectedApp ? portal.isFavorite(selectedApp.id) : false"
-      @toggle-favorite="toggleFavorite"
-      @enter="enterApp"
-    />
 
     <FormDialog
       v-model:open="startOpen"

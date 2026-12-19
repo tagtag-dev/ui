@@ -49,7 +49,7 @@ const quickActions = [
   {
     label: "新增用户",
     icon: "i-lucide-user-plus",
-    to: { path: "/admin/users", query: { action: "create" } },
+    to: "/admin/users/new",
   },
   { label: "角色权限", icon: "i-lucide-shield", to: "/admin/roles" },
   { label: "系统设置", icon: "i-lucide-settings-2", to: "/admin/settings" },

@@ -37,11 +37,13 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check scripts/sync-templates.mjs",
-    "check": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check scripts/sync-templates.mjs && node scripts/sync-templates.mjs --check",
-    "sync:templates": "node scripts/sync-templates.mjs",
-    "prepack": "node scripts/sync-templates.mjs",
+    "build": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check src/example.mjs && node --check scripts/sync-examples.mjs",
+    "check": "node --check bin/tagtag.mjs && node --check src/utils.mjs && node --check src/templates.mjs && node --check src/doctor.mjs && node --check src/example.mjs && node --check scripts/sync-examples.mjs && node scripts/sync-examples.mjs --check",
+    "sync:examples": "node scripts/sync-examples.mjs",
     "test": "node --test test/*.test.mjs"
+  },
+  "dependencies": {
+    "giget": "^3.3.2"
   },
   "engines": {
     "node": ">=22.22.3"

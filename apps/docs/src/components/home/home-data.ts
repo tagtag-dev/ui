@@ -4,7 +4,7 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
 export const heroStats: StatItem[] = [
   { label: "组件", value: `${TOTAL_COMPONENTS}`, icon: "i-lucide-blocks", tone: "primary" },
   { label: "组件域", value: `${COMPONENT_CATEGORIES.length}`, icon: "i-lucide-layers" },
-  { label: "单元测试", value: "700+", icon: "i-lucide-flask-conical", tone: "success" },
+  { label: "单元测试", value: "910+", icon: "i-lucide-flask-conical", tone: "success" },
   { label: "许可", value: "MIT", icon: "i-lucide-scale" },
 ];
 

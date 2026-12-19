@@ -46,6 +46,8 @@ function createConfig(configEnv: ConfigEnv): UserConfig {
       ui({
         // 首屏主题脚本随 ui() 注入，避免单独维护一个插件。
         themeBoot: { storagePrefix: "tagtag-docs" },
+        // Pro 设计器源码同样使用 Nuxt UI 原语，需一并扫描。
+        scanPackages: ["@tagjs/pro"],
         ui: {
           colors: {
             primary: env.VITE_PRIMARY_COLOR || "indigo",
@@ -58,6 +60,7 @@ function createConfig(configEnv: ConfigEnv): UserConfig {
               globInclude: [
                 "src/**/*.{vue,ts,md}",
                 "../../packages/ui/src/**/*.{vue,ts}",
+                "../../packages/pro/src/**/*.{vue,ts}",
                 "../../packages/core/src/**/*.{ts}",
               ],
             },

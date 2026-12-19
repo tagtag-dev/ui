@@ -22,15 +22,17 @@ Vue 宿主推荐 `createTagTagApp`；需要手工装配时再用 Vite 插件 + �
 新建项目可以直接用 CLI 生成上述全部配置（交互式选择，或按模板名指定；含依赖安装、git 初始化与 README）：
 
 ```bash
-pnpm dlx @tagjs/cli init my-admin            # 交互选择：轻量骨架 / 完整实例
-pnpm dlx @tagjs/cli init my-admin -t vue     # 轻量 Vue 3 后台
-pnpm dlx @tagjs/cli init my-admin -t nuxt    # 轻量 Nuxt 4 后台
-pnpm dlx @tagjs/cli init my-console -t vue-full    # 完整实例（同 apps/admin）
-pnpm dlx @tagjs/cli init my-console -t nuxt-full   # 完整实例（同 apps/nuxt）
+pnpm dlx @tagjs/cli init my-admin                 # 交互选择：轻量模板（blank / vue / nuxt）
+pnpm dlx @tagjs/cli init my-admin -t vue          # 轻量 Vue 3 后台
+pnpm dlx @tagjs/cli init my-admin -t nuxt         # 轻量 Nuxt 4 后台
+pnpm dlx @tagjs/cli example vue my-console        # 完整示例（同 apps/admin）
+pnpm dlx @tagjs/cli example nuxt my-nuxt-console  # 完整示例（同 apps/nuxt）
 pnpm dlx @tagjs/cli doctor my-admin
 ```
 
-> 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-console -t vue-full`。
+> 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> example vue my-console`。
+>
+> 完整示例不打包进 CLI，由 `tagtag example` 按框架发布标签拉取；可用 `--ref <分支|标签>` 指定版本。
 
 ## 1. 安装
 
@@ -441,7 +443,6 @@ import { useListPage } from "@tagjs/ui";
 const {
   page, pageSize, sorting, rows, total, loading, error,
   draft: filterDraft, dirty: filterDirty, submit: submitFilters, resetFilters, reload,
-  detail: { selected: detailUser, open: detailOpen, show: openDetail },
   deletion: { selected: pendingDelete, open: deleteOpen, show: askDelete },
 } = useListPage<AdminUser, UserFilters>({
   fetcher: fetchUsers,
@@ -454,10 +455,10 @@ const {
 ```
 
 - 首屏直接用 URL 水合出的条件取数（而不是初始默认值）；`submit()` 归一化草稿、写回 URL 并回到第一页取数，`resetFilters()` 恢复初始条件、清空 URL 并取数，`applyFilters(next)` 用于页面内部联动筛选。
-- `detail` / `deletion` 是两份独立的「选中项 + 开关」句柄（`selected` / `open` / `show(item)`），分别绑定详情抽屉与删除确认框。
+- `deletion`（以及可选的 `detail`）是独立的「选中项 + 开关」句柄（`selected` / `open` / `show(item)`），用于删除确认与少量信息弹层；新增、编辑与查看详情建议跳转独立路由页面，列表页只保留筛选与必要确认。
 - 未传 `query` 时自动从当前路由读写查询（按 `initialFilters` 的字段名与类型解析）；无路由或弹窗内列表传 `query: false` 即可。
 
-`UsersPage` 已改用 `useListPage`，页面里不再出现 `useRoute/useRouter`、`useSearchState`、`useServerTable` 与两份 `useDetail` 的手工拼接。
+`UsersPage` 已改用 `useListPage`，仅保留 `deletion` 句柄做删除确认，筛选与表格不再手动拼接 `useSearchState` / `useServerTable`；新增、编辑与查看详情均跳转独立路由页面。
 
 ## 6. 组件文案与本地化
 

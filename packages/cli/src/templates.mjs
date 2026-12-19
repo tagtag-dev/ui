@@ -1,4 +1,4 @@
-/** 模板清单：`blank`（空白脚手架）、`vue` / `nuxt`（后台骨架）、`vue-full` / `nuxt-full`（完整实例）。 */
+/** 轻量模板清单：`blank`（空白脚手架）、`vue` / `nuxt`（后台骨架）；完整实例由 `tagtag example` 拉取仓库 `examples/`。 */
 import { readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,13 +34,13 @@ const VERSIONS = {
   vueTsc: "^3.4.1",
 };
 
-/** 完整实例模板目录：由 `scripts/sync-templates.mjs` 从 apps/* 与 @tagjs/demo 生成。 */
+/** 轻量模板目录（vue-lite / nuxt-lite）；完整示例由 `examples/` 仓库目录与 `tagtag example` 提供。 */
 const TEMPLATE_ROOT = fileURLToPath(new URL("../templates/", import.meta.url));
 const NAME_TOKEN = "__TAGTAG_APP_NAME__";
 const PREFIX_TOKEN = "__TAGTAG_APP_PREFIX__";
 
 /** 存储前缀要能安全进入 localStorage key：作用域包名去掉 @ 并把分隔符折叠成 -。 */
-function storagePrefix(name) {
+export function storagePrefix(name) {
   return (
     name
       .toLowerCase()
@@ -51,7 +51,7 @@ function storagePrefix(name) {
 }
 
 /** 页面标题只取包名末段：`@acme/portal` → `Portal`，而不是整段 scoped 名。 */
-function displayName(name) {
+export function displayName(name) {
   return pascalCase(name.split("/").pop() ?? name) || storagePrefix(name);
 }
 
@@ -61,6 +61,7 @@ function displayName(name) {
  * <p>版本号必须像 `1.2.3`，取不到或不合法时省略该字段，而不是写一段猜的字符串。
  */
 function packageManagerField(pm) {
+  if (!pm) return {};
   const matched = /^v?(\d+\.\d+\.\d+(?:-[0-9A-Za-z.-]+)?)/.exec(commandVersion(pm)?.trim() ?? "");
   return matched ? { packageManager: `${pm}@${matched[1]}` } : {};
 }
@@ -258,64 +259,45 @@ function nuxtReadme(name, pm) {
   );
 }
 
-function vueFullPackageJson(name, pm = "pnpm") {
-  return (
-    JSON.stringify(
-      {
-        name,
-        version: "0.1.0",
-        private: true,
-        type: "module",
-        scripts: {
-          dev: "vp dev",
-          build: "vp build",
-          preview: "vp preview",
-          check: "vp check",
-        },
-        dependencies: {
-          "@tagjs/core": FRAMEWORK_VERSION,
-          "@tagjs/ui": FRAMEWORK_VERSION,
-          echarts: VERSIONS.echarts,
-          ofetch: VERSIONS.ofetch,
-          pinia: VERSIONS.pinia,
-          vue: VERSIONS.vue,
-          "vue-router": VERSIONS.vueRouter,
-        },
-        devDependencies: {
-          "@iconify-json/lucide": VERSIONS.iconifyLucide,
-          "@nuxt/ui": VERSIONS.nuxtUi,
-          "@vitejs/plugin-vue": VERSIONS.pluginVue,
-          tailwindcss: VERSIONS.tailwindcss,
-          typescript: VERSIONS.typescript,
-          vite: VERSIONS.vite,
-          "vite-plus": VERSIONS.vitePlus,
-        },
-        engines: { node: ">=22.22.3" },
-        // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
-        ...packageManagerField(pm),
-      },
-      null,
-      2,
-    ) + "\n"
-  );
+/** 完整实例：仓库 `examples/vue|nuxt` 由 `scripts/sync-examples.mjs` 从 apps 生成，通过 `tagtag example` 拉取。 */
+export const EXAMPLES = Object.assign(Object.create(null), {
+  vue: {
+    description:
+      "完整 Vue 3 实例（同 apps/admin：登录 + 门户 + 看板/用户/角色/部门/菜单/组件/设置）",
+    defaultName: "tagtag-example-vue",
+  },
+  nuxt: {
+    description: "完整 Nuxt 4 实例（同 apps/nuxt：登录 + 后台全量页面，纯静态 SPA）",
+    defaultName: "tagtag-example-nuxt",
+  },
+});
+
+export const EXAMPLE_NAMES = Object.keys(EXAMPLES);
+
+export function exampleDefaultName(kind) {
+  return EXAMPLES[kind]?.defaultName;
 }
 
-function nuxtFullPackageJson(name, pm = "pnpm") {
-  return (
-    JSON.stringify(
-      {
-        name,
-        version: "0.1.0",
-        private: true,
-        type: "module",
-        scripts: {
+/** 示例项目的 package.json；pm 为空时省略 packageManager（供仓库内快照保持确定性）。 */
+export function examplePackageJson(kind, name, pm = "pnpm") {
+  const scripts =
+    kind === "nuxt"
+      ? {
           dev: "nuxt dev",
           build: "nuxt generate",
           preview: "nuxt preview",
           postinstall: "nuxt prepare",
           check: "nuxt typecheck",
-        },
-        dependencies: {
+        }
+      : {
+          dev: "vp dev",
+          build: "vp build",
+          preview: "vp preview",
+          check: "vp check",
+        };
+  const dependencies =
+    kind === "nuxt"
+      ? {
           "@nuxt/ui": VERSIONS.nuxtUi,
           "@pinia/nuxt": VERSIONS.piniaNuxt,
           "@tagjs/core": FRAMEWORK_VERSION,
@@ -327,14 +309,44 @@ function nuxtFullPackageJson(name, pm = "pnpm") {
           uqr: VERSIONS.uqr,
           vue: VERSIONS.vue,
           "vue-router": VERSIONS.vueRouter,
-        },
-        devDependencies: {
+        }
+      : {
+          "@tagjs/core": FRAMEWORK_VERSION,
+          "@tagjs/ui": FRAMEWORK_VERSION,
+          echarts: VERSIONS.echarts,
+          ofetch: VERSIONS.ofetch,
+          pinia: VERSIONS.pinia,
+          vue: VERSIONS.vue,
+          "vue-router": VERSIONS.vueRouter,
+        };
+  const devDependencies =
+    kind === "nuxt"
+      ? {
           "@iconify-json/lucide": VERSIONS.iconifyLucide,
           "@types/node": VERSIONS.typeNode,
           tailwindcss: VERSIONS.tailwindcss,
           typescript: VERSIONS.typescript,
           "vue-tsc": VERSIONS.vueTsc,
-        },
+        }
+      : {
+          "@iconify-json/lucide": VERSIONS.iconifyLucide,
+          "@nuxt/ui": VERSIONS.nuxtUi,
+          "@vitejs/plugin-vue": VERSIONS.pluginVue,
+          tailwindcss: VERSIONS.tailwindcss,
+          typescript: VERSIONS.typescript,
+          vite: VERSIONS.vite,
+          "vite-plus": VERSIONS.vitePlus,
+        };
+  return (
+    JSON.stringify(
+      {
+        name,
+        version: "0.1.0",
+        private: true,
+        type: "module",
+        scripts,
+        dependencies,
+        devDependencies,
         engines: { node: ">=22.22.3" },
         // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
         ...packageManagerField(pm),
@@ -343,6 +355,72 @@ function nuxtFullPackageJson(name, pm = "pnpm") {
       2,
     ) + "\n"
   );
+}
+
+function vueExampleReadme(name, pm) {
+  return projectReadme(
+    name,
+    pm,
+    [
+      [scriptCommand(pm, "dev"), "启动开发服务器"],
+      [scriptCommand(pm, "build"), "生产构建"],
+      [scriptCommand(pm, "preview"), "预览构建产物"],
+      [scriptCommand(pm, "check"), "类型与规范检查"],
+    ],
+    [
+      "## 目录",
+      [
+        "- `src/main.ts`：入口，`bootstrap()` 按顺序完成装配",
+        "- `src/bootstrap/`：错误处理、演示菜单、401 跳转与挂载",
+        "- `src/router/index.ts`：登录 / 门户 / 后台三层路由，`meta.keepAlive` 控制标签缓存",
+        "- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）",
+        "- `build/`：Vite 构建配置（图标白名单、分包、接口代理、HTML 标题）",
+        "- `src/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
+      ].join("\n"),
+      "## 环境变量",
+      "复制 `.env.example` 为 `.env` 调整标题、配色、接口地址；保持 `VITE_DEMO=true` 时不请求后端。",
+    ],
+  );
+}
+
+function nuxtExampleReadme(name, pm) {
+  return projectReadme(
+    name,
+    pm,
+    [
+      [scriptCommand(pm, "dev"), "启动 Nuxt 开发服务器"],
+      [scriptCommand(pm, "build"), "静态构建（输出 .output/public）"],
+      [scriptCommand(pm, "preview"), "预览构建产物"],
+      [scriptCommand(pm, "check"), "Nuxt 类型检查"],
+    ],
+    [
+      "## 目录",
+      [
+        "- `nuxt.config.ts`：`@tagjs/ui/nuxt` 模块、`tagtag` 配置与 Nitro static 产物",
+        "- `app/pages/`：页面即路由，`admin/*` 对应后台页面",
+        "- `app/layouts/admin.vue`：后台布局（侧栏 + 顶栏 + 标签页）",
+        "- `app/middleware/auth.global.ts`：登录守卫",
+        "- `app/config/`：应用名、存储前缀与业务配置",
+        "- `app/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
+      ].join("\n"),
+      "## 说明",
+      "`ssr: false` + Nitro static：产物是纯静态文件，可直接托管到 CDN 或对象存储。",
+    ],
+  );
+}
+
+export function exampleReadme(kind, name, pm = "pnpm") {
+  return kind === "nuxt" ? nuxtExampleReadme(name, pm) : vueExampleReadme(name, pm);
+}
+
+/** 仓库示例与 CLI 下载共用的一套脚手架文件（package.json / README / 忽略配置）。 */
+export function exampleScaffoldFiles(kind, name, pm = "pnpm") {
+  return {
+    "package.json": examplePackageJson(kind, name, pm),
+    ".gitignore": gitignore(kind === "nuxt" ? [".nuxt"] : []),
+    ".prettierignore": prettierIgnore(),
+    "README.md": exampleReadme(kind, name, pm),
+  };
 }
 
 function viteConfig(name) {
@@ -748,87 +826,11 @@ const nuxt = {
   },
 };
 
-const vueFull = {
-  kind: "full",
-  description: "完整 Vue 3 实例（同 apps/admin：登录 + 门户 + 看板/用户/角色/部门/菜单/组件/设置）",
-  prompt: "完整 · Vue 3 全量实例（同 apps/admin）",
-  files(name, pm = "pnpm") {
-    return {
-      ...readTemplateDir("vue-full", name),
-      "package.json": vueFullPackageJson(name, pm),
-      ".gitignore": gitignore([".env"]),
-      ".prettierignore": prettierIgnore(),
-      "README.md": projectReadme(
-        name,
-        pm,
-        [
-          [scriptCommand(pm, "dev"), "启动开发服务器"],
-          [scriptCommand(pm, "build"), "生产构建"],
-          [scriptCommand(pm, "preview"), "预览构建产物"],
-          [scriptCommand(pm, "check"), "类型与规范检查"],
-        ],
-        [
-          "## 目录",
-          [
-            "- `src/main.ts`：入口，`bootstrap()` 按顺序完成装配",
-            "- `src/bootstrap/`：错误处理、演示菜单、401 跳转与挂载",
-            "- `src/router/index.ts`：登录 / 门户 / 后台三层路由，`meta.keepAlive` 控制标签缓存",
-            "- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）",
-            "- `build/`：Vite 构建配置（图标白名单、分包、接口代理、HTML 标题）",
-            "- `src/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
-          ].join("\n"),
-          "## 环境变量",
-          "复制 `.env.example` 为 `.env` 调整标题、配色、接口地址；保持 `VITE_DEMO=true` 时不请求后端。",
-        ],
-      ),
-    };
-  },
-};
-
-const nuxtFull = {
-  kind: "full",
-  description: "完整 Nuxt 4 实例（同 apps/nuxt：登录 + 后台全量页面，纯静态 SPA）",
-  prompt: "完整 · Nuxt 4 全量实例（同 apps/nuxt）",
-  files(name, pm = "pnpm") {
-    return {
-      ...readTemplateDir("nuxt-full", name),
-      "package.json": nuxtFullPackageJson(name, pm),
-      ".gitignore": gitignore([".nuxt", ".env"]),
-      ".prettierignore": prettierIgnore(),
-      "README.md": projectReadme(
-        name,
-        pm,
-        [
-          [scriptCommand(pm, "dev"), "启动 Nuxt 开发服务器"],
-          [scriptCommand(pm, "build"), "静态构建（输出 .output/public）"],
-          [scriptCommand(pm, "preview"), "预览构建产物"],
-          [scriptCommand(pm, "check"), "Nuxt 类型检查"],
-        ],
-        [
-          "## 目录",
-          [
-            "- `nuxt.config.ts`：`@tagjs/ui/nuxt` 模块、`tagtag` 配置与 Nitro static 产物",
-            "- `app/pages/`：页面即路由，`admin/*` 对应后台页面",
-            "- `app/layouts/admin.vue`：后台布局（侧栏 + 顶栏 + 标签页）",
-            "- `app/middleware/auth.global.ts`：登录守卫",
-            "- `app/config/`：应用名、存储前缀与业务配置",
-            "- `app/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
-          ].join("\n"),
-          "## 说明",
-          "`ssr: false` + Nitro static：产物是纯静态文件，可直接托管到 CDN 或对象存储。",
-        ],
-      ),
-    };
-  },
-};
-
 // 无原型对象：`-t constructor` 之类的输入不能命中 Object.prototype 上的成员。
 export const TEMPLATES = Object.assign(Object.create(null), {
   blank,
   vue,
   nuxt,
-  "vue-full": vueFull,
-  "nuxt-full": nuxtFull,
 });
 
 export const TEMPLATE_NAMES = Object.keys(TEMPLATES);
@@ -839,12 +841,6 @@ export const TEMPLATE_ALIASES = Object.assign(Object.create(null), {
   admin: "vue",
   "vue-admin": "vue",
   "nuxt-admin": "nuxt",
-  full: "vue-full",
-  "full-vue": "vue-full",
-  "admin-full": "vue-full",
-  "vue-admin-full": "vue-full",
-  "full-nuxt": "nuxt-full",
-  "nuxt-admin-full": "nuxt-full",
 });
 
 export function resolveTemplate(name) {

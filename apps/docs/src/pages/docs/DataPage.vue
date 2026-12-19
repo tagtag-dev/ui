@@ -2,15 +2,24 @@
 import { onMounted, ref } from "vue";
 import type { EChartsOption } from "echarts";
 import {
+  AvatarGroup,
+  Calendar,
   CountTo,
   Descriptions,
+  DiffViewer,
+  Image,
+  ImagePreview,
   JsonViewer,
+  List,
   Progress,
   QrCode,
   Statistic,
   Steps,
   Timeline,
   Tree,
+  VirtualList,
+  type AvatarGroupItem,
+  type CalendarValue,
   type DescriptionsItem,
   type StepItem,
   type TimelineItem,
@@ -63,6 +72,17 @@ const treeItems: TreeNode[] = [
   },
   { label: "产品中心", icon: "i-lucide-building-2" },
 ];
+
+const dragTreeSelected = ref<unknown>();
+const dragTreeItems = ref<TreeNode[]>([
+  {
+    label: "需求池",
+    defaultExpanded: true,
+    children: [{ label: "需求评审" }, { label: "排期" }],
+  },
+  { label: "开发中", children: [{ label: "接口联调" }] },
+  { label: "已完成" },
+]);
 
 const descriptionItems: DescriptionsItem[] = [
   { label: "实例编号", value: "WF-2026-0481", mono: true },
@@ -137,8 +157,104 @@ const jsonSample = {
   metrics: { duration: 1.8, approved: true },
 };
 
+const listSelected = ref<string | number>();
+const listItems = [
+  { id: "req-0481", title: "季度采购预算审批", status: "审批中" },
+  { id: "req-0482", title: "新员工权限开通", status: "待提交" },
+  { id: "req-0483", title: "海外差旅报销", status: "已完成" },
+];
+
+const virtualSelected = ref<string | number>();
+const virtualItems = Array.from({ length: 500 }, (_, index) => ({
+  id: `log-${index + 1}`,
+  name: `任务日志 #${index + 1}`,
+}));
+
+const calendarValue = ref<CalendarValue | null>(new Date(2026, 11, 19));
+
+const avatarItems: AvatarGroupItem[] = [
+  { id: "u1", name: "林可" },
+  { id: "u2", name: "周然" },
+  { id: "u3", name: "陈默" },
+  { id: "u4", name: "苏晚" },
+  { id: "u5", name: "顾北" },
+];
+const previewOpen = ref(false);
+const sampleImage = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="sans-serif" font-size="28">TagTag UI</text></svg>',
+)}`;
+
+const dragTreeCode = vueSfc(
+  `<Tree
+  v-model="selected"
+  :items="items"
+  draggable
+  @reorder="items = $event"
+/>`,
+  `import { ref } from "vue";
+import { Tree, type TreeNode } from "@tagjs/ui";
+
+const selected = ref<unknown>();
+const items = ref<TreeNode[]>([
+  { label: "需求池", children: [{ label: "需求评审" }, { label: "排期" }] },
+  { label: "开发中", children: [{ label: "接口联调" }] },
+]);`,
+);
+
+const listCode = vueSfc(
+  `<List v-model="selected" :items="items" item-key="id" selectable>
+  <template #default="{ item }">
+    <span class="flex-1">{{ item.title }}</span>
+  </template>
+</List>
+
+<VirtualList
+  v-model="virtualSelected"
+  :items="logs"
+  item-key="id"
+  selectable
+  :height="220"
+/>`,
+  `import { ref } from "vue";
+import { List, VirtualList } from "@tagjs/ui";
+
+const selected = ref<string | number>();
+const items = [{ id: "req-0481", title: "季度采购预算审批" }];
+const virtualSelected = ref<string | number>();
+const logs = Array.from({ length: 500 }, (_, i) => ({
+  id: i + 1,
+  name: "任务日志 #" + (i + 1),
+}));`,
+);
+
+const mediaCode = vueSfc(
+  `<Calendar v-model="date" />
+
+<Image :src="src" alt="示例图片" :width="240" :height="135" preview />
+<ImagePreview v-model:open="open" :src="src" alt="示例图片" />
+<AvatarGroup :items="members" :max="3" />`,
+  `import { ref } from "vue";
+import {
+  AvatarGroup,
+  Calendar,
+  Image,
+  ImagePreview,
+  type AvatarGroupItem,
+  type CalendarValue,
+} from "@tagjs/ui";
+
+const date = ref<CalendarValue | null>(new Date());
+const open = ref(false);
+const src = "/images/demo.png";
+const members: AvatarGroupItem[] = [
+  { id: "u1", name: "林可" },
+  { id: "u2", name: "周然" },
+  { id: "u3", name: "陈默" },
+];`,
+);
+
 const detailCode = vueSfc(
-  `<Tree v-model="selected" :items="tree" />
+  `<Tree v-model="selected" :items="tree" searchable checkable />
 <Descriptions
   title="流程信息"
   description="按分组展示关键字段"
@@ -282,6 +398,47 @@ const json = {
 };`,
 );
 
+const diffBefore = `port: 3000
+host: "localhost"
+logLevel: "info"
+retry:
+  count: 2
+  backoff: 500`;
+
+const diffAfter = `port: 8080
+host: "localhost"
+logLevel: "debug"
+retry:
+  count: 3
+  backoff: 800
+  jitter: true`;
+
+const diffCode = vueSfc(
+  `<DiffViewer
+  title="config.yaml"
+  :before="before"
+  :after="after"
+  max-height="240px"
+/>
+
+<DiffViewer
+  title="config.yaml"
+  mode="split"
+  :before="before"
+  :after="after"
+  max-height="240px"
+/>`,
+  `import { DiffViewer } from "@tagjs/ui";
+
+const before = \`port: 3000
+host: "localhost"
+logLevel: "info"\`;
+
+const after = \`port: 8080
+host: "localhost"
+logLevel: "debug"\`;`,
+);
+
 const apiRows = [
   {
     prop: "items",
@@ -289,6 +446,18 @@ const apiRows = [
     description: "Tree 节点：children、图标、禁用与展开初值。",
   },
   { prop: "model-value", type: "unknown", description: "Tree 选中节点的 value，双向绑定。" },
+  {
+    prop: "searchable / checkable",
+    type: "boolean",
+    default: "false",
+    description: "Tree 显示搜索框（自动展开命中分支并抛 search）或展示勾选框（自动启用多选）。",
+  },
+  {
+    prop: "loadData",
+    type: "(item: TreeNode) => Promise<TreeNode[]>",
+    description:
+      "Tree 异步加载子节点：节点标记 lazy: true 或 leaf: false，展开时加载并抛 load / load-error。",
+  },
   {
     prop: "items",
     type: "DescriptionsItem[]",
@@ -366,14 +535,14 @@ const related = [
     >
       <DemoCard
         title="Tree / Descriptions"
-        description="Tree 是层级选择的薄封装；Descriptions 支持标题、操作区、响应式列数与跨列。"
+        description="Tree 支持搜索过滤、勾选多选与异步加载；Descriptions 支持标题、操作区、响应式列数与跨列。"
         :code="detailCode"
         lang="vue"
         filename="Detail.vue"
       >
         <div class="grid gap-5 lg:grid-cols-[16rem_1fr]">
           <div class="rounded-lg border border-default p-2">
-            <Tree v-model="treeSelected" :items="treeItems" />
+            <Tree v-model="treeSelected" :items="treeItems" searchable />
           </div>
           <Descriptions
             title="流程信息"
@@ -382,6 +551,28 @@ const related = [
             :columns="2"
             bordered
           />
+        </div>
+      </DemoCard>
+
+      <DemoCard
+        title="Tree 拖拽排序"
+        description="开启 draggable 后，将节点拖到目标的上方 / 内部 / 下方即可调整层级；reorder 抛出新的树，直接回写 items 即可持久化。"
+        :code="dragTreeCode"
+        lang="vue"
+        filename="DragTree.vue"
+      >
+        <div class="grid gap-4 lg:grid-cols-[18rem_1fr]">
+          <div class="rounded-lg border border-default p-2">
+            <Tree
+              v-model="dragTreeSelected"
+              :items="dragTreeItems"
+              draggable
+              @reorder="dragTreeItems = $event"
+            />
+          </div>
+          <p class="text-sm text-muted">
+            拖动「需求评审」「接口联调」等节点，观察层级与顺序变化；拖到自身后代或禁用节点会被拒绝。
+          </p>
         </div>
       </DemoCard>
     </DocsSection>
@@ -516,6 +707,104 @@ const related = [
           <div class="min-w-0 flex-1">
             <JsonViewer :value="jsonSample" root-label="workflow" :default-expanded-depth="2" />
           </div>
+        </div>
+      </DemoCard>
+    </DocsSection>
+
+    <DocsSection
+      title="列表、日历与媒体"
+      description="List / VirtualList 统一列表结构、三态与受控选择；Calendar 提供月视图选择；Image / ImagePreview / AvatarGroup 覆盖图片与成员展示。"
+    >
+      <DemoCard
+        title="List / VirtualList"
+        description="List 面向常规数据量，VirtualList 只渲染可视区域，适合日志等长清单；两者共享 itemKey、选择与三态。"
+        :code="listCode"
+        lang="vue"
+        filename="ListDemo.vue"
+      >
+        <div class="grid gap-5 lg:grid-cols-2">
+          <List
+            v-model="listSelected"
+            :items="listItems"
+            item-key="id"
+            selectable
+            title="待办审批"
+            description="点击条目查看选中态"
+          >
+            <template #default="{ item, selected }">
+              <span class="flex-1 truncate" :class="selected ? 'font-medium text-primary' : ''">
+                {{ (item as { title: string }).title }}
+              </span>
+              <span class="shrink-0 text-xs text-muted">
+                {{ (item as { status: string }).status }}
+              </span>
+            </template>
+          </List>
+          <VirtualList
+            v-model="virtualSelected"
+            :items="virtualItems"
+            item-key="id"
+            selectable
+            :height="220"
+          >
+            <template #header>
+              <p class="text-sm font-medium text-highlighted">任务日志（500 条）</p>
+            </template>
+            <template #default="{ item }">
+              <span class="truncate">{{ (item as { name: string }).name }}</span>
+            </template>
+          </VirtualList>
+        </div>
+      </DemoCard>
+
+      <DemoCard
+        title="Calendar / Image / ImagePreview / AvatarGroup"
+        description="Calendar 支持 locale、周起始与自定义禁用；Image 带加载 / 错误态并可点击灯箱；AvatarGroup 超出上限折叠。"
+        :code="mediaCode"
+        lang="vue"
+        filename="MediaDemo.vue"
+      >
+        <div class="grid gap-6 lg:grid-cols-[auto_1fr]">
+          <Calendar v-model="calendarValue" />
+          <div class="flex flex-col gap-5">
+            <div class="flex flex-wrap items-start gap-5">
+              <Image :src="sampleImage" alt="示例图片" :width="240" :height="135" preview />
+              <div class="flex flex-col gap-3">
+                <AvatarGroup :items="avatarItems" :max="3" />
+                <UButton
+                  size="sm"
+                  color="neutral"
+                  variant="soft"
+                  label="打开预览"
+                  @click="previewOpen = true"
+                />
+              </div>
+            </div>
+            <ImagePreview v-model:open="previewOpen" :src="sampleImage" alt="示例图片" />
+          </div>
+        </div>
+      </DemoCard>
+    </DocsSection>
+
+    <DocsSection
+      title="差异对比"
+      description="DiffViewer 逐行对比两段文本，内置 LCS 算法、行号与增删统计，支持统一视图与并排视图。"
+    >
+      <DemoCard
+        title="DiffViewer"
+        description="适合配置变更、审批对比与版本审计；max-height 控制滚动区域，行号与统计可关闭。"
+        :code="diffCode"
+        lang="vue"
+        filename="DiffDemo.vue"
+      >
+        <div class="space-y-4">
+          <DiffViewer title="config.yaml（统一视图）" :before="diffBefore" :after="diffAfter" />
+          <DiffViewer
+            title="config.yaml（并排视图）"
+            mode="split"
+            :before="diffBefore"
+            :after="diffAfter"
+          />
         </div>
       </DemoCard>
     </DocsSection>

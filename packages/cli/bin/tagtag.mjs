@@ -5,7 +5,10 @@ import { createInterface } from "node:readline/promises";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
 import { doctor } from "../src/doctor.mjs";
+import { fetchExample, listFiles, prepareExample } from "../src/example.mjs";
 import {
+  EXAMPLES,
+  EXAMPLE_NAMES,
   TEMPLATES,
   TEMPLATE_ALIASES,
   TEMPLATE_NAMES,
@@ -40,14 +43,16 @@ const help = `TagTag CLI v${VERSION}
 
 用法:
   tagtag init <name|path> [选项] 创建新项目
+  tagtag example <vue|nuxt> [name|path] [选项] 拉取完整示例（独立项目）
   tagtag doctor [path] [--json] 检查环境与项目（默认当前目录）
-  tagtag templates             查看可用模板
+  tagtag templates             查看可用模板与示例
   tagtag --version, -v         查看版本
   tagtag --help, -h            查看帮助
 
 选项:
   -t, --template <name>        模板：${TEMPLATE_NAMES.join(" | ")}（默认 blank）
       --pm <name>              包管理器：pnpm | npm | yarn | bun（默认自动检测）
+      --ref <ref>              example 拉取的 Git 分支或标签（默认随框架版本的发布标签）
       --no-install             只生成文件，不安装依赖
       --no-git                 不初始化 git 仓库
       --force                  目标目录非空时仍然生成
@@ -56,11 +61,12 @@ const help = `TagTag CLI v${VERSION}
 示例:
   tagtag init my-app
   tagtag init apps/admin -t vue
-  tagtag init my-console -t vue-full    完整实例（同 apps/admin）
-  tagtag init my-nuxt -t nuxt-full      完整实例（同 apps/nuxt）
   tagtag init @acme/portal -t nuxt
+  tagtag example vue my-console
+  tagtag example nuxt my-nuxt-console
   tagtag init . --force
 
+完整示例（apps/admin / apps/nuxt 同款）不打包进 CLI，由 tagtag example 按需拉取。
 不带 -t 时在终端里交互选择模板；非交互环境（CI、管道）默认 blank。`;
 
 /** 交互式模板选择：文案来自模板自身的 prompt 字段，新增模板无需在这里同步。 */
@@ -177,6 +183,78 @@ function printFiles(paths) {
   if (sorted.length > limit) dim(`  … 另有 ${sorted.length - limit} 个文件`);
 }
 
+/** 旧版打包在 CLI 里的完整模板：给出迁移提示，而不是只说未知模板。 */
+const REMOVED_TEMPLATE_HINTS = Object.assign(Object.create(null), {
+  "vue-full": "vue",
+  full: "vue",
+  "full-vue": "vue",
+  "admin-full": "vue",
+  "vue-admin-full": "vue",
+  "nuxt-full": "nuxt",
+  "full-nuxt": "nuxt",
+  "nuxt-admin-full": "nuxt",
+});
+
+function validateTarget(target, force) {
+  if (existsSync(target) && !statSync(target).isDirectory()) {
+    fail(`目标已存在且不是目录：${target}`);
+  }
+  if (!isDirEmpty(target) && !force) {
+    fail(`目录非空：${target}\n如需覆盖已有文件，追加 --force`);
+  }
+}
+
+function resolvePackageManager(options) {
+  const pm = options.pm ?? detectPackageManager();
+  if (!Object.hasOwn(INSTALL_COMMANDS, pm)) {
+    fail(`不支持的包管理器：${pm}（可选：pnpm、npm、yarn、bun）`);
+  }
+  if (!hasCommand(pm)) {
+    // 文件仍然能生成，只是后续安装会失败；提前提示比等 install 报错更清楚。
+    warn(`未检测到可用的 ${pm}，安装依赖前请先安装它（或改用 --pm pnpm）`);
+  }
+  return pm;
+}
+
+function writeWorkspaceConfig(target, pm, written) {
+  if (pm !== "pnpm") return;
+  const workspaceFile = join(target, "pnpm-workspace.yaml");
+  const workspaceRoot = findWorkspaceRoot(target);
+  if (existsSync(workspaceFile)) {
+    // 已有配置属于用户，--force 只覆盖模板生成的文件。
+    dim("保留已有的 pnpm-workspace.yaml（--force 不覆盖工作区配置）");
+  } else if (workspaceRoot) {
+    // 已有 workspace 时根配置就是唯一的，子包里再写一份会被 pnpm 忽略并污染目录。
+    dim(`已在 workspace（${workspaceRoot}）内，跳过 pnpm-workspace.yaml`);
+  } else {
+    writeFileSync(workspaceFile, pnpmWorkspaceYaml(), "utf8");
+    written.push("pnpm-workspace.yaml");
+  }
+}
+
+function finishProject({ target, pm, options, pkgName, label, cdPath, written }) {
+  ok(`已生成 ${written.length} 个文件`);
+  printFiles(written);
+
+  let installed = false;
+  if (options.install) {
+    installed = installDependencies(pm, target);
+  } else {
+    dim("已跳过依赖安装（--no-install）");
+  }
+
+  if (options.git) initGit(target);
+
+  if (installed) {
+    ok(`项目已就绪：${pkgName}@${label}`);
+  } else if (!options.install) {
+    info("依赖尚未安装，按下面的命令安装后再启动");
+  }
+  // 主动 --no-install 不算失败；安装命令仍出现在下一步提示里。
+  printNextSteps(cdPath, pm, !installed);
+  if (options.install && !installed) process.exitCode = 1;
+}
+
 async function commandInit(positionals, options) {
   const [name, ...extra] = positionals;
   if (!name) fail(`请提供项目名，例如：tagtag init my-admin\n\n${help}`);
@@ -194,24 +272,17 @@ async function commandInit(positionals, options) {
   const requested = options.template ?? (await chooseTemplate());
   const template = resolveTemplate(requested);
   if (!template) {
+    const exampleKind = REMOVED_TEMPLATE_HINTS[requested];
+    if (exampleKind) {
+      fail(
+        `\`${requested}\` 完整实例不再随 CLI 模板发布，请改用：\n  tagtag example ${exampleKind} ${pkgName}`,
+      );
+    }
     fail(`未知模板：${requested}（可选：${TEMPLATE_NAMES.join("、")}）`);
   }
 
-  const pm = options.pm ?? detectPackageManager();
-  if (!Object.hasOwn(INSTALL_COMMANDS, pm)) {
-    fail(`不支持的包管理器：${pm}（可选：pnpm、npm、yarn、bun）`);
-  }
-  if (!hasCommand(pm)) {
-    // 文件仍然能生成，只是后续安装会失败；提前提示比等 install 报错更清楚。
-    warn(`未检测到可用的 ${pm}，安装依赖前请先安装它（或改用 --pm pnpm）`);
-  }
-
-  if (existsSync(target) && !statSync(target).isDirectory()) {
-    fail(`目标已存在且不是目录：${target}`);
-  }
-  if (!isDirEmpty(target) && !options.force) {
-    fail(`目录非空：${target}\n如需覆盖已有文件，追加 --force`);
-  }
+  const pm = resolvePackageManager(options);
+  validateTarget(target, options.force);
 
   info(`创建 ${TEMPLATES[template].description} 项目 ${pkgName}`);
   info(`目标目录 ${target}`);
@@ -219,66 +290,86 @@ async function commandInit(positionals, options) {
   let written;
   try {
     written = renderFiles(pkgName, template, target, pm);
-    if (pm === "pnpm") {
-      const workspaceFile = join(target, "pnpm-workspace.yaml");
-      const workspaceRoot = findWorkspaceRoot(target);
-      if (existsSync(workspaceFile)) {
-        // 已有配置属于用户，--force 只覆盖模板生成的文件。
-        dim("保留已有的 pnpm-workspace.yaml（--force 不覆盖工作区配置）");
-      } else if (workspaceRoot) {
-        // 已有 workspace 时根配置就是唯一的，子包里再写一份会被 pnpm 忽略并污染目录。
-        dim(`已在 workspace（${workspaceRoot}）内，跳过 pnpm-workspace.yaml`);
-      } else {
-        writeFileSync(workspaceFile, pnpmWorkspaceYaml(), "utf8");
-        written.push("pnpm-workspace.yaml");
-      }
-    }
+    writeWorkspaceConfig(target, pm, written);
   } catch (error) {
     // 权限不足、父级是文件等写入失败不应抛堆栈，给出路径即可。
     fail(`无法写入 ${target}：${error.message}`);
   }
-  ok(`已生成 ${written.length} 个文件`);
-  printFiles(written);
 
-  let installed = false;
-  if (options.install) {
-    installed = installDependencies(pm, target);
-  } else {
-    dim("已跳过依赖安装（--no-install）");
+  finishProject({ target, pm, options, pkgName, label: template, cdPath, written });
+}
+
+async function commandExample(positionals, options) {
+  const [kindArg, name, ...extra] = positionals;
+  if (!kindArg) {
+    fail(
+      `请指定示例类型：${EXAMPLE_NAMES.join(" | ")}，例如：tagtag example vue my-console\n\n${help}`,
+    );
+  }
+  if (extra.length) fail(`多余的参数：${extra.join(" ")}\n\n${help}`);
+  if (options.template) {
+    fail("example 不需要 -t，请直接指定示例类型：tagtag example vue|nuxt [目录]");
+  }
+  if (!Object.hasOwn(EXAMPLES, kindArg)) {
+    fail(`未知示例：${kindArg}（可选：${EXAMPLE_NAMES.join("、")}）`);
+  }
+  const kind = kindArg;
+  const targetArg = name ?? EXAMPLES[kind].defaultName;
+  const resolved = resolveProjectTarget(targetArg, process.cwd());
+  if (resolved.error) {
+    const trimmed = targetArg.trim();
+    fail(resolved.error.includes(trimmed) ? resolved.error : `${resolved.error}：${targetArg}`);
+  }
+  const { target, pkgName, cdPath } = resolved;
+
+  const pm = resolvePackageManager(options);
+  validateTarget(target, options.force);
+
+  info(`拉取 ${EXAMPLES[kind].description} 示例 ${pkgName}`);
+  info(`目标目录 ${target}`);
+
+  let source;
+  try {
+    source = await fetchExample(kind, target, { ref: options.ref });
+  } catch (error) {
+    fail(`无法获取 ${kind} 示例：${error.message}\n请检查网络，或用 --ref 指定分支/标签后重试`);
+  }
+  dim(`示例来源 ${source}`);
+
+  let written;
+  try {
+    prepareExample(kind, target, { name: pkgName, pm });
+    written = listFiles(target);
+    writeWorkspaceConfig(target, pm, written);
+  } catch (error) {
+    fail(`无法写入 ${target}：${error.message}`);
   }
 
-  if (options.git) initGit(target);
-
-  if (installed) {
-    ok(`项目已就绪：${pkgName}@${template}`);
-  } else if (!options.install) {
-    info("依赖尚未安装，按下面的命令安装后再启动");
-  }
-  // 主动 --no-install 不算失败；安装命令仍出现在下一步提示里。
-  printNextSteps(cdPath, pm, !installed);
-  if (options.install && !installed) process.exitCode = 1;
+  finishProject({ target, pm, options, pkgName, label: `example-${kind}`, cdPath, written });
 }
 
 function commandTemplates() {
-  const width = Math.max(...TEMPLATE_NAMES.map((name) => name.length));
-  const groups = [
-    ["lite", "轻量骨架"],
-    ["full", "完整实例（与 apps/admin、apps/nuxt 一致，源码可直接改）"],
-  ];
-  for (const [kind, title] of groups) {
-    console.log(`\n${title}：`);
-    for (const name of TEMPLATE_NAMES) {
-      const template = TEMPLATES[name];
-      if (template.kind !== kind) continue;
-      const suffix = name === "blank" ? "（默认）" : "";
-      console.log(`  ${name.padEnd(width)} ${template.description}${suffix}`);
-    }
+  const width = Math.max(
+    ...TEMPLATE_NAMES.map((name) => name.length),
+    ...EXAMPLE_NAMES.map((name) => `example ${name}`.length),
+  );
+  console.log("\n轻量模板：");
+  for (const name of TEMPLATE_NAMES) {
+    const template = TEMPLATES[name];
+    const suffix = name === "blank" ? "（默认）" : "";
+    console.log(`  ${name.padEnd(width)} ${template.description}${suffix}`);
   }
   const aliases = Object.entries(TEMPLATE_ALIASES)
     .map(([alias, target]) => `${alias} → ${target}`)
     .join("，");
   console.log(`\n别名：${aliases}`);
-  console.log("\n用法：tagtag init my-app -t <模板名>（不带 -t 时在终端里交互选择）\n");
+  console.log("\n完整示例（按需从仓库拉取）：");
+  for (const kind of EXAMPLE_NAMES) {
+    console.log(`  ${`example ${kind}`.padEnd(width)} ${EXAMPLES[kind].description}`);
+  }
+  console.log(
+    "\n用法：tagtag init my-app -t <模板名>；tagtag example vue|nuxt [目录]（不带 -t 时交互选择模板）\n",
+  );
 }
 
 let parsed;
@@ -291,6 +382,7 @@ try {
       version: { type: "boolean", short: "v" },
       template: { type: "string", short: "t" },
       pm: { type: "string" },
+      ref: { type: "string" },
       force: { type: "boolean" },
       json: { type: "boolean" },
       "no-install": { type: "boolean" },
@@ -319,6 +411,7 @@ if (!checkNodeVersion()) {
 const options = {
   template: values.template,
   pm: values.pm,
+  ref: values.ref,
   force: Boolean(values.force),
   install: !values["no-install"],
   git: !values["no-git"],
@@ -328,6 +421,10 @@ switch (command) {
   case "init":
   case "create":
     await commandInit(rest, options);
+    break;
+  case "example":
+  case "examples":
+    await commandExample(rest, options);
     break;
   case "doctor": {
     if (rest.length > 1) fail(`doctor 只接受一个目录参数，收到：${rest.join(" ")}`);

@@ -7,6 +7,8 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const indexPath = join(root, "packages/ui/src/index.ts");
 const outputPath = join(root, "docs/API.md");
 const dataPath = join(root, "apps/docs/src/data/api.generated.ts");
+const proOutputPath = join(root, "docs/API-PRO.md");
+const proDataPath = join(root, "apps/docs/src/data/pro-api.generated.ts");
 const checkOnly = process.argv.includes("--check");
 
 function readSource(path) {
@@ -323,61 +325,88 @@ function slotsTable(slots) {
   return ["| 插槽 | 说明 |", "| --- | --- |", ...rows].join("\n");
 }
 
+function analyzeEntries(entries) {
+  return entries.map((component) => {
+    const source = readSource(component.path);
+    const propsBlock = extractDeclaration(source, "defineProps", component.path);
+    const emitsBlock = extractDeclaration(source, "defineEmits", component.path);
+    const slotsBlock = extractDeclaration(source, "defineSlots", component.path);
+    const defaults = parseDefaults(source);
+    const props = (propsBlock ? parseMembers(propsBlock) : []).map((item) => ({
+      ...item,
+      default: defaults[item.name],
+    }));
+    return {
+      name: component.name,
+      source: relative(root, component.path),
+      props,
+      emits: emitsBlock ? parseMembers(emitsBlock) : [],
+      slots: slotsBlock ? parseMembers(slotsBlock) : [],
+    };
+  });
+}
+
+function buildMarkdown(title, summary, components) {
+  const lines = [
+    "<!-- 此文件由 scripts/gen-api.mjs 根据组件源码自动生成，请勿手改。 -->",
+    "",
+    title,
+    "",
+    summary,
+    "",
+  ];
+  for (const component of components) {
+    lines.push(`## ${component.name}`, "");
+    lines.push(`源码：\`${component.source}\``, "");
+    if (component.props.length) {
+      lines.push("### Props", "", propsTable(component.props), "");
+    }
+    if (component.emits.length) {
+      lines.push("### Emits", "", emitsTable(component.emits), "");
+    }
+    if (component.slots.length) {
+      lines.push("### Slots", "", slotsTable(component.slots), "");
+    }
+    if (!component.props.length && !component.emits.length && !component.slots.length) {
+      lines.push("无公开 props / emits / slots。", "");
+    }
+  }
+  return `${lines.join("\n").trimEnd()}\n`;
+}
+
+function buildData(variable, components) {
+  return [
+    "/* 此文件由 scripts/gen-api.mjs 根据组件源码自动生成，请勿手改。 */",
+    "",
+    'import type { ApiComponent } from "./api.generated";',
+    "",
+    `export const ${variable}: ApiComponent[] = ${JSON.stringify(components, null, 2)};`,
+    "",
+  ].join("\n");
+}
+
 const indexSource = readSource(indexPath);
-const components = [
+const uiEntries = [
   ...indexSource.matchAll(/export \{ default as ([A-Za-z0-9]+) \} from "([^"]+)"/g),
 ].map((match) => ({ name: match[1], path: resolve(dirname(indexPath), match[2]) }));
 
-const lines = [
-  "<!-- 此文件由 scripts/gen-api.mjs 根据组件源码自动生成，请勿手改。 -->",
-  "",
+const proRoot = join(root, "packages/pro/src");
+const proEntries = ["designer.ts", "flow.ts"].flatMap((file) => {
+  const filePath = join(proRoot, file);
+  const source = readSource(filePath);
+  return [...source.matchAll(/export \{ default as ([A-Za-z0-9]+) \} from "([^"]+)"/g)].map(
+    (match) => ({ name: match[1], path: resolve(dirname(filePath), match[2]) }),
+  );
+});
+
+const apiComponents = analyzeEntries(uiEntries);
+const proComponents = analyzeEntries(proEntries);
+
+const output = buildMarkdown(
   "# @tagjs/ui API 参考",
-  "",
-  `> 覆盖 \`@tagjs/ui\` ${components.length} 个公开组件。运行 \`pnpm gen:api\` 更新，\`pnpm check:api\` 校验漂移。`,
-  "",
-];
-
-const apiComponents = [];
-
-for (const component of components) {
-  const source = readSource(component.path);
-  const propsBlock = extractDeclaration(source, "defineProps", component.path);
-  const emitsBlock = extractDeclaration(source, "defineEmits", component.path);
-  const slotsBlock = extractDeclaration(source, "defineSlots", component.path);
-  const defaults = parseDefaults(source);
-  const props = (propsBlock ? parseMembers(propsBlock) : []).map((item) => ({
-    ...item,
-    default: defaults[item.name],
-  }));
-  const emits = emitsBlock ? parseMembers(emitsBlock) : [];
-  const slots = slotsBlock ? parseMembers(slotsBlock) : [];
-  const sourcePath = relative(root, component.path);
-
-  apiComponents.push({
-    name: component.name,
-    source: sourcePath,
-    props,
-    emits,
-    slots,
-  });
-
-  lines.push(`## ${component.name}`, "");
-  lines.push(`源码：\`${sourcePath}\``, "");
-  if (props.length) {
-    lines.push("### Props", "", propsTable(props), "");
-  }
-  if (emits.length) {
-    lines.push("### Emits", "", emitsTable(emits), "");
-  }
-  if (slots.length) {
-    lines.push("### Slots", "", slotsTable(slots), "");
-  }
-  if (!props.length && !emits.length && !slots.length) {
-    lines.push("无公开 props / emits / slots。", "");
-  }
-}
-
-const output = `${lines.join("\n").trimEnd()}\n`;
+  `> 覆盖 \`@tagjs/ui\` ${apiComponents.length} 个公开组件。运行 \`pnpm gen:api\` 更新，\`pnpm check:api\` 校验漂移。`,
+  apiComponents,
+);
 const dataOutput = [
   "/* 此文件由 scripts/gen-api.mjs 根据组件源码自动生成，请勿手改。 */",
   "",
@@ -400,19 +429,45 @@ const dataOutput = [
   `export const API_COMPONENTS: ApiComponent[] = ${JSON.stringify(apiComponents, null, 2)};`,
   "",
 ].join("\n");
+const proOutput = buildMarkdown(
+  "# @tagjs/pro API 参考",
+  `> 覆盖 \`@tagjs/pro/designer\` 与 \`@tagjs/pro/flow\` 的 ${proComponents.length} 个组件。运行 \`pnpm gen:api\` 更新，\`pnpm check:api\` 校验漂移。`,
+  proComponents,
+);
+const proDataOutput = buildData("PRO_API_COMPONENTS", proComponents);
 
 if (checkOnly) {
-  const current = existsSync(outputPath) ? readSource(outputPath) : "";
-  const currentData = existsSync(dataPath) ? readSource(dataPath) : "";
-  if (current !== output || currentData !== dataOutput) {
-    console.error("API 参考与组件源码不一致，请运行 pnpm gen:api 更新。");
+  const outputs = [
+    [outputPath, output, "docs/API.md"],
+    [dataPath, dataOutput, "apps/docs/src/data/api.generated.ts"],
+    [proOutputPath, proOutput, "docs/API-PRO.md"],
+    [proDataPath, proDataOutput, "apps/docs/src/data/pro-api.generated.ts"],
+  ];
+  const stale = outputs.filter(([path, expected]) => {
+    const current = existsSync(path) ? readSource(path) : "";
+    return current !== expected;
+  });
+  if (stale.length) {
+    console.error(
+      `API 参考与组件源码不一致（${stale.map(([, , label]) => label).join("、")}），请运行 pnpm gen:api 更新。`,
+    );
     process.exitCode = 1;
   } else {
-    console.log(`API 参考校验通过（${components.length} 个组件）`);
+    console.log(
+      `API 参考校验通过（UI ${apiComponents.length} 个组件，Pro ${proComponents.length} 个组件）`,
+    );
   }
 } else {
-  writeFileSync(outputPath, output);
-  mkdirSync(dirname(dataPath), { recursive: true });
-  writeFileSync(dataPath, dataOutput);
-  console.log(`已生成 docs/API.md 与文档站数据（${components.length} 个组件）`);
+  for (const [path, content] of [
+    [outputPath, output],
+    [dataPath, dataOutput],
+    [proOutputPath, proOutput],
+    [proDataPath, proDataOutput],
+  ]) {
+    mkdirSync(dirname(path), { recursive: true });
+    writeFileSync(path, content);
+  }
+  console.log(
+    `已生成 UI（${apiComponents.length} 个）与 Pro（${proComponents.length} 个）的 API 参考及文档站数据`,
+  );
 }

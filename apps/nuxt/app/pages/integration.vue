@@ -13,13 +13,13 @@ import {
 const stats: StatItem[] = [
   {
     label: "公开组件",
-    value: "62",
+    value: "73",
     icon: "i-lucide-boxes",
     tone: "primary",
     hint: "全部支持按需导入",
   },
-  { label: "单元用例", value: "665", icon: "i-lucide-flask-conical", hint: "Vitest + happy-dom" },
-  { label: "行覆盖率", value: "71.1%", icon: "i-lucide-gauge", tone: "success", hint: "阈值 68%" },
+  { label: "单元用例", value: "910", icon: "i-lucide-flask-conical", hint: "Vitest + happy-dom" },
+  { label: "行覆盖率", value: "92.1%", icon: "i-lucide-gauge", tone: "success", hint: "阈值 88%" },
   {
     label: "渲染模式",
     value: "SPA",

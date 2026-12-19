@@ -1,151 +1,34 @@
 <script setup lang="ts">
-/** 用户管理 —— 账号列表 + 详情抽屉，筛选、分页与状态切换走通用组件。 */
-import { computed, ref, watch } from "vue";
+/** 用户管理 —— 账号列表；新增、编辑与详情走独立路由页面。 */
+import { ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { hueFromString, message } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataTable,
-  Descriptions,
   DictSelect,
-  Drawer,
   FormDialog,
   FormItem,
   PageShell,
-  PhoneInput,
   SearchForm,
   StatusDot,
   ToolbarBand,
-  formatChinaPhone,
-  isChinaMobile,
   registerDict,
   useListPage,
 } from "@tagjs/ui";
-import type { DataTableColumn, DescriptionsItem, DictOption } from "@tagjs/ui";
-
-interface AdminUser {
-  id: string;
-  name: string;
-  username: string;
-  email: string;
-  phone?: string;
-  department: string;
-  role: string;
-  status: "active" | "disabled";
-  mfa: boolean;
-  joinedAt: string;
-  lastActive: string;
-}
-
-const seed: AdminUser[] = [
-  {
-    id: "U-1001",
-    name: "系统管理员",
-    username: "admin",
-    email: "admin@tagtag.cn",
-    phone: "13800138000",
-    department: "平台研发",
-    role: "超级管理员",
-    status: "active",
-    mfa: true,
-    joinedAt: "2024-03-12",
-    lastActive: "刚刚",
-  },
-  {
-    id: "U-1002",
-    name: "李雷",
-    username: "lilei",
-    email: "lilei@tagtag.cn",
-    phone: "13912345678",
-    department: "前端组",
-    role: "成员",
-    status: "active",
-    mfa: true,
-    joinedAt: "2024-08-06",
-    lastActive: "12 分钟前",
-  },
-  {
-    id: "U-1003",
-    name: "韩梅梅",
-    username: "hanmeimei",
-    email: "hanmeimei@tagtag.cn",
-    department: "产品设计",
-    role: "运营管理员",
-    status: "active",
-    mfa: false,
-    joinedAt: "2024-09-18",
-    lastActive: "1 小时前",
-  },
-  {
-    id: "U-1004",
-    name: "王强",
-    username: "wangqiang",
-    email: "wangqiang@tagtag.cn",
-    department: "后端组",
-    role: "成员",
-    status: "disabled",
-    mfa: false,
-    joinedAt: "2025-01-09",
-    lastActive: "3 天前",
-  },
-  {
-    id: "U-1005",
-    name: "赵敏",
-    username: "zhaomin",
-    email: "zhaomin@tagtag.cn",
-    phone: "13700001111",
-    department: "质量保障",
-    role: "审计员",
-    status: "active",
-    mfa: true,
-    joinedAt: "2025-02-21",
-    lastActive: "昨天 18:42",
-  },
-  {
-    id: "U-1006",
-    name: "陈晨",
-    username: "chenchen",
-    email: "chenchen@tagtag.cn",
-    department: "产品设计",
-    role: "成员",
-    status: "active",
-    mfa: false,
-    joinedAt: "2025-05-14",
-    lastActive: "2 小时前",
-  },
-  {
-    id: "U-1007",
-    name: "周杰",
-    username: "zhoujie",
-    email: "zhoujie@tagtag.cn",
-    department: "前端组",
-    role: "成员",
-    status: "active",
-    mfa: false,
-    joinedAt: "2025-07-02",
-    lastActive: "45 分钟前",
-  },
-  {
-    id: "U-1008",
-    name: "吴敏",
-    username: "wumin",
-    email: "wumin@tagtag.cn",
-    department: "平台研发",
-    role: "访客",
-    status: "disabled",
-    mfa: false,
-    joinedAt: "2025-09-27",
-    lastActive: "2 周前",
-  },
-];
-
-const users = ref<AdminUser[]>(seed);
+import type { DataTableColumn, DictOption } from "@tagjs/ui";
+import { ADMIN_DEPARTMENTS_OPTIONS, type AdminUser } from "../data/admin";
+import { useAdminStore } from "../stores/admin";
 
 interface UserFilters {
   keyword: string;
   status: "all" | "active" | "disabled";
   department: string;
 }
+
+const admin = useAdminStore();
+const route = useRoute();
+const router = useRouter();
 
 /** 模拟服务端：按筛选 / 排序 / 分页返回当前页；接入后端时替换为真实接口即可。 */
 async function fetchUsers(query: {
@@ -157,7 +40,7 @@ async function fetchUsers(query: {
   await new Promise((resolve) => setTimeout(resolve, 120));
   const { keyword: kw, status, department } = query.filters;
   const needle = kw.trim().toLowerCase();
-  const matched = users.value.filter((user) => {
+  const matched = admin.users.filter((user) => {
     const statusOk = status === "all" || user.status === status;
     const deptOk = department === "all" || user.department === department;
     const kwOk =
@@ -192,7 +75,6 @@ const {
   submit: submitFilters,
   resetFilters,
   reload,
-  detail: { selected: detailUser, open: detailOpen, show: openDetail },
   deletion: { selected: pendingDelete, open: deleteOpen, show: askDelete },
 } = useListPage<AdminUser, UserFilters>({
   fetcher: fetchUsers,
@@ -200,17 +82,6 @@ const {
   initialFilters: { keyword: "", status: "all", department: "all" },
   normalize: (filters) => ({ ...filters, keyword: filters.keyword.trim() }),
 });
-
-const route = useRoute();
-const router = useRouter();
-
-function nextUserId(): string {
-  const max = users.value.reduce((highest, user) => {
-    const num = Number(user.id.replace(/^U-/, ""));
-    return Number.isFinite(num) ? Math.max(highest, num) : highest;
-  }, 1000);
-  return `U-${max + 1}`;
-}
 
 async function reloadAfterMutation(): Promise<void> {
   await reload();
@@ -222,12 +93,6 @@ function userHue(user: AdminUser): number {
   return hueFromString(user.username || user.id);
 }
 
-function hasDuplicate(field: "username" | "email", value: string): boolean {
-  const needle = value.trim().toLowerCase();
-  if (!needle) return false;
-  return users.value.some((user) => user[field].trim().toLowerCase() === needle);
-}
-
 const columns: DataTableColumn[] = [
   { key: "name", label: "用户", sortable: true, pinned: "left" },
   { key: "department", label: "部门", sortable: true },
@@ -237,116 +102,30 @@ const columns: DataTableColumn[] = [
   { key: "actions", label: "操作", align: "right", exportable: false, pinned: "right" },
 ];
 
-// 新增用户
-const createOpen = ref(false);
-const draft = ref({
-  name: "",
-  username: "",
-  email: "",
-  phone: "",
-  department: "平台研发",
-  role: "成员",
-});
-
 function openCreate(): void {
-  draft.value = {
-    name: "",
-    username: "",
-    email: "",
-    phone: "",
-    department: "平台研发",
-    role: "成员",
-  };
-  createOpen.value = true;
+  void router.push("/admin/users/new");
 }
 
-function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
-  const errors: { name: string; message: string }[] = [];
-  if (!String(state.name ?? "").trim()) errors.push({ name: "name", message: "请填写姓名" });
-  const username = String(state.username ?? "").trim();
-  if (!username) errors.push({ name: "username", message: "请填写账号" });
-  else if (hasDuplicate("username", username)) {
-    errors.push({ name: "username", message: "该账号已存在" });
-  }
-  const email = String(state.email ?? "").trim();
-  if (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-    errors.push({ name: "email", message: "邮箱格式不正确" });
-  } else if (email && hasDuplicate("email", email)) {
-    errors.push({ name: "email", message: "该邮箱已被使用" });
-  }
-  const phone = String(state.phone ?? "").trim();
-  if (phone && !isChinaMobile(phone)) {
-    errors.push({ name: "phone", message: "手机号格式不正确" });
-  }
-  return errors;
-}
-
-function handleCreate(): void {
-  const d = draft.value;
-  users.value.unshift({
-    id: nextUserId(),
-    name: d.name.trim(),
-    username: d.username.trim(),
-    email: d.email.trim() || `${d.username.trim()}@tagtag.cn`,
-    phone: d.phone || undefined,
-    department: d.department,
-    role: d.role,
-    status: "active",
-    mfa: false,
-    joinedAt: new Date().toISOString().slice(0, 10),
-    lastActive: "尚未登录",
-  });
-  void reloadAfterMutation();
-  message.success("用户已创建", { description: `${d.name.trim()} 已加入 ${d.department}` });
+function openDetail(user: AdminUser): void {
+  void router.push(`/admin/users/${user.id}`);
 }
 
 function toggleStatus(user: AdminUser): void {
-  user.status = user.status === "active" ? "disabled" : "active";
+  const next = admin.toggleUserStatus(user.id);
   void reloadAfterMutation();
-  message.info(`已${user.status === "active" ? "启用" : "停用"}「${user.name}」`);
-}
-
-function resetPassword(user: AdminUser): void {
-  message.success("已发送重置邮件", { description: `重置链接已发往 ${user.email}` });
-}
-
-// 详情抽屉
-const detailItems = computed<DescriptionsItem[]>(() => {
-  const user = detailUser.value;
-  if (!user) return [];
-  return [
-    { key: "username", label: "登录账号", value: user.username, mono: true },
-    {
-      key: "phone",
-      label: "手机号",
-      value: user.phone ? formatChinaPhone(user.phone) : "未绑定",
-    },
-    { key: "department", label: "所属部门", value: user.department },
-    { key: "role", label: "角色", value: user.role },
-    { key: "mfa", label: "双因素认证", value: user.mfa ? "已开启" : "未开启" },
-    { key: "joinedAt", label: "加入时间", value: user.joinedAt },
-    { key: "lastActive", label: "最近活跃", value: user.lastActive },
-  ];
-});
-
-// 删除二次确认
-function askDeleteFromDrawer(): void {
-  const user = detailUser.value;
-  if (!user) return;
-  detailOpen.value = false;
-  askDelete(user);
+  if (next) message.info(`已${next.status === "active" ? "启用" : "停用"}「${next.name}」`);
 }
 
 function confirmDelete(): void {
   const user = pendingDelete.value;
   if (!user) return;
-  users.value = users.value.filter((item) => item.id !== user.id);
+  admin.deleteUser(user.id);
   pendingDelete.value = null;
   void reloadAfterMutation();
   message.success("用户已删除", { description: `「${user.name}」已从列表移除` });
 }
 
-// 邀请成员：只发送邀请，不直接建号
+// 邀请成员：只发送邀请，不直接建号，属于少量信息的交互，保留弹框。
 const inviteOpen = ref(false);
 const inviteDraft = ref({ email: "", role: "成员" });
 
@@ -361,7 +140,7 @@ function validateInvite(state: Record<string, unknown>): { name: string; message
   if (!email) errors.push({ name: "email", message: "请填写受邀人邮箱" });
   else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
     errors.push({ name: "email", message: "邮箱格式不正确" });
-  } else if (hasDuplicate("email", email)) {
+  } else if (admin.hasDuplicateUser("email", email)) {
     errors.push({ name: "email", message: "该邮箱已绑定平台账号" });
   }
   return errors;
@@ -374,16 +153,14 @@ function handleInvite(): void {
   });
 }
 
-// 支持从其它页面以 ?action=create 直接打开新增弹窗
-function consumeCreateQuery(): void {
-  if (route.query.action !== "create") return;
-  openCreate();
-  const nextQuery = { ...route.query };
-  delete nextQuery.action;
-  void router.replace({ query: nextQuery });
-}
-
-watch(() => route.query.action, consumeCreateQuery, { immediate: true });
+// 兼容旧链接：?action=create 重定向到独立新增页。
+watch(
+  () => route.query.action,
+  (action) => {
+    if (action === "create") void router.replace("/admin/users/new");
+  },
+  { immediate: true },
+);
 
 const statusOptions = [
   { label: "全部状态", value: "all" },
@@ -391,7 +168,7 @@ const statusOptions = [
   { label: "已停用", value: "disabled" },
 ];
 
-const departmentOptions = ["平台研发", "前端组", "后端组", "产品设计", "质量保障"];
+const departmentOptions = [...ADMIN_DEPARTMENTS_OPTIONS];
 const departmentFilterOptions = [
   { label: "全部部门", value: "all" },
   ...departmentOptions.map((department) => ({ label: department, value: department })),
@@ -593,97 +370,6 @@ function statusLabel(status: AdminUser["status"]): string {
         </div>
       </template>
     </DataTable>
-
-    <Drawer
-      v-model:open="detailOpen"
-      :title="detailUser?.name ?? '用户详情'"
-      :subtitle="detailUser?.email"
-      size="md"
-      :show-footer="false"
-    >
-      <div v-if="detailUser" class="space-y-5">
-        <div class="flex items-center gap-3">
-          <span
-            class="accent-tile grid size-12 shrink-0 place-items-center rounded-full text-lg font-semibold"
-            :style="{ '--accent-h': userHue(detailUser) }"
-          >
-            {{ detailUser.name.charAt(0) }}
-          </span>
-          <div class="min-w-0 flex-1">
-            <p class="truncate text-base font-semibold text-highlighted">{{ detailUser.name }}</p>
-            <p class="truncate text-xs text-muted">
-              @{{ detailUser.username }} · {{ detailUser.department }}
-            </p>
-          </div>
-          <StatusDot
-            :label="statusLabel(detailUser.status)"
-            :tone="statusTone(detailUser.status)"
-            variant="pill"
-          />
-        </div>
-
-        <Descriptions :items="detailItems" :columns="1" bordered />
-
-        <div class="flex flex-wrap gap-2">
-          <UButton
-            :icon="detailUser.status === 'active' ? 'i-lucide-ban' : 'i-lucide-check'"
-            :label="detailUser.status === 'active' ? '停用账号' : '启用账号'"
-            size="sm"
-            color="neutral"
-            variant="soft"
-            @click="toggleStatus(detailUser)"
-          />
-          <UButton
-            icon="i-lucide-key-round"
-            label="重置密码"
-            size="sm"
-            color="neutral"
-            variant="ghost"
-            @click="resetPassword(detailUser)"
-          />
-          <UButton
-            v-permission="'user:delete'"
-            icon="i-lucide-trash-2"
-            label="删除账号"
-            size="sm"
-            color="error"
-            variant="ghost"
-            @click="askDeleteFromDrawer"
-          />
-        </div>
-      </div>
-    </Drawer>
-
-    <FormDialog
-      v-model:open="createOpen"
-      title="新增用户"
-      subtitle="填写基础信息即可创建账号"
-      submit-label="创建"
-      :state="draft"
-      :validate="validateDraft"
-      :validate-on="['blur']"
-      :columns="2"
-      :on-submit="handleCreate"
-    >
-      <FormItem name="name" label="姓名" required>
-        <UInput v-model="draft.name" placeholder="如：李雷" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="username" label="账号" required>
-        <UInput v-model="draft.username" placeholder="如：lilei" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="email" label="邮箱" span="full">
-        <UInput v-model="draft.email" placeholder="name@tagtag.cn" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="phone" label="手机号">
-        <PhoneInput v-model="draft.phone" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="department" label="部门">
-        <DictSelect v-model="draft.department" dict="user-department" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="role" label="角色">
-        <DictSelect v-model="draft.role" dict="user-role" size="sm" class="w-full" />
-      </FormItem>
-    </FormDialog>
 
     <FormDialog
       v-model:open="inviteOpen"

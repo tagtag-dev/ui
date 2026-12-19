@@ -1,0 +1,6 @@
+# 拉取完整示例（默认随框架版本对应的 Git 标签）
+pnpm dlx @tagjs/cli example vue my-full-admin
+pnpm dlx @tagjs/cli example nuxt my-full-nuxt
+
+# 开发期指定分支/标签
+pnpm dlx @tagjs/cli example vue my-full-admin --ref main

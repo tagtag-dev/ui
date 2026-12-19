@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import {
+  Affix,
+  Anchor,
   AuthLayout,
   BackTop,
   Breadcrumb,
@@ -10,6 +12,7 @@ import {
   SplitPane,
   Stack,
   Watermark,
+  type AnchorItem,
   type BreadcrumbItem,
   type NavMenuItem,
 } from "@tagjs/ui";
@@ -127,6 +130,31 @@ const splitCode = vueSfc(
   </template>
 </SplitPane>`,
   `import { SplitPane } from "@tagjs/ui";`,
+);
+
+const anchorItems: AnchorItem[] = [
+  { title: "概述", href: "#anchor-overview" },
+  { title: "数据来源", href: "#anchor-source" },
+  { title: "权限设置", href: "#anchor-permission" },
+  { title: "高级选项", href: "#anchor-advanced" },
+  { title: "已归档", href: "#anchor-archived", disabled: true },
+];
+
+const anchorCode = vueSfc(
+  `<Anchor :items="items" target="#content" :offset-top="16" @change="onChange" />
+
+<div id="content" class="h-64 overflow-y-auto">
+  <section id="overview">概述</section>
+  <section id="source">数据来源</section>
+  <section id="permission">权限设置</section>
+</div>`,
+  `import { Anchor, type AnchorItem } from "@tagjs/ui";
+
+const items: AnchorItem[] = [
+  { title: "概述", href: "#overview" },
+  { title: "数据来源", href: "#source" },
+  { title: "权限设置", href: "#permission" },
+];`,
 );
 
 const breadcrumbCode = vueSfc(
@@ -254,6 +282,23 @@ const backTopCode = vueSfc(
   `import { BackTop, ScrollArea } from "@tagjs/ui";`,
 );
 
+const affixDemo = ref(false);
+const affixStatus = ref(false);
+
+const affixCode = vueSfc(
+  `<Affix :offset-top="12" @change="onAffix">
+  <div class="flex items-center justify-between gap-4 rounded-lg border border-default bg-default px-4 py-2 shadow-sm">
+    <span>批量操作栏 · 已选 {{ selected }} 项</span>
+    <UButton size="xs" label="执行操作" />
+  </div>
+</Affix>`,
+  `import { ref } from "vue";
+import { Affix } from "@tagjs/ui";
+
+const selected = ref(3);
+const onAffix = (affixed: boolean) => console.log("affixed", affixed);`,
+);
+
 const watermarkCode = vueSfc(
   `<div class="relative h-40 overflow-hidden rounded-lg border border-default bg-elevated">
   <Watermark text="TAGTAG 内部资料" :opacity="0.12" :gap-x="200" :gap-y="120" />
@@ -328,7 +373,23 @@ const layoutRows = [
     description: "Grid 的基础列数，配合 sm / md / lg 断点。",
   },
   { prop: "max-height", type: "string", description: "ScrollArea 的最大高度，如 10rem。" },
-  { prop: "target", type: "string", description: "BackTop 监听的滚动容器选择器；缺省为窗口。" },
+  {
+    prop: "target",
+    type: "string",
+    description: "BackTop / Affix 监听的滚动容器选择器；缺省为窗口。",
+  },
+  {
+    prop: "offset-top",
+    type: "number",
+    default: "0",
+    description: "Affix 距视口顶部吸附的偏移（像素）；未设置 offset-bottom 时生效。",
+  },
+  {
+    prop: "offset-bottom",
+    type: "number",
+    description: "Affix 距视口底部吸附的偏移（像素）；单独设置时优先于 offset-top。",
+  },
+  { prop: "z-index", type: "number", default: "20", description: "Affix 固定层的层叠顺序。" },
   { prop: "text", type: "string", description: "Watermark 的平铺文案。" },
   { prop: "default-size", type: "number", description: "SplitPane 首栏的初始像素宽度。" },
 ];
@@ -547,6 +608,51 @@ const related = [
       description="Breadcrumb 说明当前位置，NavMenu 负责同级与子级跳转。NavMenu 在透传 UNavigationMenu 能力的同时，补齐语义化 nav 根节点、尺寸与对齐档位，以及折叠栏的自动 tooltip / 浮层。"
     >
       <DemoCard
+        title="Anchor 锚点导航"
+        description="按滚动位置高亮当前章节，点击平滑定位；支持自定义滚动容器、顶部偏移与禁用项。"
+        :code="anchorCode"
+        lang="vue"
+        filename="AnchorDemo.vue"
+      >
+        <div class="grid gap-4 lg:grid-cols-[10rem_1fr]">
+          <div class="h-fit rounded-lg border border-default p-2">
+            <Anchor :items="anchorItems" target="#anchor-demo-scroll" :offset-top="12" />
+          </div>
+          <div
+            id="anchor-demo-scroll"
+            class="h-60 overflow-y-auto rounded-lg border border-default p-4"
+          >
+            <section id="anchor-overview" class="min-h-36">
+              <h4 class="text-sm font-medium text-highlighted">概述</h4>
+              <p class="mt-1 text-sm text-muted">
+                Anchor 监听滚动容器内的目标位置，滚动时自动高亮当前章节。
+              </p>
+            </section>
+            <section id="anchor-source" class="min-h-36">
+              <h4 class="text-sm font-medium text-highlighted">数据来源</h4>
+              <p class="mt-1 text-sm text-muted">
+                目标可为窗口或任意滚动容器，通过 target 指定选择器或元素。
+              </p>
+            </section>
+            <section id="anchor-permission" class="min-h-36">
+              <h4 class="text-sm font-medium text-highlighted">权限设置</h4>
+              <p class="mt-1 text-sm text-muted">
+                点击条目平滑滚动到对应章节，同时抛出 change 事件。
+              </p>
+            </section>
+            <section id="anchor-advanced" class="min-h-36">
+              <h4 class="text-sm font-medium text-highlighted">高级选项</h4>
+              <p class="mt-1 text-sm text-muted">offsetTop 控制激活判定的顶部预留。</p>
+            </section>
+            <section id="anchor-archived" class="min-h-36">
+              <h4 class="text-sm font-medium text-highlighted">已归档</h4>
+              <p class="mt-1 text-sm text-muted">禁用项展示但不可点击。</p>
+            </section>
+          </div>
+        </div>
+      </DemoCard>
+
+      <DemoCard
         title="Breadcrumb 面包屑"
         description="UBreadcrumb 的薄封装，支持首页、图标、外链与自定义插槽。"
         :code="breadcrumbCode"
@@ -638,8 +744,66 @@ const related = [
 
     <DocsSection
       title="辅助元素"
-      description="BackTop 让长列表具备返回入口，Watermark 给敏感内容加上可追溯的视觉标记。两者都不参与主要布局。"
+      description="Affix 把操作栏或表头固定在视口边缘，BackTop 让长列表具备返回入口，Watermark 给敏感内容加上可追溯的视觉标记。三者都不参与主要布局。"
     >
+      <DemoCard
+        title="Affix 固钉"
+        description="滚动越过偏移后固定在顶部或底部，并用占位保持原文档流高度；支持窗口与局部滚动容器。"
+        :code="affixCode"
+        lang="vue"
+        filename="AffixDemo.vue"
+      >
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center gap-3">
+            <UButton
+              v-if="!affixDemo"
+              size="sm"
+              icon="i-lucide-pin"
+              label="开启固钉演示"
+              @click="affixDemo = true"
+            />
+            <template v-else>
+              <span class="text-sm text-muted">
+                向下滚动页面查看吸附效果（当前：{{ affixStatus ? "已固定" : "未固定" }}）。
+              </span>
+              <UButton
+                size="sm"
+                color="neutral"
+                variant="soft"
+                label="结束演示"
+                @click="affixDemo = false"
+              />
+            </template>
+          </div>
+          <template v-if="affixDemo">
+            <div
+              class="h-40 rounded-lg border border-dashed border-default bg-elevated/30 p-4 text-sm text-muted"
+            >
+              继续向下滚动，操作栏会固定在视口顶部 12px 处。
+            </div>
+            <Affix :offset-top="12" @change="affixStatus = $event">
+              <div
+                class="flex items-center justify-between gap-4 rounded-lg border border-default bg-default px-4 py-2 shadow-sm"
+              >
+                <span class="text-sm font-medium text-highlighted">批量操作栏 · 已选 3 项</span>
+                <UButton
+                  size="xs"
+                  color="neutral"
+                  variant="soft"
+                  label="结束演示"
+                  @click="affixDemo = false"
+                />
+              </div>
+            </Affix>
+            <div
+              class="h-40 rounded-lg border border-dashed border-default bg-elevated/30 p-4 text-sm text-muted"
+            >
+              操作栏回到原位后恢复文档流，占位高度自动清除。
+            </div>
+          </template>
+        </div>
+      </DemoCard>
+
       <DemoCard
         title="BackTop 回到顶部"
         description="滚动超过阈值后浮出，支持窗口或局部容器；文档站页脚也复用了它。"

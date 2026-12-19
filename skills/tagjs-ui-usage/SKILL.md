@@ -7,17 +7,17 @@ description: Build admin and portal pages with TAGTAG UI components. Use when co
 
 页面按模块组合，先读对应参考，再写代码。
 
-| 模块             | 参考                         | 主要组件 / 组合式                                                                                                                                            |
-| ---------------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 端到端页面配方   | `references/recipes.md`      | 路由 → 取数 → 列表页 → 详情 / 新增 / 删除 → 权限 → 自检                                                                                                      |
-| 页面骨架与设计块 | `references/page-design.md`  | `PageShell`、`PageHeader`、`PageTabs`、`ToolbarBand`、`DataPanel`、`StatStrip`、`StatusDot`、`EmptyState`、`LoadingSkeleton`、`Descriptions`、`KeyValueGrid` |
-| 数据表格与列表   | `references/data-table.md`   | `DataTable`、`TablePagination`、`useListPage`、`useServerTable`、`useSearchState`                                                                            |
-| 表单             | `references/form.md`         | `Form`、`FormItem`、`FormDialog`、`SearchForm`、`SchemaForm`、专用输入控件                                                                                   |
-| 反馈与确认       | `references/feedback.md`     | `Alert`、`Dialog`、`Drawer`、`ConfirmDialog`、`Popconfirm`、`Result`、`message`                                                                              |
-| 数据展示         | `references/data-display.md` | `Tree`、`Timeline`、`Steps`、`Statistic`、`CountTo`、`Progress`、`JsonViewer`、`QrCode`、`Chart`                                                             |
-| 外壳与导航       | `references/shell-layout.md` | `AppShell`、`AppLauncher`、`ShellUserMenu`、`NotificationBell`、`useShellLayout`                                                                             |
-| 布局与导航基础块 | `references/layout-nav.md`   | `Stack`、`Grid`、`SplitPane`、`ScrollArea`、`BackTop`、`Watermark`、`AuthLayout`、`Breadcrumb`、`NavMenu`                                                    |
-| 权限             | `references/permission.md`   | `Can`、`v-permission`、`usePermission`                                                                                                                       |
+| 模块             | 参考                         | 主要组件 / 组合式                                                                                                                                                                         |
+| ---------------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 端到端页面配方   | `references/recipes.md`      | 路由 → 取数 → 列表页 → 详情 / 新增 / 删除 → 权限 → 自检                                                                                                                                   |
+| 页面骨架与设计块 | `references/page-design.md`  | `PageShell`、`PageHeader`、`PageTabs`、`ToolbarBand`、`DataPanel`、`StatStrip`、`StatusDot`、`EmptyState`、`LoadingSkeleton`、`Descriptions`、`KeyValueGrid`                              |
+| 数据表格与列表   | `references/data-table.md`   | `DataTable`、`TablePagination`、`useListPage`、`useServerTable`、`useSearchState`                                                                                                         |
+| 表单             | `references/form.md`         | `Form`、`FormItem`、`FormDialog`、`SearchForm`、`SchemaForm`、`Cropper`、专用输入控件                                                                                                     |
+| 反馈与确认       | `references/feedback.md`     | `Alert`、`Dialog`、`Drawer`、`ConfirmDialog`、`Popconfirm`、`Result`、`Tour`、`message`                                                                                                   |
+| 数据展示         | `references/data-display.md` | `Tree`、`List`、`VirtualList`、`Calendar`、`Image`、`ImagePreview`、`AvatarGroup`、`DiffViewer`、`Timeline`、`Steps`、`Statistic`、`CountTo`、`Progress`、`JsonViewer`、`QrCode`、`Chart` |
+| 外壳与导航       | `references/shell-layout.md` | `AppShell`、`AppLauncher`、`ShellUserMenu`、`NotificationBell`、`useShellLayout`                                                                                                          |
+| 布局与导航基础块 | `references/layout-nav.md`   | `Stack`、`Grid`、`SplitPane`、`ScrollArea`、`Affix`、`Anchor`、`BackTop`、`Watermark`、`AuthLayout`、`Breadcrumb`、`NavMenu`                                                              |
+| 权限             | `references/permission.md`   | `Can`、`v-permission`、`usePermission`                                                                                                                                                    |
 
 ## 何时使用
 

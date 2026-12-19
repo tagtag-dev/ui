@@ -82,7 +82,10 @@ TagTag-Framework/
 │   ├── ui/                 # @tagjs/ui    —— AppShell + 通用组件 + 设计令牌
 │   ├── demo/               # @tagjs/demo  —— admin / nuxt 共用的演示页面与数据
 │   ├── pro/                # @tagjs/pro   —— 低代码通用拖拽等增强组件（免费开源）
-│   └── cli/                # @tagjs/cli   —— 脚手架（init 多模板 / doctor）
+│   └── cli/                # @tagjs/cli   —— 脚手架（init 轻量模板 / example / doctor）
+├── examples/               # 完整示例快照（tagtag example 按发布标签拉取）
+│   ├── vue/                # 等同 apps/admin
+│   └── nuxt/               # 等同 apps/nuxt
 ├── docs/                   # 架构、接入、组件 API 与版本策略
 ├── skills/                 # 可安装的 AI Skills（接入 / 配置 / 页面开发）
 ├── pnpm-workspace.yaml     # catalog 统一依赖版本
@@ -101,7 +104,7 @@ TagTag-Framework/
 | `@tagjs/docs`         | 官方站点与组件文档，全程使用 `@tagjs/ui` 构建                   | MIT  |
 | `@tagjs/pro-example`  | 低代码表单设计器演示站（`apps/pro`）                            | 内部 |
 | `@tagjs/pro`          | 低代码通用拖拽（表单 / 流程设计器）等免费开源增强组件           | MIT  |
-| `@tagjs/cli`          | `tagtag init / doctor`                                          | MIT  |
+| `@tagjs/cli`          | `tagtag init / example / doctor`                                | MIT  |
 
 ## 技术栈
 
@@ -120,12 +123,12 @@ TagTag-Framework/
 ### 用 CLI 创建新项目
 
 ```bash
-pnpm dlx @tagjs/cli init my-admin -t vue        # Vue 3 后台骨架
-pnpm dlx @tagjs/cli init my-admin -t nuxt       # Nuxt 4 后台骨架
-pnpm dlx @tagjs/cli init my-admin -t vue-full   # Vue 3 完整实例
-pnpm dlx @tagjs/cli init my-admin -t nuxt-full  # Nuxt 4 完整实例
-pnpm dlx @tagjs/cli init my-app                 # blank 空白脚手架
-pnpm dlx @tagjs/cli doctor my-admin             # 检查依赖 / 插件 / 入口文件
+pnpm dlx @tagjs/cli init my-admin -t vue          # 轻量 Vue 3 后台骨架
+pnpm dlx @tagjs/cli init my-admin -t nuxt         # 轻量 Nuxt 4 后台骨架
+pnpm dlx @tagjs/cli init my-app                   # blank 空白脚手架
+pnpm dlx @tagjs/cli example vue my-console        # 完整 Vue 3 示例（同 apps/admin）
+pnpm dlx @tagjs/cli example nuxt my-nuxt-console  # 完整 Nuxt 4 示例（同 apps/nuxt）
+pnpm dlx @tagjs/cli doctor my-admin               # 检查依赖 / 插件 / 入口文件
 ```
 
 > 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-admin -t vue`。

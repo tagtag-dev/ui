@@ -99,7 +99,7 @@ const modules = [
       },
       {
         file: "references/layout-nav.md",
-        text: "Stack、Grid、SplitPane、ScrollArea、BackTop、Watermark、AuthLayout、Breadcrumb、NavMenu",
+        text: "Stack、Grid、SplitPane、ScrollArea、Affix、BackTop、Watermark、AuthLayout、Breadcrumb、NavMenu",
       },
       { file: "references/permission.md", text: "Can、v-permission、usePermission" },
     ],

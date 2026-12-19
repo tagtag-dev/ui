@@ -55,6 +55,7 @@ for (const target of targets) {
     }
     const tarball = join(out, tarballName);
     const published = JSON.parse(run("tar", ["-xOf", tarball, "package/package.json"]));
+    const entries = run("tar", ["-tzf", tarball]).split("\n");
 
     for (const field of requiredFields) {
       const value = published[field];
@@ -87,8 +88,26 @@ for (const target of targets) {
       valid = fail("@nuxt/ui 未声明为 peerDependency");
     }
 
+    if (source.name === "@tagjs/cli") {
+      if (!published.dependencies?.giget) {
+        valid = fail("缺少 giget 依赖（tagtag example 拉取完整示例需要）");
+      }
+      if (!entries.includes("package/bin/tagtag.mjs")) {
+        valid = fail("缺少 bin/tagtag.mjs 入口");
+      }
+      for (const tpl of ["vue-lite", "nuxt-lite"]) {
+        if (!entries.some((entry) => entry.startsWith(`package/templates/${tpl}/`))) {
+          valid = fail(`缺少轻量模板 templates/${tpl}/`);
+        }
+      }
+      if (
+        entries.some((entry) => /^package\/(templates\/(vue|nuxt)-full|examples)(\/|$)/.test(entry))
+      ) {
+        valid = fail("CLI 包不应包含 examples/ 或旧 vue-full / nuxt-full 模板");
+      }
+    }
+
     if (published.types) {
-      const entries = run("tar", ["-tzf", tarball]).split("\n");
       if (!entries.includes("package/dist/index.js")) {
         valid = fail("缺少 dist/index.js");
       }

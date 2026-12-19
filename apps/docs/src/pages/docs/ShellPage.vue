@@ -1,7 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onBeforeUnmount, onMounted, ref } from "vue";
+import { useTagTabsStore } from "@tagjs/core";
 import {
   AppLauncher,
+  AppShell,
   BrandMark,
   BrandTile,
   Can,
@@ -9,6 +11,7 @@ import {
   ShellNavList,
   ShellSearchPanel,
   ShellUserMenu,
+  TabsBar,
   ThemeSettingsButton,
   UserAvatar,
   type CommandPaletteGroup,
@@ -251,6 +254,130 @@ const canCode = vueSfc(
   `import { Can } from "@tagjs/ui";`,
 );
 
+const shellBrand = {
+  to: "/docs/components/shell",
+  title: "TAGTAG",
+  subtitle: "企业级后台",
+};
+
+const shellNav = {
+  sections: navSections,
+  active: navActive,
+  label: "演示导航",
+};
+
+const shellSidebar = {
+  widthKey: "docs-demo-shell-width",
+  collapsedKey: "docs-demo-shell-collapsed",
+  defaultWidth: 220,
+  minWidth: 200,
+  maxWidth: 300,
+};
+
+const shellLauncher = {
+  apps,
+  activeKey: "dashboard",
+  onSelect: () => {},
+};
+
+const shellUser = {
+  name: "林可",
+  username: "lin",
+  role: "管理员",
+  items: userItems,
+};
+
+const shellSearch = {
+  groups: searchGroups,
+  placeholder: "搜索页面...",
+};
+
+const shellBreadcrumb = [{ label: "外壳演示", to: "" }];
+const shellFooter = { left: "TAGTAG Demo", right: "外壳预览" };
+
+const appShellCode = vueSfc(
+  `<div class="h-[32rem] overflow-hidden rounded-xl border border-default">
+  <AppShell
+    class="h-full!"
+    scroll="contained"
+    :brand="brand"
+    :nav="nav"
+    :sidebar="sidebar"
+    tabs-scope="admin"
+    page-title="工作台"
+    :launcher="launcher"
+    :user="user"
+    :search="search"
+    :breadcrumb="breadcrumb"
+    :footer="footer"
+  >
+    <div class="rounded-xl border border-default bg-default p-5">
+      <h2 class="text-base font-semibold text-highlighted">内容区</h2>
+      <p class="mt-1 text-sm text-muted">通过默认插槽注入页面内容，或交给内置路由出口渲染。</p>
+    </div>
+  </AppShell>
+</div>`,
+  `import { AppShell } from "@tagjs/ui";
+
+const brand = { to: "/admin/dashboard", title: "TAGTAG", subtitle: "企业级后台" };
+const nav = {
+  sections: [
+    {
+      key: "demo",
+      items: [
+        { label: "数据看板", to: "/admin/dashboard", icon: "i-lucide-layout-dashboard" },
+        { label: "用户管理", to: "/admin/users", icon: "i-lucide-users" },
+      ],
+    },
+  ],
+  active: (to: string) => to === "/admin/dashboard",
+  label: "侧栏导航",
+};
+const sidebar = {
+  widthKey: "admin-shell-width",
+  collapsedKey: "admin-shell-collapsed",
+  defaultWidth: 240,
+  minWidth: 220,
+  maxWidth: 360,
+};
+const launcher = { apps: [], activeKey: "dashboard", onSelect: () => {} };
+const user = { name: "林可", username: "lin", role: "管理员", items: [] };
+const search = { groups: [], placeholder: "搜索页面..." };
+const breadcrumb = [{ label: "工作台", to: "" }];
+const footer = { left: "TAGTAG", right: "企业级前端框架" };`,
+);
+
+const demoTabs = [
+  { path: "/docs/components/shell", title: "外壳与权限", icon: "i-lucide-layout-template" },
+  { path: "/docs/components/form", title: "表单", icon: "i-lucide-square-pen" },
+  { path: "/docs/components/data", title: "数据展示", icon: "i-lucide-chart-column" },
+];
+const tabStore = useTagTabsStore();
+
+onMounted(() => {
+  for (const tab of demoTabs) tabStore.add("admin", tab);
+});
+
+onBeforeUnmount(() => {
+  for (const tab of demoTabs) tabStore.remove("admin", tab.path, tab.path);
+});
+
+const tabsBarCode = vueSfc(
+  `<TabsBar scope="admin" @refresh="reload" />`,
+  `import { onMounted } from "vue";
+import { useTagTabsStore } from "@tagjs/core";
+import { TabsBar } from "@tagjs/ui";
+
+const store = useTagTabsStore();
+onMounted(() => {
+  store.add("admin", { path: "/admin/users", title: "用户管理", icon: "i-lucide-users" });
+});
+
+function reload(): void {
+  // 刷新当前页签
+}`,
+);
+
 const apiRows = [
   { prop: "apps", type: "TagTagModule[]", description: "启动器展示的应用列表；entry 为跳转地址。" },
   { prop: "active-key", type: "string", description: "当前应用键，用于高亮。" },
@@ -328,6 +455,55 @@ const related = [
         本站的顶栏搜索、左侧导航、用户菜单与主题按钮都直接使用这些组件，
         因此示例中的行为与真实外壳一致。
       </DocsCallout>
+    </DocsSection>
+
+    <DocsSection
+      title="统一外壳与标签栏"
+      description="AppShell 把移动顶栏、侧栏、抽屉、桌面顶栏、内容区、页脚与搜索面板组合成一套骨架，后台 contained 与门户 document 只差配置；TabsBar 负责多标签页切换、关闭与排序。"
+    >
+      <DemoCard
+        title="AppShell 统一外壳"
+        description="内嵌在固定高度容器中预览：侧栏支持折叠与拖拽调宽，顶栏含启动器、面包屑与搜索入口；默认插槽可直接注入页面内容。"
+        :code="appShellCode"
+        lang="vue"
+        filename="AppShellDemo.vue"
+      >
+        <div class="h-[32rem] overflow-hidden rounded-xl border border-default">
+          <AppShell
+            class="h-full!"
+            scroll="contained"
+            :brand="shellBrand"
+            :nav="shellNav"
+            :sidebar="shellSidebar"
+            tabs-scope="admin"
+            page-title="工作台"
+            :launcher="shellLauncher"
+            :user="shellUser"
+            :search="shellSearch"
+            :breadcrumb="shellBreadcrumb"
+            :footer="shellFooter"
+          >
+            <div class="rounded-xl border border-default bg-default p-5">
+              <h2 class="text-base font-semibold text-highlighted">内容区</h2>
+              <p class="mt-1 text-sm text-muted">
+                通过默认插槽注入页面内容，或交给内置路由出口渲染。
+              </p>
+            </div>
+          </AppShell>
+        </div>
+      </DemoCard>
+
+      <DemoCard
+        title="TabsBar 标签栏"
+        description="读取标签 Store 渲染当前外壳的页面标签，支持点击切换、关闭、右键菜单、超出滚动与工具菜单；示例会临时添加三个文档页签。"
+        :code="tabsBarCode"
+        lang="vue"
+        filename="TabsBarDemo.vue"
+      >
+        <div class="overflow-hidden rounded-xl border border-default">
+          <TabsBar scope="admin" />
+        </div>
+      </DemoCard>
     </DocsSection>
 
     <DocsSection

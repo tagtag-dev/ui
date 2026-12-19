@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vite-plus/test";
-import { describeFileReject, formatBytes, validateFiles } from "../components/form/file";
+import {
+  describeFileReject,
+  formatBytes,
+  matchesAccept,
+  validateFiles,
+} from "../components/form/file";
 
 function file(name: string, size: number): File {
   return { name, size } as File;
@@ -55,6 +60,35 @@ describe("validateFiles", () => {
     expect(result.accepted).toEqual([ok]);
     expect(result.rejected).toEqual([tooLarge, overflow]);
     expect(result.reason).toBe("size");
+  });
+
+  it("按 accept 过滤 MIME、通配与扩展名并记录 accept 原因", () => {
+    const image = new File(["x"], "photo.png", { type: "image/png" });
+    const text = new File(["x"], "note.txt", { type: "text/plain" });
+    const result = validateFiles([image, text], { accept: "image/*" });
+
+    expect(result.accepted).toEqual([image]);
+    expect(result.rejected).toEqual([text]);
+    expect(result.reason).toBe("accept");
+  });
+});
+
+describe("matchesAccept", () => {
+  it("空约束与通配符放行所有文件", () => {
+    const any = new File(["x"], "a.bin", { type: "application/octet-stream" });
+    expect(matchesAccept(any)).toBe(true);
+    expect(matchesAccept(any, "")).toBe(true);
+    expect(matchesAccept(any, " , ")).toBe(true);
+    expect(matchesAccept(any, "*/*")).toBe(true);
+  });
+
+  it("精确 MIME、类型通配与扩展名均可命中", () => {
+    const png = new File(["x"], "photo.png", { type: "image/png" });
+    expect(matchesAccept(png, "image/png")).toBe(true);
+    expect(matchesAccept(png, "image/*")).toBe(true);
+    expect(matchesAccept(png, ".png")).toBe(true);
+    expect(matchesAccept(png, ".jpg, image/png")).toBe(true);
+    expect(matchesAccept(png, "text/plain")).toBe(false);
   });
 });
 

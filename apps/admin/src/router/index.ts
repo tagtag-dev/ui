@@ -40,10 +40,22 @@ export function createAppRouter(): Router {
             meta: { title: "任务中心", keepAlive: true },
           },
           {
+            path: "tasks/:id",
+            name: "portal-task-detail",
+            component: () => import("@tagjs/demo/pages/PortalTaskDetailPage.vue"),
+            meta: { title: "待办详情" },
+          },
+          {
             path: "apps",
             name: "portal-apps",
             component: () => import("@tagjs/demo/pages/PortalAppsPage.vue"),
             meta: { title: "应用中心", keepAlive: true },
+          },
+          {
+            path: "apps/:id",
+            name: "portal-app-detail",
+            component: () => import("@tagjs/demo/pages/PortalAppDetailPage.vue"),
+            meta: { title: "应用详情" },
           },
           {
             path: "instances",
@@ -52,10 +64,22 @@ export function createAppRouter(): Router {
             meta: { title: "我的申请", keepAlive: true },
           },
           {
+            path: "instances/:id",
+            name: "portal-instance-detail",
+            component: () => import("@tagjs/demo/pages/PortalInstanceDetailPage.vue"),
+            meta: { title: "申请详情" },
+          },
+          {
             path: "announcements",
             name: "portal-notices",
             component: () => import("@tagjs/demo/pages/PortalNoticesPage.vue"),
             meta: { title: "公告", keepAlive: true },
+          },
+          {
+            path: "announcements/:id",
+            name: "portal-notice-detail",
+            component: () => import("@tagjs/demo/pages/PortalNoticeDetailPage.vue"),
+            meta: { title: "公告详情" },
           },
         ],
       },
@@ -83,16 +107,58 @@ export function createAppRouter(): Router {
             meta: { title: "用户管理", keepAlive: true },
           },
           {
+            path: "users/new",
+            name: "user-create",
+            component: () => import("@tagjs/demo/pages/UserFormPage.vue"),
+            meta: { title: "新增用户" },
+          },
+          {
+            path: "users/:id",
+            name: "user-detail",
+            component: () => import("@tagjs/demo/pages/UserDetailPage.vue"),
+            meta: { title: "用户详情" },
+          },
+          {
+            path: "users/:id/edit",
+            name: "user-edit",
+            component: () => import("@tagjs/demo/pages/UserFormPage.vue"),
+            meta: { title: "编辑用户" },
+          },
+          {
             path: "roles",
             name: "roles",
             component: () => import("@tagjs/demo/pages/RolesPage.vue"),
             meta: { title: "角色权限", keepAlive: true },
           },
           {
+            path: "roles/new",
+            name: "role-create",
+            component: () => import("@tagjs/demo/pages/RoleFormPage.vue"),
+            meta: { title: "新建角色" },
+          },
+          {
+            path: "roles/:key/edit",
+            name: "role-edit",
+            component: () => import("@tagjs/demo/pages/RoleFormPage.vue"),
+            meta: { title: "编辑角色" },
+          },
+          {
             path: "departments",
             name: "departments",
             component: () => import("@tagjs/demo/pages/DepartmentsPage.vue"),
             meta: { title: "组织架构", keepAlive: true },
+          },
+          {
+            path: "departments/new",
+            name: "department-create",
+            component: () => import("@tagjs/demo/pages/DepartmentFormPage.vue"),
+            meta: { title: "新增部门" },
+          },
+          {
+            path: "departments/:id/edit",
+            name: "department-edit",
+            component: () => import("@tagjs/demo/pages/DepartmentFormPage.vue"),
+            meta: { title: "编辑部门" },
           },
           {
             path: "components",
@@ -109,6 +175,18 @@ export function createAppRouter(): Router {
             name: "menus",
             component: () => import("@tagjs/demo/pages/MenusPage.vue"),
             meta: { title: "菜单管理", keepAlive: true },
+          },
+          {
+            path: "menus/new",
+            name: "menu-create",
+            component: () => import("@tagjs/demo/pages/MenuFormPage.vue"),
+            meta: { title: "新增菜单" },
+          },
+          {
+            path: "menus/:id/edit",
+            name: "menu-edit",
+            component: () => import("@tagjs/demo/pages/MenuFormPage.vue"),
+            meta: { title: "编辑菜单" },
           },
           {
             path: "settings",

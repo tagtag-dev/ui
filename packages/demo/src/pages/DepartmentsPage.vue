@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 组织架构 —— 部门树 + 详情面板，层级选择与成员列表同屏呈现。 */
+/** 组织架构 —— 部门树 + 详情面板；新增与编辑走独立路由页面。 */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { hueFromString, message } from "@tagjs/core";
@@ -9,234 +9,21 @@ import {
   DataTable,
   Descriptions,
   EmptyState,
-  FormDialog,
-  FormItem,
   PageShell,
   StatusDot,
   Tree,
   useSearchState,
 } from "@tagjs/ui";
 import type { DataTableColumn, DescriptionsItem, TreeNode } from "@tagjs/ui";
-import { useDetail } from "../composables/useDetail";
+import type { Department } from "../data/admin";
+import { useAdminStore } from "../stores/admin";
 import { useTreeSelection } from "../composables/useTreeSelection";
-
-interface Department {
-  id: string;
-  name: string;
-  code: string;
-  parentId: string;
-  leader: string;
-  members: number;
-  since: string;
-  description: string;
-}
 
 interface DepartmentNode extends Department {
   children: DepartmentNode[];
 }
 
-interface DeptMember {
-  id: string;
-  name: string;
-  role: string;
-  deptId: string;
-  status: "active" | "away" | "disabled";
-  joinedAt: string;
-}
-
-const departments = ref<Department[]>([
-  {
-    id: "root",
-    name: "TAGTAG 集团",
-    code: "D-000",
-    parentId: "",
-    leader: "系统管理员",
-    members: 128,
-    since: "2022-01-01",
-    description: "集团总部，统筹各业务线与管理职能。",
-  },
-  {
-    id: "rd",
-    name: "平台研发中心",
-    code: "D-100",
-    parentId: "root",
-    leader: "王强",
-    members: 46,
-    since: "2022-03-08",
-    description: "负责核心平台、基础设施与研发效能。",
-  },
-  {
-    id: "fe",
-    name: "前端组",
-    code: "D-110",
-    parentId: "rd",
-    leader: "李雷",
-    members: 12,
-    since: "2022-06-15",
-    description: "承担 Web 与移动端界面开发，维护组件库与设计系统。",
-  },
-  {
-    id: "be",
-    name: "后端组",
-    code: "D-120",
-    parentId: "rd",
-    leader: "王强",
-    members: 18,
-    since: "2022-06-15",
-    description: "负责服务端架构、接口与数据存储。",
-  },
-  {
-    id: "qa",
-    name: "质量保障",
-    code: "D-130",
-    parentId: "rd",
-    leader: "赵敏",
-    members: 8,
-    since: "2023-02-20",
-    description: "自动化测试、发布验收与线上质量监控。",
-  },
-  {
-    id: "product",
-    name: "产品设计中心",
-    code: "D-200",
-    parentId: "root",
-    leader: "韩梅梅",
-    members: 24,
-    since: "2022-04-11",
-    description: "产品规划、交互设计与品牌视觉。",
-  },
-  {
-    id: "design",
-    name: "视觉设计",
-    code: "D-210",
-    parentId: "product",
-    leader: "陈晨",
-    members: 9,
-    since: "2023-01-09",
-    description: "品牌视觉、界面规范与插画体系。",
-  },
-  {
-    id: "ops",
-    name: "运营中心",
-    code: "D-300",
-    parentId: "root",
-    leader: "周杰",
-    members: 32,
-    since: "2022-09-01",
-    description: "用户增长、内容运营与客户成功。",
-  },
-  {
-    id: "finance",
-    name: "财务与法务",
-    code: "D-400",
-    parentId: "root",
-    leader: "吴敏",
-    members: 12,
-    since: "2022-09-01",
-    description: "预算、结算、合同与合规。",
-  },
-]);
-
-const deptMembers = ref<DeptMember[]>([
-  {
-    id: "m-1",
-    name: "王强",
-    role: "研发负责人",
-    deptId: "rd",
-    status: "active",
-    joinedAt: "2022-03-08",
-  },
-  {
-    id: "m-2",
-    name: "李雷",
-    role: "前端负责人",
-    deptId: "fe",
-    status: "active",
-    joinedAt: "2022-06-15",
-  },
-  {
-    id: "m-3",
-    name: "周杰",
-    role: "前端工程师",
-    deptId: "fe",
-    status: "active",
-    joinedAt: "2024-02-18",
-  },
-  {
-    id: "m-4",
-    name: "孙悦",
-    role: "前端工程师",
-    deptId: "fe",
-    status: "away",
-    joinedAt: "2024-10-21",
-  },
-  {
-    id: "m-5",
-    name: "林可",
-    role: "后端工程师",
-    deptId: "be",
-    status: "active",
-    joinedAt: "2023-04-03",
-  },
-  {
-    id: "m-6",
-    name: "赵敏",
-    role: "测试负责人",
-    deptId: "qa",
-    status: "active",
-    joinedAt: "2023-02-20",
-  },
-  {
-    id: "m-7",
-    name: "韩梅梅",
-    role: "产品负责人",
-    deptId: "product",
-    status: "active",
-    joinedAt: "2022-04-11",
-  },
-  {
-    id: "m-8",
-    name: "陈晨",
-    role: "视觉设计",
-    deptId: "design",
-    status: "active",
-    joinedAt: "2023-01-09",
-  },
-  {
-    id: "m-9",
-    name: "周然",
-    role: "交互设计",
-    deptId: "design",
-    status: "away",
-    joinedAt: "2024-05-16",
-  },
-  {
-    id: "m-10",
-    name: "吴敏",
-    role: "财务负责人",
-    deptId: "finance",
-    status: "active",
-    joinedAt: "2022-09-01",
-  },
-  {
-    id: "m-11",
-    name: "陈默",
-    role: "运营专员",
-    deptId: "ops",
-    status: "active",
-    joinedAt: "2023-11-27",
-  },
-  {
-    id: "m-12",
-    name: "刘洋",
-    role: "运营专员",
-    deptId: "ops",
-    status: "disabled",
-    joinedAt: "2024-08-08",
-  },
-]);
-
-const ROOT_PARENT = "__root__";
+const admin = useAdminStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -260,7 +47,11 @@ const query = computed({
     deptFilters.value = { keyword: value };
   },
 });
-const { selectedKey, treeKey, onTreeSelect } = useTreeSelection("root");
+
+const initialSelected = typeof route.query.selected === "string" ? route.query.selected : "";
+const { selectedKey, treeKey, onTreeSelect } = useTreeSelection(
+  initialSelected && admin.findDepartment(initialSelected) ? initialSelected : "root",
+);
 
 function buildTree(list: Department[]): DepartmentNode[] {
   const map = new Map<string, DepartmentNode>();
@@ -299,7 +90,7 @@ function toTreeNodes(nodes: DepartmentNode[]): TreeNode[] {
 }
 
 const treeItems = computed<TreeNode[]>(() =>
-  toTreeNodes(filterTree(buildTree(departments.value), query.value.trim().toLowerCase())),
+  toTreeNodes(filterTree(buildTree(admin.departments), query.value.trim().toLowerCase())),
 );
 const DEFAULT_EXPANDED = ["root", "rd", "product"];
 const expanded = ref<unknown[]>([...DEFAULT_EXPANDED]);
@@ -323,16 +114,9 @@ watch(query, (value) => {
 });
 
 const currentId = computed(() => String(selectedKey.value ?? ""));
-const current = computed(
-  () => departments.value.find((item) => item.id === currentId.value) ?? departments.value[0],
-);
+const current = computed(() => admin.findDepartment(currentId.value) ?? admin.departments[0]);
 
-function parentLabel(node: Department | null | undefined): string {
-  if (!node || !node.parentId) return "顶级部门";
-  return departments.value.find((item) => item.id === node.parentId)?.name ?? "顶级部门";
-}
-
-const parentName = computed(() => parentLabel(current.value));
+const parentName = computed(() => admin.departmentParentLabel(current.value));
 
 const detailItems = computed<DescriptionsItem[]>(() => {
   const node = current.value;
@@ -347,25 +131,13 @@ const detailItems = computed<DescriptionsItem[]>(() => {
   ];
 });
 
-function hasChildren(id: string): boolean {
-  return departments.value.some((item) => item.parentId === id);
-}
-
 const childDepartments = computed(() =>
-  departments.value.filter((item) => item.parentId === currentId.value),
+  admin.departments.filter((item) => item.parentId === currentId.value),
 );
 
-const canDelete = computed(() => Boolean(current.value?.parentId) && !hasChildren(currentId.value));
-
-function depthOf(id: string): number {
-  let depth = 0;
-  let node = departments.value.find((item) => item.id === id);
-  while (node?.parentId) {
-    depth += 1;
-    node = departments.value.find((item) => item.id === node?.parentId);
-  }
-  return depth;
-}
+const canDelete = computed(
+  () => Boolean(current.value?.parentId) && !admin.hasChildDepartment(currentId.value),
+);
 
 const memberColumns: DataTableColumn[] = [
   { key: "name", label: "成员" },
@@ -375,123 +147,40 @@ const memberColumns: DataTableColumn[] = [
 ];
 
 const currentMembers = computed(() =>
-  deptMembers.value.filter((member) => member.deptId === currentId.value),
+  admin.deptMembers.filter((member) => member.deptId === currentId.value),
 );
 
-function memberStatusTone(status: DeptMember["status"]): "run" | "warn" | "ended" {
+function memberStatusTone(status: "active" | "away" | "disabled"): "run" | "warn" | "ended" {
   if (status === "active") return "run";
   if (status === "away") return "warn";
   return "ended";
 }
 
-function memberStatusLabel(status: DeptMember["status"]): string {
+function memberStatusLabel(status: "active" | "away" | "disabled"): string {
   if (status === "active") return "在岗";
   if (status === "away") return "暂离";
   return "停用";
 }
 
-const formOpen = ref(false);
-const editingId = ref<string | null>(null);
-interface DepartmentDraft {
-  name: string;
-  code: string;
-  leader: string;
-  members: number | null;
-  description: string;
-  parentId: string;
-}
-const draft = ref<DepartmentDraft>({
-  name: "",
-  code: "",
-  leader: "",
-  members: 0,
-  description: "",
-  parentId: "",
-});
-
-function openCreate(parentId = ROOT_PARENT): void {
-  editingId.value = null;
-  draft.value = {
-    name: "",
-    code: "",
-    leader: "",
-    members: 0,
-    description: "",
-    parentId,
-  };
-  formOpen.value = true;
+function openCreate(parentId = ""): void {
+  void router.push({
+    path: "/admin/departments/new",
+    query: parentId ? { parent: parentId } : {},
+  });
 }
 
 function openEdit(node: Department): void {
-  editingId.value = node.id;
-  draft.value = {
-    name: node.name,
-    code: node.code,
-    leader: node.leader,
-    members: node.members,
-    description: node.description,
-    parentId: node.parentId || ROOT_PARENT,
-  };
-  formOpen.value = true;
-}
-
-function descendantIds(id: string): Set<string> {
-  const result = new Set<string>([id]);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const item of departments.value) {
-      if (item.parentId && result.has(item.parentId) && !result.has(item.id)) {
-        result.add(item.id);
-        changed = true;
-      }
-    }
-  }
-  return result;
-}
-
-const parentOptions = computed(() => {
-  const excluded = editingId.value ? descendantIds(editingId.value) : new Set<string>();
-  return [
-    { label: "顶级部门", value: ROOT_PARENT },
-    ...departments.value
-      .filter((item) => !excluded.has(item.id))
-      .map((item) => ({
-        label: `${"　".repeat(depthOf(item.id))}${item.name}`,
-        value: item.id,
-      })),
-  ];
-});
-
-function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
-  const errors: { name: string; message: string }[] = [];
-  if (!String(state.name ?? "").trim()) errors.push({ name: "name", message: "请填写部门名称" });
-  if (!String(state.leader ?? "").trim())
-    errors.push({ name: "leader", message: "请填写部门负责人" });
-  const members = Number(state.members ?? 0);
-  if (!Number.isFinite(members) || members < 0)
-    errors.push({ name: "members", message: "人数需为不小于 0 的数字" });
-  return errors;
-}
-
-function expandAncestors(id: string): void {
-  const keys = new Set(expanded.value);
-  let node = departments.value.find((item) => item.id === id);
-  while (node?.parentId) {
-    keys.add(node.parentId);
-    node = departments.value.find((item) => item.id === node?.parentId);
-  }
-  expanded.value = [...keys];
+  void router.push(`/admin/departments/${node.id}/edit`);
 }
 
 function exportDepartments(): void {
   const header = ["部门编号", "部门名称", "上级部门", "负责人", "成员人数", "成立时间", "职责描述"];
   const escape = (value: string | number): string => `"${String(value).replace(/"/g, '""')}"`;
-  const rows = departments.value.map((item) =>
+  const rows = admin.departments.map((item) =>
     [
       item.code,
       item.name,
-      parentLabel(item),
+      admin.departmentParentLabel(item),
       item.leader,
       item.members,
       item.since,
@@ -508,60 +197,26 @@ function exportDepartments(): void {
   link.download = `departments-${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
   URL.revokeObjectURL(url);
-  message.success("已导出部门数据", { description: `${departments.value.length} 条记录` });
+  message.success("已导出部门数据", { description: `${admin.departments.length} 条记录` });
 }
 
-function handleSubmit(): void {
-  const d = draft.value;
-  const code = d.code.trim() || `D-${Date.now().toString().slice(-4)}`;
-  if (editingId.value) {
-    const target = departments.value.find((item) => item.id === editingId.value);
-    if (target) {
-      Object.assign(target, {
-        name: d.name.trim(),
-        code,
-        leader: d.leader.trim(),
-        members: Number(d.members),
-        description: d.description.trim() || "暂无描述",
-        parentId:
-          d.parentId === editingId.value
-            ? target.parentId
-            : d.parentId === ROOT_PARENT
-              ? ""
-              : d.parentId,
-      });
-      expandAncestors(target.id);
-    }
-    message.success("部门已更新", { description: d.name.trim() });
-    return;
-  }
-  const id = `dept-${Date.now().toString(36)}`;
-  departments.value.push({
-    id,
-    name: d.name.trim(),
-    code,
-    parentId: d.parentId === ROOT_PARENT ? "" : d.parentId,
-    leader: d.leader.trim(),
-    members: Number(d.members),
-    since: new Date().toISOString().slice(0, 10),
-    description: d.description.trim() || "暂无描述",
-  });
-  selectedKey.value = id;
-  expandAncestors(id);
-  message.success("部门已创建", { description: d.name.trim() });
-}
+const deleteOpen = ref(false);
+const pendingDelete = ref<Department | null>(null);
 
-const { selected: pendingDelete, open: deleteOpen, show: askDelete } = useDetail<Department>();
+function askDelete(node: Department): void {
+  pendingDelete.value = node;
+  deleteOpen.value = true;
+}
 
 function confirmDelete(): void {
   const node = pendingDelete.value;
   if (!node) return;
-  if (!node.parentId || hasChildren(node.id)) {
+  if (!node.parentId || admin.hasChildDepartment(node.id)) {
     message.warning("该部门仍有下级，暂不可删除");
     pendingDelete.value = null;
     return;
   }
-  departments.value = departments.value.filter((item) => item.id !== node.id);
+  admin.deleteDepartment(node.id);
   selectedKey.value = node.parentId || "root";
   pendingDelete.value = null;
   message.success("部门已删除", { description: `「${node.name}」已移除` });
@@ -762,54 +417,11 @@ function confirmDelete(): void {
       </div>
     </div>
 
-    <FormDialog
-      v-model:open="formOpen"
-      :title="editingId ? '编辑部门' : '新增部门'"
-      subtitle="填写部门基础信息与归属关系"
-      :submit-label="editingId ? '保存' : '创建'"
-      :state="draft"
-      :validate="validateDraft"
-      :validate-on="['blur']"
-      :columns="2"
-      :on-submit="handleSubmit"
-    >
-      <FormItem name="name" label="部门名称" required>
-        <UInput v-model="draft.name" placeholder="如：平台研发中心" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="code" label="部门编号">
-        <UInput v-model="draft.code" placeholder="留空自动生成" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="leader" label="负责人" required>
-        <UInput v-model="draft.leader" placeholder="如：王强" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="members" label="人数">
-        <UInputNumber
-          v-model="draft.members"
-          :min="0"
-          :increment="false"
-          :decrement="false"
-          size="sm"
-          class="w-full"
-        />
-      </FormItem>
-      <FormItem name="parentId" label="上级部门">
-        <USelect v-model="draft.parentId" :items="parentOptions" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="description" label="职责描述" span="full">
-        <UInput
-          v-model="draft.description"
-          placeholder="简要说明该部门的职责"
-          size="sm"
-          class="w-full"
-        />
-      </FormItem>
-    </FormDialog>
-
     <ConfirmDialog
       v-model:open="deleteOpen"
       danger
       title="删除部门"
-      :subtitle="pendingDelete ? parentLabel(pendingDelete) : undefined"
+      :subtitle="pendingDelete ? admin.departmentParentLabel(pendingDelete) : undefined"
       :description="`确定删除「${pendingDelete?.name ?? ''}」吗？该操作不可撤销。`"
       confirm-label="删除"
       @confirm="confirmDelete"

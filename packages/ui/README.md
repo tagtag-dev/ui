@@ -4,10 +4,11 @@ TagTag 企业级 Vue 3 组件库：AppShell 外壳、导航、标签栏、启动
 
 ## 快速接入
 
-新建项目推荐直接用 CLI 生成模板（blank / vue / nuxt / vue-full / nuxt-full）：
+新建项目推荐直接用 CLI 生成模板（blank / vue / nuxt）；需要完整实例时用 `tagtag example`：
 
 ```bash
 pnpm dlx @tagjs/cli init my-admin -t vue
+pnpm dlx @tagjs/cli example vue my-full-admin
 ```
 
 > 注：pnpm 11+ 默认 `minimumReleaseAge=1440`（1 天），`@latest` 只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如 `pnpm dlx @tagjs/cli@<version> init my-admin -t vue`。

@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /** 公告 —— 平台通知与维护安排，置顶优先，支持已读标记。 */
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { DataPanel, EmptyState, PageShell, SearchForm, ToolbarBand } from "@tagjs/ui";
-import PortalNoticeDrawer from "../components/portal/PortalNoticeDrawer.vue";
 import FlashBanner from "../components/FlashBanner.vue";
-import { useDetail } from "../composables/useDetail";
 import { useFlash } from "../composables/useFlash";
 import { usePortalStore, type PortalNotice } from "../stores/portal";
 
+const router = useRouter();
 const portal = usePortalStore();
 
 const keyword = ref("");
@@ -23,11 +23,10 @@ const filtered = computed(() => {
 });
 
 const { message: flash, notify } = useFlash();
-const { selected, open: detailOpen, show } = useDetail<PortalNotice>();
 
 function openNotice(notice: PortalNotice): void {
-  show(notice);
   portal.markNoticeRead(notice.id);
+  void router.push(`/portal/announcements/${notice.id}`);
 }
 
 function markAllRead(): void {
@@ -133,7 +132,5 @@ async function refresh(): Promise<void> {
         description="换个关键词，或取消「仅看置顶」后再试"
       />
     </DataPanel>
-
-    <PortalNoticeDrawer v-model:open="detailOpen" :notice="selected" />
   </PageShell>
 </template>

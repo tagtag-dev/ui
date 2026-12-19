@@ -19,7 +19,13 @@ const containerMeta = computed(() =>
   props.field.container ? CONTAINER_META[props.field.container] : null,
 );
 
-const currentSpan = computed(() => props.field.span ?? FORM_GRID_COLUMNS);
+const currentSpan = computed(() => {
+  const span = props.field.span;
+  if (typeof span === "number" && Number.isFinite(span)) {
+    return Math.min(Math.max(Math.round(span), 1), FORM_GRID_COLUMNS);
+  }
+  return FORM_GRID_COLUMNS;
+});
 
 function setSpan(span: number): void {
   emit("patch", { span }, "span");

@@ -16,7 +16,15 @@ export const NUXT_START_SECTIONS = [
 
 export const PAGE_SECTIONS: Record<string, string[]> = {
   "/docs": ["仓库结构", "从哪里开始", "组件域"],
-  "/docs/cli": ["一键创建", "五个模板", "init 选项", "生成的项目", "doctor 自检", "常见问题"],
+  "/docs/cli": [
+    "一键创建",
+    "三个轻量模板",
+    "完整示例",
+    "init 选项",
+    "生成的项目",
+    "doctor 自检",
+    "常见问题",
+  ],
   "/docs/getting-started": [
     "安装依赖",
     "接入 Vite 插件",
@@ -68,6 +76,8 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "指标与进度",
     "图表",
     "二维码与结构查看",
+    "列表、日历与媒体",
+    "差异对比",
     "API 参考",
     "无障碍与键盘",
     "相关",
@@ -77,6 +87,7 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "内联提示",
     "模态反馈",
     "轻量确认与加载",
+    "新手引导",
     "结果与异常",
     "全局消息",
     "API 参考",
@@ -103,6 +114,7 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "无障碍与键盘",
     "相关",
   ],
+  "/docs/components/pro": ["概述", "表单设计器", "流程设计器", "授权与能力", "Pro API"],
   "/docs/api": ["API 参考"],
   "/docs/skills": ["什么是 Skills", "三个技能", "用法", "安装", "模块划分", "目录约定"],
   "/docs/architecture": [
@@ -114,5 +126,5 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "目录结构",
   ],
   "/docs/roadmap": ["当前进度", "反馈与贡献"],
-  "/docs/changelog": ["v0.0.4", "v0.0.3", "v0.0.2", "v0.0.1"],
+  "/docs/changelog": ["v0.0.6", "v0.0.5", "v0.0.4", "v0.0.3", "v0.0.2", "v0.0.1"],
 };

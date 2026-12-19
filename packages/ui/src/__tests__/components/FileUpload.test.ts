@@ -1,10 +1,16 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import UFileUpload from "@nuxt/ui/components/FileUpload.vue";
 import FileUpload from "../../components/form/FileUpload.vue";
 import { mountComponent, settle } from "../helpers/mount";
 
-function makeFile(name: string, bytes: number): File {
-  return new File(["x".repeat(bytes)], name, { type: "text/plain" });
+function makeFile(name: string, bytes: number, type = "text/plain"): File {
+  return new File(["x".repeat(bytes)], name, { type });
+}
+
+function dispatchPaste(target: Element, files: File[]): void {
+  const event = new Event("paste", { bubbles: true, cancelable: true });
+  Object.defineProperty(event, "clipboardData", { value: { files } });
+  target.dispatchEvent(event);
 }
 
 describe("FileUpload", () => {
@@ -92,5 +98,133 @@ describe("FileUpload", () => {
     await settle(1);
 
     expect(wrapper.emitted("change")?.at(-1)).toEqual([file]);
+  });
+
+  it("粘贴文件时追加到多选值并抛出 paste/change", async () => {
+    const existing = makeFile("old.txt", 1);
+    const pasted = makeFile("paste.txt", 2);
+    const wrapper = mountComponent(FileUpload, {
+      props: { modelValue: [existing], multiple: true, paste: true },
+    });
+    await settle(1);
+
+    dispatchPaste(wrapper.get('[data-slot="upload-root"]').element, [pasted]);
+    await settle(2);
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([[existing, pasted]]);
+    expect(wrapper.emitted("paste")?.at(-1)).toEqual([[pasted]]);
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([[existing, pasted]]);
+  });
+
+  it("粘贴时按 accept 拒绝不支持的类型，单选替换旧值", async () => {
+    const existing = makeFile("old.txt", 1);
+    const invalid = makeFile("note.md", 2, "text/markdown");
+    const wrapper = mountComponent(FileUpload, {
+      props: { modelValue: existing, accept: "image/*" },
+    });
+    await settle(1);
+
+    dispatchPaste(wrapper.get('[data-slot="upload-root"]').element, [invalid]);
+    await settle(2);
+
+    expect(wrapper.emitted("reject")?.at(-1)).toEqual([[invalid], "accept"]);
+    expect(wrapper.emitted("error")?.at(-1)?.[0]).toContain("文件类型不支持");
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([null]);
+  });
+
+  it("无文件或关闭 paste 时忽略粘贴", async () => {
+    const wrapper = mountComponent(FileUpload, { props: { modelValue: null, paste: false } });
+    const file = makeFile("a.txt", 1);
+
+    dispatchPaste(wrapper.get('[data-slot="upload-root"]').element, []);
+    dispatchPaste(wrapper.get('[data-slot="upload-root"]').element, [file]);
+    await settle(1);
+
+    expect(wrapper.emitted("paste")).toBeUndefined();
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+  });
+
+  it("upload 执行器上报进度并在完成后展示已上传", async () => {
+    const upload = vi.fn(
+      async (
+        _file: File,
+        context: { onProgress: (percent: number) => void; signal: AbortSignal },
+      ) => {
+        context.onProgress(40);
+        context.onProgress(120);
+        context.onProgress(-5);
+        return { url: "/files/a.txt" };
+      },
+    );
+    const wrapper = mountComponent(FileUpload, { props: { modelValue: null, upload } });
+    const file = makeFile("a.txt", 2);
+
+    await wrapper.setProps({ modelValue: file });
+    await settle(2);
+
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("upload-start")?.at(-1)).toEqual([file]);
+    expect(wrapper.emitted("upload-progress")).toEqual([
+      [file, 40],
+      [file, 100],
+      [file, 0],
+    ]);
+    expect(wrapper.emitted("upload-success")?.at(-1)).toEqual([file, { url: "/files/a.txt" }]);
+    expect(wrapper.text()).toContain("已上传");
+  });
+
+  it("upload 失败展示错误并支持点击重试成功", async () => {
+    const upload = vi.fn().mockRejectedValueOnce(new Error("网络断开")).mockResolvedValueOnce("ok");
+    const wrapper = mountComponent(FileUpload, { props: { modelValue: null, upload } });
+    const file = makeFile("retry.txt", 2);
+
+    await wrapper.setProps({ modelValue: file });
+    await settle(2);
+
+    expect(wrapper.emitted("upload-error")?.at(-1)?.[1]).toBeInstanceOf(Error);
+    expect(wrapper.text()).toContain("网络断开");
+    const retry = wrapper.findAll("button").find((button) => button.text().includes("重试"));
+    expect(retry).toBeTruthy();
+
+    await retry?.trigger("click");
+    await settle(2);
+
+    expect(upload).toHaveBeenCalledTimes(2);
+    expect(wrapper.emitted("upload-success")?.at(-1)).toEqual([file, "ok"]);
+    expect(wrapper.text()).toContain("已上传");
+  });
+
+  it("autoUpload=false 时仅登记待上传任务", async () => {
+    const upload = vi.fn(async () => "ok");
+    const wrapper = mountComponent(FileUpload, {
+      props: { modelValue: null, upload, autoUpload: false },
+    });
+
+    await wrapper.setProps({ modelValue: makeFile("wait.txt", 1) });
+    await settle(1);
+
+    expect(upload).not.toHaveBeenCalled();
+    expect(wrapper.text()).toContain("待上传");
+  });
+
+  it("移除文件时中止进行中的上传并清理任务", async () => {
+    let signal: AbortSignal | undefined;
+    const upload = vi.fn(
+      (_file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }) => {
+        signal = context.signal;
+        return new Promise<string>(() => {});
+      },
+    );
+    const wrapper = mountComponent(FileUpload, { props: { modelValue: null, upload } });
+
+    await wrapper.setProps({ modelValue: makeFile("slow.txt", 1) });
+    await settle(1);
+    expect(wrapper.find('[data-slot="upload-task"]').exists()).toBe(true);
+
+    await wrapper.setProps({ modelValue: null });
+    await settle(1);
+
+    expect(signal?.aborted).toBe(true);
+    expect(wrapper.find('[data-slot="upload-task"]').exists()).toBe(false);
   });
 });

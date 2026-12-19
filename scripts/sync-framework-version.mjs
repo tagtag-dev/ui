@@ -1,4 +1,5 @@
 #!/usr/bin/env node
+import { execFileSync } from "node:child_process";
 import { readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -34,3 +35,9 @@ if (next === source) {
   writeFileSync(file, next);
   console.log(`FRAMEWORK_VERSION 已同步为 ^${core}`);
 }
+
+// 示例与模板的依赖范围都取自 FRAMEWORK_VERSION，版本提升后一并重建，
+// 避免版本 PR 里 examples/* 仍指向上一版导致 check:examples 失败。
+execFileSync(process.execPath, [join(root, "packages", "cli", "scripts", "sync-examples.mjs")], {
+  stdio: "inherit",
+});

@@ -12,6 +12,7 @@
   },
   "dependencies": {
     "@tagjs/core": "workspace:*",
+    "@tagjs/pro": "workspace:*",
     "@tagjs/ui": "workspace:*",
     "echarts": "catalog:",
     "pinia": "catalog:",

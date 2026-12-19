@@ -126,6 +126,30 @@ const form = useForm({
 
 `useRequest` 返回：`data`、`error`、`loading`、`params`、`run(params?)`、`refresh()`、`mutate(value)`、`cancel()`。
 
+### Mock 适配器
+
+```ts
+import { createMockAdapter, mockResponse, createTagTag } from "@tagjs/core";
+
+const mock = createMockAdapter([
+  { method: "GET", path: "/users", handler: () => [{ id: 1 }] },
+  { method: "GET", path: "/orders/*", once: true, handler: () => ({ total: 3 }) },
+  {
+    method: "POST",
+    path: "/users",
+    status: 201,
+    handler: ({ body }) => ({ id: 2, ...(body as object) }),
+  },
+  { method: "GET", path: "/slow", delay: 100, handler: () => mockResponse({ ok: true }) },
+]);
+const tagtag = createTagTag({ mock });
+```
+
+- `path` 支持精确字符串、`*` 后缀通配、正则、断言函数；`method` 省略 / `*` 匹配任意方法。
+- 命中请求仍经过令牌注入、拦截器、错误归一化、401 处理与重试；`mockResponse(data, { status, headers, delay })` 可动态覆盖。
+- 未命中默认透传真实网络；`createMockAdapter(rules, { onUnhandled: "error" })` 改为直接报错。
+- `add(rule)` 返回移除函数；`clear()` 清空；`once` 命中后自动移除；延迟期间 `AbortSignal` 可取消。
+
 ## 页面标题
 
 动态页面（详情 / 设计器）用 `usePageTitle` 把实体名写入浏览器标题与标签页，而不是退化成父级导航名：

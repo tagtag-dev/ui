@@ -32,6 +32,7 @@ import { storageKey } from "./persisted";
 import type { TagTab, TagTabScope } from "./tabs";
 import type { TagTagAuthAdapter } from "./auth-adapter";
 import type { TagTagMenuAdapter } from "./menu";
+import type { MockAdapter } from "./mock";
 
 export interface TagTagOptions {
   /** 配置补丁；合并到默认配置。 */
@@ -48,6 +49,8 @@ export interface TagTagOptions {
   i18n?: CreateI18nOptions;
   /** HTTP 默认重试策略。 */
   retry?: RetryOptions;
+  /** HTTP Mock 适配器；设置后命中的请求走 Mock，其余按适配器策略透传或报错。 */
+  mock?: MockAdapter;
 }
 
 /** 应用运行时上下文。 */
@@ -66,6 +69,8 @@ export interface TagTagContext {
   auth?: TagTagAuthAdapter;
   /** 菜单来源适配器（可选）。 */
   menus?: TagTagMenuAdapter;
+  /** 当前上下文的 Mock 适配器（可选）。 */
+  readonly mock?: MockAdapter;
   /** 读取访问令牌（按当前 storagePrefix 拼键）。 */
   getToken(): string | null;
   /** 写入 / 清除访问令牌。 */
@@ -108,6 +113,7 @@ function buildContext(
       for (const handler of unauthorized) handler();
     },
     retry: options.retry,
+    mock: options.mock,
   });
 
   const context: TagTagContext = {
@@ -121,6 +127,7 @@ function buildContext(
     unauthorized,
     auth: options.auth,
     menus: options.menus,
+    mock: options.mock,
     getToken,
     setToken,
     install(app: App) {

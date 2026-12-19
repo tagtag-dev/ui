@@ -1,9 +1,11 @@
+import { APP_ENV } from "./config/env";
+
 export default defineAppConfig({
   ui: {
-    // 与 @tagjs/core 的默认预设一致：避免 SSR 首帧使用 Nuxt UI 的绿色主色再被运行时主题覆盖。
+    // 与运行时配置同源：避免修改 APP_ENV 后首帧主色与运行时主题不一致。
     colors: {
-      primary: "indigo",
-      neutral: "slate",
+      primary: APP_ENV.primary,
+      neutral: APP_ENV.neutral,
     },
   },
 });

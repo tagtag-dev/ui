@@ -53,7 +53,7 @@ app.mount("#app");
 | 能力            | 入口                                                                       | 说明                                                                                                                     |
 | --------------- | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------ |
 | 运行时上下文    | `createTagTag` / `useTagTag` / `patchTagTagConfig` / `configureTagTag`     | 独立配置、HTTP、消息、i18n、缓存、401 订阅与适配器；`patchTagTagConfig` 更新当前上下文，`configureTagTag` 兼容默认上下文 |
-| HTTP            | `http` / `createHttpClient` / `withRetry`                                  | `http(path)` 与 `.get/.post/...` 同一套拦截器、令牌与重试策略；`request` 为兼容别名                                      |
+| HTTP            | `http` / `createHttpClient` / `withRetry` / `createMockAdapter`            | `http(path)` 与 `.get/.post/...` 同一套拦截器、令牌与重试策略；`request` 为兼容别名；Mock 适配器替换命中请求的底层传输   |
 | 拦截器          | `addRequestInterceptor` / `addResponseInterceptor` / `addErrorInterceptor` | 返回 `InterceptorHandle` 可卸载；`clearInterceptors()` 全清                                                              |
 | 登录态          | `getToken` / `setToken` / `onUnauthorized`                                 | 令牌按上下文存储前缀存取；401 触发订阅集合（上下文 `unauthorized` 支持多订阅）                                           |
 | 鉴权 Store      | `useAuthStore` / `createDemoAuthAdapter` / `httpAuthAdapter`               | 登录 / 会话恢复 / 登出 / 资料更新走适配器，默认 `/auth/*`                                                                |
@@ -99,6 +99,44 @@ stop(); // 卸载
 ```
 
 请求阶段自动注入 `apiBase` 与 `Authorization: Bearer <token>`；响应 401 会清空令牌并触发 401 订阅。`createTagTag()` 上下文的 `unauthorized` 是订阅集合，支持多个处理器；模块级 `onUnauthorized(handler)` 保留单个处理器的兼容语义。
+
+## Mock 适配器
+
+`createMockAdapter(rules, options)` 按「方法 + 路径」匹配请求并替换底层传输；命中的请求仍会经过令牌注入、请求 / 响应 / 错误拦截器、401 处理与重试策略，未命中的请求默认透传真实网络（`onUnhandled: "error"` 可改为直接报错）。
+
+```ts
+import { createMockAdapter, mockResponse, createTagTag } from "@tagjs/core";
+
+const mock = createMockAdapter(
+  [
+    { method: "GET", path: "/users", handler: () => [{ id: 1, name: "林可" }] },
+    { method: "GET", path: /^\/orders\/\d+$/, once: true, handler: () => ({ id: 7 }) },
+    {
+      method: "POST",
+      path: "/users",
+      status: 201,
+      handler: ({ body }) => ({ id: 2, ...(body as object) }),
+    },
+    {
+      method: "GET",
+      path: "/slow",
+      delay: 200,
+      handler: () => mockResponse({ ok: true }, { headers: { "x-source": "mock" } }),
+    },
+  ],
+  { onUnhandled: "passthrough" },
+);
+
+const tagtag = createTagTag({ mock });
+const users = await tagtag.http.get<{ id: number; name: string }[]>("/users", {
+  params: { page: 1 },
+});
+```
+
+- 规则字段：`method`（字符串 / 数组 / `*`）、`path`（精确 / `*` 后缀通配 / 正则 / 断言函数）、`handler`、`status`、`headers`、`delay`、`once`。
+- `MockRequestContext`：`path`、`method`、`params`（路径 query 与 `options.params` / `options.query` 合并）、`body`（原始对象）、`headers`（含已注入的令牌）、`options`、`signal`。
+- 非 2xx 状态会产生与 ofetch 一致的 `FetchError`（`response.status`、`data`）并被错误拦截器观测；`401` 会触发令牌清理与 `onUnauthorized`。
+- `add(rule)` 返回移除函数，`clear()` 清空规则，`rules` 读取当前规则副本；`delay` 与 handler 的异步过程都尊重 `AbortSignal`。
 
 ## useRequest
 

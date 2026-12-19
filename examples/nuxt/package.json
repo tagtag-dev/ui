@@ -1,0 +1,36 @@
+{
+  "name": "tagtag-example-nuxt",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "nuxt dev",
+    "build": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare",
+    "check": "nuxt typecheck"
+  },
+  "dependencies": {
+    "@nuxt/ui": "^4.13.2",
+    "@pinia/nuxt": "^1.0.3",
+    "@tagjs/core": "^0.0.5",
+    "@tagjs/ui": "^0.0.5",
+    "echarts": "^6.1.0",
+    "nuxt": "^4.7.1",
+    "ofetch": "^1.5.1",
+    "pinia": "^4.1.0",
+    "uqr": "^0.1.3",
+    "vue": "^3.5.47",
+    "vue-router": "^5.6.1"
+  },
+  "devDependencies": {
+    "@iconify-json/lucide": "^1.2.165",
+    "@types/node": "^26.6.12",
+    "tailwindcss": "^4.3.5",
+    "typescript": "^5.9.3",
+    "vue-tsc": "^3.4.1"
+  },
+  "engines": {
+    "node": ">=22.22.3"
+  }
+}

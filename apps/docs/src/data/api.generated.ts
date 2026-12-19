@@ -1614,6 +1614,68 @@ export const API_COMPONENTS: ApiComponent[] = [
     "slots": []
   },
   {
+    "name": "Anchor",
+    "source": "packages/ui/src/components/nav/Anchor.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "AnchorItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "offsetTop",
+        "type": "number",
+        "optional": true,
+        "description": "激活判定与定位预留的顶部偏移（px）。",
+        "default": "0"
+      },
+      {
+        "name": "target",
+        "type": "string | HTMLElement",
+        "optional": true,
+        "description": "滚动容器选择器或元素；缺省监听窗口。",
+        "default": "undefined"
+      },
+      {
+        "name": "affix",
+        "type": "boolean",
+        "optional": true,
+        "description": "是否吸顶展示（仅视觉）。",
+        "default": "false"
+      },
+      {
+        "name": "scrollIntoView",
+        "type": "(element: HTMLElement) => void",
+        "optional": true,
+        "description": "自定义滚动定位行为。",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[key: string, item: AnchorItem]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
     "name": "NavMenu",
     "source": "packages/ui/src/components/nav/NavMenu.vue",
     "props": [
@@ -2282,6 +2344,76 @@ export const API_COMPONENTS: ApiComponent[] = [
     ],
     "emits": [],
     "slots": []
+  },
+  {
+    "name": "Affix",
+    "source": "packages/ui/src/components/layout/Affix.vue",
+    "props": [
+      {
+        "name": "offsetTop",
+        "type": "number",
+        "optional": true,
+        "description": "距视口顶部吸附的偏移（像素）；未设置 `offsetBottom` 时默认 0。",
+        "default": "undefined"
+      },
+      {
+        "name": "offsetBottom",
+        "type": "number",
+        "optional": true,
+        "description": "距视口底部吸附的偏移（像素）；单独设置时优先于 `offsetTop`。",
+        "default": "undefined"
+      },
+      {
+        "name": "target",
+        "type": "string | HTMLElement",
+        "optional": true,
+        "description": "监听的滚动容器选择器或元素；缺省监听窗口。",
+        "default": "undefined"
+      },
+      {
+        "name": "zIndex",
+        "type": "number",
+        "optional": true,
+        "description": "固定层叠顺序，默认 20。",
+        "default": "20"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "禁用吸附，恢复普通文档流。",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[affixed: boolean]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "type": "(props: { affixed: boolean }) => unknown",
+        "optional": true,
+        "description": ""
+      }
+    ]
   },
   {
     "name": "Watermark",
@@ -3075,6 +3207,147 @@ export const API_COMPONENTS: ApiComponent[] = [
     "props": [],
     "emits": [],
     "slots": []
+  },
+  {
+    "name": "Tour",
+    "source": "packages/ui/src/components/feedback/Tour.vue",
+    "props": [
+      {
+        "name": "steps",
+        "type": "TourStep[]",
+        "optional": false,
+        "description": "引导步骤列表。"
+      },
+      {
+        "name": "placement",
+        "type": "TourPlacement",
+        "optional": true,
+        "description": "步骤未指定方位时的默认方位。",
+        "default": "\"bottom\""
+      },
+      {
+        "name": "mask",
+        "type": "boolean",
+        "optional": true,
+        "description": "是否显示遮罩。",
+        "default": "true"
+      },
+      {
+        "name": "closeOnEsc",
+        "type": "boolean",
+        "optional": true,
+        "description": "Esc 关闭。",
+        "default": "true"
+      },
+      {
+        "name": "closeOnOverlay",
+        "type": "boolean",
+        "optional": true,
+        "description": "点击遮罩关闭。",
+        "default": "true"
+      },
+      {
+        "name": "scrollIntoView",
+        "type": "boolean",
+        "optional": true,
+        "description": "打开 / 切换步骤时将目标滚动到可视区。",
+        "default": "true"
+      },
+      {
+        "name": "showSkip",
+        "type": "boolean",
+        "optional": true,
+        "description": "显示「跳过」按钮。",
+        "default": "true"
+      },
+      {
+        "name": "nextLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "prevLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "finishLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "skipLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[index: number, step: TourStep]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "finish",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "skip",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "close",
+        "type": "[reason: TourCloseReason]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": [
+      {
+        "name": "title",
+        "type": "(props: { step: TourStep; index: number; total: number }) => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "description",
+        "type": "(props: { step: TourStep; index: number; total: number }) => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "(props: { step: TourStep; index: number; total: number; next: () => void; prev: () => void; finish: () => void; skip: () => void; }) => unknown",
+        "optional": true,
+        "description": ""
+      }
+    ]
   },
   {
     "name": "Form",
@@ -4009,6 +4282,34 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "\"outside\""
       },
       {
+        "name": "paste",
+        "type": "boolean",
+        "optional": true,
+        "description": "允许粘贴文件（剪贴板图片/文件）上传，默认开启。",
+        "default": "true"
+      },
+      {
+        "name": "upload",
+        "type": "( file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }, ) => Promise<unknown>",
+        "optional": true,
+        "description": "自定义上传执行器；传入后自动上传并展示进度与重试。",
+        "default": "undefined"
+      },
+      {
+        "name": "autoUpload",
+        "type": "boolean",
+        "optional": true,
+        "description": "传入 `upload` 后是否自动开始上传，默认开启。",
+        "default": "true"
+      },
+      {
+        "name": "crop",
+        "type": "FileUploadCrop",
+        "optional": true,
+        "description": "选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。",
+        "default": "undefined"
+      },
+      {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
@@ -4040,6 +4341,48 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "[message: string]",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "paste",
+        "type": "[files: File[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "upload-start",
+        "type": "[file: File]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "upload-progress",
+        "type": "[file: File, percent: number]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "upload-success",
+        "type": "[file: File, result: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "upload-error",
+        "type": "[file: File, error: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "crop",
+        "type": "[file: File, source: File]",
+        "optional": false,
+        "description": "图片裁剪确认后抛出裁剪结果与原文件。"
+      },
+      {
+        "name": "crop-cancel",
+        "type": "[file: File]",
+        "optional": false,
+        "description": "取消图片裁剪。"
       }
     ],
     "slots": [
@@ -4118,6 +4461,184 @@ export const API_COMPONENTS: ApiComponent[] = [
       {
         "name": "file-trailing",
         "type": "FileSlot",
+        "optional": true,
+        "description": ""
+      }
+    ]
+  },
+  {
+    "name": "Cropper",
+    "source": "packages/ui/src/components/form/Cropper.vue",
+    "props": [
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "description": "图片地址：URL、data URL 或 blob URL。",
+        "default": "undefined"
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "description": "图片替代文本，默认使用组件标题。",
+        "default": "undefined"
+      },
+      {
+        "name": "aspectRatio",
+        "type": "number",
+        "optional": true,
+        "description": "裁剪框宽高比（宽 / 高），默认 1。",
+        "default": "1"
+      },
+      {
+        "name": "outputWidth",
+        "type": "number",
+        "optional": true,
+        "description": "输出宽度（像素）；缺省按选区原始像素。",
+        "default": "undefined"
+      },
+      {
+        "name": "outputHeight",
+        "type": "number",
+        "optional": true,
+        "description": "输出高度（像素）；缺省按宽度与比例推导。",
+        "default": "undefined"
+      },
+      {
+        "name": "quality",
+        "type": "number",
+        "optional": true,
+        "description": "输出质量（0–1），默认 0.92。",
+        "default": "0.92"
+      },
+      {
+        "name": "type",
+        "type": "string",
+        "optional": true,
+        "description": "输出 MIME 类型，默认 `image/png`。",
+        "default": "undefined"
+      },
+      {
+        "name": "frameWidth",
+        "type": "number",
+        "optional": true,
+        "description": "裁剪框显示宽度（像素），高度按宽高比推导，默认 320。",
+        "default": "320"
+      },
+      {
+        "name": "minZoom",
+        "type": "number",
+        "optional": true,
+        "description": "最小缩放倍数，默认 1。",
+        "default": "1"
+      },
+      {
+        "name": "maxZoom",
+        "type": "number",
+        "optional": true,
+        "description": "最大缩放倍数，默认 3。",
+        "default": "3"
+      },
+      {
+        "name": "zoomStep",
+        "type": "number",
+        "optional": true,
+        "description": "缩放滑块步进，默认 0.05。",
+        "default": "0.05"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "showControls",
+        "type": "boolean",
+        "optional": true,
+        "description": "是否显示缩放滑块与重置 / 确认按钮，默认开启。",
+        "default": "true"
+      },
+      {
+        "name": "zoomLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "resetLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "confirmLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "errorText",
+        "type": "string",
+        "optional": true,
+        "description": "覆盖加载失败与导出失败的提示文案。",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "ready",
+        "type": "[info: { naturalWidth: number; naturalHeight: number }]",
+        "optional": false,
+        "description": "图片加载完成。"
+      },
+      {
+        "name": "change",
+        "type": "[layout: CropLayout]",
+        "optional": false,
+        "description": "缩放或平移导致裁剪布局变化。"
+      },
+      {
+        "name": "confirm",
+        "type": "[result: CropImageOutput, layout: CropLayout]",
+        "optional": false,
+        "description": "确认裁剪后抛出导出结果与最终布局。"
+      },
+      {
+        "name": "error",
+        "type": "[message: string]",
+        "optional": false,
+        "description": "图片加载或导出失败。"
+      },
+      {
+        "name": "reset",
+        "type": "[]",
+        "optional": false,
+        "description": "重置缩放与位置。"
+      }
+    ],
+    "slots": [
+      {
+        "name": "actions",
+        "type": "(props: { confirm: () => Promise<CropImageOutput | null>; reset: () => void; busy: boolean; disabled: boolean; loaded: boolean; }) => unknown",
         "optional": true,
         "description": ""
       }
@@ -4555,6 +5076,48 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "false"
       },
       {
+        "name": "searchable",
+        "type": "boolean",
+        "optional": true,
+        "description": "显示搜索框，按 `labelKey` 过滤节点并自动展开命中分支。",
+        "default": "false"
+      },
+      {
+        "name": "searchPlaceholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "checkable",
+        "type": "boolean",
+        "optional": true,
+        "description": "勾选框展示，并自动启用多选。",
+        "default": "false"
+      },
+      {
+        "name": "loadData",
+        "type": "(item: TreeNode) => Promise<TreeNode[]>",
+        "optional": true,
+        "description": "异步加载子节点；节点需标记 `lazy: true` 或 `leaf: false`。",
+        "default": "undefined"
+      },
+      {
+        "name": "draggable",
+        "type": "boolean",
+        "optional": true,
+        "description": "开启节点拖拽排序：拖拽节点可放到目标前、内、后，拖放后抛 `drop` 与 `reorder`。",
+        "default": "false"
+      },
+      {
+        "name": "canDrop",
+        "type": "(event: { item: TreeNode; target: TreeNode; position: TreeDropPosition }) => boolean",
+        "optional": true,
+        "description": "落点守卫：返回 false 禁止该次放置。",
+        "default": "undefined"
+      },
+      {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
@@ -4568,7 +5131,56 @@ export const API_COMPONENTS: ApiComponent[] = [
         "description": ""
       }
     ],
-    "emits": [],
+    "emits": [
+      {
+        "name": "search",
+        "type": "[query: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "load",
+        "type": "[item: TreeNode, children: TreeNode[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "load-error",
+        "type": "[item: TreeNode, error: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "drag-start",
+        "type": "[item: TreeNode]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "drag-over",
+        "type": "[item: TreeNode, position: TreeDropPosition]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "drag-end",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "drop",
+        "type": "[event: TreeDropEvent]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "reorder",
+        "type": "[items: TreeNode[]]",
+        "optional": false,
+        "description": ""
+      }
+    ],
     "slots": []
   },
   {
@@ -5325,6 +5937,824 @@ export const API_COMPONENTS: ApiComponent[] = [
       }
     ],
     "slots": []
+  },
+  {
+    "name": "List",
+    "source": "packages/ui/src/components/data/List.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly unknown[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "itemKey",
+        "type": "ListKey",
+        "optional": true,
+        "description": "列表项主键：字段路径或函数；缺省用索引。",
+        "default": "undefined"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "loadingText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "loadingRows",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "3"
+      },
+      {
+        "name": "error",
+        "type": "string | Error | boolean | null",
+        "optional": true,
+        "description": "",
+        "default": "null"
+      },
+      {
+        "name": "errorText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "retryable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "retryText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "emptyDescription",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "emptyIcon",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"i-lucide-inbox\""
+      },
+      {
+        "name": "bordered",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "divided",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "dense",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "select",
+        "type": "[item: unknown, index: number]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "retry",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "type": "(props: { item: unknown; index: number; selected: boolean; toggle: () => void; }) => unknown",
+        "optional": true,
+        "description": "列表项内容，作用域含 item / index / selected / toggle。"
+      },
+      {
+        "name": "header",
+        "type": "(props: { total: number }) => unknown",
+        "optional": true,
+        "description": "列表头部整体替换。"
+      },
+      {
+        "name": "actions",
+        "type": "(props: { total: number }) => unknown",
+        "optional": true,
+        "description": "头部右侧操作区。"
+      },
+      {
+        "name": "loading",
+        "type": "(props: { rows: number }) => unknown",
+        "optional": true,
+        "description": "加载态替换。"
+      },
+      {
+        "name": "error",
+        "type": "(props: { message: string; error: string | Error | boolean | null | undefined; retry: () => void; }) => unknown",
+        "optional": true,
+        "description": "错误态替换。"
+      },
+      {
+        "name": "empty",
+        "type": "() => unknown",
+        "optional": true,
+        "description": "空态替换。"
+      },
+      {
+        "name": "footer",
+        "type": "(props: { total: number }) => unknown",
+        "optional": true,
+        "description": "列表底部。"
+      }
+    ]
+  },
+  {
+    "name": "VirtualList",
+    "source": "packages/ui/src/components/data/VirtualList.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "readonly unknown[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "itemHeight",
+        "type": "number",
+        "optional": true,
+        "description": "固定行高（像素），默认 44。",
+        "default": "44"
+      },
+      {
+        "name": "height",
+        "type": "number | string",
+        "optional": true,
+        "description": "视口高度：数字按 px，字符串原样作为 CSS 值。",
+        "default": "320"
+      },
+      {
+        "name": "overscan",
+        "type": "number",
+        "optional": true,
+        "description": "视口上下额外渲染的条目数，默认 3。",
+        "default": "3"
+      },
+      {
+        "name": "itemKey",
+        "type": "ListKey",
+        "optional": true,
+        "description": "列表项主键：字段路径或函数；缺省用索引。",
+        "default": "undefined"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "loadingText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "error",
+        "type": "string | Error | boolean | null",
+        "optional": true,
+        "description": "",
+        "default": "null"
+      },
+      {
+        "name": "errorText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "retryable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "retryText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "emptyDescription",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "emptyIcon",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"i-lucide-inbox\""
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "select",
+        "type": "[item: unknown, index: number]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "retry",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "scroll",
+        "type": "[scrollTop: number]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "type": "(props: { item: unknown; index: number; selected: boolean; toggle: () => void; }) => unknown",
+        "optional": true,
+        "description": "列表项内容，作用域含 item / index / selected / toggle。"
+      },
+      {
+        "name": "header",
+        "type": "(props: { total: number }) => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "footer",
+        "type": "(props: { total: number }) => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "() => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "(props: { message: string; retry: () => void }) => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "empty",
+        "type": "() => unknown",
+        "optional": true,
+        "description": ""
+      }
+    ]
+  },
+  {
+    "name": "Calendar",
+    "source": "packages/ui/src/components/data/Calendar.vue",
+    "props": [
+      {
+        "name": "locale",
+        "type": "string",
+        "optional": true,
+        "description": "区域语言，用于月份与星期文案。",
+        "default": "\"zh-CN\""
+      },
+      {
+        "name": "firstDayOfWeek",
+        "type": "number",
+        "optional": true,
+        "description": "一周起始：0 = 周日，1 = 周一。",
+        "default": "1"
+      },
+      {
+        "name": "min",
+        "type": "CalendarValue",
+        "optional": true,
+        "description": "可选最早日期。",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "CalendarValue",
+        "optional": true,
+        "description": "可选最晚日期。",
+        "default": "undefined"
+      },
+      {
+        "name": "disabledDate",
+        "type": "(date: Date) => boolean",
+        "optional": true,
+        "description": "自定义禁用规则。",
+        "default": "undefined"
+      },
+      {
+        "name": "showToday",
+        "type": "boolean",
+        "optional": true,
+        "description": "是否展示「今天」快捷按钮。",
+        "default": "true"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[date: Date]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "select",
+        "type": "[date: Date]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "month-change",
+        "type": "[month: Date]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "Image",
+    "source": "packages/ui/src/components/data/Image.vue",
+    "props": [
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "fit",
+        "type": "ImageFit",
+        "optional": true,
+        "description": "对应 `object-fit`。",
+        "default": "\"cover\""
+      },
+      {
+        "name": "width",
+        "type": "number | string",
+        "optional": true,
+        "description": "容器宽度：数字按 px，字符串原样作为 CSS 值。",
+        "default": "undefined"
+      },
+      {
+        "name": "height",
+        "type": "number | string",
+        "optional": true,
+        "description": "容器高度：数字按 px，字符串原样作为 CSS 值。",
+        "default": "undefined"
+      },
+      {
+        "name": "radius",
+        "type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"full\"",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "lazy",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "preview",
+        "type": "boolean",
+        "optional": true,
+        "description": "点击是否打开灯箱预览。",
+        "default": "false"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "加载中的占位图地址。",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "load",
+        "type": "[event: Event]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "[event: Event]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "preview",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "ImagePreview",
+    "source": "packages/ui/src/components/data/ImagePreview.vue",
+    "props": [
+      {
+        "name": "src",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "alt",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "minScale",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "0.5"
+      },
+      {
+        "name": "maxScale",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "4"
+      },
+      {
+        "name": "zoomStep",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "0.25"
+      },
+      {
+        "name": "rotateStep",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "90"
+      },
+      {
+        "name": "downloadable",
+        "type": "boolean",
+        "optional": true,
+        "description": "是否提供下载按钮。",
+        "default": "true"
+      },
+      {
+        "name": "closeOnOverlay",
+        "type": "boolean",
+        "optional": true,
+        "description": "点击遮罩是否关闭。",
+        "default": "true"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "close",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "AvatarGroup",
+    "source": "packages/ui/src/components/data/AvatarGroup.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "AvatarGroupItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "max",
+        "type": "number",
+        "optional": true,
+        "description": "最多展示的头像数，超出折叠。",
+        "default": "4"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "click",
+        "type": "[item: AvatarGroupItem, index: number]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "DiffViewer",
+    "source": "packages/ui/src/components/data/DiffViewer.vue",
+    "props": [
+      {
+        "name": "before",
+        "type": "string",
+        "optional": true,
+        "description": "变更前文本。",
+        "default": "\"\""
+      },
+      {
+        "name": "after",
+        "type": "string",
+        "optional": true,
+        "description": "变更后文本。",
+        "default": "\"\""
+      },
+      {
+        "name": "mode",
+        "type": "\"unified\" | \"split\"",
+        "optional": true,
+        "description": "统一视图（单列）或并排视图（左右两列）。",
+        "default": "\"unified\""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": "顶部标题，通常为文件名。",
+        "default": "\"\""
+      },
+      {
+        "name": "showLineNumbers",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "showStats",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "maxHeight",
+        "type": "string | number",
+        "optional": true,
+        "description": "内容区最大高度（数字按 px 处理），超出滚动。",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": [
+      {
+        "name": "header",
+        "type": "(props: { stats: ReturnType<typeof diffStats>; added: number; removed: number; }) => unknown",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "empty",
+        "type": "() => unknown",
+        "optional": true,
+        "description": ""
+      }
+    ]
   },
   {
     "name": "Can",

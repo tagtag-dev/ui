@@ -30,6 +30,33 @@
 
 `direction`（`"vertical"` / horizontal / both）、`scrollbar`（`"thin"` 默认 / default / hidden）、`maxHeight`、`maxWidth`。
 
+## Affix
+
+| 属性           | 默认              | 说明                                                   |
+| -------------- | ----------------- | ------------------------------------------------------ |
+| `offsetTop`    | `0`（未设底部时） | 距视口顶部吸附偏移（px）                               |
+| `offsetBottom` | —                 | 距视口底部吸附偏移（px）；单独设置时优先于 `offsetTop` |
+| `target`       | —                 | 滚动容器选择器或元素，缺省监听窗口                     |
+| `zIndex`       | `20`              | 固定层层级                                             |
+| `disabled`     | `false`           | 禁用吸附，恢复普通文档流                               |
+
+- 事件：`change(affixed: boolean)`；插槽：`default`（作用域参数 `{ affixed }`）；`ui` 槽位：`root`、`content`。
+- 固定时父级占位保持原高度，滚回后自动恢复；适合筛选条、操作栏、表头等。
+
+## Anchor
+
+锚点导航：按滚动位置高亮当前章节，点击平滑定位。
+
+| 属性             | 默认    | 说明                                                                       |
+| ---------------- | ------- | -------------------------------------------------------------------------- |
+| `items`          | —       | 必填，`AnchorItem[]`（`title` / `href` / `key` / `children` / `disabled`） |
+| `offsetTop`      | `0`     | 激活判定与定位预留的顶部偏移（px）                                         |
+| `target`         | —       | 滚动容器选择器或元素，缺省监听窗口                                         |
+| `affix`          | `false` | 是否吸顶展示（仅视觉）                                                     |
+| `scrollIntoView` | —       | 自定义滚动定位 `(element: HTMLElement) => void`                            |
+
+事件：`change(key, item)`；嵌套 `children` 自动按层级缩进，禁用项不可点击。
+
 ## BackTop
 
 | 属性                         | 默认                            | 说明                               |

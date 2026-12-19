@@ -1,32 +1,22 @@
 <script setup lang="ts">
-/** 菜单管理 —— 导航目录与菜单的树形编辑器，改动即时反映到后台侧栏。 */
+/** 菜单管理 —— 导航目录与菜单的树形编辑器；新增与编辑走独立路由页面。 */
 import { computed, ref, watch } from "vue";
-import {
-  cloneMenuTree,
-  hueFromString,
-  message,
-  useMenuStore,
-  type MenuNode,
-  type MenuNodeType,
-} from "@tagjs/core";
+import { useRoute, useRouter } from "vue-router";
+import { cloneMenuTree, hueFromString, message, useMenuStore, type MenuNode } from "@tagjs/core";
 import { DEMO_ADMIN_MENU } from "@tagjs/core/demo";
-import {
-  ConfirmDialog,
-  DataPanel,
-  Descriptions,
-  EmptyState,
-  FormDialog,
-  FormItem,
-  PageShell,
-  Tree,
-} from "@tagjs/ui";
+import { ConfirmDialog, DataPanel, Descriptions, EmptyState, PageShell, Tree } from "@tagjs/ui";
 import type { DescriptionsItem, TreeNode } from "@tagjs/ui";
-import { useDetail } from "../composables/useDetail";
 import { useTreeSelection } from "../composables/useTreeSelection";
 
 const menu = useMenuStore();
+const route = useRoute();
+const router = useRouter();
 const query = ref("");
-const { selectedKey, treeKey, onTreeSelect } = useTreeSelection(menu.adminTree[0]?.id ?? "");
+
+const initialSelected = typeof route.query.selected === "string" ? route.query.selected : "";
+const { selectedKey, treeKey, onTreeSelect } = useTreeSelection(
+  initialSelected || menu.adminTree[0]?.id || "",
+);
 
 function iconName(icon?: string | null, fallback = "i-lucide-circle"): string {
   if (!icon) return fallback;
@@ -162,32 +152,8 @@ function move(offset: -1 | 1): void {
 }
 
 const ROOT_PARENT = "";
-const formOpen = ref(false);
-const editingId = ref<string | null>(null);
 
-interface MenuDraft {
-  type: MenuNodeType;
-  title: string;
-  icon: string;
-  path: string;
-  permission: string;
-  description: string;
-  parentId: string;
-}
-
-const draft = ref<MenuDraft>({
-  type: "MENU",
-  title: "",
-  icon: "",
-  path: "",
-  permission: "",
-  description: "",
-  parentId: ROOT_PARENT,
-});
-
-const draftIcon = computed(() => iconName(draft.value.icon));
-
-function defaultParent(type: MenuNodeType): string {
+function defaultParent(type: "DIRECTORY" | "MENU"): string {
   if (type !== "MENU") return ROOT_PARENT;
   const node = current.value;
   if (!node) return ROOT_PARENT;
@@ -195,126 +161,29 @@ function defaultParent(type: MenuNodeType): string {
   return currentHit.value?.parent?.id ?? ROOT_PARENT;
 }
 
-function openCreate(type: MenuNodeType, parentId = defaultParent(type)): void {
-  editingId.value = null;
-  draft.value = {
-    type,
-    title: "",
-    icon: "",
-    path: "",
-    permission: "",
-    description: "",
-    parentId,
-  };
-  formOpen.value = true;
+function openCreate(type: "DIRECTORY" | "MENU", parentId = defaultParent(type)): void {
+  void router.push({
+    path: "/admin/menus/new",
+    query: {
+      type,
+      ...(parentId ? { parent: parentId } : {}),
+    },
+  });
 }
 
 function openEdit(node: MenuNode): void {
-  editingId.value = node.id;
-  draft.value = {
-    type: node.type,
-    title: node.title,
-    icon: node.icon ?? "",
-    path: node.path ?? "",
-    permission: node.permission ?? "",
-    description: node.description ?? "",
-    parentId: currentHit.value?.parent?.id ?? ROOT_PARENT,
-  };
-  formOpen.value = true;
+  void router.push(`/admin/menus/${node.id}/edit`);
 }
 
-interface ParentOption {
-  label: string;
-  value: string;
-}
-
-const parentOptions = computed<ParentOption[]>(() => {
-  const options: ParentOption[] = [{ label: "顶级（与目录平级）", value: ROOT_PARENT }];
-  const walk = (nodes: MenuNode[], depth: number): void => {
-    for (const node of nodes) {
-      if (node.type !== "DIRECTORY") continue;
-      options.push({ label: `${"　".repeat(depth)}${node.title}`, value: node.id });
-      if (node.children?.length) walk(node.children, depth + 1);
-    }
-  };
-  walk(menu.adminTree, 0);
-  return options;
-});
-
-function listMenuPaths(nodes: MenuNode[], out: { id: string; path: string }[] = []) {
-  for (const node of nodes) {
-    if (node.type === "MENU" && node.path) out.push({ id: node.id, path: node.path });
-    if (node.children?.length) listMenuPaths(node.children, out);
-  }
-  return out;
-}
-
-function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
-  const errors: { name: string; message: string }[] = [];
-  const title = String(state.title ?? "").trim();
-  if (!title) errors.push({ name: "title", message: "请填写菜单名称" });
-
-  if (state.type === "MENU") {
-    const path = String(state.path ?? "").trim();
-    if (!path) errors.push({ name: "path", message: "请填写路由地址" });
-    else if (!path.startsWith("/")) errors.push({ name: "path", message: "路由需以 / 开头" });
-    else {
-      const duplicated = listMenuPaths(menu.adminTree).some(
-        (item) => item.id !== editingId.value && item.path === path,
-      );
-      if (duplicated) errors.push({ name: "path", message: "该路由已被其他菜单占用" });
-    }
-  }
-  return errors;
-}
-
-function handleSubmit(): void {
-  const d = draft.value;
-  const title = d.title.trim();
-  const icon = d.icon.trim() || null;
-  const permission = d.permission.trim() || null;
-  const description = d.description.trim() || null;
-  const path = d.type === "MENU" ? d.path.trim() || null : null;
-
-  if (editingId.value) {
-    const hit = currentHit.value;
-    if (!hit) return;
-    Object.assign(hit.node, { title, icon, path, permission, description });
-    message.success("菜单已更新", { description: title });
-    return;
-  }
-
-  const node: MenuNode = {
-    id: `menu-${Date.now().toString(36)}`,
-    type: d.type,
-    title,
-    icon,
-    path,
-    permission,
-    description,
-    children: d.type === "DIRECTORY" ? [] : undefined,
-  };
-
-  if (d.parentId === ROOT_PARENT) {
-    menu.adminTree.push(node);
-  } else {
-    const parent = locate(menu.adminTree, d.parentId)?.node;
-    if (!parent || parent.type !== "DIRECTORY") {
-      menu.adminTree.push(node);
-    } else {
-      parent.children ??= [];
-      parent.children.push(node);
-      expanded.value = Array.from(new Set([...expanded.value, parent.id]));
-    }
-  }
-
-  selectedKey.value = node.id;
-  message.success(d.type === "DIRECTORY" ? "目录已创建" : "菜单已创建", { description: title });
-}
-
-const { selected: pendingDelete, open: deleteOpen, show: askDelete } = useDetail<MenuNode>();
+const deleteOpen = ref(false);
+const pendingDelete = ref<MenuNode | null>(null);
 
 const deleteScope = computed(() => (pendingDelete.value ? countNodes(pendingDelete.value) : 0));
+
+function askDelete(node: MenuNode): void {
+  pendingDelete.value = node;
+  deleteOpen.value = true;
+}
 
 function confirmDelete(): void {
   const node = pendingDelete.value;
@@ -524,64 +393,6 @@ function resetMenus(): void {
         </DataPanel>
       </div>
     </div>
-
-    <FormDialog
-      v-model:open="formOpen"
-      :title="editingId ? '编辑菜单' : draft.type === 'DIRECTORY' ? '新增目录' : '新增菜单'"
-      subtitle="目录用于分组，菜单对应具体页面"
-      :submit-label="editingId ? '保存' : '创建'"
-      :state="draft"
-      :validate="validateDraft"
-      :validate-on="['blur']"
-      :columns="2"
-      :on-submit="handleSubmit"
-    >
-      <FormItem name="type" label="节点类型">
-        <USelect
-          v-model="draft.type"
-          :items="[
-            { label: '目录', value: 'DIRECTORY' },
-            { label: '菜单', value: 'MENU' },
-          ]"
-          :disabled="Boolean(editingId)"
-          size="sm"
-          class="w-full"
-        />
-      </FormItem>
-      <FormItem name="title" label="名称" required>
-        <UInput v-model="draft.title" placeholder="如：数据看板" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="icon" label="图标">
-        <div class="flex items-center gap-2">
-          <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-elevated">
-            <UIcon :name="draftIcon" class="size-4 text-muted" />
-          </span>
-          <UInput
-            v-model="draft.icon"
-            placeholder="i-lucide-layout-dashboard"
-            size="sm"
-            class="w-full"
-          />
-        </div>
-      </FormItem>
-      <FormItem v-if="draft.type === 'MENU'" name="path" label="路由地址" required>
-        <UInput v-model="draft.path" placeholder="/admin/xxx" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="permission" label="权限标识">
-        <UInput v-model="draft.permission" placeholder="如：user:view" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem v-if="!editingId" name="parentId" label="所属目录">
-        <USelect v-model="draft.parentId" :items="parentOptions" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="description" label="说明" span="full">
-        <UInput
-          v-model="draft.description"
-          placeholder="一句话描述该节点"
-          size="sm"
-          class="w-full"
-        />
-      </FormItem>
-    </FormDialog>
 
     <ConfirmDialog
       v-model:open="deleteOpen"

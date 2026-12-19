@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 安全问题（私密报告）
+    url: https://github.com/tagtag-dev/ui/security/advisories/new
+    about: 请勿在公开 Issue 中披露漏洞细节，通过 Security Advisories 私密联系维护者。
+  - name: 在线文档
+    url: https://ui.tagtag.cn
+    about: 查看组件用法、主题令牌与 API 参考后再提交问题。

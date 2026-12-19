@@ -37,6 +37,7 @@ export { default as ConfirmDialog } from "./components/ui/ConfirmDialog.vue";
 export { default as TablePagination } from "./components/ui/TablePagination.vue";
 export { default as DataTable } from "./components/ui/DataTable.vue";
 export { default as Breadcrumb } from "./components/nav/Breadcrumb.vue";
+export { default as Anchor } from "./components/nav/Anchor.vue";
 export { default as NavMenu } from "./components/nav/NavMenu.vue";
 export { default as SplitPane } from "./components/layout/SplitPane.vue";
 export { default as Stack } from "./components/layout/Stack.vue";
@@ -44,6 +45,7 @@ export { default as Grid } from "./components/layout/Grid.vue";
 export { default as AuthLayout } from "./components/layout/AuthLayout.vue";
 export { default as ScrollArea } from "./components/layout/ScrollArea.vue";
 export { default as BackTop } from "./components/layout/BackTop.vue";
+export { default as Affix } from "./components/layout/Affix.vue";
 export { default as Watermark } from "./components/layout/Watermark.vue";
 export { default as Alert } from "./components/feedback/Alert.vue";
 export { default as Dialog } from "./components/feedback/Dialog.vue";
@@ -53,6 +55,7 @@ export { default as LoadingOverlay } from "./components/feedback/LoadingOverlay.
 export { default as Popconfirm } from "./components/feedback/Popconfirm.vue";
 export { default as Result } from "./components/feedback/Result.vue";
 export { default as MessageProvider } from "./components/feedback/MessageProvider.vue";
+export { default as Tour } from "./components/feedback/Tour.vue";
 export { default as Form } from "./components/form/Form.vue";
 export { default as FormDialog } from "./components/form/FormDialog.vue";
 export { default as FormItem } from "./components/form/FormItem.vue";
@@ -61,6 +64,7 @@ export { default as AmountInput } from "./components/form/AmountInput.vue";
 export { default as NumberRangeInput } from "./components/form/NumberRangeInput.vue";
 export { default as RemoteSelect } from "./components/form/RemoteSelect.vue";
 export { default as FileUpload } from "./components/form/FileUpload.vue";
+export { default as Cropper } from "./components/form/Cropper.vue";
 export { default as SchemaForm } from "./components/form/SchemaForm.vue";
 export { default as PhoneInput } from "./components/form/PhoneInput.vue";
 export { default as DictSelect } from "./components/form/DictSelect.vue";
@@ -73,6 +77,13 @@ export { default as CountTo } from "./components/data/CountTo.vue";
 export { default as Progress } from "./components/data/Progress.vue";
 export { default as JsonViewer } from "./components/data/JsonViewer.vue";
 export { default as QrCode } from "./components/data/QrCode.vue";
+export { default as List } from "./components/data/List.vue";
+export { default as VirtualList } from "./components/data/VirtualList.vue";
+export { default as Calendar } from "./components/data/Calendar.vue";
+export { default as Image } from "./components/data/Image.vue";
+export { default as ImagePreview } from "./components/data/ImagePreview.vue";
+export { default as AvatarGroup } from "./components/data/AvatarGroup.vue";
+export { default as DiffViewer } from "./components/data/DiffViewer.vue";
 export { default as Can } from "./components/permission/Can.vue";
 
 // 工具函数、组合式与公共类型
@@ -99,6 +110,59 @@ export {
   jsonPreview,
 } from "./components/data/json";
 export type { BuildJsonRowsOptions, JsonNodeKind, JsonRow } from "./components/data/json";
+export { containsTreeNode, findTreeNode, moveTreeNode } from "./components/data/tree";
+export type { TreeKeyGetter } from "./components/data/tree";
+export {
+  createVirtualWindow,
+  readListPath,
+  resolveListKey,
+  selectionKeys,
+} from "./components/data/list";
+export type { ListKey, VirtualWindow, VirtualWindowInput } from "./components/data/list";
+export {
+  addDays,
+  addMonths,
+  buildCalendarDays,
+  calendarWeekdays,
+  formatCalendarMonth,
+  isDateDisabled,
+  isSameDay,
+  isSameMonth,
+  startOfDay,
+  startOfMonth,
+  toCalendarDate,
+} from "./components/data/calendar";
+export type { CalendarCell, CalendarDisabledOptions } from "./components/data/calendar";
+export { anchorKey, flattenAnchorItems, resolveActiveAnchor } from "./components/nav/anchor";
+export type { AnchorOffsetEntry, FlatAnchorItem } from "./components/nav/anchor";
+export {
+  canvasToBlob,
+  centerCropOffset,
+  createCropLayout,
+  cropImageFile,
+  cropImageOutput,
+  drawCropCanvas,
+  loadCropImage,
+  resolveCropOptions,
+} from "./components/form/crop";
+export type { CropImageOutput, ResolvedCropOptions } from "./components/form/crop";
+export {
+  resolveTourPosition,
+  TOUR_CARD_WIDTH,
+  TOUR_FALLBACK_HEIGHT,
+} from "./components/feedback/tour";
+export type {
+  ResolveTourPositionInput,
+  TourPosition,
+  TourRect,
+  TourSize,
+} from "./components/feedback/tour";
+export {
+  buildDiffSplitRows,
+  computeLineDiff,
+  diffStats,
+  splitDiffLines,
+} from "./components/data/diff";
 export { resolveUi } from "./ui";
 export type { ClassValue, UIProp } from "./ui";
 export { useServerTable } from "./composables/useServerTable";
@@ -198,8 +262,18 @@ export type {
   NumberRange,
   FileRejectReason,
   TreeNode,
+  TreeDropPosition,
+  TreeDropEvent,
   TimelineItem,
   StepItem,
+  AnchorItem,
+  AvatarGroupItem,
+  CalendarValue,
+  ImageFit,
+  FileCropOptions,
+  FileUploadCrop,
+  CropLayout,
+  CropLayoutInput,
   StatisticTone,
   StatisticTrend,
   FormFieldWidget,
@@ -220,4 +294,11 @@ export type {
   GridAlign,
   GridColumns,
   NavMenuItem,
+  TourPlacement,
+  TourCloseReason,
+  TourStep,
+  DiffLineKind,
+  DiffLine,
+  DiffStats,
+  DiffSplitRow,
 } from "./ui";

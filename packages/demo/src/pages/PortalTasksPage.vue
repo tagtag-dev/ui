@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /** 任务中心 —— 待我处理的审批，支持筛选、批量通过、分页与办理。 */
 import { computed, ref, watch } from "vue";
+import { useRouter } from "vue-router";
 import { DataTable, PageShell, SearchForm, StatusDot, ToolbarBand } from "@tagjs/ui";
 import type { DataTableColumn } from "@tagjs/ui";
 import FlashBanner from "../components/FlashBanner.vue";
-import PortalTaskDrawer from "../components/portal/PortalTaskDrawer.vue";
-import { useDetail } from "../composables/useDetail";
 import { useFlash } from "../composables/useFlash";
 import { portalTaskPriority, usePortalStore, type PortalTask } from "../stores/portal";
 
+const router = useRouter();
 const portal = usePortalStore();
 
 const keyword = ref("");
@@ -57,25 +57,13 @@ function resetFilters(): void {
   priority.value = "all";
 }
 
-const { selected, open: detailOpen, show: openTask } = useDetail<PortalTask>();
+function openTask(task: PortalTask): void {
+  void router.push(`/portal/tasks/${task.id}`);
+}
 
 function clampPage(): void {
   const lastPage = Math.max(1, Math.ceil(filtered.value.length / pageSize.value));
   if (page.value > lastPage) page.value = lastPage;
-}
-
-function resolve(approved: boolean): void {
-  const task = selected.value;
-  if (!task) return;
-  portal.resolveTask(task.id, approved);
-  selected.value = null;
-  if (rowSelection.value[task.id]) {
-    const next = { ...rowSelection.value };
-    delete next[task.id];
-    rowSelection.value = next;
-  }
-  clampPage();
-  notify(approved ? `已通过「${task.name}」` : `已驳回「${task.name}」`);
 }
 
 function approveSelected(rows: unknown[], clear: () => void): void {
@@ -197,7 +185,5 @@ async function refresh(): Promise<void> {
         </div>
       </template>
     </DataTable>
-
-    <PortalTaskDrawer v-model:open="detailOpen" :task="selected" @resolve="resolve" />
   </PageShell>
 </template>

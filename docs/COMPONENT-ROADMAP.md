@@ -9,13 +9,13 @@
 
 ### 1.1 已有能力
 
-| 层       | 已有                                                                                                                                                          | 说明                                                                                                                                        |
-| -------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| 外壳     | `AppShell` / `AppLauncher` / `ShellNavList` / `ShellSearchPanel` / `ShellUserMenu` / `TabsBar` / `NotificationBell` / `ThemeSettingsButton`                   | 门户与后台双壳共用，完成度高，是本项目最强项                                                                                                |
-| 页面骨架 | `PageShell` / `PageHeader` / `PageTabs` / `ToolbarBand` / `DataPanel` / `StatStrip` / `KeyValueGrid`                                                          | 偏「页面拼装」，不是可组合的通用基元                                                                                                        |
-| 状态     | `EmptyState` / `LoadingSkeleton` / `StatusDot` / `ConfirmDialog` / `TablePagination`                                                                          | 覆盖空态/加载/确认，但缺少错误态、抽屉、通知                                                                                                |
-| 运行时   | 配置 / HTTP / 鉴权 / 菜单 / 标签页 / 主题 / 路由工厂                                                                                                          | Store 与路由完成度高                                                                                                                        |
-| 横向     | `@tagjs/pro`（免费开源增强，低代码通用拖拽）/ `@tagjs/cli`（init 五模板：blank / vue / nuxt / vue-full / nuxt-full，交互选择，doctor，自动安装与 git 初始化） | pro 表单设计器、运行态渲染器、流程设计器与流程运行态引擎已落地（支持驳回回退、画布联动与实例持久化；17 个内置表单物料）；cli 已可用并有测试 |
+| 层       | 已有                                                                                                                                                             | 说明                                                                                                                                        |
+| -------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| 外壳     | `AppShell` / `AppLauncher` / `ShellNavList` / `ShellSearchPanel` / `ShellUserMenu` / `TabsBar` / `NotificationBell` / `ThemeSettingsButton`                      | 门户与后台双壳共用，完成度高，是本项目最强项                                                                                                |
+| 页面骨架 | `PageShell` / `PageHeader` / `PageTabs` / `ToolbarBand` / `DataPanel` / `StatStrip` / `KeyValueGrid`                                                             | 偏「页面拼装」，不是可组合的通用基元                                                                                                        |
+| 状态     | `EmptyState` / `LoadingSkeleton` / `StatusDot` / `ConfirmDialog` / `TablePagination`                                                                             | 覆盖空态/加载/确认，但缺少错误态、抽屉、通知                                                                                                |
+| 运行时   | 配置 / HTTP / 鉴权 / 菜单 / 标签页 / 主题 / 路由工厂                                                                                                             | Store 与路由完成度高                                                                                                                        |
+| 横向     | `@tagjs/pro`（免费开源增强，低代码通用拖拽）/ `@tagjs/cli`（init 三模板：blank / vue / nuxt，example 按需拉取完整示例，交互选择，doctor，自动安装与 git 初始化） | pro 表单设计器、运行态渲染器、流程设计器与流程运行态引擎已落地（支持驳回回退、画布联动与实例持久化；17 个内置表单物料）；cli 已可用并有测试 |
 
 ### 1.2 一句话结论
 
@@ -34,15 +34,15 @@
 | 弹层反馈                 | Modal/Drawer/Popconfirm/Toast/Notification/Result 全套                                                            | `Dialog` / `Drawer` / `Popconfirm` / `Alert` / `Result` / `LoadingOverlay` / `ErrorBoundary` 已落地；全局消息由 `MessageProvider` + `message` 提供                                          | 低       |
 | 多标签缓存               | `<KeepAlive>` + 路由缓存键 + 刷新当前页                                                                           | 已落地（`meta.keepAlive` + 关标签淘汰 + 滚动恢复 + 刷新重挂）                                                                                                                               | 已具备   |
 | 权限指令                 | `v-permission` / `<Can>` / 路由 meta 类型增强                                                                     | 已落地（`usePermission` / `v-permission` / `<Can>` / `meta.permission`、`meta.roles`）                                                                                                      | 已具备   |
-| 树 / 组织架构            | Tree：异步加载、勾选、拖拽、搜索                                                                                  | `DataTable` 树表 + 展开行已承接部门 / 角色页，异步加载与拖拽待补                                                                                                                            | 低       |
+| 树 / 组织架构            | Tree：异步加载、勾选、拖拽、搜索                                                                                  | `DataTable` 树表 + 展开行已承接部门 / 角色页，Tree 已补齐搜索、勾选、异步加载与拖拽排序（前/内/后落点、`canDrop` 守卫）                                                                     | 低       |
 | 图表                     | 统一 ECharts 封装 + 主题联动 + 自适应                                                                             | `Chart`（`@tagjs/ui/chart`，ECharts 可选 peer、暗色/语义色主题、自适应、懒加载、加载/空/错误态）已落地                                                                                      | 低       |
-| 上传                     | Upload：图片/文件/拖拽/粘贴/裁剪/进度                                                                             | `FileUpload`（数量 / 大小约束、统一错误提示）已落地，拖拽粘贴与裁剪待补                                                                                                                     | 中       |
+| 上传                     | Upload：图片/文件/拖拽/粘贴/裁剪/进度                                                                             | `FileUpload`（数量 / 大小约束、统一错误提示）已落地，拖拽、粘贴、上传进度、失败重试与图片 Canvas 裁剪（确认提交 / 取消恢复旧值）均已落地                                                    | 低       |
 | 步骤 / 时间线 / 描述列表 | Steps / Timeline / Descriptions（schema 化）                                                                      | `Descriptions` 已 schema 化，`KeyValueGrid` 为其轻量预设；`Steps` / `Timeline` 已落地                                                                                                       | 低       |
 | 国际化                   | i18n + 语言切换 + 日期/数字格式化                                                                                 | core `createI18n` + Intl formatters；组件文案统一走 `uiConfig` / `configureUi`，宿主可覆盖语言包                                                                                            | 低       |
-| 请求/缓存层              | TanStack Query / useRequest / 拦截器 / 取消 / Mock                                                                | `useRequest`（TTL 缓存、取消、`mutate`）、拦截器链、指数退避重试与 `useServerTable` 已落地；Mock 适配器待补                                                                                 | 低       |
-| 布局基元                 | SplitPane / Stack / Grid / Affix / Watermark / ScrollArea                                                         | `SplitPane` / `Stack` / `Grid` / `Watermark` / `ScrollArea` / `BackTop` 已落地；Affix 待补                                                                                                  | 低       |
+| 请求/缓存层              | TanStack Query / useRequest / 拦截器 / 取消 / Mock                                                                | `useRequest`（TTL 缓存、取消、`mutate`）、拦截器链、指数退避重试、`useServerTable` 与 `createMockAdapter`（方法/路径规则、once、延迟、401 与拦截器复用）已落地                              | 低       |
+| 布局基元                 | SplitPane / Stack / Grid / Affix / Anchor / Watermark / ScrollArea                                                | `SplitPane` / `Stack` / `Grid` / `Affix` / `Anchor` / `Watermark` / `ScrollArea` / `BackTop` 均已落地                                                                                       | 已具备   |
 | 异常页                   | 403 / 404 / 500 / Result                                                                                          | `Result` 覆盖成功/失败/警告/403/404/500/空态；应用内 404 复用                                                                                                                               | 低       |
-| 工程化                   | Storybook、单测、E2E、Changesets、CI、组件文档站                                                                  | Vitest 115 个文件 / 745 例、Playwright E2E（Chromium + WebKit）、macOS 视觉基线 CI、Cloudflare 三站部署、发布包校验；Changesets 与 Storybook 未启用                                         | 低-中    |
+| 工程化                   | Storybook、单测、E2E、Changesets、CI、组件文档站                                                                  | Vitest UI 132 个文件 / 910 例（分支覆盖 82.0%+）、Playwright E2E（Chromium + WebKit）、macOS 视觉基线 CI、Cloudflare 三站部署、发布包校验；Storybook 未启用                                 | 低-中    |
 
 ## 3. 泛用性组件契约（最重要）
 
@@ -136,7 +136,7 @@
 
 ### 4.7 P2 生态
 
-富文本 / 代码编辑器、Cropper、Diff 查看器、Tour 引导、Map 适配、Pro 组件包、主题市场。
+以下方向经评估明确不作为目标、不再排期：富文本 / 代码编辑器、Map 适配、Pro 行业模板、主题市场；`Cropper`、`DiffViewer`、`Tour` 已落地。
 
 ## 5. 分阶段路线图
 
@@ -161,10 +161,10 @@
 ### Phase 2 · 生产力（建议 3–4 周，P0 收尾 + P1）
 
 1. `DataTable` v2 已落地（列设置 / 密度 / 全屏 / 导出 / 树表 / 展开 / 可编辑 / 虚拟滚动 / 固定列 / 持久化 / 列筛选（文本、下拉、数字区间，可随 `storageKey` 持久化）/ 服务端联动）。服务端联动由 `useServerTable`（`@tagjs/ui`）承载：统一分页 / 页大小 / 排序 / `filters` 查询态，`applyFilters` 提交条件并自动回第一页，变化时调用注入的 `fetcher(query, { signal })` 取数，内置 loading、错误归一化、请求竞态丢弃与 `AbortController` 取消，`reload` / `reset` / `resetFilters` 可配 `immediate`；返回的 `page` / `sorting` 等直接 `v-model` 到 `DataTable`。同时 `DataTable` 的可排序列改为可点击表头（`aria-sort` 正确的按钮 + 上下箭头），使服务端排序真正可用。`UsersPage` 已改为服务端模式（模拟异步接口：筛选 / 排序 / 分页在 `fetcher` 内完成，增删改后 `reload`），WebKit 实测关键词「前端」→ 2 行 / 共 2 条并回到第 1 页、第 2 页 3 行、表头排序升/降序切换均触发重新取数。查询表单侧新增 `useSearchState`（`draft` / `applied` / `dirty` / `submit` / `reset` / `apply`）：表单绑定草稿，提交时才把归一化后的条件写为已应用条件并可回调 `applyFilters`，`dirty` 可用于未应用修改提示，初始条件做深拷贝避免外部共享。可选 `query` 适配器（`read` / `write`）把条件同步到 URL：初始化按初始值类型水合，提交 / 重置写回并省略默认值，`apply` / `fromQuery` 静默更新避免回环，`toQuery` 可手动序列化；`UsersPage` 已接入 `vue-router` 查询。
-2. `Form` v2 字段包已落地：`AmountInput`（千分位 / 精度 / 区间收敛）、`NumberRangeInput`、`RemoteSelect`（异步 loader + 防抖 + 竞态丢弃 + `ignore-filter`）、`FileUpload`（`maxSize` / `maxFiles` 约束与统一错误提示）、`SchemaForm`（声明式字段 + `visible` / `disabled` 条件联动 + 字段级异步 `validate` + 内置控件与 `#field-*` 自定义插槽）、`PhoneInput`（国家码前缀、纯数字收敛、失焦 3-4-4 分组，`digitsOnly` / `normalizePhone` / `isChinaMobile` / `formatChinaPhone` 纯函数单独导出）与 `DictSelect`（`dict` 支持选项数组或 `registerDict` 注册名，语义色圆点，未注册按空选项降级；`registerDicts` / `getDict` / `resolveDict` 等无业务耦合）。`SchemaForm` 已注册 `phone` / `dict` 控件并由字段 `dict` 声明式驱动；`UsersPage` 新增用户表单已接入手机号 + 字典部门/角色（手机号非法时内联报错并阻断提交，合法创建后列表回显 3-4-4 分组与字典角色，WebKit 实测通过）。
+2. `Form` v2 字段包已落地：`AmountInput`（千分位 / 精度 / 区间收敛）、`NumberRangeInput`、`RemoteSelect`（异步 loader + 防抖 + 竞态丢弃 + `ignore-filter`）、`FileUpload`（`maxSize` / `maxFiles` / `accept` 约束、统一错误提示、拖拽粘贴、`upload` 进度上报与失败重试）、`SchemaForm`（声明式字段 + `visible` / `disabled` 条件联动 + 字段级异步 `validate` + 内置控件与 `#field-*` 自定义插槽）、`PhoneInput`（国家码前缀、纯数字收敛、失焦 3-4-4 分组，`digitsOnly` / `normalizePhone` / `isChinaMobile` / `formatChinaPhone` 纯函数单独导出）与 `DictSelect`（`dict` 支持选项数组或 `registerDict` 注册名，语义色圆点，未注册按空选项降级；`registerDicts` / `getDict` / `resolveDict` 等无业务耦合）。`SchemaForm` 已注册 `phone` / `dict` 控件并由字段 `dict` 声明式驱动；`UsersPage` 新增用户表单已接入手机号 + 字典部门/角色（手机号非法时内联报错并阻断提交，合法创建后列表回显 3-4-4 分组与字典角色，WebKit 实测通过）。
 3. 展示组件包首批已落地：`Tree`（`UTree`）、`Timeline`（`UTimeline`）、`Steps`（`UStepper`）、`Statistic` + `CountTo`（`requestAnimationFrame` 缓动、尊重 reduced-motion、自定义千分位）、`Descriptions`（标题 / `#extra` 操作区、响应式列数、`span` 跨列、`bordered` 描边表格、`item.key` 具名插槽 + `#value` 兜底，类名走纯函数映射便于单测），且 `PortalAppsPage` 详情弹窗已改用 `Descriptions bordered`（WebKit 桌面 2 列 + 说明跨 2 列 / 移动单列实测）。`Chart` 已落地于 `@tagjs/ui/chart` 子入口：`echarts` 为可选 peer（仅挂载时动态导入，主入口零依赖），主题由 `theme.ts` 把 Nuxt UI 语义令牌转换为 ECharts 主题并跟随 `html.dark`，支持自适应、可视区懒加载、加载 / 空 / 错误重试与 `ready` / `click` / `finished` / `error` 事件，`DataGallery` 已接入柱线混合示例。
-4. 布局基元已落地：`Stack`（flex 方向/间距/对齐/换行/`as`）、`Grid`（响应式列数 + 间距 + 对齐，字面量类名防 PurgeCSS 漏产）、`AuthLayout`（split / centered）、`NavMenu`（`UNavigationMenu` 薄封装，横向/纵向/折叠 + 插槽转发），且 `LoginPage` 已迁移到 `AuthLayout` 并 WebKit 桌面/移动双断点实测，`UsersPage` / `DepartmentsPage` 顶部统计区已收敛为 `Grid` + `Stack`（桌面 3 列 / 移动 1 列实测无溢出）；`CommandPalette` 由 `ShellSearchPanel`（`UDashboardSearch`）承载。
-5. 请求层与通知中心已落地：`useRequest`（TTL 缓存 + 容量淘汰、取消 / 过期请求丢弃、`mutate`、`refresh` 绕过缓存、`immediate`）；请求重试层（`request()` 对幂等方法按指数退避重试超时/限流/5xx，`http` 保持 `retry:0` 保护 POST，`retryPolicy`/`onRetry` 可配，`AbortSignal` 取消即停）；统一拦截器（`addRequestInterceptor`/`addResponseInterceptor`/`addErrorInterceptor` + 泛型 `InterceptorManager`，请求中间件可改 `headers`，响应/网络错误可观测，返回句柄可 `eject`，`clearInterceptors` 清空）；`useNotificationStore`（列表 + 未读/分类统计 + 读/删/清空/`upsert`/`setItems`）与 `formatRelativeTime`；`NotificationBell` 已接入该 store（多壳实例共享未读、全部已读联动、按 `category` 分类页签过滤 + 每类未读角标，`categoryLabels` 可覆盖文案）；待补业务服务接入。
+4. 布局基元已落地：`Stack`（flex 方向/间距/对齐/换行/`as`）、`Grid`（响应式列数 + 间距 + 对齐，字面量类名防 PurgeCSS 漏产）、`SplitPane`、`ScrollArea`、`BackTop`、`Watermark`、`Affix`（顶部/底部吸附、占位高度、窗口与局部滚动容器、`change` 事件）、`AuthLayout`（split / centered）、`NavMenu`（`UNavigationMenu` 薄封装，横向/纵向/折叠 + 插槽转发），且 `LoginPage` 已迁移到 `AuthLayout` 并 WebKit 桌面/移动双断点实测，`UsersPage` / `DepartmentsPage` 顶部统计区已收敛为 `Grid` + `Stack`（桌面 3 列 / 移动 1 列实测无溢出）；`CommandPalette` 由 `ShellSearchPanel`（`UDashboardSearch`）承载。
+5. 请求层与通知中心已落地：`useRequest`（TTL 缓存 + 容量淘汰、取消 / 过期请求丢弃、`mutate`、`refresh` 绕过缓存、`immediate`）；请求重试层（`request()` 对幂等方法按指数退避重试超时/限流/5xx，`http` 保持 `retry:0` 保护 POST，`retryPolicy`/`onRetry` 可配，`AbortSignal` 取消即停）；统一拦截器（`addRequestInterceptor`/`addResponseInterceptor`/`addErrorInterceptor` + 泛型 `InterceptorManager`，请求中间件可改 `headers`，响应/网络错误可观测，返回句柄可 `eject`，`clearInterceptors` 清空）；Mock 适配器 `createMockAdapter`（方法/通配符/正则/函数路径匹配、`once`、延迟、`mockResponse` 自定义状态与响应头，透传或严格模式，沿用令牌注入 / 拦截器 / 重试 / 401 处理，可通过 `createTagTag({ mock })` 注入上下文）；`useNotificationStore`（列表 + 未读/分类统计 + 读/删/清空/`upsert`/`setItems`）与 `formatRelativeTime`；`NotificationBell` 已接入该 store（多壳实例共享未读、全部已读联动、按 `category` 分类页签过滤 + 每类未读角标，`categoryLabels` 可覆盖文案）；待补业务服务接入。
 6. i18n 基础已落地：`@tagjs/core` 提供 `createI18n` / `useI18n` / `setI18n`（内置 `zh-CN` + `en-US` 文案、缺失键回退、`{name}` 插值、`mergeMessages`、可用语言枚举）、纯函数 `interpolate`、`formatNumber` / `formatDate` / `formatCurrency`（Intl，异常回退字符串）；未注入时默认中文兜底、组件无需担心未初始化。`NotificationBell` 已采用 `t()`（标题 / 全部已读 / 空态 / 角标 / 分类页签），`categoryLabels` 仍可覆盖；WebKit 实测默认中文下铃铛 `aria-label="站内消息，2 条未读"`、弹层页签 `全部 2 / 系统 1 / 任务 1` 正常。组件文案已全量外置（`schema` / `fileUpload` / `request` / `shell` 等分区），`SchemaFieldControl` 的时/分选择列抽为 `SchemaTimeColumns` 复用；宿主可用 `configureUi` 局部覆盖或 `setUiLocale` 整体切换，文档站 `I18nPage` 提供语言切换示例。
 
 验收：
@@ -174,13 +174,15 @@
 
 ### Phase 3 · 生态与发布（建议 3–4 周，P1 收尾 + P2）
 
-1. 富文本/代码编辑器、Cropper、Tour、Diff（`QrCode` 已在 Phase 2 提前落地）。
-2. Pro 组件包与行业模板。
+1. P2 已按需收口：`Cropper`、`Tour`、`DiffViewer` 已落地，`QrCode` 已在 Phase 2 提前落地；富文本 / 代码编辑器、Map 适配不作为目标。
+2. Pro 组件包按现有能力维护；行业模板不作为目标。
 3. Storybook/Histoire 全量示例、Playwright E2E（外壳 + 表格 + 表单）。
 4. Changesets + GitHub Actions + npm 发布 + 组件文档站上线。
-5. 性能与可访问性审计（a11y、暗色、i18n、RTL 预留）。
+5. 性能与暗色 / i18n 保持现状；a11y 全量、键盘专项与 RTL 不作为目标。
 
 > 实施进度（2026-12-11）：`Progress`、`JsonViewer`（`data/json.ts` 拍平行 + 展开 / 复制）、`ScrollArea`、`BackTop`、`Watermark`（`layout/watermark.ts` 生成内联 SVG data URL）、`Chart`（`@tagjs/ui/chart`，ECharts 可选 peer + 主题联动）、`QrCode`（`data/qrcode.ts`，`uqr` 编码 + 自绘 SVG、加载 / 过期 / 错误态与下载）已落地，`DataGallery` / `LayoutNavGallery` 已加入示例；单测新增 `json` / `watermark` / `chartTheme` / `qrcode` 四组，`vp check`、`@tagjs/ui` 与 `@tagjs/admin` 构建均通过。
+>
+> 实施进度（2026-12-19）：`List` / `VirtualList`（视口窗口、`scrollToIndex` / `scrollToTop`、三态与受控选择）、`Calendar`（6×7 网格、禁用日期与范围）、`Image` / `ImagePreview`（加载 / 错误态、灯箱缩放旋转下载）、`AvatarGroup`、`Anchor`（滚动监听、自定义容器与吸顶）、`Tree` 拖拽排序（前/内/后落点、`canDrop` 守卫、拖拽属性同步）与 `FileUpload` 图片裁剪（Canvas 导出、取消恢复旧值）已落地；`Mock` 适配器与 `Affix` 已完成，路线图 P0/P1 项除已明确跳过的全量 a11y / 键盘 / RTL 外全部收尾，单测 132 文件 / 910 例、分支覆盖 82.0%。P2 已新增 `Tour`（目标高亮、自动翻转方位、遮罩、异步 `beforeNext`、键盘切换）、`DiffViewer`（LCS 逐行差异、统一 / 并排视图、行号与统计）与 `Cropper`（内联裁剪框、拖拽平移、缩放重置、Canvas 导出 data URL / Blob、`actions` 插槽与暴露方法），均带纯函数工具与组件单测。
 
 ## 6. 包结构建议
 

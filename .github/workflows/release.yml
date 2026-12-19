@@ -48,8 +48,20 @@ jobs:
             exit 1
           fi
 
-      - name: Build & verify
-        run: pnpm build:libs && pnpm --filter @tagjs/cli check && pnpm verify:pack && pnpm verify:size
+      - name: Build libraries
+        run: pnpm build:libs
+
+      - name: Check & test
+        run: |
+          pnpm --filter @tagjs/nuxt-example exec nuxt prepare
+          pnpm check
+          pnpm --filter @tagjs/cli check
+          pnpm --filter @tagjs/nuxt-example check
+          pnpm --filter @tagjs/pro-example check
+          pnpm test
+
+      - name: Verify publish artifacts
+        run: pnpm verify:pack && pnpm verify:size
 
       - name: Publish (dry run)
         if: inputs.dry_run

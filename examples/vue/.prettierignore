@@ -1,0 +1,4 @@
+# 自动生成的声明与包管理器写入的配置不参与格式化
+auto-imports.d.ts
+components.d.ts
+pnpm-workspace.yaml

@@ -4,6 +4,7 @@ import { Alert, DataPanel, Grid } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import createCode from "@/snippets/cli/create.txt?raw";
+import exampleCode from "@/snippets/cli/example.txt?raw";
 import doctorCode from "@/snippets/cli/doctor.txt?raw";
 import doctorIssuesCode from "@/snippets/cli/doctor-issues.txt?raw";
 import mainCode from "@/snippets/getting-started/main.txt?raw";
@@ -35,25 +36,12 @@ const templates = computed(() => [
     description:
       "注册 @tagjs/ui/nuxt，Tag* 与 core composables 自动导入；同样带 mock 登录与五个后台模块，SPA 产物可直接静态托管。",
   },
-  {
-    name: "vue-full",
-    alias: "full / admin-full",
-    title: "Vue 3 完整实例",
-    description:
-      "等同 apps/admin：登录、门户、看板、用户 / 角色 / 部门 / 菜单 / 设置等全量页面，源码可直接改成业务代码。",
-  },
-  {
-    name: "nuxt-full",
-    alias: "full-nuxt",
-    title: "Nuxt 4 完整实例",
-    description: "等同 apps/nuxt：后台全量页面 + 纯静态 SPA 产物，开箱即用的完整对照。",
-  },
 ]);
 
 const options = [
   {
     flag: "-t, --template <name>",
-    text: "模板：blank | vue | nuxt | vue-full | nuxt-full，默认 blank（也接受别名）",
+    text: "模板：blank | vue | nuxt，默认 blank（也接受别名）",
   },
   { flag: "--pm <name>", text: "包管理器：pnpm | npm | yarn | bun，默认自动检测；README 命令跟随" },
   { flag: "--no-install", text: "只生成文件，不安装依赖" },
@@ -108,7 +96,7 @@ const faqs = [
         用 <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">npx</code>，yarn 用
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">yarn dlx</code
         >）直接运行。
-        交互式会列出五个模板；加
+        交互式会列出三个轻量模板；加
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">-t</code>
         跳过选择。默认安装依赖并初始化 git（<code
           class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
@@ -133,9 +121,9 @@ const faqs = [
     </section>
 
     <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">五个模板</h2>
+      <h2 class="text-base font-semibold tracking-tight text-highlighted">三个轻量模板</h2>
       <p class="text-sm leading-relaxed text-muted">
-        五个模板共用同一套运行时与样式入口，区别只在外壳与页面多少；别名可以让习惯旧命令的脚本继续工作。
+        三个模板共用同一套运行时与样式入口，区别只在外壳与页面多少；别名可以让习惯旧命令的脚本继续工作。
       </p>
       <Grid :columns="1" :md="2" :gap="4">
         <DataPanel v-for="template in templates" :key="template.name" padding="md">
@@ -149,6 +137,19 @@ const faqs = [
           <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ template.description }}</p>
         </DataPanel>
       </Grid>
+    </section>
+
+    <section class="space-y-3">
+      <h2 class="text-base font-semibold tracking-tight text-highlighted">完整示例</h2>
+      <p class="text-sm leading-relaxed text-muted">
+        需要可直接改成业务代码的全量实例时，使用
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag example</code>
+        分别拉取与 <code>apps/admin</code> / <code>apps/nuxt</code> 同源的
+        <code>examples/vue</code> /
+        <code>examples/nuxt</code>，落盘后按目标项目名重写标题、配置与存储前缀；
+        示例不打包进 CLI 发布包，默认拉取与框架版本一致的 Git 标签。
+      </p>
+      <CodeBlock :code="exampleCode" lang="bash" filename="terminal" />
     </section>
 
     <section class="space-y-3">

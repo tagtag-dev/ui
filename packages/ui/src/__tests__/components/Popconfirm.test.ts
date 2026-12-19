@@ -62,4 +62,40 @@ describe("Popconfirm", () => {
 
     expect(wrapper.html()).toContain("trigger-marker");
   });
+
+  it("danger 覆盖 tone，closeOnConfirm=false 时确认不关闭", async () => {
+    const wrapper = mountOpen({
+      danger: true,
+      closeOnConfirm: false,
+      confirmLabel: "确定删除",
+      cancelLabel: "再想想",
+      placement: "bottom",
+      ui: { content: "custom-content", root: "root-marker" },
+    });
+    await settle(3);
+
+    expect(findBodyButton("确定删除")).toBeTruthy();
+    expect(findBodyButton("再想想")).toBeTruthy();
+    await clickBodyButton("确定删除");
+
+    expect(wrapper.emitted("confirm")).toHaveLength(1);
+    expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("标题/说明/操作支持插槽覆盖，无标题时使用默认对话框名称", async () => {
+    mountComponent(Popconfirm, {
+      props: { open: true, tone: "error" },
+      slots: {
+        default: "<button type='button'>打开</button>",
+        title: "<span data-test='title'>自定义标题</span>",
+        description: "<span data-test='desc'>自定义说明</span>",
+        actions: "<button data-test='action' type='button'>自定义操作</button>",
+      },
+    });
+    await settle(3);
+
+    expect(bodyText()).toContain("自定义标题");
+    expect(bodyText()).toContain("自定义说明");
+    expect(document.body.querySelector('[data-test="action"]')).toBeTruthy();
+  });
 });

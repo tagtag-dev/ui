@@ -1,8 +1,21 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { useRouter } from "vue-router";
 import { BrandMark } from "@tagjs/ui";
 
 const router = useRouter();
+const props = defineProps<{ error: { statusCode?: number; statusMessage?: string } }>();
+
+const statusCode = computed(() => props.error?.statusCode ?? 500);
+const isNotFound = computed(() => statusCode.value === 404);
+const heading = computed(() => (isNotFound.value ? "页面走丢了" : "页面出了点问题"));
+const description = computed(() =>
+  isNotFound.value
+    ? "你访问的地址不存在，或已被移动到其他位置。请检查链接后重试。"
+    : "页面加载时发生错误，可以稍后重试或返回看板继续使用。",
+);
+
+useHead({ title: `${statusCode.value} · ${heading.value}` });
 
 function goBack(): void {
   if (window.history.state?.back) {
@@ -26,11 +39,11 @@ function goBack(): void {
       <p
         class="bg-gradient-to-b from-primary to-primary/40 bg-clip-text text-7xl font-black leading-none text-transparent"
       >
-        404
+        {{ statusCode }}
       </p>
-      <h1 class="mt-4 text-xl font-bold text-highlighted">页面走丢了</h1>
+      <h1 class="mt-4 text-xl font-bold text-highlighted">{{ heading }}</h1>
       <p class="mt-2 text-sm text-muted">
-        你访问的地址不存在，或已被移动到其他位置。请检查链接后重试。
+        {{ description }}
       </p>
 
       <div class="mt-8 flex justify-center gap-2">

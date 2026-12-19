@@ -1,5 +1,6 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import QrCode from "../../components/data/QrCode.vue";
+import { uiConfig } from "../../config";
 import { bodyText, findBodyButton, mountComponent, settle } from "../helpers/mount";
 
 describe("QrCode", () => {
@@ -55,5 +56,67 @@ describe("QrCode", () => {
     await trigger.trigger("click");
 
     expect(wrapper.emitted("download")).toHaveLength(1);
+  });
+
+  it("编码失败进入 error 覆盖态并抛出 error，支持自定义文案与状态插槽", async () => {
+    const longValue = "x".repeat(10000);
+    const wrapper = mountComponent(QrCode, { props: { value: longValue } });
+    await settle(1);
+
+    expect(wrapper.find('[data-slot="overlay"]').exists()).toBe(true);
+    expect(wrapper.emitted("error")).toHaveLength(1);
+    expect(wrapper.text()).toContain(uiConfig.qrcode.error);
+    expect(wrapper.find('[data-slot="svg"]').exists()).toBe(false);
+
+    const custom = mountComponent(QrCode, {
+      props: {
+        value: longValue,
+        errorText: "生成失败",
+        size: "12rem",
+        ui: { overlay: "custom-overlay" },
+      },
+    });
+    await settle(1);
+    expect(custom.text()).toContain("生成失败");
+    expect(custom.attributes("style")).toContain("width: 12rem");
+
+    const numericSize = mountComponent(QrCode, { props: { value: "ok", size: "160" } });
+    await settle(1);
+    expect(numericSize.attributes("style")).toContain("width: 160px");
+
+    const slotted = mountComponent(QrCode, {
+      props: { value: longValue, downloadable: true },
+      slots: { status: `<div data-test="qr-status">自定义状态</div>` },
+    });
+    await settle(1);
+    expect(slotted.find('[data-test="qr-status"]').text()).toBe("自定义状态");
+    expect(slotted.find('[data-slot="download"]').exists()).toBe(false);
+  });
+
+  it("支持自定义文件名、颜色与过期默认文案", async () => {
+    const createObjectURL = vi.fn(() => "blob:qr");
+    const revokeObjectURL = vi.fn();
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createObjectURL });
+    Object.defineProperty(URL, "revokeObjectURL", { configurable: true, value: revokeObjectURL });
+
+    const wrapper = mountComponent(QrCode, {
+      props: {
+        value: "https://tagtag.cn",
+        downloadable: true,
+        downloadName: "site.svg",
+        foreground: "#111111",
+        background: "#ffffff",
+        alt: "站点二维码",
+      },
+    });
+    await settle(1);
+    await wrapper.get('[data-slot="download"] button').trigger("click");
+    expect(createObjectURL).toHaveBeenCalled();
+    expect(wrapper.emitted("download")).toHaveLength(1);
+
+    const expired = mountComponent(QrCode, { props: { value: "text", expired: true } });
+    await settle(1);
+    expect(expired.text()).toContain(uiConfig.qrcode.expired);
+    expect(expired.text()).toContain(uiConfig.qrcode.refresh);
   });
 });

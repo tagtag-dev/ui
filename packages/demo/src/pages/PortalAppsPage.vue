@@ -1,14 +1,14 @@
 <script setup lang="ts">
 /** 应用中心 —— 浏览已加入的业务应用，设为常用后会在工作台前置。 */
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { DataPanel, PageShell, SearchForm, ToolbarBand } from "@tagjs/ui";
-import PortalAppDrawer from "../components/portal/PortalAppDrawer.vue";
 import PortalAppPanel from "../components/portal/PortalAppPanel.vue";
 import FlashBanner from "../components/FlashBanner.vue";
-import { useDetail } from "../composables/useDetail";
 import { useFlash } from "../composables/useFlash";
 import { usePortalStore, type PortalApp } from "../stores/portal";
 
+const router = useRouter();
 const portal = usePortalStore();
 
 const keyword = ref("");
@@ -42,12 +42,8 @@ function toggleFavorite(id: string): void {
     notify(portal.isFavorite(id) ? `已将「${app.name}」设为常用` : `已取消常用「${app.name}」`);
 }
 
-const { selected, open: detailOpen, show: openApp } = useDetail<PortalApp>();
-
-function enterApp(): void {
-  const name = selected.value?.name;
-  detailOpen.value = false;
-  notify(`已打开「${name}」（演示）`);
+function openApp(app: PortalApp): void {
+  void router.push(`/portal/apps/${app.id}`);
 }
 
 async function refresh(): Promise<void> {
@@ -102,13 +98,5 @@ async function refresh(): Promise<void> {
         @browse="browseAll"
       />
     </DataPanel>
-
-    <PortalAppDrawer
-      v-model:open="detailOpen"
-      :app="selected"
-      :favorite="selected ? portal.isFavorite(selected.id) : false"
-      @toggle-favorite="toggleFavorite"
-      @enter="enterApp"
-    />
   </PageShell>
 </template>

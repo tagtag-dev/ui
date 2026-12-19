@@ -5,7 +5,7 @@ import {
   useMenuStore,
   useTagTabsStore,
 } from "@tagjs/core";
-import { DEMO_ADMIN_MENU } from "@tagjs/core/demo";
+import { DEMO_ADMIN_MENU, DEMO_PORTAL_MENU } from "@tagjs/core/demo";
 import { loadBrandOverrides } from "@tagjs/demo/config/brand";
 import { APP_ENV } from "~/config/env";
 
@@ -33,7 +33,9 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   }
 
   const menu = useMenuStore(pinia);
-  if (APP_ENV.demo) menu.setTrees(cloneMenuTree(DEMO_ADMIN_MENU), []);
+  if (APP_ENV.demo) {
+    menu.setTrees(cloneMenuTree(DEMO_ADMIN_MENU), cloneMenuTree(DEMO_PORTAL_MENU));
+  }
 
   const auth = useAuthStore(pinia);
   if (APP_ENV.demo) await auth.ensureUser();
@@ -52,8 +54,11 @@ export default defineNuxtPlugin(async (nuxtApp) => {
   onUnauthorized(() => {
     auth.reset();
     useTagTabsStore(pinia).reset();
-    if (APP_ENV.demo) menu.setTrees(cloneMenuTree(DEMO_ADMIN_MENU), []);
-    else menu.reset();
+    if (APP_ENV.demo) {
+      menu.setTrees(cloneMenuTree(DEMO_ADMIN_MENU), cloneMenuTree(DEMO_PORTAL_MENU));
+    } else {
+      menu.reset();
+    }
     if (import.meta.client) void navigateTo("/login");
   });
 });

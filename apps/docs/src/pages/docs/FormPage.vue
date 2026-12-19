@@ -2,15 +2,19 @@
 import { computed, reactive, ref } from "vue";
 import {
   AmountInput,
+  Cropper,
+  DictSelect,
   FileUpload,
   Form,
   FormDialog,
   FormItem,
   NumberRangeInput,
+  PhoneInput,
   RemoteSelect,
   SchemaForm,
   SearchForm,
   useSearchState,
+  type CropImageOutput,
   type FormFieldSchema,
   type NumberRange,
 } from "@tagjs/ui";
@@ -58,6 +62,51 @@ const remoteItems = [
   { label: "华北区", value: "north" },
 ];
 const file = ref<File | null>(null);
+const cropFile = ref<File | null>(null);
+const cropperSrc = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="640" height="360"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#6366f1"/></linearGradient></defs><rect width="640" height="360" fill="url(#g)"/><text x="50%" y="50%" dominant-baseline="middle" text-anchor="middle" fill="white" font-family="sans-serif" font-size="28">TagTag UI</text></svg>',
+)}`;
+const cropperResult = ref<CropImageOutput | null>(null);
+
+function onCropperConfirm(result: CropImageOutput): void {
+  cropperResult.value = result;
+}
+
+function demoUpload(
+  _file: File,
+  context: { onProgress: (percent: number) => void; signal: AbortSignal },
+): Promise<void> {
+  return new Promise((resolve, reject) => {
+    let percent = 0;
+    const timer = window.setInterval(() => {
+      if (context.signal.aborted) {
+        window.clearInterval(timer);
+        reject(new Error("已取消"));
+        return;
+      }
+      percent = Math.min(100, percent + 25);
+      context.onProgress(percent);
+      if (percent === 100) {
+        window.clearInterval(timer);
+        resolve();
+      }
+    }, 180);
+  });
+}
+
+const phone = ref("13800138000");
+const dictStatus = ref<unknown>("active");
+const dictTags = ref<unknown[]>(["approval"]);
+const dictStatusOptions = [
+  { label: "运行中", value: "active", color: "success" },
+  { label: "待审核", value: "pending", color: "warning" },
+  { label: "已停用", value: "disabled", color: "neutral" },
+];
+const dictTagOptions = [
+  { label: "审批", value: "approval", color: "info" },
+  { label: "采购", value: "purchase", color: "primary" },
+  { label: "财务", value: "finance", color: "success" },
+];
 
 const schemaState = reactive({
   title: "季度目标",
@@ -255,7 +304,13 @@ const range = ref<NumberRange>({ min: 100, max: 800 });`,
 
 const pickersCode = vueSfc(
   `<RemoteSelect v-model="region" :items="items" label-key="label" value-key="value" />
-<FileUpload v-model="file" accept=".pdf,.png" :max-size="5 * 1024 * 1024" />`,
+<FileUpload
+  v-model="file"
+  accept=".pdf,.png"
+  :max-size="5 * 1024 * 1024"
+  paste
+  :upload="upload"
+/>`,
   `import { ref } from "vue";
 import { FileUpload, RemoteSelect } from "@tagjs/ui";
 
@@ -265,7 +320,73 @@ const items = [
   { label: "华南区", value: "south" },
   { label: "华北区", value: "north" },
 ];
-const file = ref<File | null>(null);`,
+const file = ref<File | null>(null);
+
+// 支持进度上报与 AbortSignal；失败后组件会展示重试按钮
+async function upload(file: File, { onProgress, signal }: { onProgress: (percent: number) => void; signal: AbortSignal }) {
+  const form = new FormData();
+  form.append("file", file);
+  await fetch("/api/upload", { method: "POST", body: form, signal });
+  onProgress(100);
+}`,
+);
+
+const cropCode = vueSfc(
+  `<FileUpload
+  v-model="file"
+  accept="image/*"
+  :crop="{ aspectRatio: 16 / 9, outputWidth: 1280 }"
+  @crop="onCrop"
+  @crop-cancel="onCancel"
+/>`,
+  `import { ref } from "vue";
+import { FileUpload } from "@tagjs/ui";
+
+const file = ref<File | null>(null);
+function onCrop(cropped: File, source: File) {
+  // cropped 为按裁剪框导出的新 File，source 为原图
+  console.log(cropped.name, source.name);
+}`,
+);
+
+const cropperCode = vueSfc(
+  `<Cropper
+  src="/cover.png"
+  :aspect-ratio="4 / 3"
+  :frame-width="320"
+  :output-width="480"
+  @confirm="onConfirm"
+/>`,
+  `import { ref } from "vue";
+import { Cropper, type CropImageOutput } from "@tagjs/ui";
+
+const result = ref<CropImageOutput | null>(null);
+function onConfirm(output: CropImageOutput) {
+  // output.dataUrl / output.blob / output.width / output.height
+  result.value = output;
+}`,
+);
+
+const contactCode = vueSfc(
+  `<PhoneInput v-model="phone" placeholder="请输入手机号" />
+<DictSelect v-model="status" :dict="statusOptions" placeholder="选择状态" />
+<DictSelect v-model="tags" :dict="tagOptions" multiple :max="2" placeholder="最多选两项" />`,
+  `import { ref } from "vue";
+import { DictSelect, PhoneInput } from "@tagjs/ui";
+
+const phone = ref("13800138000");
+const status = ref<unknown>("active");
+const tags = ref<unknown[]>(["approval"]);
+const statusOptions = [
+  { label: "运行中", value: "active", color: "success" },
+  { label: "待审核", value: "pending", color: "warning" },
+  { label: "已停用", value: "disabled", color: "neutral" },
+];
+const tagOptions = [
+  { label: "审批", value: "approval", color: "info" },
+  { label: "采购", value: "purchase", color: "primary" },
+  { label: "财务", value: "finance", color: "success" },
+];`,
 );
 
 const schemaCode = vueSfc(
@@ -552,7 +673,7 @@ const related = [
 
       <DemoCard
         title="RemoteSelect / FileUpload"
-        description="RemoteSelect 不传 loader 时退化为静态选项选择；FileUpload 统一大小、数量约束与错误提示。"
+        description="RemoteSelect 不传 loader 时退化为静态选项选择；FileUpload 统一大小、数量与类型约束，支持拖拽粘贴、上传进度与失败重试。"
         :code="pickersCode"
         lang="vue"
         filename="Pickers.vue"
@@ -573,11 +694,102 @@ const related = [
             <FileUpload
               v-model="file"
               label="上传附件"
-              description="支持 PDF / 图片，单个文件不超过 5MB"
+              description="支持 PDF / 图片，可拖拽、粘贴，单个文件不超过 5MB"
               accept=".pdf,.png,.jpg"
               :max-size="5 * 1024 * 1024"
+              :upload="demoUpload"
               class="w-full"
             />
+          </div>
+        </div>
+      </DemoCard>
+
+      <DemoCard
+        title="FileUpload 图片裁剪"
+        description="选择图片后进入裁剪对话框：拖动调整位置、滑块缩放，确认后一次性提交裁剪结果；取消则保留原值。"
+        :code="cropCode"
+        lang="vue"
+        filename="CropUpload.vue"
+      >
+        <FileUpload
+          v-model="cropFile"
+          label="上传封面图"
+          description="选择图片后先裁剪为 16:9，再提交上传"
+          accept="image/*"
+          :crop="{ aspectRatio: 16 / 9, outputWidth: 1280 }"
+          class="w-full"
+        />
+        <p v-if="cropFile" class="mt-2 text-xs text-muted">
+          已提交：{{ cropFile.name }}（{{ Math.round(cropFile.size / 1024) }} KB）
+        </p>
+      </DemoCard>
+
+      <DemoCard
+        title="Cropper 独立裁剪"
+        description="不依赖上传流程的独立裁剪器：传入图片地址即可拖拽平移、滑块缩放、重置并导出 data URL / Blob。"
+        :code="cropperCode"
+        lang="vue"
+        filename="CropperDemo.vue"
+      >
+        <div class="grid items-start gap-4 sm:grid-cols-2">
+          <Cropper
+            :src="cropperSrc"
+            alt="示例图片"
+            :aspect-ratio="4 / 3"
+            :output-width="480"
+            class="w-full"
+            @confirm="onCropperConfirm"
+          />
+          <div class="space-y-2">
+            <p class="text-xs font-medium text-muted">裁剪结果</p>
+            <img
+              v-if="cropperResult"
+              :src="cropperResult.dataUrl"
+              alt="裁剪结果"
+              class="w-full rounded-lg border border-default"
+            />
+            <p v-else class="text-xs text-dimmed">点击「应用裁剪」后在此预览输出。</p>
+            <p v-if="cropperResult" class="text-xs text-muted">
+              {{ cropperResult.width }} × {{ cropperResult.height }}
+            </p>
+          </div>
+        </div>
+      </DemoCard>
+
+      <DemoCard
+        title="PhoneInput / DictSelect"
+        description="PhoneInput 对外始终绑定纯数字并在失焦后按 3-4-4 分组；DictSelect 可由选项数组或注册字典驱动，带语义色圆点并支持多选上限。"
+        :code="contactCode"
+        lang="vue"
+        filename="Contact.vue"
+      >
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div>
+            <p class="mb-1.5 text-xs font-medium text-muted">手机号</p>
+            <PhoneInput v-model="phone" placeholder="请输入手机号" class="w-full" />
+            <p class="mt-1.5 text-xs text-dimmed">绑定值：{{ phone }}</p>
+          </div>
+          <div class="space-y-3">
+            <div>
+              <p class="mb-1.5 text-xs font-medium text-muted">任务状态</p>
+              <DictSelect
+                v-model="dictStatus"
+                :dict="dictStatusOptions"
+                placeholder="选择状态"
+                class="w-full"
+              />
+            </div>
+            <div>
+              <p class="mb-1.5 text-xs font-medium text-muted">业务标签（最多 2 项）</p>
+              <DictSelect
+                v-model="dictTags"
+                :dict="dictTagOptions"
+                multiple
+                :max="2"
+                placeholder="选择标签"
+                class="w-full"
+              />
+            </div>
           </div>
         </div>
       </DemoCard>

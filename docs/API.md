@@ -2,7 +2,7 @@
 
 # @tagjs/ui API 参考
 
-> 覆盖 `@tagjs/ui` 62 个公开组件。运行 `pnpm gen:api` 更新，`pnpm check:api` 校验漂移。
+> 覆盖 `@tagjs/ui` 73 个公开组件。运行 `pnpm gen:api` 更新，`pnpm check:api` 校验漂移。
 
 ## AppShell
 
@@ -514,6 +514,28 @@
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
+## Anchor
+
+源码：`packages/ui/src/components/nav/Anchor.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `AnchorItem[]` | — | — |
+| `offsetTop` | `number` | `0` | 激活判定与定位预留的顶部偏移（px）。 |
+| `target` | `string \| HTMLElement` | `undefined` | 滚动容器选择器或元素；缺省监听窗口。 |
+| `affix` | `boolean` | `false` | 是否吸顶展示（仅视觉）。 |
+| `scrollIntoView` | `(element: HTMLElement) => void` | `undefined` | 自定义滚动定位行为。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[key: string, item: AnchorItem]` | — |
+
 ## NavMenu
 
 源码：`packages/ui/src/components/nav/NavMenu.vue`
@@ -685,6 +707,34 @@
 | `zIndex` | `number` | `40` | — |
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
+
+## Affix
+
+源码：`packages/ui/src/components/layout/Affix.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `offsetTop` | `number` | `undefined` | 距视口顶部吸附的偏移（像素）；未设置 `offsetBottom` 时默认 0。 |
+| `offsetBottom` | `number` | `undefined` | 距视口底部吸附的偏移（像素）；单独设置时优先于 `offsetTop`。 |
+| `target` | `string \| HTMLElement` | `undefined` | 监听的滚动容器选择器或元素；缺省监听窗口。 |
+| `zIndex` | `number` | `20` | 固定层叠顺序，默认 20。 |
+| `disabled` | `boolean` | `false` | 禁用吸附，恢复普通文档流。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[affixed: boolean]` | — |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `default` | — |
 
 ## Watermark
 
@@ -899,6 +949,45 @@
 源码：`packages/ui/src/components/feedback/MessageProvider.vue`
 
 无公开 props / emits / slots。
+
+## Tour
+
+源码：`packages/ui/src/components/feedback/Tour.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `steps` | `TourStep[]` | — | 引导步骤列表。 |
+| `placement` | `TourPlacement` | `"bottom"` | 步骤未指定方位时的默认方位。 |
+| `mask` | `boolean` | `true` | 是否显示遮罩。 |
+| `closeOnEsc` | `boolean` | `true` | Esc 关闭。 |
+| `closeOnOverlay` | `boolean` | `true` | 点击遮罩关闭。 |
+| `scrollIntoView` | `boolean` | `true` | 打开 / 切换步骤时将目标滚动到可视区。 |
+| `showSkip` | `boolean` | `true` | 显示「跳过」按钮。 |
+| `nextLabel` | `string` | `undefined` | — |
+| `prevLabel` | `string` | `undefined` | — |
+| `finishLabel` | `string` | `undefined` | — |
+| `skipLabel` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | 逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。 |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[index: number, step: TourStep]` | — |
+| `finish` | `[]` | — |
+| `skip` | `[]` | — |
+| `close` | `[reason: TourCloseReason]` | — |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `title` | — |
+| `description` | — |
+| `footer` | — |
 
 ## Form
 
@@ -1131,6 +1220,10 @@
 | `variant` | `"area" \| "button"` | `undefined` | — |
 | `layout` | `"grid" \| "list"` | `"grid"` | — |
 | `position` | `"inside" \| "outside"` | `"outside"` | — |
+| `paste` | `boolean` | `true` | 允许粘贴文件（剪贴板图片/文件）上传，默认开启。 |
+| `upload` | `( file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }, ) => Promise<unknown>` | `undefined` | 自定义上传执行器；传入后自动上传并展示进度与重试。 |
+| `autoUpload` | `boolean` | `true` | 传入 `upload` 后是否自动开始上传，默认开启。 |
+| `crop` | `FileUploadCrop` | `undefined` | 选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。 |
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
@@ -1141,6 +1234,13 @@
 | `reject` | `[files: File[], reason: FileRejectReason]` | — |
 | `change` | `[value: File \| File[] \| null]` | — |
 | `error` | `[message: string]` | — |
+| `paste` | `[files: File[]]` | — |
+| `upload-start` | `[file: File]` | — |
+| `upload-progress` | `[file: File, percent: number]` | — |
+| `upload-success` | `[file: File, result: unknown]` | — |
+| `upload-error` | `[file: File, error: unknown]` | — |
+| `crop` | `[file: File, source: File]` | 图片裁剪确认后抛出裁剪结果与原文件。 |
+| `crop-cancel` | `[file: File]` | 取消图片裁剪。 |
 
 ### Slots
 
@@ -1159,6 +1259,50 @@
 | `file-name` | — |
 | `file-size` | — |
 | `file-trailing` | — |
+
+## Cropper
+
+源码：`packages/ui/src/components/form/Cropper.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `src` | `string` | `undefined` | 图片地址：URL、data URL 或 blob URL。 |
+| `alt` | `string` | `undefined` | 图片替代文本，默认使用组件标题。 |
+| `aspectRatio` | `number` | `1` | 裁剪框宽高比（宽 / 高），默认 1。 |
+| `outputWidth` | `number` | `undefined` | 输出宽度（像素）；缺省按选区原始像素。 |
+| `outputHeight` | `number` | `undefined` | 输出高度（像素）；缺省按宽度与比例推导。 |
+| `quality` | `number` | `0.92` | 输出质量（0–1），默认 0.92。 |
+| `type` | `string` | `undefined` | 输出 MIME 类型，默认 `image/png`。 |
+| `frameWidth` | `number` | `320` | 裁剪框显示宽度（像素），高度按宽高比推导，默认 320。 |
+| `minZoom` | `number` | `1` | 最小缩放倍数，默认 1。 |
+| `maxZoom` | `number` | `3` | 最大缩放倍数，默认 3。 |
+| `zoomStep` | `number` | `0.05` | 缩放滑块步进，默认 0.05。 |
+| `disabled` | `boolean` | `false` | — |
+| `showControls` | `boolean` | `true` | 是否显示缩放滑块与重置 / 确认按钮，默认开启。 |
+| `zoomLabel` | `string` | `undefined` | — |
+| `resetLabel` | `string` | `undefined` | — |
+| `confirmLabel` | `string` | `undefined` | — |
+| `errorText` | `string` | `undefined` | 覆盖加载失败与导出失败的提示文案。 |
+| `ui` | `UIProp` | `undefined` | 逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。 |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `ready` | `[info: { naturalWidth: number; naturalHeight: number }]` | 图片加载完成。 |
+| `change` | `[layout: CropLayout]` | 缩放或平移导致裁剪布局变化。 |
+| `confirm` | `[result: CropImageOutput, layout: CropLayout]` | 确认裁剪后抛出导出结果与最终布局。 |
+| `error` | `[message: string]` | 图片加载或导出失败。 |
+| `reset` | `[]` | 重置缩放与位置。 |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `actions` | — |
 
 ## SchemaForm
 
@@ -1259,8 +1403,27 @@
 | `bubbleSelect` | `boolean` | `undefined` | — |
 | `loop` | `boolean` | `false` | — |
 | `virtualize` | `boolean \| Record<string, unknown>` | `false` | — |
+| `searchable` | `boolean` | `false` | 显示搜索框，按 `labelKey` 过滤节点并自动展开命中分支。 |
+| `searchPlaceholder` | `string` | `undefined` | — |
+| `checkable` | `boolean` | `false` | 勾选框展示，并自动启用多选。 |
+| `loadData` | `(item: TreeNode) => Promise<TreeNode[]>` | `undefined` | 异步加载子节点；节点需标记 `lazy: true` 或 `leaf: false`。 |
+| `draggable` | `boolean` | `false` | 开启节点拖拽排序：拖拽节点可放到目标前、内、后，拖放后抛 `drop` 与 `reorder`。 |
+| `canDrop` | `(event: { item: TreeNode; target: TreeNode; position: TreeDropPosition }) => boolean` | `undefined` | 落点守卫：返回 false 禁止该次放置。 |
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `search` | `[query: string]` | — |
+| `load` | `[item: TreeNode, children: TreeNode[]]` | — |
+| `load-error` | `[item: TreeNode, error: unknown]` | — |
+| `drag-start` | `[item: TreeNode]` | — |
+| `drag-over` | `[item: TreeNode, position: TreeDropPosition]` | — |
+| `drag-end` | `[]` | — |
+| `drop` | `[event: TreeDropEvent]` | — |
+| `reorder` | `[items: TreeNode[]]` | — |
 
 ## Descriptions
 
@@ -1459,6 +1622,227 @@
 | `refresh` | `[]` | — |
 | `download` | `[]` | — |
 | `error` | `[error: unknown]` | — |
+
+## List
+
+源码：`packages/ui/src/components/data/List.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | — | — |
+| `itemKey` | `ListKey` | `undefined` | 列表项主键：字段路径或函数；缺省用索引。 |
+| `title` | `string` | `undefined` | — |
+| `description` | `string` | `undefined` | — |
+| `loading` | `boolean` | `false` | — |
+| `loadingText` | `string` | `undefined` | — |
+| `loadingRows` | `number` | `3` | — |
+| `error` | `string \| Error \| boolean \| null` | `null` | — |
+| `errorText` | `string` | `undefined` | — |
+| `retryable` | `boolean` | `true` | — |
+| `retryText` | `string` | `undefined` | — |
+| `emptyText` | `string` | `undefined` | — |
+| `emptyDescription` | `string` | `undefined` | — |
+| `emptyIcon` | `string` | `"i-lucide-inbox"` | — |
+| `bordered` | `boolean` | `true` | — |
+| `divided` | `boolean` | `true` | — |
+| `dense` | `boolean` | `false` | — |
+| `selectable` | `boolean` | `false` | — |
+| `multiple` | `boolean` | `false` | — |
+| `disabled` | `boolean` | `false` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `select` | `[item: unknown, index: number]` | — |
+| `retry` | `[]` | — |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `default` | 列表项内容，作用域含 item / index / selected / toggle。 |
+| `header` | 列表头部整体替换。 |
+| `actions` | 头部右侧操作区。 |
+| `loading` | 加载态替换。 |
+| `error` | 错误态替换。 |
+| `empty` | 空态替换。 |
+| `footer` | 列表底部。 |
+
+## VirtualList
+
+源码：`packages/ui/src/components/data/VirtualList.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `readonly unknown[]` | — | — |
+| `itemHeight` | `number` | `44` | 固定行高（像素），默认 44。 |
+| `height` | `number \| string` | `320` | 视口高度：数字按 px，字符串原样作为 CSS 值。 |
+| `overscan` | `number` | `3` | 视口上下额外渲染的条目数，默认 3。 |
+| `itemKey` | `ListKey` | `undefined` | 列表项主键：字段路径或函数；缺省用索引。 |
+| `loading` | `boolean` | `false` | — |
+| `loadingText` | `string` | `undefined` | — |
+| `error` | `string \| Error \| boolean \| null` | `null` | — |
+| `errorText` | `string` | `undefined` | — |
+| `retryable` | `boolean` | `true` | — |
+| `retryText` | `string` | `undefined` | — |
+| `emptyText` | `string` | `undefined` | — |
+| `emptyDescription` | `string` | `undefined` | — |
+| `emptyIcon` | `string` | `"i-lucide-inbox"` | — |
+| `selectable` | `boolean` | `false` | — |
+| `multiple` | `boolean` | `false` | — |
+| `disabled` | `boolean` | `false` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `select` | `[item: unknown, index: number]` | — |
+| `retry` | `[]` | — |
+| `scroll` | `[scrollTop: number]` | — |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `default` | 列表项内容，作用域含 item / index / selected / toggle。 |
+| `header` | — |
+| `footer` | — |
+| `loading` | — |
+| `error` | — |
+| `empty` | — |
+
+## Calendar
+
+源码：`packages/ui/src/components/data/Calendar.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `locale` | `string` | `"zh-CN"` | 区域语言，用于月份与星期文案。 |
+| `firstDayOfWeek` | `number` | `1` | 一周起始：0 = 周日，1 = 周一。 |
+| `min` | `CalendarValue` | `undefined` | 可选最早日期。 |
+| `max` | `CalendarValue` | `undefined` | 可选最晚日期。 |
+| `disabledDate` | `(date: Date) => boolean` | `undefined` | 自定义禁用规则。 |
+| `showToday` | `boolean` | `true` | 是否展示「今天」快捷按钮。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[date: Date]` | — |
+| `select` | `[date: Date]` | — |
+| `month-change` | `[month: Date]` | — |
+
+## Image
+
+源码：`packages/ui/src/components/data/Image.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `src` | `string` | `""` | — |
+| `alt` | `string` | `""` | — |
+| `fit` | `ImageFit` | `"cover"` | 对应 `object-fit`。 |
+| `width` | `number \| string` | `undefined` | 容器宽度：数字按 px，字符串原样作为 CSS 值。 |
+| `height` | `number \| string` | `undefined` | 容器高度：数字按 px，字符串原样作为 CSS 值。 |
+| `radius` | `"none" \| "sm" \| "md" \| "lg" \| "full"` | `"md"` | — |
+| `lazy` | `boolean` | `true` | — |
+| `preview` | `boolean` | `false` | 点击是否打开灯箱预览。 |
+| `placeholder` | `string` | `undefined` | 加载中的占位图地址。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `load` | `[event: Event]` | — |
+| `error` | `[event: Event]` | — |
+| `preview` | `[]` | — |
+
+## ImagePreview
+
+源码：`packages/ui/src/components/data/ImagePreview.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `src` | `string` | `""` | — |
+| `alt` | `string` | `""` | — |
+| `minScale` | `number` | `0.5` | — |
+| `maxScale` | `number` | `4` | — |
+| `zoomStep` | `number` | `0.25` | — |
+| `rotateStep` | `number` | `90` | — |
+| `downloadable` | `boolean` | `true` | 是否提供下载按钮。 |
+| `closeOnOverlay` | `boolean` | `true` | 点击遮罩是否关闭。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `close` | `[]` | — |
+
+## AvatarGroup
+
+源码：`packages/ui/src/components/data/AvatarGroup.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `AvatarGroupItem[]` | — | — |
+| `max` | `number` | `4` | 最多展示的头像数，超出折叠。 |
+| `size` | `ControlSize` | `"md"` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `click` | `[item: AvatarGroupItem, index: number]` | — |
+
+## DiffViewer
+
+源码：`packages/ui/src/components/data/DiffViewer.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `before` | `string` | `""` | 变更前文本。 |
+| `after` | `string` | `""` | 变更后文本。 |
+| `mode` | `"unified" \| "split"` | `"unified"` | 统一视图（单列）或并排视图（左右两列）。 |
+| `title` | `string` | `""` | 顶部标题，通常为文件名。 |
+| `showLineNumbers` | `boolean` | `true` | — |
+| `showStats` | `boolean` | `true` | — |
+| `emptyText` | `string` | `undefined` | — |
+| `maxHeight` | `string \| number` | `undefined` | 内容区最大高度（数字按 px 处理），超出滚动。 |
+| `ui` | `UIProp` | `undefined` | 逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。 |
+| `class` | `ClassValue` | — | — |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `header` | — |
+| `empty` | — |
 
 ## Can
 

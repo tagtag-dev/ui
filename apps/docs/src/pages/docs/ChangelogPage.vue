@@ -21,8 +21,78 @@ interface Release {
 const releases: Release[] = [
   {
     version: SITE.version,
-    date: "2026-12-16",
+    date: "2026-12-19",
     latest: true,
+    summary:
+      "组件与工程双收口：P2 组件全部落地，CLI 收敛为三个轻量模板并用 example 拉取完整实例，后台新增 / 编辑 / 详情页独立化。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.6",
+    groups: [
+      {
+        title: "新增",
+        icon: "i-lucide-sparkles",
+        items: [
+          "P2 组件补齐：List / VirtualList、Calendar、Image / ImagePreview、AvatarGroup、Anchor、Affix、Tour、DiffViewer、Cropper；Tree 支持拖拽排序，FileUpload 支持图片裁剪，补充 Mock 适配器。",
+          "BREAKING：CLI 新增 tagtag example vue|nuxt，通过 giget 按发布标签拉取仓库 examples/vue、examples/nuxt 完整实例；init 只保留 blank / vue / nuxt 三个轻量模板，vue-full / nuxt-full 改为迁移提示。",
+          "后台与门户体验：admin / nuxt 的新增、编辑与查看详情改为独立路由页面并重新设计视觉；菜单管理新增 IconPicker 图标选择器；Nuxt 补齐门户路由与鉴权守卫。",
+        ],
+      },
+      {
+        title: "改进",
+        icon: "i-lucide-sliders-horizontal",
+        items: [
+          "完整示例与 apps/admin、apps/nuxt、@tagjs/demo 同源，pnpm gen:examples / check:examples 校验快照与可移植性；版本提升时自动同步 FRAMEWORK_VERSION 与示例依赖。",
+          "新组件接入 API 参考自动生成、文档演示、Skills 与路线图；文档站 CLI 页同步三模板与完整示例说明。",
+        ],
+      },
+      {
+        title: "修复",
+        icon: "i-lucide-wrench",
+        items: [
+          "Nuxt 鉴权中间件对齐 core 路由守卫，修复失效令牌重定向环与权限校验；图标选择器使用完整 i-lucide-* 图标名，确保 Nuxt 图标本地打包。",
+          "移除误跟踪的 apps/admin/public/favicon.miora 并忽略 *.miora，避免系统缩略图缓存进入静态产物。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.5",
+    date: "2026-12-18",
+    summary:
+      "@tagjs/pro 首次公开发布；接入 API 参考自动生成与 Changesets 版本流程，补齐组件文案 i18n 并收紧体积预算。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.5",
+    groups: [
+      {
+        title: "新增",
+        icon: "i-lucide-sparkles",
+        items: [
+          "@tagjs/pro 开源发布：解除 private，补齐发布元数据，设计器属性面板拆分为 8 个子组件并提取容器元数据模块。",
+          "API 参考自动生成：pnpm gen:api 从组件源码解析 props / emits / slots，生成 docs/API.md 与文档站可搜索的 /docs/api 页面；pnpm check:api 校验漂移。",
+          "Changesets 版本流程：接入 @changesets/cli 与 GitHub changelog，新增版本 PR 与 PR 状态检查工作流。",
+        ],
+      },
+      {
+        title: "改进",
+        icon: "i-lucide-sliders-horizontal",
+        items: [
+          "组件文案 i18n 补全（schema、fileUpload、shell、request 等），新增 en-US 切换回归测试。",
+          "AppShell 页脚支持随语言环境切换默认文案。",
+          "文档站首页拆分为 9 个板块组件，降低单文件复杂度。",
+          "CLI 模板快照改为目录自动发现，并新增 pnpm check:templates 门禁。",
+        ],
+      },
+      {
+        title: "性能",
+        icon: "i-lucide-gauge",
+        items: [
+          "@tagjs/ui 与 @tagjs/pro 构建启用 minify：UI 组件总 gzip 由 178.3 KB 降至 114.7 KB（106 chunks），最大 chunk 由 7.2 KB 降至 5.1 KB。",
+          "体积预算收紧为：组件合计 ≤ 132 KB、单 chunk ≤ 7 KB。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.4",
+    date: "2026-12-16",
     summary:
       "脚手架一致性补丁：修复独立项目消费 @tagjs/ui 源码时 U* 组件不被自动导入、整页布局塌陷的问题，补齐抽屉与侧栏高度滚动，模板快照改为目录自动发现并在发布前自动同步。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.4",
@@ -209,7 +279,7 @@ const releases: Release[] = [
 <template>
   <PageTitle
     title="更新日志"
-    description="按版本记录 @tagjs 三包的功能、修复与工程变更；发布前请同步 packages 与本站版本号。"
+    description="按版本记录 @tagjs 四包（core / ui / pro / cli）的功能、修复与工程变更；发布前请同步 packages 与本站版本号。"
     action-to="/docs/roadmap"
     action-label="查看路线图"
   />
@@ -218,7 +288,7 @@ const releases: Release[] = [
     <Alert
       tone="primary"
       :title="`当前版本 ${SITE.version}`"
-      description="@tagjs/core、@tagjs/ui、@tagjs/cli 三包版本保持同步，发布说明以本页与仓库 docs/release-notes 为准。"
+      description="@tagjs/core、@tagjs/ui、@tagjs/pro、@tagjs/cli 四包版本保持同步，发布说明以本页与仓库 docs/release-notes 为准。"
     />
 
     <section v-for="release in releases" :key="release.version" class="space-y-3">

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** 角色权限 —— 角色列表 + 权限矩阵，按模块勾选并统一保存。 */
+/** 角色权限 —— 角色列表 + 权限矩阵；新建与编辑走独立路由页面。 */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { message } from "@tagjs/core";
@@ -8,157 +8,21 @@ import {
   DataPanel,
   Drawer,
   EmptyState,
-  FormDialog,
-  FormItem,
   KeyValueGrid,
   PageShell,
   Timeline,
   useSearchState,
 } from "@tagjs/ui";
 import type { KeyValueItem, TimelineItem } from "@tagjs/ui";
-import { useDetail } from "../composables/useDetail";
+import {
+  ALL_PERMISSIONS,
+  PERMISSION_GROUPS,
+  type AdminRole,
+  type PermissionGroup,
+} from "../data/admin";
+import { useAdminStore } from "../stores/admin";
 
-interface PermissionDef {
-  key: string;
-  label: string;
-  description: string;
-}
-
-interface PermissionGroup {
-  key: string;
-  label: string;
-  icon: string;
-  permissions: PermissionDef[];
-}
-
-const PERMISSION_GROUPS: PermissionGroup[] = [
-  {
-    key: "workspace",
-    label: "工作台",
-    icon: "i-lucide-layout-dashboard",
-    permissions: [
-      { key: "dashboard:view", label: "查看数据看板", description: "访问概览、指标与趋势" },
-    ],
-  },
-  {
-    key: "user",
-    label: "用户",
-    icon: "i-lucide-users",
-    permissions: [
-      { key: "user:view", label: "查看用户", description: "浏览账号列表与详情" },
-      { key: "user:create", label: "新增用户", description: "创建平台账号" },
-      { key: "user:update", label: "编辑用户", description: "修改资料与启用状态" },
-      { key: "user:delete", label: "删除用户", description: "移除账号（不可恢复）" },
-    ],
-  },
-  {
-    key: "role",
-    label: "角色",
-    icon: "i-lucide-shield",
-    permissions: [
-      { key: "role:view", label: "查看角色", description: "浏览角色与权限矩阵" },
-      { key: "role:create", label: "新建角色", description: "创建自定义角色" },
-      { key: "role:update", label: "配置权限", description: "调整角色的授权范围" },
-      { key: "role:delete", label: "删除角色", description: "移除自定义角色" },
-    ],
-  },
-  {
-    key: "dept",
-    label: "组织",
-    icon: "i-lucide-network",
-    permissions: [
-      { key: "dept:view", label: "查看组织", description: "浏览部门层级与成员" },
-      { key: "dept:create", label: "新增部门", description: "创建部门与下级" },
-      { key: "dept:update", label: "编辑部门", description: "调整负责人与归属" },
-      { key: "dept:delete", label: "删除部门", description: "移除空部门" },
-    ],
-  },
-  {
-    key: "system",
-    label: "系统",
-    icon: "i-lucide-settings-2",
-    permissions: [
-      { key: "settings:view", label: "查看设置", description: "浏览品牌、外观与集成" },
-      { key: "settings:update", label: "修改设置", description: "保存系统级配置" },
-    ],
-  },
-  {
-    key: "audit",
-    label: "审计",
-    icon: "i-lucide-scan-eye",
-    permissions: [
-      { key: "audit:view", label: "查看日志", description: "查看操作与登录日志" },
-      { key: "audit:export", label: "导出审计数据", description: "下载合规报表" },
-    ],
-  },
-];
-
-const ALL_PERMISSIONS = PERMISSION_GROUPS.flatMap((group) =>
-  group.permissions.map((permission) => permission.key),
-);
-
-interface Role {
-  key: string;
-  name: string;
-  description: string;
-  members: number;
-  hue: number;
-  icon: string;
-  builtin: boolean;
-  grants: string[];
-}
-
-const roles = ref<Role[]>([
-  {
-    key: "super",
-    name: "超级管理员",
-    description: "拥有全部模块与数据权限，可管理角色与系统配置。",
-    members: 2,
-    hue: 243,
-    icon: "i-lucide-crown",
-    builtin: true,
-    grants: [...ALL_PERMISSIONS],
-  },
-  {
-    key: "ops",
-    name: "运营管理员",
-    description: "负责用户、内容与日常运营，不可修改系统级配置。",
-    members: 8,
-    hue: 262,
-    icon: "i-lucide-briefcase",
-    builtin: false,
-    grants: [
-      "dashboard:view",
-      "user:view",
-      "user:create",
-      "user:update",
-      "dept:view",
-      "role:view",
-      "settings:view",
-    ],
-  },
-  {
-    key: "audit",
-    name: "审计员",
-    description: "只读访问关键模块，可查看操作日志与合规报表。",
-    members: 3,
-    hue: 152,
-    icon: "i-lucide-scan-eye",
-    builtin: false,
-    grants: ["dashboard:view", "user:view", "role:view", "dept:view", "audit:view", "audit:export"],
-  },
-  {
-    key: "guest",
-    name: "访客",
-    description: "最小权限，仅可访问工作台与个人中心。",
-    members: 24,
-    hue: 32,
-    icon: "i-lucide-user-round",
-    builtin: false,
-    grants: ["dashboard:view"],
-  },
-]);
-
+const admin = useAdminStore();
 const route = useRoute();
 const router = useRouter();
 
@@ -176,7 +40,7 @@ const { draft: roleFilters } = useSearchState<RoleFilters>({
     parse: (raw) => ({
       keyword: typeof raw.q === "string" ? raw.q : "",
       role:
-        typeof raw.role === "string" && roles.value.some((role) => role.key === raw.role)
+        typeof raw.role === "string" && admin.roles.some((role) => role.key === raw.role)
           ? raw.role
           : "ops",
     }),
@@ -199,8 +63,8 @@ const query = computed({
 
 const filteredRoles = computed(() => {
   const kw = query.value.trim().toLowerCase();
-  if (!kw) return roles.value;
-  return roles.value.filter((role) =>
+  if (!kw) return admin.roles;
+  return admin.roles.filter((role) =>
     [role.name, role.description].some((field) => field.toLowerCase().includes(kw)),
   );
 });
@@ -212,7 +76,7 @@ const selectedKey = computed({
   },
 });
 const activeRole = computed(
-  () => roles.value.find((role) => role.key === selectedKey.value) ?? roles.value[0],
+  () => admin.roles.find((role) => role.key === selectedKey.value) ?? admin.roles[0],
 );
 
 const grants = ref<string[]>([]);
@@ -231,7 +95,7 @@ const dirty = computed(() => {
 });
 
 // 切换角色时若存在未保存修改，先确认再放弃
-const pendingSwitch = ref<Role | null>(null);
+const pendingSwitch = ref<AdminRole | null>(null);
 const switchOpen = computed({
   get: () => pendingSwitch.value !== null,
   set: (value: boolean) => {
@@ -239,7 +103,7 @@ const switchOpen = computed({
   },
 });
 
-function selectRole(role: Role): void {
+function selectRole(role: AdminRole): void {
   if (role.key === activeRole.value?.key) return;
   if (dirty.value) {
     pendingSwitch.value = role;
@@ -332,85 +196,36 @@ const activeMeta = computed<KeyValueItem[]>(() => {
   ];
 });
 
-const formOpen = ref(false);
-const editingKey = ref<string | null>(null);
-const draft = ref({ name: "", description: "", template: "ops" });
-
-const templateOptions = computed(() =>
-  roles.value.map((role) => ({ label: role.name, value: role.key })),
-);
-
 function openCreate(): void {
-  editingKey.value = null;
-  draft.value = { name: "", description: "", template: "ops" };
-  formOpen.value = true;
+  void router.push("/admin/roles/new");
 }
 
-function openEdit(role: Role): void {
+function openEdit(role: AdminRole): void {
   if (role.builtin) {
     message.warning("内置角色不可编辑");
     return;
   }
-  editingKey.value = role.key;
-  draft.value = { name: role.name, description: role.description, template: role.key };
-  formOpen.value = true;
+  void router.push(`/admin/roles/${role.key}/edit`);
 }
 
-function validateDraft(state: Record<string, unknown>): { name: string; message: string }[] {
-  const errors: { name: string; message: string }[] = [];
-  const name = String(state.name ?? "").trim();
-  if (!name) errors.push({ name: "name", message: "请填写角色名称" });
-  else if (roles.value.some((role) => role.key !== editingKey.value && role.name === name)) {
-    errors.push({ name: "name", message: "该角色名称已存在" });
-  }
-  return errors;
-}
+const deleteOpen = ref(false);
+const pendingDelete = ref<AdminRole | null>(null);
 
-function handleSubmit(): void {
-  const d = draft.value;
-  const name = d.name.trim();
-  if (editingKey.value) {
-    const target = roles.value.find((role) => role.key === editingKey.value);
-    if (target) {
-      Object.assign(target, {
-        name,
-        description: d.description.trim() || "暂无描述",
-      });
-    }
-    pushHistory("角色已更新", name);
-    message.success("角色已更新", { description: name });
+function askDelete(role: AdminRole): void {
+  if (role.builtin) {
+    message.warning("内置角色不可删除");
     return;
   }
-  const template = roles.value.find((role) => role.key === d.template);
-  const key = `role-${Date.now().toString(36)}`;
-  roles.value.push({
-    key,
-    name,
-    description: d.description.trim() || "暂无描述",
-    members: 0,
-    hue: 200 + ((roles.value.length * 37) % 140),
-    icon: "i-lucide-shield",
-    builtin: false,
-    grants: template ? [...template.grants] : ["dashboard:view"],
-  });
-  selectedKey.value = key;
-  pushHistory("角色已创建", name);
-  message.success("角色已创建", { description: name });
+  pendingDelete.value = role;
+  deleteOpen.value = true;
 }
-
-const { selected: pendingDelete, open: deleteOpen, show: askDelete } = useDetail<Role>();
 
 function confirmDelete(): void {
   const role = pendingDelete.value;
   if (!role) return;
-  if (role.builtin) {
-    message.warning("内置角色不可删除");
-    pendingDelete.value = null;
-    return;
-  }
-  roles.value = roles.value.filter((item) => item.key !== role.key);
+  admin.deleteRole(role.key);
   if (selectedKey.value === role.key) {
-    selectedKey.value = roles.value[0]?.key ?? "";
+    selectedKey.value = admin.roles[0]?.key ?? "";
   }
   pendingDelete.value = null;
   pushHistory("角色已删除", `「${role.name}」已移除`);
@@ -640,33 +455,6 @@ function confirmDelete(): void {
         </DataPanel>
       </div>
     </div>
-
-    <FormDialog
-      v-model:open="formOpen"
-      :title="editingKey ? '编辑角色' : '新建角色'"
-      subtitle="配置角色名称、说明与初始权限模板"
-      :submit-label="editingKey ? '保存' : '创建'"
-      :state="draft"
-      :validate="validateDraft"
-      :validate-on="['blur']"
-      :columns="2"
-      :on-submit="handleSubmit"
-    >
-      <FormItem name="name" label="角色名称" required>
-        <UInput v-model="draft.name" placeholder="如：运营管理员" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem v-if="!editingKey" name="template" label="权限模板">
-        <USelect v-model="draft.template" :items="templateOptions" size="sm" class="w-full" />
-      </FormItem>
-      <FormItem name="description" label="角色描述" span="full">
-        <UInput
-          v-model="draft.description"
-          placeholder="简要说明该角色的职责范围"
-          size="sm"
-          class="w-full"
-        />
-      </FormItem>
-    </FormDialog>
 
     <ConfirmDialog
       v-model:open="deleteOpen"

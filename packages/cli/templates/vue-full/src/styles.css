@@ -1,6 +1,0 @@
-@import "@tagjs/ui";
-
-/* 扫描应用自身的类名（UI 组件库由 @tagjs/ui 的样式入口负责扫描）。 */
-@source "./**/*.{vue,ts}";
-/* 完整实例的页面、外壳与组件位于 src/demo。 */
-@source "./demo/**/*.{vue,ts}";

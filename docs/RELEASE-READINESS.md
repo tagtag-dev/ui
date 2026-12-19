@@ -185,3 +185,17 @@ pnpm release            # 构建 + 产物校验 + 发布
 
 - 四个包 `@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 已发布 `0.0.5`（`@tagjs/pro` 首次公开发布），通过 Release 工作流的 Trusted Publishing（OIDC）完成，未依赖长期 `NPM_TOKEN`；已创建 `v0.0.5` tag 与 GitHub Release。
 - 修复版本 PR 遗漏：`pnpm version:packages` 现在会在 `changeset version` 后执行 `scripts/sync-framework-version.mjs`，把 `packages/cli/src/templates.mjs` 的 `FRAMEWORK_VERSION` 自动对齐 core/ui 版本，避免发版时模板版本漂移导致 Check / Test / Pack 失败。
+
+## 10. 0.0.6 待发布状态（2026-12-19）
+
+> 以下为当前 `main` 的实测结果，待 `changeset version` 后随 0.0.6 发布。
+
+- 公开组件 **73 个**（`@tagjs/ui` 73 / `@tagjs/pro` 10），`pnpm docs:check` 校验分类登记、API 与演示完整覆盖，并已接入 `pnpm check`。
+- `@tagjs/ui` 单测 **132 个文件 / 910 个用例**全部通过；覆盖率 statements 89.56% / branches 82.04% / functions 88.11% / lines 92.14%（门槛 85 / 80 / 84 / 88）。Core 87 / Pro 137 / CLI 64 例通过。
+- `pnpm verify:size`：组件合计 **124 个 chunk / 144.8 KB**（预算 160 KB），最大 chunk 5.1 KB（预算 7 KB）。
+- P2 已收口：`Tour`、`DiffViewer`、`Cropper` 落地，连同 `List` / `VirtualList` / `Calendar` / `Image` / `ImagePreview` / `AvatarGroup` / `Anchor` / `Affix` 一并进入本版本；富文本 / 代码编辑器、Map 适配、Pro 行业模板、主题市场、a11y 全量、键盘专项与 RTL 明确不再排期。
+- 变更说明：`.changeset/ui-p2-components.md` 与 `.changeset/cli-example-command.md`（四包 minor）。CLI 发布包仅含 `blank` / `vue` / `nuxt` 三模板与 `giget`，完整示例迁至仓库 `examples/vue`、`examples/nuxt`，由 `tagtag example vue|nuxt` 按发布标签拉取；`init -t vue-full|nuxt-full` 为 **BREAKING** 迁移提示，已写入 0.0.6 发布说明与文档站更新日志。
+- 发布说明已归档：`docs/release-notes/0.0.6/README.md`；文档站更新日志、搜索索引、路线图与 `docs/VERSIONING.md` 已同步至 0.0.6。
+- 发布流程加固：`scripts/sync-framework-version.mjs` 在版本提升后自动重建 `examples/*`，避免版本 PR 里示例依赖仍指向上一个版本；`scripts/verify-packages.mjs` 校验 CLI 包仅含轻量模板、`bin/tagtag.mjs` 与 `giget`；Release 工作流在发布前执行 `check`、Nuxt / Pro 示例检查与 `pnpm test`。
+- 全量验证通过：`pnpm fmt`、`pnpm check`、`pnpm typecheck`、`pnpm test`、`pnpm build:libs`、`pnpm build:docs`、`pnpm build:admin`、`pnpm build:nuxt`、`pnpm verify:pack`、`pnpm verify:size`；本地 E2E 冒烟断言已更新为「三个轻量模板」。
+- 发布注意：已发布的 `v0.0.5` 标签早于 `examples/`，需待 0.0.6 版本 PR 合并并运行 Release 工作流创建 `v0.0.6` 标签后，`tagtag example` 默认拉取才会生效；发布前可用 `--ref main` 验证。

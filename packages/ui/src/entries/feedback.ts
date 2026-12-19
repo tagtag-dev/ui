@@ -8,5 +8,17 @@ export { default as LoadingOverlay } from "../components/feedback/LoadingOverlay
 export { default as Popconfirm } from "../components/feedback/Popconfirm.vue";
 export { default as Result } from "../components/feedback/Result.vue";
 export { default as MessageProvider } from "../components/feedback/MessageProvider.vue";
+export { default as Tour } from "../components/feedback/Tour.vue";
 
-export type { DialogTone, DialogSize } from "../ui";
+export {
+  resolveTourPosition,
+  TOUR_CARD_WIDTH,
+  TOUR_FALLBACK_HEIGHT,
+} from "../components/feedback/tour";
+export type {
+  ResolveTourPositionInput,
+  TourPosition,
+  TourRect,
+  TourSize,
+} from "../components/feedback/tour";
+export type { DialogTone, DialogSize, TourPlacement, TourCloseReason, TourStep } from "../ui";

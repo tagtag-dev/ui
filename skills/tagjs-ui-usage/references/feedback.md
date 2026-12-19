@@ -70,6 +70,22 @@ message.promise(save(), { loading: "提交中", success: "已完成", error: "�
 
 `message` 只维护状态，展示由 `@tagjs/ui` 的 `MessageProvider` 渲染（`TagTagRoot` 已内置）。
 
+## Tour
+
+新手引导 / 产品漫游，高亮页面目标并展示步骤卡片。
+
+| 属性                                                                 | 默认       | 说明                                                                                                    |
+| -------------------------------------------------------------------- | ---------- | ------------------------------------------------------------------------------------------------------- |
+| `steps`                                                              | —          | 必填，`TourStep[]`：`target`（选择器或函数）、`title`、`description`、`placement`、`mask`、`beforeNext` |
+| `v-model:open`                                                       | `false`    | 是否打开                                                                                                |
+| `v-model:current`                                                    | `0`        | 当前步骤下标                                                                                            |
+| `placement`                                                          | `"bottom"` | 默认方位；空间不足自动按 上→右→左 翻转                                                                  |
+| `mask` / `closeOnOverlay` / `closeOnEsc`                             | `true`     | 遮罩、点击遮罩关闭、Esc 关闭                                                                            |
+| `scrollIntoView`                                                     | `true`     | 打开 / 切换步骤时滚动目标到可视区                                                                       |
+| `showSkip` / `nextLabel` / `prevLabel` / `finishLabel` / `skipLabel` | `true` / — | 跳过按钮与按钮文案（默认取 `uiConfig.tour`）                                                            |
+
+事件：`change(index, step)`、`finish`、`skip`、`close(reason: "finish" | "skip" | "overlay" | "escape" | "action")`。插槽：`title`、`description`、`footer`。纯函数 `resolveTourPosition` 可用于自定义定位。
+
 ## 其他
 
 - `LoadingOverlay`：局部遮罩加载。

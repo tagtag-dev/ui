@@ -83,6 +83,76 @@ export interface UiConfig {
     sizeLimit: string;
     countLimit: string;
     unsupportedType: string;
+    pending: string;
+    uploading: string;
+    uploaded: string;
+    uploadFailed: string;
+    retry: string;
+    progressLabel: string;
+    cropTitle: string;
+    cropDescription: string;
+    cropConfirm: string;
+    cropCancel: string;
+    cropZoom: string;
+    cropFailed: string;
+  };
+  list: {
+    loading: string;
+    empty: string;
+    emptyDescription: string;
+    error: string;
+    retry: string;
+  };
+  tree: {
+    search: string;
+    searchPlaceholder: string;
+    empty: string;
+    loading: string;
+  };
+  anchor: {
+    label: string;
+  };
+  calendar: {
+    label: string;
+    previousMonth: string;
+    nextMonth: string;
+    today: string;
+    selected: string;
+  };
+  image: {
+    loading: string;
+    error: string;
+  };
+  imagePreview: {
+    label: string;
+    close: string;
+    zoomIn: string;
+    zoomOut: string;
+    rotate: string;
+    reset: string;
+    download: string;
+  };
+  avatarGroup: {
+    more: string;
+  };
+  tour: {
+    label: string;
+    next: string;
+    prev: string;
+    finish: string;
+    skip: string;
+    close: string;
+  };
+  diff: {
+    empty: string;
+  };
+  cropper: {
+    label: string;
+    zoom: string;
+    reset: string;
+    confirm: string;
+    failed: string;
+    exportFailed: string;
   };
   request: {
     failed: string;

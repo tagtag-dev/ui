@@ -6,6 +6,7 @@ export { default as Grid } from "../components/layout/Grid.vue";
 export { default as AuthLayout } from "../components/layout/AuthLayout.vue";
 export { default as ScrollArea } from "../components/layout/ScrollArea.vue";
 export { default as BackTop } from "../components/layout/BackTop.vue";
+export { default as Affix } from "../components/layout/Affix.vue";
 export { default as Watermark } from "../components/layout/Watermark.vue";
 
 export {

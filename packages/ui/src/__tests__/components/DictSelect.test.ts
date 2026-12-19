@@ -63,4 +63,63 @@ describe("DictSelect", () => {
 
     expect(selectProps(wrapper).items).toEqual([]);
   });
+
+  it("带色选项注入圆点插槽，关闭 showDot 或无颜色时不注入", () => {
+    const withColor = mountComponent(DictSelect, {
+      props: { dict: [{ label: "启用", value: "on", color: "success" }] },
+    });
+    const slotWithColor = ((
+      withColor.findComponent(USelectMenu) as unknown as {
+        vm: { $slots?: Record<string, unknown> };
+      }
+    ).vm.$slots ?? {}) as Record<string, unknown>;
+    expect(slotWithColor["item-leading"]).toBeTruthy();
+
+    const noDot = mountComponent(DictSelect, {
+      props: {
+        dict: [{ label: "启用", value: "on", color: "success" }],
+        showDot: false,
+      },
+    });
+    const noDotSlots = ((
+      noDot.findComponent(USelectMenu) as unknown as {
+        vm: { $slots?: Record<string, unknown> };
+      }
+    ).vm.$slots ?? {}) as Record<string, unknown>;
+    expect(noDotSlots["item-leading"]).toBeUndefined();
+
+    const noColor = mountComponent(DictSelect, {
+      props: { dict: [{ label: "启用", value: "on" }] },
+    });
+    const noColorSlots = ((
+      noColor.findComponent(USelectMenu) as unknown as {
+        vm: { $slots?: Record<string, unknown> };
+      }
+    ).vm.$slots ?? {}) as Record<string, unknown>;
+    expect(noColorSlots["item-leading"]).toBeUndefined();
+  });
+
+  it("多选非数组值与自定义 ui/class 原样透传", async () => {
+    const wrapper = mountComponent(DictSelect, {
+      props: {
+        dict: "demo",
+        multiple: true,
+        max: 2,
+        size: "sm",
+        color: "primary",
+        variant: "soft",
+        ui: { base: "custom-base" },
+        class: "custom-class",
+      },
+    });
+    const select = wrapper.findComponent(USelectMenu) as unknown as {
+      vm: { $emit: (event: string, ...args: unknown[]) => void };
+      props: (name: string) => unknown;
+    };
+    select.vm.$emit("update:modelValue", "single");
+    await nextTick();
+    expect(wrapper.emitted("update:modelValue")?.at(-1)?.[0]).toBe("single");
+    expect(select.props("size")).toBe("sm");
+    expect(wrapper.html()).toContain("custom-class");
+  });
 });
