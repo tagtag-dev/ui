@@ -206,3 +206,11 @@ pnpm release            # 构建 + 产物校验 + 发布
 - 新增 `scripts/verify-release.mjs`（`pnpm verify:release`）：按 `packages/core/package.json` 版本轮询 npm registry，校验四包 `dist-tags.latest` 与目标版本一致，并确认 tarball 可访问；支持 `--version` 与 `NPM_REGISTRY` / `RELEASE_VERIFY_TIMEOUT_MS` 覆盖。
 - 新增 `.github/workflows/post-release.yml`：在 `Release` 工作流成功完成后自动触发（也支持手动 `workflow_dispatch`），依次执行 npm registry 校验、GitHub Release 校验、以及 `pnpm dlx @tagjs/cli@<version> example vue app` 冒烟（断言项目名重写、`@tagjs/ui` 版本匹配、无 `workspace:` / `catalog:` / `@tagjs/demo` 残留）。
 - CI 工作流统一升级至 Node 24 运行时版本：`actions/checkout@v7`、`actions/setup-node@v7`、`pnpm/action-setup@v6`、`actions/upload-artifact@v7`，消除 Node 20 弃用告警；`Changeset` job 跳过 `changeset-release/*` 分支，避免版本 PR 因 changeset 已被消费而误报失败。
+
+## 12. 后续计划（暂缓）
+
+当前项目主要由单人维护、直推 `main` 风险可控，以下工程化措施暂不启用，待出现协作者或发布频率上升后再开启：
+
+- **`main` 分支保护 / Ruleset**：触发条件为新增长期协作者、或外部 PR 增多。届时启用禁止强推与删除、要求 PR 合并、必需检查 `Check` / `Test` / `Build` / `Pack` / `E2E`（`Visual regression` 视稳定性决定），保留管理员紧急绕过；可配合短生命周期的 `feat/*` / `fix/*` 分支与 `CODEOWNERS`。注意组织策略目前禁止 GitHub Actions 创建 PR，版本 PR 仍需手动创建或先调整组织策略。
+- **npm Trusted Publishing（OIDC）**：将 `release.yml` 从 `NPM_TOKEN` 迁移到 npm Trusted Publishing，移除长期 token，仅保留 `id-token: write` 与 provenance。
+- **合并策略与保护细节**：按协作规模再评估 squash / rebase 线性历史、签名提交与合并队列，个人维护阶段不引入额外流程成本。
