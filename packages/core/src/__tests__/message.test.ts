@@ -141,6 +141,28 @@ describe("message 门面", () => {
     expect(driver.add.mock.calls[1]?.[0]).toMatchObject({ title: "提交失败", tone: "error" });
   });
 
+  it("promise 的成功回调抛错时不产生 unhandled rejection，且仍关闭 loading", async () => {
+    const driver = createDriver();
+    connectMessageDriver(driver);
+    const unhandled = vi.fn();
+    process.on("unhandledRejection", unhandled);
+
+    const returned = message.promise(Promise.resolve("ok"), {
+      loading: "提交中",
+      success: () => {
+        throw new Error("caller bug");
+      },
+    });
+    await expect(returned).resolves.toBe("ok");
+    await vi.waitFor(() => expect(driver.remove).toHaveBeenCalledTimes(1));
+    expect(defaultMessageBus.active.size).toBe(0);
+
+    // 给事件循环一轮机会，确认没有逃逸的 rejected promise
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    expect(unhandled).not.toHaveBeenCalled();
+    process.off("unhandledRejection", unhandled);
+  });
+
   it("无 success 配置时不追加成功消息，错误默认文案可用", async () => {
     const driver = createDriver();
     connectMessageDriver(driver);

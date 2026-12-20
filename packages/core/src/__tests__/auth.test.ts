@@ -204,6 +204,34 @@ describe("useAuthStore · 会话恢复", () => {
     expect(store.loading).toBe(false);
   });
 
+  it("登出发生在会话恢复在途时，过期响应不会重新登录或写回令牌", async () => {
+    let resolveSession!: (value: {
+      user: TagTagUser;
+      roles: string[];
+      permissions: string[];
+    }) => void;
+    const fetchSession = vi.fn(
+      () =>
+        new Promise<{ user: TagTagUser; roles: string[]; permissions: string[] }>((resolve) => {
+          resolveSession = resolve;
+        }),
+    );
+    const { store, ctx } = setup(createAdapter({ fetchSession }), true);
+    ctx.setToken("token-old");
+
+    const pending = store.ensureUser();
+    await store.logout(); // 会话仍在途时登出
+    resolveSession({ user: adminUser, roles: ["ADMIN"], permissions: ["*"] });
+    await pending;
+
+    expect(fetchSession).toHaveBeenCalledTimes(1);
+    expect(store.isAuthenticated).toBe(false);
+    expect(store.user).toBeNull();
+    expect(store.ready).toBe(false);
+    expect(store.loading).toBe(false);
+    expect(ctx.getToken()).toBeNull();
+  });
+
   it("会话恢复失败时保持未登录且不抛出", async () => {
     const { store, ctx } = setup(
       createAdapter({ fetchSession: async () => Promise.reject(new Error("401")) }),

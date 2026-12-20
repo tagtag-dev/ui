@@ -221,21 +221,26 @@ export function createMessageBus(): MessageBus {
       progress: false,
       ...resolveState(options.loading),
     });
-    task.then(
-      (value) => {
-        loading.dismiss();
-        const success =
-          typeof options.success === "function" ? options.success(value) : options.success;
-        const state = resolveState(success);
-        if (state) open({ ...state, tone: "success" });
-      },
-      (error) => {
-        loading.dismiss();
-        const failure = typeof options.error === "function" ? options.error(error) : options.error;
-        const state = resolveState(failure) ?? { title: "操作失败" };
-        open({ ...state, tone: "error" });
-      },
-    );
+    task
+      .then(
+        (value) => {
+          loading.dismiss();
+          const success =
+            typeof options.success === "function" ? options.success(value) : options.success;
+          const state = resolveState(success);
+          if (state) open({ ...state, tone: "success" });
+        },
+        (error) => {
+          loading.dismiss();
+          const failure =
+            typeof options.error === "function" ? options.error(error) : options.error;
+          const state = resolveState(failure) ?? { title: "操作失败" };
+          open({ ...state, tone: "error" });
+        },
+      )
+      // success/error 映射回调由调用方提供，抛错时不能变成 unhandled rejection；
+      // 返回的仍是原 task，业务成败与消息展示彻底解耦（loading 已在回调开头关闭）。
+      .catch(() => {});
     return task;
   }
 

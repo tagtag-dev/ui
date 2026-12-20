@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it } from "vite-plus/test";
+import { beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import {
   RequestCache,
   clearRequestCache,
@@ -75,6 +75,27 @@ describe("useRequest", () => {
     expect(calls).toBe(1);
     expect(await req.refresh()).toBe(2);
     expect(calls).toBe(2);
+  });
+
+  it("缓存命中与网络返回触发同一套 onSuccess / onFinally 生命周期", async () => {
+    const onSuccess = vi.fn();
+    const onFinally = vi.fn();
+    const req = useRequest<number, void>(async () => 42, {
+      cacheTime: 1000,
+      cacheKey: "lifecycle",
+      onSuccess,
+      onFinally,
+    });
+
+    expect(await req.run()).toBe(42);
+    expect(onSuccess).toHaveBeenCalledTimes(1);
+    expect(onFinally).toHaveBeenCalledTimes(1);
+
+    // 第二次命中缓存：数据、成功回调与收尾回调都应与网络返回一致
+    expect(await req.run()).toBe(42);
+    expect(onSuccess).toHaveBeenCalledTimes(2);
+    expect(onSuccess).toHaveBeenLastCalledWith(42, undefined);
+    expect(onFinally).toHaveBeenCalledTimes(2);
   });
 
   it("失败时默认保留旧数据", async () => {

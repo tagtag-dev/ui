@@ -86,7 +86,8 @@ export function useRequest<T, P = void>(
         data.value = cached;
         error.value = null;
         loading.value = false;
-        // 缓存命中同样是一次完整请求，补齐收尾回调，避免调用方的 loading 态无法复位。
+        // 缓存命中与网络返回走同一套生命周期：onSuccess 用于数据派生，onFinally 复位收尾态。
+        options.onSuccess?.(cached, value as P);
         options.onFinally?.();
         return cached;
       }

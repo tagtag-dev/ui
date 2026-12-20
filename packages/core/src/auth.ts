@@ -61,6 +61,11 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
 
   /** 会话恢复的在途 Promise：并发导航守卫共用一次请求，避免重复拉取 /auth/me。 */
   let sessionInFlight: Promise<void> | null = null;
+  /**
+   * 会话代次：reset / logout 时递增，用于作废此前已在途的会话请求。
+   * 否则登出后旧 `/auth/me` 响应仍会写回用户与令牌，出现「登出又被登录」。
+   */
+  let sessionEpoch = 0;
 
   function applySession(result: TagTagLoginResult): void {
     if (result.token) ctx.setToken(result.token);
@@ -84,10 +89,13 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
     if (user.value || sessionInFlight) return sessionInFlight ?? Promise.resolve();
     const current = adapter();
     if (!current.demo && !ctx.getToken()) return Promise.resolve();
+    const epoch = sessionEpoch;
     loading.value = true;
     const task = Promise.resolve()
       .then(() => current.fetchSession(ctx.http))
       .then((session) => {
+        // 期间发生 reset / logout：丢弃这份过期会话，不写回状态与令牌
+        if (epoch !== sessionEpoch) return;
         user.value = session.user;
         roles.value = session.roles;
         permissions.value = session.permissions;
@@ -98,8 +106,10 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
         // 由 HTTP 层的 401 处理器统一清态，这里不重复处理
       })
       .finally(() => {
+        // 只清理自己这一代的请求状态，避免覆盖 reset 后新发起会话的 loading
+        if (epoch !== sessionEpoch) return;
         loading.value = false;
-        sessionInFlight = null;
+        if (sessionInFlight === task) sessionInFlight = null;
       });
     sessionInFlight = task;
     return task;
@@ -130,10 +140,14 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
   }
 
   function reset(): void {
+    // 作废旧代次的在途会话：即使其响应稍后到达也不会写回状态与令牌
+    sessionEpoch += 1;
+    sessionInFlight = null;
     user.value = null;
     roles.value = [];
     permissions.value = [];
     ready.value = false;
+    loading.value = false;
   }
 
   async function logout(): Promise<void> {
