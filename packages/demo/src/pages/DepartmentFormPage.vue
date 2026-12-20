@@ -27,7 +27,8 @@ const draft = reactive({
   leader: current.value?.leader ?? "",
   members: current.value?.members ?? 0,
   description: current.value?.description ?? "",
-  parentId: current.value?.parentId ?? parentFromQuery ?? ROOT_PARENT,
+  // 顶级部门的 parentId 是空字符串，需回退到「顶级部门」哨兵值。
+  parentId: current.value?.parentId || parentFromQuery || ROOT_PARENT,
 });
 
 const parentOptions = computed(() => {

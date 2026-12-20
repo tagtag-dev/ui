@@ -40,8 +40,11 @@ function goBack(): void {
 function resolve(approved: boolean): void {
   const current = task.value;
   if (!current) return;
-  portal.resolveTask(current.id, approved);
-  message.success(approved ? `已通过「${current.name}」` : `已驳回「${current.name}」`);
+  const result = portal.resolveTask(current.id, approved, opinion.value);
+  if (!result) return;
+  message.success(approved ? `已通过「${current.name}」` : `已驳回「${current.name}」`, {
+    description: result.comment ? `审批意见：${result.comment}` : undefined,
+  });
   goBack();
 }
 </script>

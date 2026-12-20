@@ -17,6 +17,15 @@ export interface PortalInstance {
   startTime: string;
   ended: boolean;
   suspended: boolean;
+  /** 发起流程时填写的申请说明。 */
+  note?: string;
+}
+
+/** 已办审批的结果记录：通过或驳回，含审批意见。 */
+export interface PortalTaskResult extends PortalTask {
+  approved: boolean;
+  comment: string;
+  handledAt: number;
 }
 
 export interface PortalApp {

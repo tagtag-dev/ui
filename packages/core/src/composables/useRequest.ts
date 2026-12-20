@@ -86,6 +86,8 @@ export function useRequest<T, P = void>(
         data.value = cached;
         error.value = null;
         loading.value = false;
+        // 缓存命中同样是一次完整请求，补齐收尾回调，避免调用方的 loading 态无法复位。
+        options.onFinally?.();
         return cached;
       }
     }

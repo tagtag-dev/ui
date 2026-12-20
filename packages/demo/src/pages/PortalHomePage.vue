@@ -131,7 +131,7 @@ function openStart(entry?: PortalProcess): void {
 }
 
 function submitStart(): void {
-  const process = portal.startProcess(startDraft.key);
+  const process = portal.startProcess(startDraft.key, startDraft.note);
   if (!process) return;
   notify(`已发起「${process.name}」`);
 }

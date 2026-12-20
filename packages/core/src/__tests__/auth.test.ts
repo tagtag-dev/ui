@@ -190,6 +190,20 @@ describe("useAuthStore · 会话恢复", () => {
     expect(store.loading).toBe(false);
   });
 
+  it("并发 ensureUser 只拉取一次会话", async () => {
+    const fetchSession = vi.fn(async () => ({
+      user: adminUser,
+      roles: ["MEMBER"],
+      permissions: [],
+    }));
+    const { store, ctx } = setup(createAdapter({ fetchSession }));
+    ctx.setToken("token-1");
+    await Promise.all([store.ensureUser(), store.ensureUser(), store.ensureUser()]);
+    expect(fetchSession).toHaveBeenCalledTimes(1);
+    expect(store.isAuthenticated).toBe(true);
+    expect(store.loading).toBe(false);
+  });
+
   it("会话恢复失败时保持未登录且不抛出", async () => {
     const { store, ctx } = setup(
       createAdapter({ fetchSession: async () => Promise.reject(new Error("401")) }),

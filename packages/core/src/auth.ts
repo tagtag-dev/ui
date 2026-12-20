@@ -59,6 +59,9 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
     return resolveAuthAdapter(ctx.config.demo, ctx.auth);
   }
 
+  /** 会话恢复的在途 Promise：并发导航守卫共用一次请求，避免重复拉取 /auth/me。 */
+  let sessionInFlight: Promise<void> | null = null;
+
   function applySession(result: TagTagLoginResult): void {
     if (result.token) ctx.setToken(result.token);
     user.value = result.user;
@@ -76,24 +79,30 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
     }
   }
 
-  /** 刷新页面后恢复登录态；已登录时幂等返回。 */
-  async function ensureUser(): Promise<void> {
-    if (user.value) return;
+  /** 刷新页面后恢复登录态；已登录时幂等返回，并发调用共用同一请求。 */
+  function ensureUser(): Promise<void> {
+    if (user.value || sessionInFlight) return sessionInFlight ?? Promise.resolve();
     const current = adapter();
-    if (!current.demo && !ctx.getToken()) return;
+    if (!current.demo && !ctx.getToken()) return Promise.resolve();
     loading.value = true;
-    try {
-      const session = await current.fetchSession(ctx.http);
-      user.value = session.user;
-      roles.value = session.roles;
-      permissions.value = session.permissions;
-      ready.value = true;
-      if (current.demo) ctx.setToken(DEMO_TOKEN);
-    } catch {
-      // 由 HTTP 层的 401 处理器统一清态，这里不重复处理
-    } finally {
-      loading.value = false;
-    }
+    const task = Promise.resolve()
+      .then(() => current.fetchSession(ctx.http))
+      .then((session) => {
+        user.value = session.user;
+        roles.value = session.roles;
+        permissions.value = session.permissions;
+        ready.value = true;
+        if (current.demo) ctx.setToken(DEMO_TOKEN);
+      })
+      .catch(() => {
+        // 由 HTTP 层的 401 处理器统一清态，这里不重复处理
+      })
+      .finally(() => {
+        loading.value = false;
+        sessionInFlight = null;
+      });
+    sessionInFlight = task;
+    return task;
   }
 
   function hasPermission(code: string): boolean {
