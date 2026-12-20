@@ -78,6 +78,39 @@ describe("autoLayoutFlow", () => {
     expect(laidOut.nodes[1]!.x).not.toBe(0);
   });
 
+  it("忽略节点集合之外的连线并容忍多起点收敛", () => {
+    const schema = createFlowSchema({
+      nodes: [
+        { key: "s1", type: "start", label: "开始1", x: 0, y: 0 },
+        { key: "s2", type: "start", label: "开始2", x: 0, y: 0 },
+        { key: "t", type: "task", label: "任务", x: 0, y: 0 },
+        { key: "e", type: "end", label: "结束", x: 0, y: 0 },
+      ],
+      edges: [
+        { key: "e1", from: "s1", to: "t" },
+        { key: "e2", from: "s2", to: "t" },
+        { key: "e3", from: "t", to: "e" },
+      ],
+    });
+    const withBogus = {
+      ...schema,
+      edges: [
+        ...schema.edges,
+        { key: "loop", from: "t", to: "t" },
+        { key: "ghostFrom", from: "missing", to: "t" },
+        { key: "ghostTo", from: "t", to: "missing" },
+      ],
+    };
+    const laidOut = autoLayoutFlow(withBogus);
+    expect(laidOut.edges).toHaveLength(6);
+    expect(laidOut.nodes.map((node) => [node.key, node.x])).toEqual([
+      ["s1", 40],
+      ["s2", 40],
+      ["t", 300],
+      ["e", 560],
+    ]);
+  });
+
   it("不可达节点放在最右侧层级", () => {
     const schema = createFlowSchema({
       nodes: [

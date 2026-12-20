@@ -43,6 +43,26 @@ describe("useFlowDesigner · 选择与衍生状态", () => {
     expect(designer.selection.value).toBeNull();
   });
 
+  it("读取未命中连线的选择、问题与可重做状态", () => {
+    const designer = useFlowDesigner({ schema: sample() });
+    designer.selectEdge("missing");
+    expect(designer.selectedEdge.value).toBeNull();
+    expect(designer.issues.value).toEqual([]);
+    expect(designer.canRedo.value).toBe(false);
+
+    designer.removeEdge("missing");
+    expect(designer.selection.value).toBeNull();
+
+    designer.setTitle("");
+    designer.setTitle("");
+    expect(designer.schema.value.title).toBeUndefined();
+
+    designer.setTitle("审批");
+    expect(designer.canUndo.value).toBe(true);
+    designer.undo();
+    expect(designer.canRedo.value).toBe(true);
+  });
+
   it("移除未知选中项、无选中项复制与微调时安全", () => {
     const designer = useFlowDesigner({ schema: sample() });
     designer.removeSelection();
