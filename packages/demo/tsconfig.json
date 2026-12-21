@@ -1,7 +1,10 @@
 {
   "extends": "../../tsconfig.base.json",
   "compilerOptions": {
-    "types": []
+    "types": [],
+    "paths": {
+      "@arethetypeswrong/core": ["../ui/src/types/arethetypeswrong-core.d.ts"]
+    }
   },
   "include": ["src/**/*.ts", "src/**/*.vue"]
 }

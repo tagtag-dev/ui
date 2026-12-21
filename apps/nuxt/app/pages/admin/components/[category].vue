@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ComponentsPage from "@tagjs/demo/pages/ComponentsPage.vue";
+import Components from "@tagjs/demo/pages/admin/Components.vue";
 
 definePageMeta({ layout: "admin", title: "组件" });
 </script>
 
 <template>
-  <ComponentsPage />
+  <Components />
 </template>

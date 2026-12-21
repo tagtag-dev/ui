@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import ProfilePage from "@tagjs/demo/pages/ProfilePage.vue";
+import Profile from "@tagjs/demo/pages/admin/Profile.vue";
 
 definePageMeta({ layout: "admin", title: "个人资料" });
 </script>
 
 <template>
-  <ProfilePage />
+  <Profile />
 </template>

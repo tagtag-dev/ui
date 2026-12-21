@@ -19,11 +19,12 @@ pnpm dev
 ## 目录
 
 - `nuxt.config.ts`：`@tagjs/ui/nuxt` 模块、`tagtag` 配置与 Nitro static 产物
-- `app/pages/`：页面即路由，`admin/*` 对应后台页面
-- `app/layouts/admin.vue`：后台布局（侧栏 + 顶栏 + 标签页）
+- `app/pages/`：文件式路由，`admin/*` 对应后台页面（薄包装）
+- `app/views/{auth,portal,admin}/`：按域分组的页面实现，`new` / `[id]` 等多条路由复用同一视图
+- `app/layouts/`：后台与门户布局，外壳位于 `app/shells/`
 - `app/middleware/auth.global.ts`：登录守卫
-- `app/config/`：应用名、存储前缀与业务配置
-- `app/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码
+- `app/config/`：应用名、存储前缀、业务配置与品牌覆盖
+- `app/stores/`、`app/data/`、`app/components/`、`app/composables/`：状态、演示数据与共用组件
 
 ## 说明
 

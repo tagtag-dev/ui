@@ -35,7 +35,7 @@ description: Build admin and portal pages with TAGTAG UI components. Use when co
 
 ## 参考实现
 
-- `packages/demo/src/pages/UsersPage.vue`：列表 + 筛选 + 详情抽屉 + 新增弹窗 + 删除确认的完整用例。
+- `packages/demo/src/pages/admin/Users.vue`：列表 + 筛选 + 详情抽屉 + 新增弹窗 + 删除确认的完整用例。
 - `packages/demo/src/shells/`：后台 / 门户两种外壳的装配差异。
 - `docs/COMPONENT-API.md`：封装组件的属性 / 事件 / 插槽。
 

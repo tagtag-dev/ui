@@ -15,7 +15,7 @@ import {
   statSync,
   writeFileSync,
 } from "node:fs";
-import { dirname, join, relative } from "node:path";
+import { dirname, join, posix, relative } from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   FRAMEWORK_VERSION,
@@ -34,6 +34,67 @@ const read = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 
 /** 系统缩略图缓存等文件不属于示例内容，读取源应用与比对快照时都跳过。 */
 const IGNORED_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
+
+/** 共享演示层在生成项目里的落位：去掉 demo 中间层，直接并入业务目录。 */
+const VUE_DEMO_DIRS = {
+  pages: "src/pages",
+  shells: "src/layouts",
+  components: "src/components",
+  composables: "src/composables",
+  stores: "src/stores",
+  data: "src/data",
+  config: "src/config",
+};
+
+const NUXT_DEMO_DIRS = {
+  // Nuxt 是文件式路由：页面实现被 new / [id] 等多条路由复用，放 views；pages 只留薄路由包装。
+  pages: "app/views",
+  // 外壳与 components / stores 同级放 app/shells，保持源码里的相对引用不变；
+  // 也避免放在 layouts/ 下被 Nuxt 当成布局名注册（该目录下的文件都是布局）。
+  shells: "app/shells",
+  components: "app/components",
+  composables: "app/composables",
+  stores: "app/stores",
+  data: "app/data",
+  config: "app/config",
+};
+
+/** 把 demo 源目录映射为生成项目里的相对路径；未登记的目录直接报错，不悄悄落盘。 */
+function relocateDemo(dirs, rel) {
+  const [head, ...rest] = rel.split("/");
+  const dest = dirs[head];
+  if (!dest) {
+    throw new Error(`packages/demo/src 出现未登记的目录 ${head}/，请同步 sync-examples.mjs 的映射`);
+  }
+  return `${dest}/${rest.join("/")}`;
+}
+
+/** 导入别名表与落盘目录同源，避免两处映射漂移。 */
+function demoImportTable(kind, dirs) {
+  const [root, alias] = kind === "vue" ? ["src/", "@"] : ["app/", "~"];
+  return Object.fromEntries(
+    Object.entries(dirs).map(([head, dest]) => {
+      if (!dest.startsWith(root)) {
+        throw new Error(
+          `demo 目录 ${head}/ 的落位 ${dest} 不在 ${root} 下，请同步 sync-examples.mjs`,
+        );
+      }
+      return [head, `${alias}/${dest.slice(root.length)}`];
+    }),
+  );
+}
+
+const VUE_DEMO_IMPORTS = demoImportTable("vue", VUE_DEMO_DIRS);
+const NUXT_DEMO_IMPORTS = demoImportTable("nuxt", NUXT_DEMO_DIRS);
+
+/** `@tagjs/demo/<dir>/...` 改写为生成项目的业务路径，例如 `@/pages/...`、`~/views/...`。 */
+function rewriteDemoImports(code, table) {
+  return code.replaceAll(/@tagjs\/demo\/([A-Za-z0-9_-]+)\//g, (match, head) => {
+    const dest = table[head];
+    if (!dest) throw new Error(`出现未登记的 @tagjs/demo/${head}/ 引用，请同步 sync-examples.mjs`);
+    return `${dest}/`;
+  });
+}
 
 function writeGenerated(file, content) {
   mkdirSync(dirname(file), { recursive: true });
@@ -95,7 +156,7 @@ function patchIconScan(code) {
               ],
             },`;
   // 独立项目里组件库来自 node_modules，默认 globExclude 会把它们排除掉；
-  // demo 已复制到 src/demo，由 src/** 一并覆盖。
+  // demo 已拍平到 src 业务目录，由 src/** 一并覆盖。
   const to = `            scan: {
               globInclude: [
                 "src/**/*.{vue,ts,jsx,tsx,md}",
@@ -118,7 +179,7 @@ function patchChunkGroups(code) {
 
 function vueExampleFile(rel, code) {
   const defaultName = exampleDefaultName("vue");
-  let out = code.replaceAll("@tagjs/demo/", "@/demo/");
+  let out = rewriteDemoImports(code, VUE_DEMO_IMPORTS);
   if (rel === "src/config/app.ts") {
     out = out
       .replace(
@@ -135,29 +196,24 @@ function vueExampleFile(rel, code) {
   if (rel === "build/config.ts") out = patchIconScan(out);
   if (rel === "build/chunks.ts") out = patchChunkGroups(out);
   if (rel === "src/styles.css") {
-    // 独立项目里 demo 已复制到 src/demo，不再直接扫描 workspace 的 packages/demo。
+    // 拍平后页面、外壳与组件都在 src 下，`@source "./**/*.{vue,ts}"` 已经全部覆盖。
     const workspaceBlock = `/* 页面与外壳来自共享工作区包 @tagjs/demo，也需要纳入 Tailwind 扫描。 */
-@source "../../../packages/demo/src/**/*.{vue,ts}";`;
-    const localBlock = `/* 完整示例的页面、外壳与组件位于 src/demo。 */
-@source "./demo/**/*.{vue,ts}";`;
-    if (out.includes(workspaceBlock)) {
-      out = out.replace(workspaceBlock, localBlock);
-    } else if (!out.includes(localBlock)) {
-      out = out.replace(
-        '@source "../../../packages/demo/src/**/*.{vue,ts}";',
-        '@source "./demo/**/*.{vue,ts}";',
-      );
+@source "../../../packages/demo/src/**/*.{vue,ts}";
+`;
+    if (!out.includes(workspaceBlock)) {
+      throw new Error("apps/admin/src/styles.css 的 demo 扫描配置已变更，请同步 sync-examples.mjs");
     }
-    if (out.includes("@tagjs/demo") || out.includes("packages/demo")) {
-      throw new Error("apps/admin/src/styles.css 的 demo 扫描路径已变更，请同步 sync-examples.mjs");
-    }
+    out = out.replace(workspaceBlock, "");
+  }
+  if (out.includes("@tagjs/demo") || out.includes("packages/demo")) {
+    throw new Error(`${rel} 仍残留 @tagjs/demo 或 packages/demo 引用，请同步 sync-examples.mjs`);
   }
   return out;
 }
 
 function nuxtExampleFile(rel, code) {
   const defaultName = exampleDefaultName("nuxt");
-  let out = code.replaceAll("@tagjs/demo/", "~/demo/").replaceAll("`@tagjs/demo`", "`app/demo`");
+  let out = rewriteDemoImports(code, NUXT_DEMO_IMPORTS).replaceAll("`@tagjs/demo`", "`app/shells`");
   if (rel === "app/config/app.ts") {
     out = out
       .replace(/export const APP_NAME = "[^"]*";/, `export const APP_NAME = "${defaultName}";`)
@@ -183,7 +239,7 @@ function nuxtExampleFile(rel, code) {
           "../../packages/demo/src/**/*.{vue,ts}",
         ],`;
     // 独立项目里组件库来自 node_modules，默认 globExclude 会排除它们；
-    // demo 已复制到 app/demo，由 app/** 一并覆盖。
+    // 拍平后的页面、视图与外壳都在 app 下，由 app/** 一并覆盖。
     const scanTo = `        globInclude: [
           "app/**/*.{vue,ts,jsx,tsx,md}",
           "node_modules/@tagjs/ui/src/**/*.{vue,ts}",
@@ -195,27 +251,23 @@ function nuxtExampleFile(rel, code) {
     out = out.replace(scanFrom, scanTo);
   }
   if (rel === "app/assets/main.css") {
-    const workspaceBlock = `/* 页面与外壳来自共享工作区包 @tagjs/demo，也需要纳入 Tailwind 扫描。 */
+    // 拍平后页面、视图、布局与外壳都在 app 下，一条扫描覆盖，不再指向仓库的 packages/demo。
+    const from = `@source "../app.vue";
+@source "../layouts/**/*.vue";
+@source "../pages/**/*.vue";
+@source "../components/**/*.vue";
+/* 页面与外壳来自共享工作区包 @tagjs/demo，也需要纳入 Tailwind 扫描。 */
 @source "../../../../packages/demo/src/**/*.{vue,ts}";`;
-    const localBlock = `/* 完整示例的页面、外壳与组件位于 app/demo。 */
-@source "../demo/**/*.{vue,ts}";`;
-    if (out.includes(workspaceBlock)) {
-      out = out.replace(workspaceBlock, localBlock);
-    } else if (!out.includes(localBlock)) {
-      // 兼容尚未加入 workspace 扫描的旧源文件布局。
-      const anchor = '@source "../pages/**/*.vue";';
-      if (!out.includes(anchor)) {
-        throw new Error(
-          "apps/nuxt/app/assets/main.css 的 @source 配置已变更，请同步 sync-examples.mjs",
-        );
-      }
-      out = out.replace(anchor, `${anchor}\n${localBlock}`);
-    }
-    if (out.includes("@tagjs/demo") || out.includes("packages/demo")) {
+    const to = `@source "../**/*.{vue,ts}";`;
+    if (!out.includes(from)) {
       throw new Error(
-        "apps/nuxt/app/assets/main.css 的 demo 扫描路径已变更，请同步 sync-examples.mjs",
+        "apps/nuxt/app/assets/main.css 的 @source 配置已变更，请同步 sync-examples.mjs",
       );
     }
+    out = out.replace(from, to);
+  }
+  if (out.includes("@tagjs/demo") || out.includes("packages/demo") || out.includes("~/demo")) {
+    throw new Error(`${rel} 仍残留 demo 路径引用，请同步 sync-examples.mjs`);
   }
   return out;
 }
@@ -268,6 +320,15 @@ function exampleScaffold(kind, name) {
   return scaffold;
 }
 
+/** 拍平后的 demo 文件不得覆盖应用自身同名文件，否则必须显式调整目录约定。 */
+function assertNoCollision(kind, files, dest, source) {
+  if (Object.hasOwn(files, dest)) {
+    throw new Error(
+      `examples/${kind}/${dest} 同时来自 ${source} 与 packages/demo，目录拍平会互相覆盖，请调整 sync-examples.mjs`,
+    );
+  }
+}
+
 /** 计算全部示例文件：相对路径 → 内容。生成与校验共用同一份计算。 */
 function buildExampleFiles() {
   const demoDir = join(repoRoot, "packages", "demo", "src");
@@ -279,7 +340,9 @@ function buildExampleFiles() {
   }
   vue["tsconfig.json"] = vueExampleTsconfig();
   for (const rel of walk(demoDir)) {
-    vue[`src/demo/${rel}`] = vueExampleFile(`src/demo/${rel}`, read(join(demoDir, rel)));
+    const dest = relocateDemo(VUE_DEMO_DIRS, rel);
+    assertNoCollision("vue", vue, dest, "apps/admin");
+    vue[dest] = vueExampleFile(dest, read(join(demoDir, rel)));
   }
   Object.assign(vue, exampleScaffold("vue", vueName));
 
@@ -289,21 +352,36 @@ function buildExampleFiles() {
     nuxt[rel] = nuxtExampleFile(rel, read(join(repoRoot, "apps", "nuxt", rel)));
   }
   for (const rel of walk(demoDir)) {
-    nuxt[`app/demo/${rel}`] = nuxtExampleFile(`app/demo/${rel}`, read(join(demoDir, rel)));
+    const dest = relocateDemo(NUXT_DEMO_DIRS, rel);
+    assertNoCollision("nuxt", nuxt, dest, "apps/nuxt");
+    nuxt[dest] = nuxtExampleFile(dest, read(join(demoDir, rel)));
   }
   Object.assign(nuxt, exampleScaffold("nuxt", nuxtName));
 
   return { vue, nuxt };
 }
 
+/** 目录拍平后旧快照路径可能整体消失，清掉遗留的空目录（git 不跟踪，但本地不应残留）。 */
+function pruneEmptyDirs(dir) {
+  if (!existsSync(dir)) return;
+  for (const entry of readdirSync(dir)) {
+    const full = join(dir, entry);
+    if (statSync(full).isDirectory()) {
+      pruneEmptyDirs(full);
+      if (readdirSync(full).length === 0) rmSync(full, { recursive: true, force: true });
+    }
+  }
+}
+
 function writeExamples(files) {
   for (const [name, entries] of Object.entries(files)) {
     const dir = join(examplesRoot, name);
     for (const [rel, content] of Object.entries(entries)) writeGenerated(join(dir, rel), content);
-    // 只删除源应用里已移除的文件，而不是先清空目录：中途失败时旧示例仍然可用。
+    // 只删除源应用里已移除的文件并清理遗留空目录，而不是先清空目录：中途失败时旧示例仍然可用。
     for (const rel of existsSync(dir) ? walk(dir) : []) {
       if (!(rel in entries)) rmSync(join(dir, rel), { force: true });
     }
+    pruneEmptyDirs(dir);
   }
 }
 
@@ -346,13 +424,17 @@ function checkExamples(files) {
   return false;
 }
 
-/** 示例会直接发布给用户，残留仓库内的 workspace 写法说明改写有遗漏。 */
+/** 示例会直接发布给用户，残留仓库内的 workspace 写法或拍平前的 demo 路径都算改写遗漏。 */
 const FORBIDDEN = [
   ["@tagjs/demo", "仍引用 workspace 包 @tagjs/demo"],
   ["../../packages", "仍引用仓库内 packages 目录"],
   ["workspace:", "仍使用 workspace: 协议"],
   ["catalog:", "仍使用 catalog: 协议"],
   ["@tagjs/admin", "仍引用示例应用名 @tagjs/admin"],
+  ["@/demo/", "仍引用拍平前的 @/demo 路径"],
+  ["~/demo/", "仍引用拍平前的 ~/demo 路径"],
+  ["src/demo/", "仍引用拍平前的 src/demo 路径"],
+  ["app/demo/", "仍引用拍平前的 app/demo 路径"],
 ];
 
 function assertPortable(files) {
@@ -369,6 +451,46 @@ function assertPortable(files) {
     for (const item of bad) console.error(`  - ${item}`);
     process.exit(1);
   }
+}
+
+const IMPORT_SPEC = /(?:from\s+|import\s*\(\s*)["'](\.\.?\/|@\/|~\/)([^"']+)["']/g;
+const IMPORT_SUFFIXES = [
+  "",
+  ".ts",
+  ".tsx",
+  ".vue",
+  ".js",
+  ".mjs",
+  ".d.ts",
+  "/index.ts",
+  "/index.vue",
+  "/index.js",
+];
+
+/**
+ * 目录拍平后最容易出的错是相对/别名导入失效（例如外壳下移一层后 `../stores` 指空）。
+ *
+ * <p>按快照文件表校验全部本地导入，路径写错时在生成期直接失败，而不是等到用户构建才暴露。
+ */
+function assertImportsResolve(name, entries, rootDir) {
+  const broken = [];
+  const hasFile = (candidate) =>
+    IMPORT_SUFFIXES.some((suffix) => Object.hasOwn(entries, `${candidate}${suffix}`));
+  for (const [rel, content] of Object.entries(entries)) {
+    if (!rel.startsWith(`${rootDir}/`) || !/\.(?:ts|tsx|js|mjs|vue)$/.test(rel)) continue;
+    for (const [, prefix, rest] of content.matchAll(IMPORT_SPEC)) {
+      const spec = `${prefix}${rest}`;
+      const candidate =
+        prefix === "@/" || prefix === "~/"
+          ? `${rootDir}/${rest}`
+          : posix.normalize(posix.join(posix.dirname(rel), spec));
+      if (!hasFile(candidate)) broken.push(`examples/${name}/${rel} → ${spec}`);
+    }
+  }
+  if (!broken.length) return;
+  console.error("示例存在无法解析的本地导入：");
+  for (const item of broken) console.error(`  - ${item}`);
+  process.exit(1);
 }
 
 /** 生成的依赖版本必须与 core/ui 的实际版本一致，避免只发 CLI 时指向不存在的版本。 */
@@ -390,6 +512,8 @@ function assertFrameworkVersion() {
 const files = buildExampleFiles();
 assertFrameworkVersion();
 assertPortable(files);
+assertImportsResolve("vue", files.vue, "src");
+assertImportsResolve("nuxt", files.nuxt, "app");
 if (process.argv.includes("--check")) {
   process.exitCode = checkExamples(files) ? 0 : 1;
 } else {

@@ -25,7 +25,7 @@ export const ROOT_PARENT = "__root__";
  * <p>列表、表单与详情拆成独立路由后，页面会卸载，因此数据必须集中在这里；
  * 接入后端时把这里的本地增删改替换为接口调用即可，页面无需改动。
  */
-export const useAdminStore = defineStore("tagtag-demo-admin", () => {
+export const useAdminStore = defineStore("tagtag-admin", () => {
   const users = ref<AdminUser[]>(ADMIN_USERS.map((user) => ({ ...user })));
   const roles = ref<AdminRole[]>(
     ADMIN_ROLES.map((role) => ({ ...role, grants: [...role.grants] })),

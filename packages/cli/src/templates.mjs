@@ -382,9 +382,10 @@ function vueExampleReadme(name, pm) {
         "- `src/main.ts`：入口，`bootstrap()` 按顺序完成装配",
         "- `src/bootstrap/`：错误处理、演示菜单、401 跳转与挂载",
         "- `src/router/index.ts`：登录 / 门户 / 后台三层路由，`meta.keepAlive` 控制标签缓存",
-        "- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）",
+        "- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）与品牌覆盖",
+        "- `src/pages/{auth,portal,admin}/`、`src/layouts/`：按域分组的登录、门户与后台页面，以及后台 / 门户外壳",
+        "- `src/stores/`、`src/data/`、`src/components/`、`src/composables/`：状态、演示数据与共用组件",
         "- `build/`：Vite 构建配置（图标白名单、分包、接口代理、HTML 标题）",
-        "- `src/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
       ].join("\n"),
       "## 环境变量",
       "复制 `.env.example` 为 `.env` 调整标题、配色、接口地址；保持 `VITE_DEMO=true` 时不请求后端。",
@@ -406,11 +407,12 @@ function nuxtExampleReadme(name, pm) {
       "## 目录",
       [
         "- `nuxt.config.ts`：`@tagjs/ui/nuxt` 模块、`tagtag` 配置与 Nitro static 产物",
-        "- `app/pages/`：页面即路由，`admin/*` 对应后台页面",
-        "- `app/layouts/admin.vue`：后台布局（侧栏 + 顶栏 + 标签页）",
+        "- `app/pages/`：文件式路由，`admin/*` 对应后台页面（薄包装）",
+        "- `app/views/{auth,portal,admin}/`：按域分组的页面实现，`new` / `[id]` 等多条路由复用同一视图",
+        "- `app/layouts/`：后台与门户布局，外壳位于 `app/shells/`",
         "- `app/middleware/auth.global.ts`：登录守卫",
-        "- `app/config/`：应用名、存储前缀与业务配置",
-        "- `app/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码",
+        "- `app/config/`：应用名、存储前缀、业务配置与品牌覆盖",
+        "- `app/stores/`、`app/data/`、`app/components/`、`app/composables/`：状态、演示数据与共用组件",
       ].join("\n"),
       "## 说明",
       "`ssr: false` + Nitro static：产物是纯静态文件，可直接托管到 CDN 或对象存储。",
@@ -660,7 +662,7 @@ function blankReadme(name, pm) {
       [
         "- `src/main.ts`：`createTagTagApp` 装配入口（配置、主题、路由）",
         "- `src/routes.ts`：路由表，新增页面时在这里注册",
-        "- `src/pages/HomePage.vue`：欢迎页与上手步骤",
+        "- `src/pages/Home.vue`：欢迎页与上手步骤",
         "- `src/styles.css`：Tailwind 与 `@tagjs/ui` 样式入口",
       ].join("\n"),
     ],
@@ -700,12 +702,12 @@ export const routes: RouteRecordRaw[] = [
   {
     path: "/",
     name: "home",
-    component: () => import("./pages/HomePage.vue"),
+    component: () => import("./pages/Home.vue"),
     meta: { title: "首页" },
   },
 ];
 `,
-      "src/pages/HomePage.vue": `<script setup lang="ts">
+      "src/pages/Home.vue": `<script setup lang="ts">
 import { BrandMark, PageShell } from "@tagjs/ui";
 
 const features = [
@@ -727,7 +729,7 @@ const features = [
 ];
 
 const nextSteps = [
-  "编辑 src/pages/HomePage.vue，保存后立即热更新。",
+  "编辑 src/pages/Home.vue，保存后立即热更新。",
   "在 src/routes.ts 注册新页面，路由表即应用的导航。",
   "用 Tag*（业务组件）或 U*（基础组件）拼装界面。",
 ];

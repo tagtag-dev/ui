@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import MenuFormPage from "~/demo/pages/MenuFormPage.vue";
+import MenuForm from "~/views/admin/MenuForm.vue";
 
 definePageMeta({ layout: "admin", title: "编辑菜单" });
 </script>
 
 <template>
-  <MenuFormPage />
+  <MenuForm />
 </template>

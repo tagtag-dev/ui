@@ -19,6 +19,7 @@
     "preview": "vp preview",
     "check": "vp check && pnpm check:examples && pnpm check:versions && pnpm check:api && pnpm docs:check",
     "check:examples": "node packages/cli/scripts/sync-examples.mjs --check",
+    "check:examples:build": "node scripts/check-examples-build.mjs",
     "check:versions": "node scripts/check-template-versions.mjs",
     "check:api": "node scripts/gen-api.mjs --check",
     "typecheck": "vp run -r typecheck",

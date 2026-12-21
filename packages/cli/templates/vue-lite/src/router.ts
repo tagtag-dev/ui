@@ -5,7 +5,7 @@ export const routes: RouteRecordRaw[] = [
   {
     path: "/login",
     name: "login",
-    component: () => import("./pages/LoginPage.vue"),
+    component: () => import("./pages/Login.vue"),
     meta: { title: "登录", public: true },
   },
   {
@@ -15,31 +15,31 @@ export const routes: RouteRecordRaw[] = [
       {
         path: "",
         name: "dashboard",
-        component: () => import("./pages/DashboardPage.vue"),
+        component: () => import("./pages/Dashboard.vue"),
         meta: { title: "概览", keepAlive: true },
       },
       {
         path: "users",
         name: "users",
-        component: () => import("./pages/UsersPage.vue"),
+        component: () => import("./pages/Users.vue"),
         meta: { title: "用户管理" },
       },
       {
         path: "departments",
         name: "departments",
-        component: () => import("./pages/DepartmentsPage.vue"),
+        component: () => import("./pages/Departments.vue"),
         meta: { title: "部门管理" },
       },
       {
         path: "menus",
         name: "menus",
-        component: () => import("./pages/MenusPage.vue"),
+        component: () => import("./pages/Menus.vue"),
         meta: { title: "菜单管理" },
       },
       {
         path: "settings",
         name: "settings",
-        component: () => import("./pages/SettingsPage.vue"),
+        component: () => import("./pages/Settings.vue"),
         meta: { title: "系统设置" },
       },
     ],

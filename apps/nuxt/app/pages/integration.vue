@@ -37,7 +37,7 @@ const members = [
 ];
 
 // 用 useState 固定首屏时间戳：客户端首次挂载后写入，刷新时保持同一会话内稳定。
-const renderedAt = useState("nuxt-demo-rendered-at", () => new Date().toISOString());
+const renderedAt = useState("tagtag-integration-rendered-at", () => new Date().toISOString());
 const requestUrl = useRequestURL();
 const uiVersion = useRuntimeConfig().public.uiVersion as string;
 

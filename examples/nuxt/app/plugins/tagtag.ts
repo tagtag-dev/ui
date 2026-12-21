@@ -1,6 +1,6 @@
 import { cloneMenuTree, useAuthStore, useMenuStore, useTagTag, useTagTabsStore } from "@tagjs/core";
 import { DEMO_ADMIN_MENU, DEMO_PORTAL_MENU } from "@tagjs/core/demo";
-import { loadBrandOverrides } from "~/demo/config/brand";
+import { loadBrandOverrides } from "~/config/brand";
 import { APP_ENV } from "~/config/env";
 
 /**

@@ -1,6 +1,6 @@
 import { createTagTagApp } from "@tagjs/ui/vue";
 import { resolveAppConfig } from "@/config/app";
-import { loadBrandOverrides } from "@/demo/config/brand";
+import { loadBrandOverrides } from "@/config/brand";
 import { APP_ENV } from "@/config/env";
 import { createAppRouter } from "@/router";
 import { installErrorHandlers } from "./errors";

@@ -67,7 +67,7 @@ apps/nuxt/
 │  ├─ config/              # 应用环境配置（env / app）
 │  └─ pages/
 │     ├─ index.vue         # → /admin/dashboard
-│     ├─ login.vue         # LoginPage（@tagjs/demo），版本号由 runtimeConfig 注入
+│     ├─ login.vue         # Login（@tagjs/demo），版本号由 runtimeConfig 注入
 │     ├─ integration.vue   # 集成演示
 │     ├─ admin/            # 每页 definePageMeta({ layout: "admin" }) + @tagjs/demo 页面薄包装
 │     │  ├─ index.vue      # → /admin/dashboard

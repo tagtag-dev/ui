@@ -431,7 +431,7 @@ const { draft } = useSearchState({
 });
 ```
 
-`RolesPage`（关键词 + 选中角色）与 `DepartmentsPage`（部门树关键词）使用 `live` 模式，并把 `?q=` / `?role=` 同步到 URL。
+`Roles`（关键词 + 选中角色）与 `Departments`（部门树关键词）使用 `live` 模式，并把 `?q=` / `?role=` 同步到 URL。
 
 ### 列表页一体化（useListPage）
 
@@ -458,7 +458,7 @@ const {
 - `deletion`（以及可选的 `detail`）是独立的「选中项 + 开关」句柄（`selected` / `open` / `show(item)`），用于删除确认与少量信息弹层；新增、编辑与查看详情建议跳转独立路由页面，列表页只保留筛选与必要确认。
 - 未传 `query` 时自动从当前路由读写查询（按 `initialFilters` 的字段名与类型解析）；无路由或弹窗内列表传 `query: false` 即可。
 
-`UsersPage` 已改用 `useListPage`，仅保留 `deletion` 句柄做删除确认，筛选与表格不再手动拼接 `useSearchState` / `useServerTable`；新增、编辑与查看详情均跳转独立路由页面。
+`Users` 已改用 `useListPage`，仅保留 `deletion` 句柄做删除确认，筛选与表格不再手动拼接 `useSearchState` / `useServerTable`；新增、编辑与查看详情均跳转独立路由页面。
 
 ## 6. 组件文案与本地化
 

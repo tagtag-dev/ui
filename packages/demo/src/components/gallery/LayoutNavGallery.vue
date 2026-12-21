@@ -170,7 +170,7 @@ const crumbs: BreadcrumbItem[] = [
     <GallerySection title="BackTop 回到顶部" description="滚动超过阈值后浮出，支持窗口或局部容器。">
       <div class="relative">
         <ScrollArea
-          id="gallery-backtop-demo"
+          id="gallery-backtop-target"
           max-height="10rem"
           class="rounded-lg border border-default"
         >
@@ -183,7 +183,7 @@ const crumbs: BreadcrumbItem[] = [
           </div>
         </ScrollArea>
         <BackTop
-          target="#gallery-backtop-demo"
+          target="#gallery-backtop-target"
           position="absolute"
           :threshold="80"
           right="1rem"

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import PortalHomePage from "@tagjs/demo/pages/PortalHomePage.vue";
+import Home from "@tagjs/demo/pages/portal/Home.vue";
 
 definePageMeta({ layout: "portal", title: "工作台" });
 </script>
 
 <template>
-  <PortalHomePage />
+  <Home />
 </template>

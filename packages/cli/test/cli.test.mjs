@@ -94,7 +94,7 @@ describe("init", () => {
       "README.md",
       "src/main.ts",
       "src/routes.ts",
-      "src/pages/HomePage.vue",
+      "src/pages/Home.vue",
       "src/styles.css",
       "pnpm-workspace.yaml",
     ]) {
@@ -128,7 +128,7 @@ describe("init", () => {
     assert.match(viteConfig, /themeBoot/);
     // 轻量模板也要有可用内容，而不是只有一个空卡片。
     assert.match(viteConfig, /clientBundle/);
-    const home = readFileSync(join(dir, "src/pages/HomePage.vue"), "utf8");
+    const home = readFileSync(join(dir, "src/pages/Home.vue"), "utf8");
     assert.match(home, /接下来做什么/);
     assert.match(home, /i-lucide-route/);
   });
@@ -152,12 +152,12 @@ describe("init", () => {
     for (const file of [
       "src/router.ts",
       "src/layouts/AdminLayout.vue",
-      "src/pages/LoginPage.vue",
-      "src/pages/DashboardPage.vue",
-      "src/pages/UsersPage.vue",
-      "src/pages/DepartmentsPage.vue",
-      "src/pages/MenusPage.vue",
-      "src/pages/SettingsPage.vue",
+      "src/pages/Login.vue",
+      "src/pages/Dashboard.vue",
+      "src/pages/Users.vue",
+      "src/pages/Departments.vue",
+      "src/pages/Menus.vue",
+      "src/pages/Settings.vue",
       "src/auth/mock.ts",
       "src/data/admin.ts",
     ]) {
@@ -171,20 +171,20 @@ describe("init", () => {
     // 轻量后台要能真实登录：关闭 demo，挂本地 mock 适配器。
     assert.match(main, /demo: false/);
     assert.match(main, /createMockAuthAdapter/);
-    const login = readFileSync(join(dir, "src/pages/LoginPage.vue"), "utf8");
+    const login = readFileSync(join(dir, "src/pages/Login.vue"), "utf8");
     assert.match(login, /admin123/);
     // 登录后的 redirect 只允许站内路径，避免开放重定向。
     assert.match(login, /safeRedirect/);
-    assert.match(readFileSync(join(dir, "src/pages/DashboardPage.vue"), "utf8"), /最近动态/);
-    const users = readFileSync(join(dir, "src/pages/UsersPage.vue"), "utf8");
+    assert.match(readFileSync(join(dir, "src/pages/Dashboard.vue"), "utf8"), /最近动态/);
+    const users = readFileSync(join(dir, "src/pages/Users.vue"), "utf8");
     assert.match(users, /新增用户/);
     // 删除最后一个用户后，失效的部门筛选值要回到「全部」，否则列表卡在空结果。
     assert.match(users, /watch\(departmentFilterOptions/);
-    const departments = readFileSync(join(dir, "src/pages/DepartmentsPage.vue"), "utf8");
+    const departments = readFileSync(join(dir, "src/pages/Departments.vue"), "utf8");
     assert.match(departments, /组织架构/);
     // 编辑部门时不能把上级设成自己的下级。
     assert.match(departments, /descendants/);
-    const menus = readFileSync(join(dir, "src/pages/MenusPage.vue"), "utf8");
+    const menus = readFileSync(join(dir, "src/pages/Menus.vue"), "utf8");
     assert.match(menus, /菜单树/);
     // 目录允许空路径，只有菜单强制 / 开头。
     assert.match(menus, /type === "menu"/);
@@ -193,7 +193,7 @@ describe("init", () => {
     assert.match(menus, /rows\.value\.find/);
     // 保存时兜底拒绝把菜单挂到自身/下级，避免树成环。
     assert.match(menus, /不能把菜单挂到自己的下级/);
-    assert.match(readFileSync(join(dir, "src/pages/SettingsPage.vue"), "utf8"), /UFormField/);
+    assert.match(readFileSync(join(dir, "src/pages/Settings.vue"), "utf8"), /UFormField/);
   });
 
   it("生成 nuxt 后台模板并接入 @tagjs/ui/nuxt", () => {
@@ -290,17 +290,20 @@ describe("init", () => {
       "src/router/index.ts",
       "src/config/app.ts",
       "build/config.ts",
-      "src/demo/shells/AdminShell.vue",
-      "src/demo/pages/UsersPage.vue",
+      "src/layouts/AdminShell.vue",
+      "src/pages/admin/Users.vue",
+      "src/stores/admin.ts",
       "public/avatar-lin.svg",
       ".gitignore",
     ]) {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
+    assert.ok(!existsSync(join(dir, "src/demo")), "生成项目不应保留 demo 中间层");
 
     const router = readFileSync(join(dir, "src/router/index.ts"), "utf8");
-    assert.match(router, /@\/demo\/shells\/AdminShell\.vue/);
-    assert.doesNotMatch(router, /@tagjs\/demo/);
+    assert.match(router, /@\/layouts\/AdminShell\.vue/);
+    assert.match(router, /@\/pages\/admin\/Users\.vue/);
+    assert.doesNotMatch(router, /@tagjs\/demo|\/demo\//);
 
     const app = readFileSync(join(dir, "src/config/app.ts"), "utf8");
     assert.match(app, /appName: "full-admin"/);
@@ -324,7 +327,7 @@ describe("init", () => {
     assert.match(readFileSync(join(dir, "README.md"), "utf8"), /^# full-admin/);
   });
 
-  it("生成 nuxt 完整示例并改写 demo 引用", () => {
+  it("生成 nuxt 完整示例并拍平共享视图引用", () => {
     const cwd = sandbox();
     const result = cli(
       ["example", "nuxt", "full-nuxt", "--no-install", "--no-git", "--pm", "npm"],
@@ -337,19 +340,23 @@ describe("init", () => {
     for (const file of [
       "app/layouts/admin.vue",
       "app/pages/admin/users/index.vue",
-      "app/demo/pages/UsersPage.vue",
-      "app/demo/shells/AdminShell.vue",
+      "app/views/admin/Users.vue",
+      "app/shells/AdminShell.vue",
       "app/middleware/auth.global.ts",
     ]) {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
+    assert.ok(!existsSync(join(dir, "app/demo")), "生成项目不应保留 demo 中间层");
 
     const users = readFileSync(join(dir, "app/pages/admin/users/index.vue"), "utf8");
-    assert.match(users, /~\/demo\/pages\/UsersPage\.vue/);
+    assert.match(users, /~\/views\/admin\/Users\.vue/);
+    const layout = readFileSync(join(dir, "app/layouts/admin.vue"), "utf8");
+    assert.match(layout, /~\/shells\/AdminShell\.vue/);
     const config = readFileSync(join(dir, "nuxt.config.ts"), "utf8");
     assert.doesNotMatch(config, /@tagjs\/demo/);
     const css = readFileSync(join(dir, "app/assets/main.css"), "utf8");
-    assert.match(css, /@source "\.\.\/demo/);
+    assert.match(css, /@source "\.\.\/\*\*\/\*\.\{vue,ts\}"/);
+    assert.doesNotMatch(css, /demo/);
 
     const app = readFileSync(join(dir, "app/config/app.ts"), "utf8");
     assert.match(app, /APP_NAME = "full-nuxt"/);

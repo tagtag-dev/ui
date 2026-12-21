@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import RolesPage from "@tagjs/demo/pages/RolesPage.vue";
+import Roles from "@tagjs/demo/pages/admin/Roles.vue";
 
 definePageMeta({ layout: "admin", title: "角色权限" });
 </script>
 
 <template>
-  <RolesPage />
+  <Roles />
 </template>

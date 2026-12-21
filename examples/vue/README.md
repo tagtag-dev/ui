@@ -21,9 +21,10 @@ pnpm dev
 - `src/main.ts`：入口，`bootstrap()` 按顺序完成装配
 - `src/bootstrap/`：错误处理、演示菜单、401 跳转与挂载
 - `src/router/index.ts`：登录 / 门户 / 后台三层路由，`meta.keepAlive` 控制标签缓存
-- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）
+- `src/config/`：`VITE_*` 环境变量转为应用配置（标题、配色、演示开关）与品牌覆盖
+- `src/pages/{auth,portal,admin}/`、`src/layouts/`：按域分组的登录、门户与后台页面，以及后台 / 门户外壳
+- `src/stores/`、`src/data/`、`src/components/`、`src/composables/`：状态、演示数据与共用组件
 - `build/`：Vite 构建配置（图标白名单、分包、接口代理、HTML 标题）
-- `src/demo/`：完整实例的页面、外壳与演示数据，可直接改成业务代码
 
 ## 环境变量
 

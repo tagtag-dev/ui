@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import DepartmentFormPage from "~/demo/pages/DepartmentFormPage.vue";
+import DepartmentForm from "~/views/admin/DepartmentForm.vue";
 
 definePageMeta({ layout: "admin", title: "新增部门" });
 </script>
 
 <template>
-  <DepartmentFormPage />
+  <DepartmentForm />
 </template>

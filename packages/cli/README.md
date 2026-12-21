@@ -86,10 +86,10 @@ tagtag example nuxt my-console  # 新建目录并改写应用名 / 存储前缀
 
 完整示例（原 `vue-full` / `nuxt-full`）不再打包进 CLI，请使用 `tagtag example vue|nuxt`：
 
-| 示例   | 内容                                                                                     |
-| ------ | ---------------------------------------------------------------------------------------- |
-| `vue`  | 完整 Vue 3 实例：同 `apps/admin`，登录 + 门户 + 后台全量页面，源码在 `src/demo` 可直接改 |
-| `nuxt` | 完整 Nuxt 4 实例：同 `apps/nuxt`，后台全量页面，源码在 `app/demo`，纯静态 SPA            |
+| 示例   | 内容                                                                                                                           |
+| ------ | ------------------------------------------------------------------------------------------------------------------------------ |
+| `vue`  | 完整 Vue 3 实例：同 `apps/admin`，登录 + 门户 + 后台全量页面，源码在 `src/pages/{auth,portal,admin}`、`src/layouts` 等业务目录 |
+| `nuxt` | 完整 Nuxt 4 实例：同 `apps/nuxt`，后台全量页面，`app/views` + `app/pages` 文件路由，纯静态 SPA                                 |
 
 ## 生成的项目
 
@@ -105,11 +105,12 @@ tagtag example nuxt my-console  # 新建目录并改写应用名 / 存储前缀
 - 生成的 README 使用实际包管理器的命令；git 仓库默认初始化为 `main` 分支，未配置 `user.name`/`user.email` 时跳过首次提交
 - `tagtag doctor` 可随时检查依赖缺失、插件未注册、入口文件（`index.html` 的 `#app` 与 `/src/main.ts`、Nuxt 的 `app/app.vue`）、样式未引入、Node 版本、`@tagjs` 版本一致性、重复 vue 副本；在 workspace 根目录会自动只做环境检查
 
-完整示例是 `apps/admin`、`apps/nuxt` 与 `@tagjs/demo` 的快照，落在 `src/demo`（Vue）或 `app/demo`（Nuxt），可直接改名成业务代码。校验除了比对差异，还会确认示例里没有残留 `@tagjs/demo`、`../../packages`、`workspace:`、`catalog:` 等无法独立运行的仓库内写法。修改源应用后需重新生成示例快照，并在提交/发版前确认标签包含最新示例：
+完整示例是 `apps/admin`、`apps/nuxt` 与 `@tagjs/demo` 的快照，生成时直接拍平目录，不保留 `demo` 中间层：Vue 落到 `src/{pages,layouts,stores,components,composables,data,config}`（页面按 `auth` / `portal` / `admin` 分域），Nuxt 落到 `app/{views,layouts,stores,components,composables,data,config}`（`views` 同样按域分组，外壳在 `app/shells/`，`pages` 保留文件路由薄包装）。校验除了比对差异，还会确认示例里没有残留 `@tagjs/demo`、`../../packages`、`workspace:`、`catalog:` 等无法独立运行的仓库内写法。修改源应用后需重新生成示例快照，并在提交/发版前确认标签包含最新示例：
 
 ```bash
 pnpm --filter @tagjs/cli sync:examples   # 重新生成 examples/vue、examples/nuxt
 pnpm --filter @tagjs/cli check           # 校验示例是否与 apps/* 一致
+pnpm check:examples:build                # 复用本地依赖实际构建两个示例并清理产物
 ```
 
 发布时如果 `@tagjs/core` / `@tagjs/ui` 的版本变化，`pnpm version:packages` 会在 `changeset version` 之后自动同步 `packages/cli/src/templates.mjs` 里的 `FRAMEWORK_VERSION`，并重建 `examples/vue`、`examples/nuxt`（也可单独执行 `node scripts/sync-framework-version.mjs`）；`check` 会校验它与两个包的实际版本一致，`tagtag example` 默认拉取对应版本的发布标签，避免示例指向不存在的依赖版本。

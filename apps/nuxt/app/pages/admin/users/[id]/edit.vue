@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import UserFormPage from "@tagjs/demo/pages/UserFormPage.vue";
+import UserForm from "@tagjs/demo/pages/admin/UserForm.vue";
 
 definePageMeta({ layout: "admin", title: "编辑用户" });
 </script>
 
 <template>
-  <UserFormPage />
+  <UserForm />
 </template>

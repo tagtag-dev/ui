@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import UserDetailPage from "~/demo/pages/UserDetailPage.vue";
+import UserDetail from "~/views/admin/UserDetail.vue";
 
 definePageMeta({ layout: "admin", title: "用户详情" });
 </script>
 
 <template>
-  <UserDetailPage />
+  <UserDetail />
 </template>

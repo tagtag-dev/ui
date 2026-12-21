@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import LoginPage from "@tagjs/demo/pages/LoginPage.vue";
+import Login from "@tagjs/demo/pages/auth/Login.vue";
 
 const runtimeConfig = useRuntimeConfig();
 const appVersion = String(runtimeConfig.public.appVersion ?? "");
@@ -7,5 +7,5 @@ definePageMeta({ title: "登录" });
 </script>
 
 <template>
-  <LoginPage :app-version="appVersion" />
+  <Login :app-version="appVersion" />
 </template>

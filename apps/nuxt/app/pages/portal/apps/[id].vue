@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import PortalAppDetailPage from "@tagjs/demo/pages/PortalAppDetailPage.vue";
+import AppDetail from "@tagjs/demo/pages/portal/AppDetail.vue";
 
 definePageMeta({ layout: "portal", title: "应用详情" });
 </script>
 
 <template>
-  <PortalAppDetailPage />
+  <AppDetail />
 </template>

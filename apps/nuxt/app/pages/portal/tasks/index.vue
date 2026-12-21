@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import PortalTasksPage from "@tagjs/demo/pages/PortalTasksPage.vue";
+import Tasks from "@tagjs/demo/pages/portal/Tasks.vue";
 
 definePageMeta({ layout: "portal", title: "任务中心" });
 </script>
 
 <template>
-  <PortalTasksPage />
+  <Tasks />
 </template>

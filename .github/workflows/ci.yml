@@ -75,6 +75,7 @@ jobs:
       - run: pnpm --filter @tagjs/admin build
       - run: pnpm --filter @tagjs/nuxt-example build
       - run: pnpm --filter @tagjs/pro-example exec vp build
+      - run: pnpm check:examples:build
 
   pack:
     name: Pack

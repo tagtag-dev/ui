@@ -5,7 +5,7 @@
  * <p>提供上/下月切换、「回到今天」与 6×7 网格；周起始、区域语言可配置。
  * 值类型为 `@internationalized/date` 的 `CalendarDate`，选中时抛出同一类型。
  */
-import { computed, ref, watch } from "vue";
+import { computed, shallowRef, watch } from "vue";
 import {
   getLocalTimeZone,
   isSameDay,
@@ -61,7 +61,8 @@ const emit = defineEmits<{
 
 const selectedDate = computed(() => model.value);
 const todayDate = today(getLocalTimeZone());
-const viewDate = ref<CalendarDate>(startOfMonth(selectedDate.value ?? todayDate));
+// CalendarDate 含私有字段，用 ref 的深层解包会丢掉类身份，导致传参/事件类型不匹配。
+const viewDate = shallowRef<CalendarDate>(startOfMonth(selectedDate.value ?? todayDate));
 
 watch(selectedDate, (date) => {
   if (date) viewDate.value = startOfMonth(date);

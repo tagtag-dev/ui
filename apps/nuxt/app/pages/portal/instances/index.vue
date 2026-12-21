@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import PortalInstancesPage from "@tagjs/demo/pages/PortalInstancesPage.vue";
+import Instances from "@tagjs/demo/pages/portal/Instances.vue";
 
 definePageMeta({ layout: "portal", title: "我的申请" });
 </script>
 
 <template>
-  <PortalInstancesPage />
+  <Instances />
 </template>
