@@ -9,6 +9,19 @@ function wait(ms = 60): Promise<void> {
   return new Promise((resolve) => setTimeout(resolve, ms));
 }
 
+async function waitFor(assertion: () => void, timeout = 1500): Promise<void> {
+  const deadline = Date.now() + timeout;
+  for (;;) {
+    try {
+      assertion();
+      return;
+    } catch (error) {
+      if (Date.now() >= deadline) throw error;
+      await wait(20);
+    }
+  }
+}
+
 describe("MessageProvider", () => {
   it("把上下文 messages 命令桥接为 toast，并在卸载后断开", async () => {
     const messages = useTagTag().messages;
@@ -21,22 +34,21 @@ describe("MessageProvider", () => {
     await wait();
 
     const handle = messages.success("保存成功", { description: "已写入数据库" });
-    await wait();
 
-    expect(bodyText()).toContain("保存成功");
-    expect(bodyText()).toContain("已写入数据库");
+    await waitFor(() => {
+      expect(bodyText()).toContain("保存成功");
+      expect(bodyText()).toContain("已写入数据库");
+    });
 
     handle.update({ description: "已重新写入" });
-    await wait();
-    expect(bodyText()).toContain("已重新写入");
+    await waitFor(() => expect(bodyText()).toContain("已重新写入"));
 
     handle.dismiss();
-    await wait(260);
-    expect(bodyText()).not.toContain("保存成功");
+    await waitFor(() => expect(bodyText()).not.toContain("保存成功"));
 
     wrapper.unmount();
     messages.success("离线消息");
-    await wait();
+    await wait(120);
     expect(bodyText()).not.toContain("离线消息");
 
     messages.clear();
