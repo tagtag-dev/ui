@@ -64,6 +64,7 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 
 - `pnpm release` = `build:libs && check && verify:pack && verify:size && publish:libs`，一次性完成门禁与正式发布；`release:beta` 走 `beta` 标签，验收后再用 `npm dist-tag add` 提升到 `latest`。
 - 首发 `0.0.1` 曾使用 beta 标签，自 `0.0.2` 起直接发布 `latest`。
+- 发布后若个别包未在 npm 上生效，可用 Release 工作流的 `only` 输入（`core` / `ui` / `pro` / `cli`）单独重发该包，其余包不会重复发布。
 - `pnpm release` 只推送当前版本、不自动改号；版本号与 npm 上已有版本相同时 `pnpm publish` 返回 `no new packages`。升版统一走 Changesets。
 - 发布后自动校验见 §6。
 

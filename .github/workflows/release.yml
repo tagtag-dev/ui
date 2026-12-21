@@ -7,6 +7,10 @@ on:
         description: "只做 dry-run（打包校验，不真正发布）"
         type: boolean
         default: true
+      only:
+        description: "只发布指定包（core|ui|pro|cli），留空发布全部"
+        type: string
+        default: ""
 
 concurrency:
   group: release-${{ github.ref }}
@@ -65,13 +69,30 @@ jobs:
 
       - name: Publish (dry run)
         if: inputs.dry_run
-        run: pnpm publish:libs:dry
+        env:
+          ONLY: ${{ inputs.only }}
+        run: |
+          case "$ONLY" in
+            "") pnpm publish:libs:dry ;;
+            core|ui|pro|cli)
+              pnpm --filter "@tagjs/$ONLY" publish --access public --no-git-checks --dry-run
+              ;;
+            *) echo "::error::未知包名: $ONLY"; exit 1 ;;
+          esac
 
       - name: Publish (npm)
         if: ${{ !inputs.dry_run }}
-        run: pnpm publish:libs
         env:
+          ONLY: ${{ inputs.only }}
           NPM_CONFIG_PROVENANCE: "true"
+        run: |
+          case "$ONLY" in
+            "") pnpm publish:libs ;;
+            core|ui|pro|cli)
+              pnpm --filter "@tagjs/$ONLY" publish --access public --no-git-checks
+              ;;
+            *) echo "::error::未知包名: $ONLY"; exit 1 ;;
+          esac
 
       # npm 发布成功后再打 tag 与创建 GitHub Release：
       # 任意一步失败都不会留下指向未发布版本的标签；已存在时自动跳过，可安全重跑。
