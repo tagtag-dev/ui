@@ -10,7 +10,7 @@ import { INSTALL_COMMANDS, RUN_COMMANDS, commandVersion, pascalCase } from "./ut
  * <p>必须跟 core/ui 的发布版本同步，而不是跟随 `@tagjs/cli` 自身版本：
  * 只发 CLI 时若用 CLI 版本，脚手架会指向不存在的依赖版本（ETARGET）。
  */
-export const FRAMEWORK_VERSION = "^0.0.7";
+export const FRAMEWORK_VERSION = "^0.0.8";
 
 /**
  * 生成项目依赖的版本表。除下方 EXCEPTIONS 标注的项外，必须与根 pnpm-workspace.yaml

@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/cli",
-  "version": "0.0.7",
+  "version": "0.0.8",
   "description": "TagTag CLI —— 脚手架与工程命令",
   "keywords": [
     "admin",
