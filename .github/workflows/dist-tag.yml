@@ -1,0 +1,52 @@
+name: Dist-tag
+
+on:
+  workflow_dispatch:
+    inputs:
+      packages:
+        description: "包名，逗号分隔（core,ui,pro,cli），留空为全部"
+        type: string
+        default: ""
+      tag:
+        description: "dist-tag 名称"
+        type: string
+        default: "beta"
+      version:
+        description: "目标版本，留空取 packages/core 的版本"
+        type: string
+        default: ""
+
+permissions:
+  contents: read
+
+env:
+  NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+jobs:
+  dist-tag:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+
+      - name: Update dist-tags
+        env:
+          PACKAGES: ${{ inputs.packages }}
+          TAG: ${{ inputs.tag }}
+          VERSION: ${{ inputs.version }}
+        run: |
+          version="${VERSION:-$(node -p "require('./packages/core/package.json').version")}"
+          case "$PACKAGES" in
+            "") list="core ui pro cli" ;;
+            *) list=$(echo "$PACKAGES" | tr ',' ' ') ;;
+          esac
+          for name in $list; do
+            case "$name" in
+              core|ui|pro|cli) ;;
+              *) echo "::error::未知包名: $name"; exit 1 ;;
+            esac
+            npm dist-tag add "@tagjs/$name@$version" "$TAG" --registry=https://registry.npmjs.org
+          done
