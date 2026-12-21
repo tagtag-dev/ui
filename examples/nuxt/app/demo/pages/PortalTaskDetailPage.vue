@@ -2,11 +2,13 @@
 /** 待办详情 —— 独立路由页面，确认申请信息后直接通过或驳回。 */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import { DataPanel, Descriptions, EmptyState, PageShell, StatusDot } from "@tagjs/ui";
 import type { DescriptionsItem } from "@tagjs/ui";
 import DetailHero from "../components/DetailHero.vue";
 import { portalTaskPriority, usePortalStore } from "../stores/portal";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();
@@ -40,8 +42,11 @@ function goBack(): void {
 function resolve(approved: boolean): void {
   const current = task.value;
   if (!current) return;
-  portal.resolveTask(current.id, approved);
-  message.success(approved ? `已通过「${current.name}」` : `已驳回「${current.name}」`);
+  const result = portal.resolveTask(current.id, approved, opinion.value);
+  if (!result) return;
+  message.success(approved ? `已通过「${current.name}」` : `已驳回「${current.name}」`, {
+    description: result.comment ? `审批意见：${result.comment}` : undefined,
+  });
   goBack();
 }
 </script>

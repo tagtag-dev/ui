@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import {
   Alert,
   Dialog,
@@ -17,6 +17,8 @@ import DocsCallout from "@/components/DocsCallout.vue";
 import DocsSection from "@/components/DocsSection.vue";
 import PageTitle from "@/components/PageTitle.vue";
 import { vueSfc } from "@/lib/snippet";
+
+const message = useTagTag().messages;
 
 const dialogOpen = ref(false);
 const drawerOpen = ref(false);
@@ -206,7 +208,9 @@ const messageCode = vueSfc(
   <UButton label="错误" color="error" variant="soft" @click="fail" />
   <UButton label="Promise 流程" @click="submit" />
 </div>`,
-  `import { message } from "@tagjs/core";
+  `import { useTagTag } from "@tagjs/core";
+
+const message = useTagTag().messages;
 
 // 默认根组件 TagTagRoot 已内置 MessageProvider；手动装配时在 UApp 内挂载一次：
 // <UApp><RouterView /><MessageProvider /></UApp>

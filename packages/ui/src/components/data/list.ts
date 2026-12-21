@@ -46,13 +46,18 @@ export interface VirtualWindow {
   visibleCount: number;
 }
 
+/** 非有限数（NaN / Infinity）回退到默认值，避免污染后续高度计算。 */
+function finiteOr(value: number | undefined, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
+}
+
 /** 固定行高虚拟列表的可视窗口计算（纯函数，便于独立验证）。 */
 export function createVirtualWindow(input: VirtualWindowInput): VirtualWindow {
-  const itemHeight = Math.max(1, input.itemHeight);
-  const total = Math.max(0, Math.floor(input.total));
-  const overscan = Math.max(0, Math.floor(input.overscan ?? 3));
-  const viewportHeight = Math.max(0, input.viewportHeight);
-  const scrollTop = Math.max(0, input.scrollTop);
+  const itemHeight = Math.max(1, finiteOr(input.itemHeight, 1));
+  const total = Math.max(0, Math.floor(finiteOr(input.total, 0)));
+  const overscan = Math.max(0, Math.floor(finiteOr(input.overscan, 3)));
+  const viewportHeight = Math.max(0, finiteOr(input.viewportHeight, 0));
+  const scrollTop = Math.max(0, finiteOr(input.scrollTop, 0));
   const totalHeight = total * itemHeight;
   if (!total) {
     return { start: 0, end: 0, totalHeight: 0, offset: 0, visibleCount: 0 };

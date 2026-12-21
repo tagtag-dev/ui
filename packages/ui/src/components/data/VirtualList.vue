@@ -5,7 +5,7 @@
  * <p>适合日志、消息、长清单等大数据量场景；提供受控选中、三态、
  * 插槽自定义，并通过 `scrollToIndex` 暴露滚动定位。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 import { createVirtualWindow, resolveListKey, selectionKeys, type ListKey } from "./list";
@@ -85,12 +85,34 @@ const scrollTop = ref(0);
 const measuredHeight = ref(0);
 let observer: ResizeObserver | undefined;
 
-const cssHeight = computed(() =>
-  typeof props.height === "number" ? `${props.height}px` : props.height,
-);
+/** 视口随加载 / 错误 / 空态条件渲染，元素出现或替换时重新挂观察器。 */
+function bindViewport(el: HTMLElement | null): void {
+  observer?.disconnect();
+  observer = undefined;
+  if (!el) {
+    measuredHeight.value = 0;
+    return;
+  }
+  if (typeof ResizeObserver !== "undefined") {
+    observer = new ResizeObserver(measure);
+    observer.observe(el);
+  }
+  measure();
+}
 
 const fallbackHeight = computed(() =>
-  typeof props.height === "number" && props.height > 0 ? props.height : 320,
+  typeof props.height === "number" && Number.isFinite(props.height) && props.height > 0
+    ? props.height
+    : 320,
+);
+
+const cssHeight = computed(() =>
+  typeof props.height === "number" ? `${fallbackHeight.value}px` : props.height,
+);
+
+/** 行高：非有限数回退 44，避免 NaN 传染到总高度与偏移。 */
+const rowHeight = computed(() =>
+  Number.isFinite(props.itemHeight) && props.itemHeight > 0 ? props.itemHeight : 44,
 );
 
 const viewportHeight = computed(() =>
@@ -140,7 +162,7 @@ const virtualWindow = computed(() =>
   createVirtualWindow({
     scrollTop: scrollTop.value,
     viewportHeight: viewportHeight.value,
-    itemHeight: props.itemHeight,
+    itemHeight: rowHeight.value,
     total: props.items.length,
     overscan: props.overscan,
   }),
@@ -155,7 +177,7 @@ const visibleRows = computed(() => {
       index,
       item,
       key: resolveListKey(item, index, props.itemKey),
-      top: index * props.itemHeight,
+      top: index * rowHeight.value,
     });
   }
   return rows;
@@ -199,10 +221,10 @@ function clampScroll(): void {
 /** 滚动到指定下标；`align` 缺省时仅在条目不在视口内时滚动。 */
 function scrollToIndex(index: number, align: "auto" | "start" | "center" | "end" = "auto"): void {
   const element = viewport.value;
-  if (!element || !props.items.length) return;
+  if (!element || !props.items.length || !Number.isFinite(index)) return;
   const target = Math.max(0, Math.min(props.items.length - 1, Math.floor(index)));
   const height = viewportHeight.value;
-  const itemHeight = props.itemHeight;
+  const itemHeight = rowHeight.value;
   const top = target * itemHeight;
   let next = element.scrollTop;
   if (align === "start") next = top;
@@ -225,13 +247,7 @@ function scrollToTop(): void {
 
 defineExpose({ scrollToIndex, scrollToTop, viewport });
 
-onMounted(() => {
-  void nextTick(measure);
-  if (typeof ResizeObserver !== "undefined" && viewport.value) {
-    observer = new ResizeObserver(measure);
-    observer.observe(viewport.value);
-  }
-});
+watch(viewport, bindViewport, { flush: "post" });
 
 onBeforeUnmount(() => {
   observer?.disconnect();
@@ -269,7 +285,7 @@ watch(
           v-for="row in 4"
           :key="row"
           class="flex items-center gap-3"
-          :style="{ height: `${Math.max(24, itemHeight - 12)}px` }"
+          :style="{ height: `${Math.max(24, rowHeight - 12)}px` }"
         >
           <div class="size-7 shrink-0 animate-pulse rounded-full bg-elevated" />
           <div class="h-3 w-1/2 animate-pulse rounded bg-elevated" />
@@ -347,7 +363,7 @@ watch(
             top: '0',
             left: '0',
             right: '0',
-            height: `${itemHeight}px`,
+            height: `${rowHeight}px`,
             transform: `translateY(${row.top}px)`,
           }"
           @click="handleSelect(row.item, row.index)"

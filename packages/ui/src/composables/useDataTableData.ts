@@ -40,9 +40,7 @@ export function useDataTableData(options: {
         : filteredData.value) as never,
   );
 
-  const resolvedTotal = computed(() =>
-    props.total !== undefined ? props.total : props.paginate ? filteredData.value.length : 0,
-  );
+  const resolvedTotal = computed(() => props.total ?? filteredData.value.length);
 
   /** 本地分页时，筛选结果或页大小变化后把页码收敛到有效范围。 */
   watch(

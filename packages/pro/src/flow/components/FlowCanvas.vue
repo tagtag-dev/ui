@@ -36,6 +36,7 @@ const arrowId = `tag-flow-arrow-${canvasUid}`;
 const arrowActiveId = `tag-flow-arrow-active-${canvasUid}`;
 const arrowDoneId = `tag-flow-arrow-done-${canvasUid}`;
 const drag = ref<{
+  pointerId: number;
   key: string;
   startX: number;
   startY: number;
@@ -63,12 +64,16 @@ const ACCENT: Record<FlowNodeType, string> = {
   service: "bg-success",
 };
 
+function finiteCoord(value: number): number {
+  return Number.isFinite(value) ? value : 0;
+}
+
 const planeSize = computed(() => {
   let maxX = 0;
   let maxY = 0;
   for (const node of props.schema.nodes) {
-    maxX = Math.max(maxX, node.x + FLOW_NODE_WIDTH);
-    maxY = Math.max(maxY, node.y + FLOW_NODE_HEIGHT);
+    maxX = Math.max(maxX, finiteCoord(node.x) + FLOW_NODE_WIDTH);
+    maxY = Math.max(maxY, finiteCoord(node.y) + FLOW_NODE_HEIGHT);
   }
   return { width: Math.max(900, maxX + 160), height: Math.max(520, maxY + 140) };
 });
@@ -102,10 +107,10 @@ const renderedEdges = computed(() =>
 const connectPreview = computed(() => {
   const from = connectingFrom.value ? nodeByKey(connectingFrom.value) : null;
   if (!from || !cursor.value) return "";
-  const x1 = from.x + FLOW_NODE_WIDTH;
-  const y1 = from.y + FLOW_NODE_HEIGHT / 2;
-  const x2 = cursor.value.x;
-  const y2 = cursor.value.y;
+  const x1 = finiteCoord(from.x) + FLOW_NODE_WIDTH;
+  const y1 = finiteCoord(from.y) + FLOW_NODE_HEIGHT / 2;
+  const x2 = finiteCoord(cursor.value.x);
+  const y2 = finiteCoord(cursor.value.y);
   const delta = Math.max(30, Math.abs(x2 - x1) / 2);
   return `M ${x1} ${y1} C ${x1 + delta} ${y1}, ${x2 - delta} ${y2}, ${x2} ${y2}`;
 });
@@ -195,23 +200,25 @@ function onPlanePointerMove(event: PointerEvent): void {
 }
 
 function startDrag(event: PointerEvent, node: FlowNode): void {
-  if (event.button !== 0 || connectingFrom.value) return;
+  if (event.button !== 0 || connectingFrom.value || drag.value) return;
   event.preventDefault();
   emit("select-node", node.key);
   drag.value = {
+    pointerId: event.pointerId,
     key: node.key,
     startX: event.clientX,
     startY: event.clientY,
-    originX: node.x,
-    originY: node.y,
+    originX: finiteCoord(node.x),
+    originY: finiteCoord(node.y),
   };
   window.addEventListener("pointermove", onDragMove);
   window.addEventListener("pointerup", endDrag);
+  window.addEventListener("pointercancel", endDrag);
 }
 
 function onDragMove(event: PointerEvent): void {
   const state = drag.value;
-  if (!state) return;
+  if (!state || event.pointerId !== state.pointerId) return;
   emit(
     "move-node",
     state.key,
@@ -220,11 +227,14 @@ function onDragMove(event: PointerEvent): void {
   );
 }
 
-function endDrag(): void {
-  if (!drag.value) return;
+function endDrag(event?: PointerEvent): void {
+  const state = drag.value;
+  if (!state) return;
+  if (event && event.pointerId !== state.pointerId) return;
   drag.value = null;
   window.removeEventListener("pointermove", onDragMove);
   window.removeEventListener("pointerup", endDrag);
+  window.removeEventListener("pointercancel", endDrag);
   emit("move-end");
 }
 
@@ -236,7 +246,10 @@ function startConnect(key: string): void {
   connectingFrom.value = key;
   const from = nodeByKey(key);
   cursor.value = from
-    ? { x: from.x + FLOW_NODE_WIDTH + 60, y: from.y + FLOW_NODE_HEIGHT / 2 }
+    ? {
+        x: finiteCoord(from.x) + FLOW_NODE_WIDTH + 60,
+        y: finiteCoord(from.y) + FLOW_NODE_HEIGHT / 2,
+      }
     : null;
 }
 
@@ -395,8 +408,8 @@ onBeforeUnmount(() => {
         class="group absolute select-none rounded-xl border bg-default shadow-xs transition-shadow"
         :class="nodeClass(node)"
         :style="{
-          left: `${node.x}px`,
-          top: `${node.y}px`,
+          left: `${finiteCoord(node.x)}px`,
+          top: `${finiteCoord(node.y)}px`,
           width: `${FLOW_NODE_WIDTH}px`,
           height: `${FLOW_NODE_HEIGHT}px`,
         }"

@@ -164,4 +164,24 @@ describe("useFormDesigner", () => {
     designer.update(field.key, { name: "" });
     expect(designer.issues.value[0]!.code).toBe("empty-name");
   });
+
+  it("导入后重置编辑合并批次，后续修改可单独撤销", () => {
+    const source = useFormDesigner();
+    const sourceField = source.add("input")!;
+    source.update(sourceField.key, { label: "导入" });
+    const json = source.exportJSON();
+
+    let clock = 0;
+    const designer = useFormDesigner({ now: () => clock, editWindowMs: 500 });
+    const field = designer.add("input")!;
+    designer.update(field.key, { label: "旧" });
+
+    designer.importSchema(json);
+    expect(designer.fields.value[0]!.label).toBe("导入");
+
+    clock = 100;
+    designer.update(designer.fields.value[0]!.key, { label: "新" });
+    designer.undo();
+    expect(designer.fields.value[0]!.label).toBe("导入");
+  });
 });

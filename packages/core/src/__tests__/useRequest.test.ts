@@ -31,6 +31,16 @@ describe("RequestCache", () => {
     expect(cache.get("k", 0, 0)).toBeUndefined();
   });
 
+  it("非法 ttl 视为不命中，非有限容量回退默认上限", () => {
+    const cache = new RequestCache(Number.NaN);
+    cache.set("k", 1, 0);
+    expect(cache.get("k", Number.NaN, 0)).toBeUndefined();
+    expect(cache.has("k")).toBe(false);
+
+    for (let index = 0; index < 101; index += 1) cache.set(`key-${index}`, index, index);
+    expect(cache.size).toBe(100);
+  });
+
   it("超过容量淘汰最旧条目", () => {
     const cache = new RequestCache(2);
     cache.set("a", 1, 0);
@@ -47,6 +57,17 @@ describe("defaultRequestKey", () => {
     const named = async (_params: unknown) => null;
     expect(defaultRequestKey(named, { id: 1 })).toBe('named:{"id":1}');
     expect(defaultRequestKey(named, undefined)).toBe("named:undefined");
+  });
+
+  it("循环引用参数仍按结构区分，不共用缓存键", () => {
+    const named = async (_params: unknown) => null;
+    const first: Record<string, unknown> = { id: 1 };
+    first.self = first;
+    const second: Record<string, unknown> = { id: 2 };
+    second.self = second;
+
+    expect(defaultRequestKey(named, first)).toBe(defaultRequestKey(named, first));
+    expect(defaultRequestKey(named, first)).not.toBe(defaultRequestKey(named, second));
   });
 });
 
@@ -150,6 +171,37 @@ describe("useRequest", () => {
     expect(req.loading.value).toBe(false);
     expect(req.error.value).toBeNull();
     expect(req.data.value).toBeUndefined();
+  });
+
+  it("被新请求取代或取消的旧请求不触发 onFinally", async () => {
+    const pending: Array<(value: number) => void> = [];
+    const onFinally = vi.fn();
+    const req = useRequest<number, void>(
+      () =>
+        new Promise<number>((resolve) => {
+          pending.push(resolve);
+        }),
+      { onFinally },
+    );
+
+    const first = req.run();
+    const second = req.run();
+    pending[0](1);
+    await first;
+    expect(onFinally).not.toHaveBeenCalled();
+    expect(req.loading.value).toBe(true);
+
+    pending[1](2);
+    await second;
+    expect(onFinally).toHaveBeenCalledTimes(1);
+    expect(req.data.value).toBe(2);
+    expect(req.loading.value).toBe(false);
+
+    const third = req.run();
+    req.cancel();
+    pending[2](3);
+    await third;
+    expect(onFinally).toHaveBeenCalledTimes(1);
   });
 
   it("immediate 使用 defaultParams 立即执行", async () => {

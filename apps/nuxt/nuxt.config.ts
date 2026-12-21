@@ -44,7 +44,7 @@ export default defineNuxtConfig({
     appName: APP_NAME,
     storagePrefix: APP_STORAGE_PREFIX,
     colors: { primary: APP_ENV.primary, neutral: APP_ENV.neutral },
-    // 业务字段（apiBase、标题、演示模式、页脚等）一次声明，运行时插件不再重复 configureTagTag。
+    // 业务字段（apiBase、标题、演示模式、页脚等）一次声明，运行时插件只负责安装上下文。
     config: resolveAppConfig(APP_ENV),
     // 外壳固定标签由应用声明，核心不内置具体页面信息。
     affix: {

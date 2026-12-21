@@ -41,6 +41,17 @@ describe("Watermark", () => {
     expect(wrapper.classes()).toContain("custom-wm");
     expect(wrapper.classes()).toContain("extra-wm");
   });
+
+  it("非有限间距回退默认尺寸并同步 background-size", () => {
+    const wrapper = mountComponent(Watermark, {
+      props: { text: "x", gapX: Number.NaN, gapY: Number.POSITIVE_INFINITY },
+    });
+
+    const style = wrapper.attributes("style") ?? "";
+    expect(style).toContain("background-size: 160px 160px");
+    expect(style).not.toContain("NaN");
+    expect(style).not.toContain("Infinity");
+  });
 });
 
 describe("watermark 纯函数", () => {

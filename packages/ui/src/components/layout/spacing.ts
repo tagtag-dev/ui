@@ -161,9 +161,9 @@ export function rowGapClass(size: SpaceSize): string {
   return GAP_Y[size];
 }
 
-/** 栅格列数类名（可按断点）。 */
+/** 栅格列数类名（可按断点）；非法列数回退单列。 */
 export function gridColumnsClass(n: GridColumns, breakpoint: Breakpoint = ""): string {
-  return COLUMNS[n][breakpoint];
+  return COLUMNS[n]?.[breakpoint] ?? COLUMNS[1][breakpoint] ?? COLUMNS[1][""];
 }
 
 /** 堆叠交叉轴对齐类名。 */

@@ -75,18 +75,24 @@ export function appendJsonPath(parent: string, key: string): string {
  * 收集默认展开的路径集合：`depth` 表示展开层数，1 = 仅根，2 = 根与第一层子节点。
  */
 export function collectJsonPaths(value: unknown, depth = 1): string[] {
-  if (depth <= 0) return [];
+  if (!Number.isFinite(depth) || depth <= 0) return [];
   const paths: string[] = [];
+  const ancestors = new WeakSet<object>();
   const walk = (node: unknown, path: string, level: number): void => {
     if (level >= depth || !isJsonExpandable(node)) return;
+    if (node !== null && typeof node === "object") {
+      if (ancestors.has(node)) return;
+      ancestors.add(node);
+    }
     paths.push(path);
     if (Array.isArray(node)) {
       node.forEach((child, index) => walk(child, `${path}[${index}]`, level + 1));
-      return;
+    } else {
+      for (const [key, child] of Object.entries(node as Record<string, unknown>)) {
+        walk(child, appendJsonPath(path, key), level + 1);
+      }
     }
-    for (const [key, child] of Object.entries(node as Record<string, unknown>)) {
-      walk(child, appendJsonPath(path, key), level + 1);
-    }
+    if (node !== null && typeof node === "object") ancestors.delete(node);
   };
   walk(value, "$", 0);
   return paths;

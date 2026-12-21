@@ -58,6 +58,34 @@ describe("QrCode", () => {
     expect(wrapper.emitted("download")).toHaveLength(1);
   });
 
+  it("下载时挂载锚点并清理，兼容要求锚点在文档中的浏览器", async () => {
+    const createObjectURL = vi.fn(() => "blob:qr-mounted");
+    Object.defineProperty(URL, "createObjectURL", { configurable: true, value: createObjectURL });
+    let mountedAtClick = false;
+    let downloadName = "";
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      mountedAtClick = this.parentElement === document.body;
+      downloadName = this.download;
+    });
+
+    try {
+      const wrapper = mountComponent(QrCode, {
+        props: { value: "text", downloadable: true, downloadName: "custom.svg" },
+      });
+      await settle(1);
+      await wrapper.get('[data-slot="download"] button').trigger("click");
+
+      expect(click).toHaveBeenCalledTimes(1);
+      expect(mountedAtClick).toBe(true);
+      expect(downloadName).toBe("custom.svg");
+      expect(document.querySelector('a[download="custom.svg"]')).toBeNull();
+    } finally {
+      click.mockRestore();
+    }
+  });
+
   it("编码失败进入 error 覆盖态并抛出 error，支持自定义文案与状态插槽", async () => {
     const longValue = "x".repeat(10000);
     const wrapper = mountComponent(QrCode, { props: { value: longValue } });

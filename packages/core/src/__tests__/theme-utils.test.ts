@@ -59,6 +59,10 @@ describe("色板工具", () => {
     const fallback = createPaletteFromSeed("not-a-color");
     expect(fallback).toEqual(PALETTES.indigo);
     expect(fallback).not.toBe(PALETTES.indigo);
+
+    const malformedOklch = createPaletteFromSeed("oklch(. . .)");
+    expect(malformedOklch).toEqual(PALETTES.indigo);
+    expect(Object.values(malformedOklch).some((color) => color.includes("NaN"))).toBe(false);
   });
 
   it("黑色主色与浅色系判定", () => {
@@ -91,6 +95,9 @@ describe("色板工具", () => {
       `linear-gradient(135deg, ${PALETTES.red[400]}, ${PALETTES.red[600]})`,
     );
     expect(swatchGradient("black")).toContain("#3f3f46");
+    const unknownGradient = swatchGradient("unknown");
+    expect(unknownGradient).not.toContain("undefined");
+    expect(unknownGradient).toMatch(/^linear-gradient\(135deg, #/);
   });
 });
 

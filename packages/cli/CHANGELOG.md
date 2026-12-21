@@ -1,5 +1,11 @@
 # @tagjs/cli
 
+## 0.0.7
+
+### Patch Changes
+
+- 模板改用运行时上下文：以 `useTagTag().messages` / `getToken()` / `config` 替换 `message`、`getToken`、`useTagTagConfig` 等兼容调用；删除 `validateName` 兼容别名；模板依赖版本与根 catalog 对齐，并新增 `check:versions` 门禁防止两处版本漂移。
+
 ## 0.0.6
 
 ### Patch Changes

@@ -79,12 +79,19 @@ const query = ref("");
 const options = ref<unknown[]>(props.items ?? []);
 const internalLoading = ref(false);
 const busy = computed(() => props.loading || internalLoading.value);
+const resolvedDebounce = computed(() =>
+  Number.isFinite(props.debounce) && props.debounce >= 0 ? props.debounce : 300,
+);
+const resolvedMinChars = computed(() =>
+  Number.isFinite(props.minChars) && props.minChars > 0 ? Math.floor(props.minChars) : 0,
+);
 /** `USelectMenu` 没有 root 槽位，根节点即 `base`，宽度等类名需走 `class` 透传。 */
 const resolvedUi = computed(() => resolveUi({}, props.ui));
 
 let timer: ReturnType<typeof setTimeout> | null = null;
 let requestId = 0;
 let mounted = false;
+let disposed = false;
 
 watch(
   () => props.items,
@@ -99,48 +106,61 @@ async function runLoader(search: string): Promise<void> {
   internalLoading.value = true;
   try {
     const result = await props.loader(search);
-    if (currentId !== requestId) return;
-    options.value = result;
-    emit("load", result);
+    if (disposed || currentId !== requestId) return;
+    const list = Array.isArray(result) ? result : [];
+    options.value = list;
+    emit("load", list);
   } catch (error) {
-    if (currentId !== requestId) return;
+    if (disposed || currentId !== requestId) return;
     options.value = [];
     emit("error", error);
   } finally {
-    if (currentId === requestId) internalLoading.value = false;
+    if (!disposed && currentId === requestId) internalLoading.value = false;
   }
 }
 
-function scheduleLoad(search: string): void {
+function cancelPendingLoad(): void {
   if (timer) clearTimeout(timer);
+  timer = null;
+}
+
+function scheduleLoad(search: string): void {
+  cancelPendingLoad();
   timer = setTimeout(() => {
     timer = null;
     void runLoader(search);
-  }, props.debounce);
+  }, resolvedDebounce.value);
 }
 
 watch(query, (value) => {
   emit("search", value);
   if (!mounted || !props.loader) return;
-  if (value.length < props.minChars) return;
+  if (value.length < resolvedMinChars.value) {
+    cancelPendingLoad();
+    requestId += 1;
+    internalLoading.value = false;
+    return;
+  }
   scheduleLoad(value);
 });
 
 function handleOpen(open: boolean): void {
   if (!open || !props.loader || options.value.length > 0) return;
-  const search = query.value.length >= props.minChars ? query.value : "";
+  cancelPendingLoad();
+  const search = query.value.length >= resolvedMinChars.value ? query.value : "";
   void runLoader(search);
 }
 
 onMounted(() => {
   mounted = true;
-  if (props.immediate && props.loader && props.minChars === 0) {
+  if (props.immediate && props.loader && resolvedMinChars.value === 0) {
     void runLoader("");
   }
 });
 
 onScopeDispose(() => {
-  if (timer) clearTimeout(timer);
+  disposed = true;
+  cancelPendingLoad();
 });
 
 defineExpose({

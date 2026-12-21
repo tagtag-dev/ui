@@ -1,6 +1,5 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
-import { configureTagTag, resetTagTagConfig, useTagTagConfig } from "../config";
 import { createTagTag, patchTagTagConfig, useTagTag } from "../runtime";
 import { useAuthStore } from "../auth";
 import type { TagTagAuthAdapter } from "../auth-adapter";
@@ -10,7 +9,6 @@ import { createHttpClient } from "../http-client";
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
-  resetTagTagConfig();
 });
 
 describe("createTagTag · 实例隔离", () => {
@@ -26,14 +24,6 @@ describe("createTagTag · 实例隔离", () => {
     a.messages.success("来自 A");
     expect(driver.add).toHaveBeenCalledTimes(1);
     expect(b.messages.active.size).toBe(0);
-  });
-
-  it("兼容 API 仍作用于全局默认配置", () => {
-    configureTagTag({ appName: "legacy-app" });
-    expect(useTagTagConfig().appName).toBe("legacy-app");
-    const ctx = createTagTag({ config: { appName: "isolated" } });
-    expect(ctx.config.appName).toBe("isolated");
-    expect(useTagTagConfig().appName).toBe("legacy-app");
   });
 
   it("绑定 Pinia 后 Store 读取对应上下文的配置前缀", async () => {
@@ -58,6 +48,7 @@ describe("createTagTag · 实例隔离", () => {
     setActivePinia(pinia);
     const ctx = createTagTag({ config: { demo: true, storagePrefix: "tenant-x" }, pinia });
     ctx.install({ provide: () => {} } as never);
+    expect(useTagTag(pinia)).toBe(ctx);
 
     const auth = useAuthStore(pinia);
     await auth.login({ username: "any", password: "any" });
@@ -69,7 +60,6 @@ describe("createTagTag · 实例隔离", () => {
     const isolated = createTagTag({ config: { appName: "ctx-a" } });
     patchTagTagConfig({ adminTitle: "动态标题" });
     expect(useTagTag().config.adminTitle).toBe("动态标题");
-    expect(useTagTagConfig().adminTitle).toBe("动态标题");
     expect(isolated.config.adminTitle).not.toBe("动态标题");
   });
 
@@ -205,5 +195,23 @@ describe("createPersistedState", () => {
     listeners[0]?.({ key: "demo:prefs", newValue: null } as StorageEvent);
     expect(persisted.state.value.mode).toBe("system");
     persisted.dispose();
+  });
+
+  it("reload 时 parse 返回 undefined 回落到默认值", () => {
+    const storage = new Map<string, string>();
+    vi.stubGlobal("localStorage", {
+      getItem: (key: string) => storage.get(key) ?? null,
+      setItem: (key: string, value: string) => storage.set(key, String(value)),
+      removeItem: (key: string) => storage.delete(key),
+    });
+
+    const persisted = createPersistedState<{ mode: string }>({
+      key: "demo:undefined",
+      defaultValue: () => ({ mode: "system" }),
+      parse: () => undefined as unknown as { mode: string },
+    });
+    persisted.state.value = { mode: "dark" };
+    persisted.reload(JSON.stringify({ mode: "light" }));
+    expect(persisted.state.value.mode).toBe("system");
   });
 });

@@ -58,6 +58,23 @@ describe("TablePagination", () => {
     expect(wrapper.emitted("update:pageSize")?.at(-1)).toEqual([20]);
   });
 
+  it("page / pageSize / total 非有限时不产生 NaN 文案", async () => {
+    const wrapper = mountComponent(TablePagination, {
+      props: { page: Number.NaN, pageSize: Number.NaN, total: 35 },
+    });
+    await settle();
+    expect(wrapper.text()).toContain("共 35");
+    expect(wrapper.text()).toContain("1–10");
+    expect(wrapper.text()).not.toContain("NaN");
+
+    const badTotal = mountComponent(TablePagination, {
+      props: { page: 1, pageSize: 10, total: Number.NaN },
+    });
+    await settle();
+    expect(badTotal.text()).not.toContain("NaN");
+    expect(badTotal.find(".text-dimmed").exists()).toBe(false);
+  });
+
   it("页码已越界且 from 超过总数时不展示区间", async () => {
     const wrapper = mountComponent(TablePagination, {
       props: { page: 99, pageSize: 10, total: 30 },

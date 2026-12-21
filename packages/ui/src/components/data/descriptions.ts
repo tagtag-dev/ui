@@ -23,7 +23,7 @@ export const DESCRIPTIONS_SPAN = {
 
 /** 栅格类：描边样式用 `gap-px` + 底色分隔，普通样式用间距。 */
 export function descriptionsGridClass(columns: DescriptionsColumns, bordered: boolean): string[] {
-  const cols = DESCRIPTIONS_COLUMNS[columns];
+  const cols = DESCRIPTIONS_COLUMNS[columns] ?? DESCRIPTIONS_COLUMNS[2];
   return bordered
     ? ["grid gap-px overflow-hidden rounded-lg border border-default bg-accented", cols]
     : ["grid gap-x-4 gap-y-3", cols];

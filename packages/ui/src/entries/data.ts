@@ -43,19 +43,13 @@ export {
 } from "../components/data/list";
 export type { ListKey, VirtualWindow, VirtualWindowInput } from "../components/data/list";
 export {
-  addDays,
-  addMonths,
   buildCalendarDays,
   calendarWeekdays,
   formatCalendarMonth,
   isDateDisabled,
-  isSameDay,
-  isSameMonth,
-  startOfDay,
-  startOfMonth,
-  toCalendarDate,
 } from "../components/data/calendar";
 export type { CalendarCell, CalendarDisabledOptions } from "../components/data/calendar";
+export { CalendarDate } from "@internationalized/date";
 export {
   buildDiffSplitRows,
   computeLineDiff,
@@ -71,7 +65,6 @@ export type {
   DescriptionsItem,
   AnchorItem,
   AvatarGroupItem,
-  CalendarValue,
   ImageFit,
   StatisticTone,
   StatisticTrend,

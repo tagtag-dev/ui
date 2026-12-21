@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { h } from "vue";
 import VirtualList from "../../components/data/VirtualList.vue";
 import { uiConfig } from "../../config";
@@ -114,6 +114,48 @@ describe("VirtualList", () => {
     expect(bareError.find('[data-slot="error"]').text()).toContain(uiConfig.list.error);
   });
 
+  it("加载结束后视口出现时重新挂载 ResizeObserver", async () => {
+    const observed: Element[] = [];
+    class ObserveMock {
+      observe(el: Element): void {
+        observed.push(el);
+      }
+      unobserve(): void {}
+      disconnect(): void {}
+    }
+    vi.stubGlobal("ResizeObserver", ObserveMock);
+    try {
+      const wrapper = mountComponent(VirtualList, {
+        props: { items, itemHeight: 40, height: 200, overscan: 0, loading: true },
+      });
+      await settle();
+      expect(wrapper.find('[data-slot="viewport"]').exists()).toBe(false);
+      expect(observed).toHaveLength(0);
+
+      await wrapper.setProps({ loading: false });
+      await settle();
+      const viewport = wrapper.find('[data-slot="viewport"]');
+      expect(viewport.exists()).toBe(true);
+      expect(observed).toContain(viewport.element);
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("行高与视口高度为 NaN 时回退到默认值", async () => {
+    const wrapper = mountComponent(VirtualList, {
+      props: { items, itemHeight: Number.NaN, height: Number.NaN, overscan: 0 },
+    });
+    await settle();
+
+    const spacer = wrapper.find('[data-slot="spacer"]');
+    expect(spacer.attributes("style")).toContain("height: 880px");
+    expect(wrapper.find('[data-slot="viewport"]').attributes("style")).toContain("height: 320px");
+    const first = wrapper.findAll('[data-slot="item"]')[0];
+    expect(first.attributes("style")).toContain("height: 44px");
+    expect(first.attributes("style")).toContain("translateY(0px)");
+  });
+
   it("暴露 scrollToIndex 与 scrollToTop", async () => {
     const wrapper = mountComponent(VirtualList, {
       props: { items, itemHeight: 40, height: 200 },
@@ -133,5 +175,23 @@ describe("VirtualList", () => {
     expect(viewport.scrollTop).toBeGreaterThan(0);
     vm.scrollToTop();
     expect(viewport.scrollTop).toBe(0);
+  });
+
+  it("scrollToIndex 收到非有限下标时忽略而非写入 NaN", async () => {
+    const wrapper = mountComponent(VirtualList, {
+      props: { items, itemHeight: 40, height: 200 },
+    });
+    await settle();
+    const vm = wrapper.vm as unknown as {
+      scrollToIndex: (index: number, align?: "start" | "center" | "end" | "auto") => void;
+    };
+    const viewport = wrapper.find('[data-slot="viewport"]').element as HTMLElement;
+    vm.scrollToIndex(4, "start");
+    expect(viewport.scrollTop).toBe(160);
+
+    vm.scrollToIndex(Number.NaN, "start");
+    expect(viewport.scrollTop).toBe(160);
+    vm.scrollToIndex(Number.POSITIVE_INFINITY, "start");
+    expect(viewport.scrollTop).toBe(160);
   });
 });

@@ -23,8 +23,10 @@
 `fetcher` 是唯一与后端耦合的地方，签名 `(query, { signal }) => Promise<{ rows, total }>`：
 
 ```ts
-import { http } from "@tagjs/core";
+import { createTagTag } from "@tagjs/core";
 import type { DataTableColumn, DataTableSort } from "@tagjs/ui";
+
+const tagtag = createTagTag({ config: { apiBase: "/api" } });
 
 interface UserFilters {
   keyword: string;
@@ -35,7 +37,7 @@ async function fetchUsers(
   query: { page: number; pageSize: number; sorting: DataTableSort[]; filters: UserFilters },
   { signal }: { signal: AbortSignal },
 ) {
-  return http.get<{ rows: User[]; total: number }>("/users", {
+  return tagtag.http.get<{ rows: User[]; total: number }>("/users", {
     query: {
       page: query.page,
       pageSize: query.pageSize,

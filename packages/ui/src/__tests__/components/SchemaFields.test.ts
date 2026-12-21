@@ -132,4 +132,25 @@ describe("SchemaFields", () => {
     expect(spans.some((node) => node.attributes("style")?.includes("--span: 12"))).toBe(true);
     expect(spans.some((node) => node.attributes("style")?.includes("--span: 24"))).toBe(true);
   });
+
+  it("columns 与 span 非有限值时回退为有效栅格值", async () => {
+    const grid: FormFieldSchema[] = [
+      {
+        name: "layout",
+        container: "grid",
+        columns: Number.NaN as never,
+        children: [{ name: "odd", label: "异常跨度", span: Number.NaN }],
+      },
+    ];
+
+    const wrapper = mountComponent(SchemaFields, {
+      props: { fields: grid, state: {}, columns: Number.NaN },
+    });
+    await settle();
+
+    const html = wrapper.html();
+    expect(html).not.toContain("NaN");
+    expect(html).not.toContain("Infinity");
+    expect(wrapper.find('input[name="odd"]').exists()).toBe(true);
+  });
 });

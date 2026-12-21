@@ -64,7 +64,39 @@ function clone<T>(value: T): T {
   try {
     return structuredClone(value);
   } catch {
+    // structuredClone 不接受函数 / DOM 等；先退回 JSON，再退回浅拷贝，避免直接抛错。
+  }
+  try {
     return JSON.parse(JSON.stringify(value)) as T;
+  } catch {
+    if (Array.isArray(value)) return [...value] as T;
+    if (value !== null && typeof value === "object") return { ...(value as object) } as T;
+    return value;
+  }
+}
+
+/** 结构化快照：处理 BigInt / 循环引用 / 函数等 `JSON.stringify` 不支持的值。 */
+function stringifyValue(value: unknown, seen: WeakSet<object>): string {
+  if (value === undefined) return "undefined";
+  if (value === null) return "null";
+  if (typeof value === "bigint") return `${value.toString()}n`;
+  if (typeof value === "symbol") return value.toString();
+  if (typeof value === "function") return `[Function ${value.name || "anonymous"}]`;
+  if (typeof value !== "object") return JSON.stringify(value) ?? "null";
+  if (seen.has(value)) return "[Circular]";
+  seen.add(value);
+  try {
+    if (value instanceof Date) return JSON.stringify(value.toISOString());
+    if (value instanceof RegExp) return JSON.stringify(value.toString());
+    if (Array.isArray(value)) {
+      return `[${value.map((item) => stringifyValue(item, seen)).join(",")}]`;
+    }
+    const record = value as Record<string, unknown>;
+    return `{${Object.keys(record)
+      .map((key) => `${JSON.stringify(key)}:${stringifyValue(record[key], seen)}`)
+      .join(",")}}`;
+  } finally {
+    seen.delete(value);
   }
 }
 
@@ -72,7 +104,7 @@ function snapshot(value: unknown): string {
   try {
     return JSON.stringify(value);
   } catch {
-    return "";
+    return stringifyValue(value, new WeakSet());
   }
 }
 
@@ -103,6 +135,11 @@ export function useForm<T extends object>(options: UseFormOptions<T>): UseFormRe
   const state = reactive(clone(initialValue)) as T;
   const errors = ref<FormIssue[]>([]);
   const submitting = ref(false);
+  /**
+   * 校验代次：并发校验时只让最新一次写回 errors；reset / setErrors / clearErrors
+   * 也会递增它，使在途校验的迟到结果失效，避免错误在清空后「复活」。
+   */
+  let validationSeq = 0;
 
   const errorMap = computed<Record<string, string>>(() => {
     const map: Record<string, string> = {};
@@ -125,9 +162,13 @@ export function useForm<T extends object>(options: UseFormOptions<T>): UseFormRe
   }
 
   async function validate(): Promise<boolean> {
+    const token = ++validationSeq;
     const target = toRaw(state) as T;
-    errors.value = await collect(target);
-    return errors.value.length === 0;
+    const issues = await collect(target);
+    // 已有更新的校验或清空操作：丢弃这份过期结果，不回写 errors
+    if (token !== validationSeq) return issues.length === 0;
+    errors.value = issues;
+    return issues.length === 0;
   }
 
   async function toValidator(target: unknown): Promise<FormIssue[]> {
@@ -137,10 +178,10 @@ export function useForm<T extends object>(options: UseFormOptions<T>): UseFormRe
   async function handleSubmit(event?: { preventDefault?: () => void }): Promise<boolean> {
     event?.preventDefault?.();
     if (submitting.value) return false;
-    const ok = await validate();
-    if (!ok) return false;
     submitting.value = true;
     try {
+      const ok = await validate();
+      if (!ok) return false;
       await options.onSubmit?.(toRaw(state) as T);
       if (options.resetOnSubmit) reset();
       return true;
@@ -150,6 +191,7 @@ export function useForm<T extends object>(options: UseFormOptions<T>): UseFormRe
   }
 
   function reset(): void {
+    validationSeq += 1;
     const fresh = clone(initialValue);
     const mutable = state as unknown as Record<string, unknown>;
     for (const key of Object.keys(mutable)) {
@@ -164,10 +206,12 @@ export function useForm<T extends object>(options: UseFormOptions<T>): UseFormRe
   }
 
   function setErrors(issues: FormIssue[]): void {
+    validationSeq += 1;
     errors.value = [...issues];
   }
 
   function clearErrors(): void {
+    validationSeq += 1;
     errors.value = [];
   }
 

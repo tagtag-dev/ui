@@ -2,7 +2,7 @@
 /** 用户详情 —— 独立路由页面，资料、状态与账号操作集中展示。 */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
@@ -15,6 +15,8 @@ import {
 import type { DescriptionsItem } from "@tagjs/ui";
 import DetailHero from "../components/DetailHero.vue";
 import { useAdminStore } from "../stores/admin";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();

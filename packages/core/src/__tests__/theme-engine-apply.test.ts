@@ -47,6 +47,34 @@ describe("applyTheme", () => {
 });
 
 describe("installInlineGuard", () => {
+  it("无 document 时安全返回", async () => {
+    vi.resetModules();
+    const { installInlineGuard: install } = await import("../theme/engine");
+    vi.stubGlobal("document", undefined);
+
+    expect(() => install()).not.toThrow();
+  });
+
+  it("缺少 MutationObserver 时仍清理外来内联变量", async () => {
+    vi.resetModules();
+    const { installInlineGuard: install } = await import("../theme/engine");
+    const names = ["--ui-bg", "--ui-color-primary"];
+    const removeProperty = vi.fn();
+    vi.stubGlobal("MutationObserver", undefined);
+    vi.stubGlobal("document", {
+      documentElement: {
+        style: {
+          length: names.length,
+          item: (index: number) => names[index],
+          removeProperty,
+        },
+      },
+    });
+
+    expect(() => install()).not.toThrow();
+    expect(removeProperty).toHaveBeenCalledWith("--ui-color-primary");
+  });
+
   it("清理外来内联 --ui-color 变量并只安装一次", () => {
     const names = ["--ui-bg", "--ui-color-primary", "--ui-bg"];
     const removeProperty = vi.fn();

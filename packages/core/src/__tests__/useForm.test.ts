@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vite-plus/test";
-import { useForm } from "../composables/useForm";
+import { useForm, type FormIssue } from "../composables/useForm";
 
 interface Account {
   name: string;
@@ -108,6 +108,31 @@ describe("useForm", () => {
     expect(form.submitting.value).toBe(false);
   });
 
+  it("校验进行中重复提交只执行一次", async () => {
+    let release!: (issues: []) => void;
+    const validator = vi.fn(
+      () =>
+        new Promise<[]>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const onSubmit = vi.fn();
+    const form = useForm<Account>({
+      initial: { name: "李雷", email: "lilei@tagtag.cn" },
+      validator,
+      onSubmit,
+    });
+
+    const first = form.handleSubmit();
+    const second = form.handleSubmit();
+    await expect(second).resolves.toBe(false);
+    release([]);
+    await expect(first).resolves.toBe(true);
+    expect(validator).toHaveBeenCalledTimes(1);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(form.submitting.value).toBe(false);
+  });
+
   it("可以手工注入与清除错误", () => {
     const form = useForm<Account>({ initial: { name: "", email: "" } });
 
@@ -118,5 +143,72 @@ describe("useForm", () => {
     expect(form.errorMap.value).toEqual({ name: "错误一" });
     form.clearErrors();
     expect(form.errorMap.value).toEqual({});
+  });
+
+  it("并发校验只保留最新一次结果", async () => {
+    const resolvers: Array<(issues: FormIssue[]) => void> = [];
+    const validator = vi.fn(
+      () =>
+        new Promise<FormIssue[]>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const form = useForm<Account>({ initial: { name: "", email: "" }, validator });
+
+    const first = form.validate();
+    const second = form.validate();
+
+    resolvers[1]([]);
+    await second;
+    resolvers[0]([{ name: "name", message: "旧错误" }]);
+    await first;
+
+    expect(form.errors.value).toEqual([]);
+  });
+
+  it("重置后迟到的校验结果不会重新写回错误", async () => {
+    let release!: (issues: FormIssue[]) => void;
+    const validator = vi.fn(
+      () =>
+        new Promise<FormIssue[]>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const form = useForm<Account>({ initial: { name: "", email: "" }, validator });
+
+    const pending = form.validate();
+    form.reset();
+    release([{ name: "name", message: "迟到错误" }]);
+    await pending;
+
+    expect(form.errors.value).toEqual([]);
+  });
+
+  it("BigInt 字段变化也能正确判定脏状态", () => {
+    const form = useForm<{ id: bigint; name: string }>({
+      initial: { id: 1n, name: "订单" },
+    });
+
+    expect(form.isDirty.value).toBe(false);
+    form.setValues({ id: 2n });
+    expect(form.isDirty.value).toBe(true);
+
+    form.reset();
+    expect(form.state.id).toBe(1n);
+    expect(form.isDirty.value).toBe(false);
+  });
+
+  it("循环引用字段不会让脏检查抛错", () => {
+    const node: { name: string; self?: unknown } = { name: "a" };
+    node.self = node;
+    const form = useForm<{ node: typeof node }>({ initial: { node } });
+
+    expect(form.isDirty.value).toBe(false);
+    form.state.node.name = "b";
+    expect(form.isDirty.value).toBe(true);
+
+    form.reset();
+    expect(form.state.node.name).toBe("a");
+    expect(form.isDirty.value).toBe(false);
   });
 });

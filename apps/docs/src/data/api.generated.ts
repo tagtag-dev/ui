@@ -6369,21 +6369,21 @@ export const API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "min",
-        "type": "CalendarValue",
+        "type": "CalendarDate",
         "optional": true,
         "description": "可选最早日期。",
         "default": "undefined"
       },
       {
         "name": "max",
-        "type": "CalendarValue",
+        "type": "CalendarDate",
         "optional": true,
         "description": "可选最晚日期。",
         "default": "undefined"
       },
       {
         "name": "disabledDate",
-        "type": "(date: Date) => boolean",
+        "type": "(date: CalendarDate) => boolean",
         "optional": true,
         "description": "自定义禁用规则。",
         "default": "undefined"
@@ -6412,19 +6412,19 @@ export const API_COMPONENTS: ApiComponent[] = [
     "emits": [
       {
         "name": "change",
-        "type": "[date: Date]",
+        "type": "[date: CalendarDate]",
         "optional": false,
         "description": ""
       },
       {
         "name": "select",
-        "type": "[date: Date]",
+        "type": "[date: CalendarDate]",
         "optional": false,
         "description": ""
       },
       {
         "name": "month-change",
-        "type": "[month: Date]",
+        "type": "[month: CalendarDate]",
         "optional": false,
         "description": ""
       }

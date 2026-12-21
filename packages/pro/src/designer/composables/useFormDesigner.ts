@@ -47,8 +47,13 @@ export interface UseFormDesignerOptions {
 /** 表单设计器状态与纯操作入口（不依赖 DOM，可独立测试）。 */
 export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   const registry = options.registry ?? defaultWidgetRegistry;
-  const historyLimit = options.historyLimit ?? 50;
-  const editWindowMs = options.editWindowMs ?? 700;
+  const historyLimit = Number.isFinite(options.historyLimit)
+    ? Math.max(1, Math.floor(options.historyLimit as number))
+    : 50;
+  const editWindowMs =
+    Number.isFinite(options.editWindowMs) && (options.editWindowMs as number) >= 0
+      ? (options.editWindowMs as number)
+      : 700;
   const now = options.now ?? Date.now;
 
   const schema = ref<FormSchemaV1>(createFormSchema(options.schema));
@@ -241,6 +246,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   function redo(): void {
     const next = future.value[0];
     if (!next) return;
+    breakEdit();
     const current = cloneSchema(schema.value);
     future.value = future.value.slice(1);
     past.value = [...past.value, current].slice(-historyLimit);
@@ -274,6 +280,7 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
 
   function importSchema(input: unknown): FormSchemaV1 {
     const parsed = parseFormSchema(input);
+    breakEdit();
     selectedKey.value = parsed.fields[0]?.key ?? null;
     setSchema(parsed);
     return parsed;

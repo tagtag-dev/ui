@@ -1,4 +1,4 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import Dialog from "../../components/feedback/Dialog.vue";
 import {
   bodyText,
@@ -92,6 +92,28 @@ describe("Dialog", () => {
     expect(called).toBe(1);
     expect(wrapper.emitted("confirm")).toHaveLength(1);
     expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("异步 beforeClose 期间重复确认只触发一次", async () => {
+    let resolveGuard!: (value: boolean) => void;
+    const beforeClose = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolveGuard = resolve;
+        }),
+    );
+    const wrapper = await openDialog({ beforeClose });
+    const button = findBodyButton("确定") as HTMLButtonElement;
+
+    button.click();
+    button.click();
+    await settle(2);
+    expect(wrapper.emitted("confirm")).toHaveLength(1);
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+
+    resolveGuard(true);
+    await settle(2);
+    expect(wrapper.emitted("update:open")).toEqual([[false]]);
   });
 
   it("beforeClose 抛错时视为取消关闭", async () => {

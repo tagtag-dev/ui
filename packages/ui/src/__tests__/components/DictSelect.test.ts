@@ -58,6 +58,28 @@ describe("DictSelect", () => {
     expect(wrapper.emitted("update:modelValue")?.at(-1)?.[0]).toEqual(["a", "b"]);
   });
 
+  it("max=0 裁剪为空数组，负数/非法 max 不破坏已选值", async () => {
+    const zero = mountComponent(DictSelect, {
+      props: { dict: [], multiple: true, max: 0 },
+    });
+    const zeroSelect = zero.findComponent(USelectMenu) as unknown as {
+      vm: { $emit: (event: string, ...args: unknown[]) => void };
+    };
+    zeroSelect.vm.$emit("update:modelValue", ["a", "b"]);
+    await nextTick();
+    expect(zero.emitted("update:modelValue")?.at(-1)?.[0]).toEqual([]);
+
+    const negative = mountComponent(DictSelect, {
+      props: { dict: [], multiple: true, max: -1 },
+    });
+    const negativeSelect = negative.findComponent(USelectMenu) as unknown as {
+      vm: { $emit: (event: string, ...args: unknown[]) => void };
+    };
+    negativeSelect.vm.$emit("update:modelValue", ["a", "b"]);
+    await nextTick();
+    expect(negative.emitted("update:modelValue")?.at(-1)?.[0]).toEqual(["a", "b"]);
+  });
+
   it("未注册的字典名按空选项处理", () => {
     const wrapper = mountComponent(DictSelect, { props: { dict: "not-registered" } });
 

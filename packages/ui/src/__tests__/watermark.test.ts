@@ -40,6 +40,26 @@ describe("resolveWatermarkOptions", () => {
     expect(resolved.gapY).toBe(1);
     expect(resolved.opacity).toBe(1);
   });
+
+  it("非有限数值回退默认值，避免生成 NaN / Infinity 的 SVG", () => {
+    const resolved = resolveWatermarkOptions({
+      text: "x",
+      fontSize: Number.NaN,
+      gapX: Number.POSITIVE_INFINITY,
+      gapY: Number.NaN,
+      rotate: Number.NaN,
+      opacity: Number.NaN,
+    });
+    expect(resolved.fontSize).toBe(14);
+    expect(resolved.gapX).toBe(160);
+    expect(resolved.gapY).toBe(160);
+    expect(resolved.rotate).toBe(-22);
+    expect(resolved.opacity).toBe(0.08);
+
+    const svg = buildWatermarkSvg({ text: "x", gapX: Number.NaN, gapY: Number.POSITIVE_INFINITY });
+    expect(svg).not.toContain("NaN");
+    expect(svg).not.toContain("Infinity");
+  });
 });
 
 describe("buildWatermarkSvg", () => {

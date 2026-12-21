@@ -10,11 +10,11 @@ function field(patch: Partial<DesignField> = {}): DesignField {
 describe("serializeFormSchema", () => {
   it("导出时剥离设计期 key", () => {
     const serialized = serializeFormSchema(
-      createFormSchema({ id: "user", title: "用户", columns: 2, fields: [field()] }),
+      createFormSchema({ id: "user", title: "用户", fields: [field()] }),
     );
     expect(serialized).toMatchObject({ version: 1, id: "user", title: "用户", columns: 24 });
     expect(serialized.fields[0]).not.toHaveProperty("key");
-    expect(serialized.fields[0]).toMatchObject({ name: "name", widget: "input", span: 12 });
+    expect(serialized.fields[0]).toMatchObject({ name: "name", widget: "input", span: 24 });
   });
 
   it("导出 JSON 字符串可读", () => {
@@ -29,7 +29,6 @@ describe("parseFormSchema", () => {
     const parsed = parseFormSchema({
       version: 1,
       id: "user",
-      columns: 3,
       fields: [
         { name: "a", widget: "input", key: "old" },
         { name: "b", widget: "number" },
@@ -37,7 +36,7 @@ describe("parseFormSchema", () => {
     });
     expect(parsed.fields.map((item) => item.key)).toEqual(["f1", "f2"]);
     expect(parsed.columns).toBe(24);
-    expect(parsed.fields.every((item) => item.span === 8)).toBe(true);
+    expect(parsed.fields.every((item) => item.span === 24)).toBe(true);
   });
 
   it("忽略白名单之外的字段", () => {

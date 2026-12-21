@@ -16,10 +16,10 @@ export function flowEdgePath(
   from: Pick<FlowNode, "x" | "y">,
   to: Pick<FlowNode, "x" | "y">,
 ): string {
-  const x1 = from.x + FLOW_NODE_WIDTH;
-  const y1 = from.y + FLOW_NODE_HEIGHT / 2;
-  const x2 = to.x;
-  const y2 = to.y + FLOW_NODE_HEIGHT / 2;
+  const x1 = finiteCoord(from.x) + FLOW_NODE_WIDTH;
+  const y1 = finiteCoord(from.y) + FLOW_NODE_HEIGHT / 2;
+  const x2 = finiteCoord(to.x);
+  const y2 = finiteCoord(to.y) + FLOW_NODE_HEIGHT / 2;
   const delta = Math.max(36, Math.abs(x2 - x1) * 0.5);
   return `M ${x1} ${y1} C ${x1 + delta} ${y1}, ${x2 - delta} ${y2}, ${x2} ${y2}`;
 }
@@ -30,9 +30,13 @@ export function flowEdgeLabelPoint(
   to: Pick<FlowNode, "x" | "y">,
 ): { x: number; y: number } {
   return {
-    x: (from.x + FLOW_NODE_WIDTH + to.x) / 2,
-    y: (from.y + to.y + FLOW_NODE_HEIGHT) / 2,
+    x: (finiteCoord(from.x) + FLOW_NODE_WIDTH + finiteCoord(to.x)) / 2,
+    y: (finiteCoord(from.y) + finiteCoord(to.y) + FLOW_NODE_HEIGHT) / 2,
   };
+}
+
+function finiteCoord(value: number): number {
+  return Number.isFinite(value) ? value : 0;
 }
 
 /**
@@ -45,10 +49,12 @@ export function autoLayoutFlow(
   options: AutoLayoutOptions = {},
 ): FlowSchemaV1 {
   if (schema.nodes.length === 0) return schema;
-  const originX = options.originX ?? 40;
-  const originY = options.originY ?? 60;
-  const gapX = options.gapX ?? 260;
-  const gapY = options.gapY ?? 120;
+  const finiteOr = (value: number | undefined, fallback: number): number =>
+    Number.isFinite(value) ? (value as number) : fallback;
+  const originX = finiteOr(options.originX, 40);
+  const originY = finiteOr(options.originY, 60);
+  const gapX = finiteOr(options.gapX, 260);
+  const gapY = finiteOr(options.gapY, 120);
 
   const nodes = schema.nodes;
   const known = new Set(nodes.map((node) => node.key));

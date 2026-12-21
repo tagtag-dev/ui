@@ -42,6 +42,14 @@ describe("AvatarGroup", () => {
     expect(wrapper.get('[data-slot="overflow"]').text()).toBe("+5");
   });
 
+  it("max 非有限值时回退默认上限 4", async () => {
+    const wrapper = mountComponent(AvatarGroup, { props: { items, max: Number.NaN } });
+    await settle();
+
+    expect(wrapper.findAll('[data-slot="item"]')).toHaveLength(4);
+    expect(wrapper.get('[data-slot="overflow"]').text()).toBe("+1");
+  });
+
   it("点击头像抛出原始条目与下标", async () => {
     const wrapper = mountComponent(AvatarGroup, { props: { items, max: 2 } });
     await settle();

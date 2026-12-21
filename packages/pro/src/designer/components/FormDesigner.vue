@@ -58,6 +58,9 @@ const {
 } = designer;
 
 const exportHint = ref("");
+let exportTimer: number | undefined;
+let exportToken = 0;
+let importReadToken = 0;
 const activeTabs = reactive<Record<string, string>>({});
 const importOpen = ref(false);
 const importText = ref("");
@@ -126,9 +129,13 @@ function onTabChange(key: string, tab: string): void {
 function selectAndReveal(key: string): void {
   designer.select(key);
   void nextTick(() => {
-    document
-      .querySelector(`[data-field-key="${key}"]`)
-      ?.scrollIntoView({ behavior: "smooth", block: "center" });
+    if (typeof document === "undefined") return;
+    const target = Array.from(document.querySelectorAll<HTMLElement>("[data-field-key]")).find(
+      (element) => element.dataset.fieldKey === key,
+    );
+    if (typeof target?.scrollIntoView === "function") {
+      target.scrollIntoView({ behavior: "smooth", block: "center" });
+    }
   });
 }
 
@@ -200,14 +207,20 @@ function onTitleUpdate(value: string | number): void {
 async function handleExport(): Promise<void> {
   const json = designer.exportJSON();
   emit("export", json);
+  const token = ++exportToken;
+  let hint = "已生成 JSON";
   try {
     await navigator.clipboard?.writeText(json);
-    exportHint.value = "已复制 JSON";
+    hint = "已复制 JSON";
   } catch {
-    exportHint.value = "已生成 JSON";
+    hint = "已生成 JSON";
   }
-  window.setTimeout(() => {
+  if (token !== exportToken) return;
+  exportHint.value = hint;
+  if (exportTimer !== undefined) window.clearTimeout(exportTimer);
+  exportTimer = window.setTimeout(() => {
     exportHint.value = "";
+    exportTimer = undefined;
   }, 1600);
 }
 
@@ -220,10 +233,11 @@ function downloadSchema(): void {
   link.href = url;
   link.download = `${schema.value.id || "form-schema"}.json`;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
 }
 
 function openImport(): void {
+  importReadToken += 1;
   importText.value = "";
   importError.value = "";
   importOpen.value = true;
@@ -237,10 +251,14 @@ async function onImportFile(event: Event): Promise<void> {
   const input = event.target as HTMLInputElement | null;
   const file = input?.files?.[0];
   if (!file) return;
+  const token = ++importReadToken;
   try {
-    importText.value = await file.text();
+    const text = await file.text();
+    if (token !== importReadToken) return;
+    importText.value = text;
     importError.value = "";
   } catch {
+    if (token !== importReadToken) return;
     importError.value = "无法读取文件内容";
   } finally {
     if (input) input.value = "";
@@ -305,7 +323,10 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 onMounted(() => window.addEventListener("keydown", onKeydown));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+  if (exportTimer !== undefined) window.clearTimeout(exportTimer);
+});
 
 defineExpose({ designer });
 </script>

@@ -18,23 +18,22 @@ const portal = usePortalStore();
 const keyword = ref("");
 const tab = ref<PortalInstanceTab>("all");
 
+// 一次遍历统计各状态数量，避免每个页签都 filter 一遍实例列表。
+const tabCounts = computed(() => {
+  const counts = { all: portal.instances.length, running: 0, ended: 0, suspended: 0 };
+  for (const item of portal.instances) {
+    if (item.suspended) counts.suspended += 1;
+    else if (item.ended) counts.ended += 1;
+    else counts.running += 1;
+  }
+  return counts;
+});
+
 const tabs = computed<PageTabItem[]>(() => [
-  { key: "all", label: "全部", count: portal.instances.length },
-  {
-    key: "running",
-    label: "进行中",
-    count: portal.instances.filter((item) => matchesInstanceTab(item, "running")).length,
-  },
-  {
-    key: "ended",
-    label: "已结束",
-    count: portal.instances.filter((item) => matchesInstanceTab(item, "ended")).length,
-  },
-  {
-    key: "suspended",
-    label: "已挂起",
-    count: portal.instances.filter((item) => matchesInstanceTab(item, "suspended")).length,
-  },
+  { key: "all", label: "全部", count: tabCounts.value.all },
+  { key: "running", label: "进行中", count: tabCounts.value.running },
+  { key: "ended", label: "已结束", count: tabCounts.value.ended },
+  { key: "suspended", label: "已挂起", count: tabCounts.value.suspended },
 ]);
 
 const columns: DataTableColumn[] = [

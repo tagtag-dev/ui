@@ -172,6 +172,7 @@ async function toggleFullscreen(): Promise<void> {
 }
 
 onMounted(() => {
+  syncFullscreen();
   document.addEventListener("fullscreenchange", syncFullscreen);
 });
 

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { computed, ref } from "vue";
 import {
   AuthLayout,
   BackTop,
@@ -77,10 +77,52 @@ const collapsedNavItems: NavMenuItem[] = [
 ];
 
 const authFeatures = [
-  { icon: "i-lucide-shield-check", title: "统一鉴权", description: "登录、注册与找回密码共享骨架" },
-  { icon: "i-lucide-palette", title: "主题一致", description: "明暗模式与主色随语义令牌切换" },
-  { icon: "i-lucide-monitor-smartphone", title: "响应式", description: "窄容器自动收敛为单列表单" },
+  {
+    icon: "i-lucide-shield-check",
+    title: "安全可信",
+    description: "细粒度权限与审计留痕，守护每一次访问",
+  },
+  {
+    icon: "i-lucide-sparkles",
+    title: "体验一致",
+    description: "登录、注册与找回密码共用一套视觉语言",
+  },
+  {
+    icon: "i-lucide-zap",
+    title: "开箱即用",
+    description: "语义令牌与响应式版式，适配任意品牌与终端",
+  },
+  {
+    icon: "i-lucide-blocks",
+    title: "灵活扩展",
+    description: "插槽与配置自由组合，轻松融入现有系统",
+  },
 ];
+
+const authBrand = {
+  brand: "TAGTAG",
+  tagline: "Enterprise workspace",
+  brandEyebrow: "Unified identity",
+  brandHeadline: "一个入口，连接你的全部业务。",
+  brandDescription: "统一登录、注册与账号找回体验，让每一次访问都清晰、从容、值得信赖。",
+  features: authFeatures,
+};
+
+type AuthMode = "login" | "register" | "forgot" | "otp";
+
+const authMode = ref<AuthMode>("login");
+const authView = computed(() => {
+  switch (authMode.value) {
+    case "register":
+      return { title: "创建账号", description: "填写基本信息，开始使用工作台" };
+    case "forgot":
+      return { title: "找回密码", description: "输入注册邮箱，我们将发送重置密码链接" };
+    case "otp":
+      return { title: "输入验证码", description: "验证码已发送至 admin@example.com" };
+    default:
+      return { title: "欢迎回来", description: "登录以继续使用管理后台" };
+  }
+});
 
 const crumbs: BreadcrumbItem[] = [
   { label: "管理后台", to: "/admin" },
@@ -250,27 +292,78 @@ const crumbs: BreadcrumbItem[] = [
 
     <GallerySection
       title="AuthLayout 品牌面 + 表单面"
-      description="左侧品牌叙事与能力列表，右侧表单；窄容器自动收敛为单列。"
+      description="登录、注册、忘记密码、验证码四态共用同一实例，通过表单内入口点击联动切换；窄容器自动收敛为单列。"
     >
-      <div class="h-[34rem] overflow-hidden rounded-xl border border-default">
-        <AuthLayout
-          mode="split"
-          brand="TAGTAG"
-          tagline="Design system platform"
-          brand-eyebrow="Secure access"
-          brand-headline="把后台的门面，交给同一套设计系统。"
-          brand-description="统一的令牌、导航与表单组件，让登录、注册与找回密码共享同一个骨架。"
-          :features="authFeatures"
-          class="min-h-0! h-full"
-        >
-          <div class="mb-8 space-y-2">
-            <h3 class="text-2xl font-bold tracking-tight text-highlighted">欢迎回来</h3>
-            <p class="text-sm text-muted">登录以继续使用管理后台</p>
+      <div class="h-[40rem] overflow-hidden rounded-xl border border-default">
+        <AuthLayout mode="split" v-bind="authBrand" class="min-h-0! h-full">
+          <div class="mb-7 space-y-2">
+            <h3 class="text-2xl font-bold tracking-tight text-highlighted">
+              {{ authView.title }}
+            </h3>
+            <p class="text-sm text-muted">{{ authView.description }}</p>
           </div>
-          <div class="space-y-3">
+
+          <div v-if="authMode === 'login'" class="space-y-3">
             <UInput placeholder="邮箱" icon="i-lucide-mail" class="w-full" />
             <UInput placeholder="密码" type="password" icon="i-lucide-lock" class="w-full" />
+            <div class="flex items-center justify-between">
+              <UCheckbox label="记住我" />
+              <UButton variant="link" size="sm" label="忘记密码？" @click="authMode = 'forgot'" />
+            </div>
             <UButton label="登录" block />
+            <p class="flex items-center justify-center gap-1 pt-1 text-xs text-muted">
+              还没有账号？
+              <UButton variant="link" size="xs" label="立即注册" @click="authMode = 'register'" />
+            </p>
+          </div>
+
+          <div v-else-if="authMode === 'register'" class="space-y-3">
+            <UInput placeholder="姓名" icon="i-lucide-user" class="w-full" />
+            <UInput placeholder="邮箱" icon="i-lucide-mail" class="w-full" />
+            <UInput placeholder="设置密码" type="password" icon="i-lucide-lock" class="w-full" />
+            <UCheckbox label="我已阅读并同意服务条款与隐私政策" />
+            <UButton label="注册并验证邮箱" block @click="authMode = 'otp'" />
+            <p class="flex items-center justify-center gap-1 pt-1 text-xs text-muted">
+              已有账号？
+              <UButton variant="link" size="xs" label="立即登录" @click="authMode = 'login'" />
+            </p>
+          </div>
+
+          <div v-else-if="authMode === 'forgot'" class="space-y-3">
+            <UInput placeholder="邮箱" icon="i-lucide-mail" class="w-full" />
+            <UButton label="发送重置链接" block @click="authMode = 'otp'" />
+            <UButton
+              variant="link"
+              size="sm"
+              icon="i-lucide-arrow-left"
+              label="返回登录"
+              class="w-full justify-center"
+              @click="authMode = 'login'"
+            />
+          </div>
+
+          <div v-else class="space-y-3">
+            <UInput
+              placeholder="6 位验证码"
+              maxlength="6"
+              inputmode="numeric"
+              autocomplete="one-time-code"
+              icon="i-lucide-shield-check"
+              class="w-full [&_input]:text-center [&_input]:text-base [&_input]:tracking-[0.4em]"
+            />
+            <div class="flex items-center justify-between text-xs text-muted">
+              <span>未收到验证码？</span>
+              <UButton variant="link" size="xs" label="重新发送 (60s)" />
+            </div>
+            <UButton label="验证并继续" block @click="authMode = 'login'" />
+            <UButton
+              variant="link"
+              size="sm"
+              icon="i-lucide-arrow-left"
+              label="返回登录"
+              class="w-full justify-center"
+              @click="authMode = 'login'"
+            />
           </div>
         </AuthLayout>
       </div>

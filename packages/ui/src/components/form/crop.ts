@@ -8,6 +8,11 @@ export interface ResolvedCropOptions {
   type?: string;
 }
 
+/** 有限数值归一化，非法值回退默认。 */
+function finiteOr(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isFinite(value) ? value : fallback;
+}
+
 /** 归一化裁剪配置；关闭时返回 `undefined`。 */
 export function resolveCropOptions(
   crop: FileUploadCrop | undefined,
@@ -15,20 +20,28 @@ export function resolveCropOptions(
   if (!crop) return undefined;
   const options: FileCropOptions = crop === true ? {} : crop;
   const aspectRatio =
-    typeof options.aspectRatio === "number" && options.aspectRatio > 0 ? options.aspectRatio : 1;
+    typeof options.aspectRatio === "number" &&
+    Number.isFinite(options.aspectRatio) &&
+    options.aspectRatio > 0
+      ? options.aspectRatio
+      : 1;
   const quality =
-    typeof options.quality === "number" && options.quality > 0
+    typeof options.quality === "number" && Number.isFinite(options.quality) && options.quality > 0
       ? Math.min(1, options.quality)
       : 0.92;
   return {
     aspectRatio,
     quality,
     outputWidth:
-      typeof options.outputWidth === "number" && options.outputWidth > 0
+      typeof options.outputWidth === "number" &&
+      Number.isFinite(options.outputWidth) &&
+      options.outputWidth > 0
         ? Math.round(options.outputWidth)
         : undefined,
     outputHeight:
-      typeof options.outputHeight === "number" && options.outputHeight > 0
+      typeof options.outputHeight === "number" &&
+      Number.isFinite(options.outputHeight) &&
+      options.outputHeight > 0
         ? Math.round(options.outputHeight)
         : undefined,
     type: options.type,
@@ -43,11 +56,11 @@ export function centerCropOffset(input: {
   frameHeight: number;
   zoom: number;
 }): { offsetX: number; offsetY: number; scale: number } {
-  const naturalWidth = Math.max(1, input.naturalWidth);
-  const naturalHeight = Math.max(1, input.naturalHeight);
-  const frameWidth = Math.max(1, input.frameWidth);
-  const frameHeight = Math.max(1, input.frameHeight);
-  const zoom = Math.max(0.01, input.zoom);
+  const naturalWidth = Math.max(1, finiteOr(input.naturalWidth, 1));
+  const naturalHeight = Math.max(1, finiteOr(input.naturalHeight, 1));
+  const frameWidth = Math.max(1, finiteOr(input.frameWidth, 1));
+  const frameHeight = Math.max(1, finiteOr(input.frameHeight, 1));
+  const zoom = Math.max(0.01, finiteOr(input.zoom, 1));
   const scale = Math.max(frameWidth / naturalWidth, frameHeight / naturalHeight) * zoom;
   return {
     scale,
@@ -58,18 +71,18 @@ export function centerCropOffset(input: {
 
 /** 计算裁剪预览布局：限制拖动边界，并换算原始图选区与输出像素。 */
 export function createCropLayout(input: CropLayoutInput): CropLayout {
-  const naturalWidth = Math.max(1, input.naturalWidth);
-  const naturalHeight = Math.max(1, input.naturalHeight);
-  const frameWidth = Math.max(1, input.frameWidth);
-  const frameHeight = Math.max(1, input.frameHeight);
-  const zoom = Math.max(0.01, input.zoom);
+  const naturalWidth = Math.max(1, finiteOr(input.naturalWidth, 1));
+  const naturalHeight = Math.max(1, finiteOr(input.naturalHeight, 1));
+  const frameWidth = Math.max(1, finiteOr(input.frameWidth, 1));
+  const frameHeight = Math.max(1, finiteOr(input.frameHeight, 1));
+  const zoom = Math.max(0.01, finiteOr(input.zoom, 1));
   const scale = Math.max(frameWidth / naturalWidth, frameHeight / naturalHeight) * zoom;
   const displayWidth = naturalWidth * scale;
   const displayHeight = naturalHeight * scale;
   const minX = Math.min(0, frameWidth - displayWidth);
   const minY = Math.min(0, frameHeight - displayHeight);
-  const offsetX = Math.min(0, Math.max(minX, input.offsetX));
-  const offsetY = Math.min(0, Math.max(minY, input.offsetY));
+  const offsetX = Math.min(0, Math.max(minX, finiteOr(input.offsetX, 0)));
+  const offsetY = Math.min(0, Math.max(minY, finiteOr(input.offsetY, 0)));
 
   const sourceWidth = Math.min(naturalWidth, frameWidth / scale);
   const sourceHeight = Math.min(naturalHeight, frameHeight / scale);
@@ -77,11 +90,15 @@ export function createCropLayout(input: CropLayoutInput): CropLayout {
   const sourceY = Math.min(naturalHeight - sourceHeight, Math.max(0, -offsetY / scale));
 
   const outputWidth =
-    typeof input.outputWidth === "number" && input.outputWidth > 0
+    typeof input.outputWidth === "number" &&
+    Number.isFinite(input.outputWidth) &&
+    input.outputWidth > 0
       ? Math.round(input.outputWidth)
       : Math.max(1, Math.round(sourceWidth));
   const outputHeight =
-    typeof input.outputHeight === "number" && input.outputHeight > 0
+    typeof input.outputHeight === "number" &&
+    Number.isFinite(input.outputHeight) &&
+    input.outputHeight > 0
       ? Math.round(input.outputHeight)
       : Math.max(1, Math.round((outputWidth * sourceHeight) / sourceWidth));
 

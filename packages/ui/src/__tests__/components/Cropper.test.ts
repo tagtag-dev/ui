@@ -232,6 +232,28 @@ describe("Cropper", () => {
     expect(wrapper.get('[data-slot="reset"]').attributes("disabled")).toBeDefined();
   });
 
+  it("frameWidth 与缩放参数非有限值时回退有效值", async () => {
+    const wrapper = mountComponent(Cropper, {
+      props: {
+        src: "photo.png",
+        frameWidth: Number.NaN,
+        aspectRatio: Number.POSITIVE_INFINITY,
+        minZoom: Number.NaN,
+        maxZoom: Number.NaN,
+        zoomStep: Number.POSITIVE_INFINITY,
+      },
+    });
+    await settle(2);
+
+    const frame = wrapper.get('[data-slot="frame"]') as unknown as { element: HTMLElement };
+    expect(frame.element.style.width).toBe("320px");
+    expect(frame.element.style.height).toBe("320px");
+    const zoom = wrapper.get('[data-slot="zoom-input"]');
+    expect(zoom.attributes("min")).toBe("1");
+    expect(zoom.attributes("max")).toBe("3");
+    expect(zoom.attributes("step")).toBe("0.05");
+  });
+
   it("src 变化重新加载并重置缩放，清空 src 移除图片", async () => {
     const wrapper = mountComponent(Cropper, { props: { src: "one.png" } });
     await settle(2);
@@ -273,6 +295,26 @@ describe("Cropper", () => {
     await settle(2);
     expect(wrapper.emitted("ready")?.length).toBe(1);
     expect(exposed(wrapper).getLayout()).toMatchObject({ sourceWidth: 200, sourceHeight: 200 });
+  });
+
+  it("导出期间切换图片时丢弃过期结果", async () => {
+    let resolveOutput: (value: CropImageOutput) => void = () => {};
+    cropMocks.cropImageOutput.mockReturnValueOnce(
+      new Promise<CropImageOutput>((resolve) => {
+        resolveOutput = resolve;
+      }),
+    );
+    const wrapper = mountComponent(Cropper, { props: { src: "one.png" } });
+    await settle(2);
+
+    const pending = exposed(wrapper).confirm();
+    await settle(1);
+    await wrapper.setProps({ src: "two.png" });
+    await settle(2);
+    resolveOutput(output);
+
+    expect(await pending).toBeNull();
+    expect(wrapper.emitted("confirm")).toBeUndefined();
   });
 
   it("隐藏默认控件并支持自定义 actions 插槽", async () => {

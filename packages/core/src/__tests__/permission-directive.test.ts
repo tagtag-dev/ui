@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { TagTagAuthAdapter } from "../auth-adapter";
 import { useAuthStore } from "../auth";
-import { resetTagTagConfig } from "../config";
 import { permissionPlugin, vPermission, type AccessBinding } from "../permission";
 import { createTagTag } from "../runtime";
 
@@ -76,12 +75,10 @@ function mount(el: HTMLElement, value: AccessBinding, arg?: string): void {
 
 beforeEach(() => {
   stubBrowser();
-  resetTagTagConfig();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("v-permission", () => {

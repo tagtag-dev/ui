@@ -1,5 +1,13 @@
 # @tagjs/core
 
+## 0.0.7
+
+### Patch Changes
+
+- 移除历史兼容门面，统一走运行时上下文：删除 `./http`（`http`、`request`、`getToken` / `setToken`、`add*Interceptor`、`onUnauthorized`）与 `services/message`（`message`、`open` / `update` / `dismiss` / `clear`、`connectMessageDriver`）模块，改用 `createTagTag()` / `useTagTag()` 上的 `http`、`messages`、`getToken()` 等；同时移除 `configureTagTag`、`useTagTagConfig`、`resetTagTagConfig` 与 `registerAffix`。`useTagTag(pinia?)` 现支持显式传入 Pinia。**BREAKING**：请把全局调用替换为上下文调用后再升级。
+
+- 加固运行时边界：HTTP 重试退避对 `attempt` / `base` / `max` 归一化并限制指数上限；请求缓存容量与 TTL 对非法值回退；会话 / 登出竞态、消息总线异常与相对时间非法日期不再逃逸；主题媒体查询、内联变量守卫与配置克隆在缺少 `matchMedia` / `MutationObserver` / `structuredClone` 时安全降级。
+
 ## 0.0.6
 
 ### Patch Changes

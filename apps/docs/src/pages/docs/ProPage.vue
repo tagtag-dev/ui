@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { PRO_FEATURES } from "@tagjs/pro";
 import {
   FormDesigner,
   SchemaRenderer,
@@ -321,7 +320,6 @@ function propRows(component: ApiComponent) {
           <ul class="list-disc space-y-1 pl-4">
             <li>宿主需使用 Vue 3 + Nuxt UI 语义令牌，设计器复用同一套主题。</li>
             <li>拖拽画布依赖 Pointer Events；键盘快捷键在焦点不在输入框时生效。</li>
-            <li>商业授权校验应在业务服务端完成，前端仅做功能开关与降级展示。</li>
           </ul>
         </DocsCallout>
       </div>
@@ -418,43 +416,6 @@ function propRows(component: ApiComponent) {
       </p>
       <CodeBlock :code="advancedDesignerCode" lang="vue" filename="CustomFormDesigner.vue" />
       <CodeBlock :code="advancedFlowCode" lang="vue" filename="CustomFlowDesigner.vue" />
-    </DocsSection>
-
-    <DocsSection
-      title="授权与能力"
-      description="@tagjs/pro 根入口提供授权等级与功能清单，便于后台「授权」页统一展示；当前前端骨架只解析 base64 JSON，不包含签名校验。"
-    >
-      <div class="overflow-x-auto rounded-xl border border-default">
-        <table class="w-full min-w-[32rem] text-left text-sm">
-          <thead class="bg-elevated/60 text-xs text-muted">
-            <tr>
-              <th scope="col" class="px-3 py-2 font-medium">功能</th>
-              <th scope="col" class="px-3 py-2 font-medium">标识</th>
-              <th scope="col" class="px-3 py-2 font-medium">等级</th>
-              <th scope="col" class="px-3 py-2 font-medium">说明</th>
-            </tr>
-          </thead>
-          <tbody class="divide-y divide-default">
-            <tr v-for="feature in PRO_FEATURES" :key="feature.id">
-              <td class="whitespace-nowrap px-3 py-2 text-xs text-highlighted">
-                {{ feature.label }}
-              </td>
-              <td class="whitespace-nowrap px-3 py-2 font-mono text-xs text-muted">
-                {{ feature.id }}
-              </td>
-              <td class="whitespace-nowrap px-3 py-2 text-xs text-muted">
-                {{ feature.level === "pro" ? "Pro" : "Enterprise" }}
-              </td>
-              <td class="px-3 py-2 text-xs text-muted">{{ feature.description }}</td>
-            </tr>
-          </tbody>
-        </table>
-      </div>
-      <DocsCallout title="生产接入建议" tone="warning">
-        许可证的
-        <code class="font-mono text-xs">parseLicenseKey</code>
-        仅用于演示与离线降级，生产环境应改为服务端校验签名并下发短时凭证，同时实现离线宽限期与心跳续期。
-      </DocsCallout>
     </DocsSection>
 
     <DocsSection

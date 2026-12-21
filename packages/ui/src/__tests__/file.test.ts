@@ -15,6 +15,8 @@ describe("formatBytes", () => {
     expect(formatBytes()).toBe("0 B");
     expect(formatBytes(0)).toBe("0 B");
     expect(formatBytes(-1)).toBe("0 B");
+    expect(formatBytes(Number.NaN)).toBe("0 B");
+    expect(formatBytes(Number.POSITIVE_INFINITY)).toBe("0 B");
   });
 
   it("按 1024 进制换算并控制小数位", () => {
@@ -49,6 +51,20 @@ describe("validateFiles", () => {
     expect(result.accepted).toEqual(files.slice(0, 2));
     expect(result.rejected).toEqual(files.slice(2));
     expect(result.reason).toBe("count");
+  });
+
+  it("数量上限非法值归一化：负数拒绝全部，NaN 视为不限制", () => {
+    const files = [file("a", 1), file("b", 1)];
+
+    const negative = validateFiles(files, { maxFiles: -1 });
+    expect(negative.accepted).toEqual([]);
+    expect(negative.rejected).toEqual(files);
+    expect(negative.reason).toBe("count");
+
+    const invalid = validateFiles(files, { maxFiles: Number.NaN });
+    expect(invalid.accepted).toEqual(files);
+    expect(invalid.rejected).toEqual([]);
+    expect(invalid.reason).toBeUndefined();
   });
 
   it("大小与数量同时超限时优先保留 size 原因", () => {

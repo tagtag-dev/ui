@@ -129,16 +129,20 @@ export function updateFlowNode(
   return changed ? { ...schema, nodes } : schema;
 }
 
-/** 移动节点到画布坐标。 */
+/** 移动节点到画布坐标；非有限坐标保留原位置，避免把 NaN / Infinity 写进 Schema。 */
 export function moveFlowNode(
   schema: FlowSchemaV1,
   key: string,
   x: number,
   y: number,
 ): FlowSchemaV1 {
+  const node = schema.nodes.find((item) => item.key === key);
+  if (!node) return schema;
+  const nextX = finite(x, node.x);
+  const nextY = finite(y, node.y);
   return updateFlowNode(schema, key, {
-    x: Math.max(0, Math.round(x)),
-    y: Math.max(0, Math.round(y)),
+    x: Number.isFinite(nextX) ? Math.max(0, Math.round(nextX)) : 0,
+    y: Number.isFinite(nextY) ? Math.max(0, Math.round(nextY)) : 0,
   });
 }
 
@@ -162,8 +166,8 @@ export function duplicateFlowNode(schema: FlowSchemaV1, key: string): FlowSchema
     ...cloneFlowSchema(source),
     key: nextNodeKey(schema),
     label: `${source.label} 副本`,
-    x: source.x + 32,
-    y: source.y + 32,
+    x: Math.max(0, finite(source.x, 0) + 32),
+    y: Math.max(0, finite(source.y, 0) + 32),
   };
   const nodes = [...schema.nodes];
   nodes.splice(index + 1, 0, copy);

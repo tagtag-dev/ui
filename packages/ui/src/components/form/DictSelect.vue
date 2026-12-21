@@ -56,11 +56,17 @@ const options = computed(() => resolveDict(props.dict));
  * `USelectMenu` 没有 `max` 属性，多选上限在这里裁剪，
  * 避免出现「声明了 max 但实际不生效」的情况。
  */
+const maxCount = computed(() => {
+  const max = props.max;
+  if (max === undefined || !Number.isFinite(max) || max < 0) return undefined;
+  return Math.floor(max);
+});
 const boundModel = computed<string | number | boolean | (string | number | boolean)[] | undefined>({
   get: () => model.value as string | number | boolean | (string | number | boolean)[] | undefined,
   set: (value) => {
+    const max = maxCount.value;
     model.value =
-      props.multiple && props.max && Array.isArray(value) ? value.slice(0, props.max) : value;
+      props.multiple && max !== undefined && Array.isArray(value) ? value.slice(0, max) : value;
   },
 });
 /** `USelectMenu` 没有 root 槽位，根节点即 `base`，宽度等类名需走 `class` 透传。 */

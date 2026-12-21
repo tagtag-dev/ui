@@ -59,10 +59,9 @@ for (const [file, budget] of Object.entries(entryBudget)) {
 }
 
 const componentFiles = walk(join(dist, "components")).filter((file) => file.endsWith(".js"));
-const componentsSize = componentFiles.reduce((sum, file) => sum + gzipKb(file), 0);
-const largest = componentFiles
-  .map((file) => ({ file, size: gzipKb(file) }))
-  .sort((a, b) => b.size - a.size)[0];
+const componentSizes = componentFiles.map((file) => ({ file, size: gzipKb(file) }));
+const componentsSize = componentSizes.reduce((sum, item) => sum + item.size, 0);
+const largest = [...componentSizes].sort((a, b) => b.size - a.size)[0];
 const status = componentsSize <= componentsBudget ? "\u2714" : "\u2716";
 if (componentsSize > componentsBudget) failed = true;
 console.log("\n组件合计");

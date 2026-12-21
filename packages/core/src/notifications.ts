@@ -53,12 +53,14 @@ function pad2(value: number): string {
  * <p>`now` 可注入，便于单测；未来时间按「刚刚」处理。
  */
 export function formatRelativeTime(timestamp: number, now = Date.now()): string {
+  if (!Number.isFinite(timestamp) || !Number.isFinite(now)) return "";
   const diff = Math.max(0, now - timestamp);
   if (diff < MINUTE) return "刚刚";
   if (diff < HOUR) return `${Math.floor(diff / MINUTE)} 分钟前`;
   if (diff < DAY) return `${Math.floor(diff / HOUR)} 小时前`;
   if (diff < 7 * DAY) return `${Math.floor(diff / DAY)} 天前`;
   const date = new Date(timestamp);
+  if (Number.isNaN(date.getTime())) return "";
   return `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}`;
 }
 
@@ -117,7 +119,13 @@ export const useNotificationStore = defineStore("tagtag-notifications", () => {
   }
 
   function addMany(inputs: NotificationInput[]): NotificationItem[] {
-    return inputs.map(add);
+    if (inputs.length === 0) return [];
+    const created = inputs.map(normalize);
+    // 逐条 add 时后加入者排在相同时间戳的最前，逆序拼接以复现该语义。
+    const next = [...created].reverse();
+    next.push(...items.value);
+    items.value = sortNotifications(next);
+    return created;
   }
 
   /** 按 id 新增或覆盖，适合服务端全量同步单条。 */

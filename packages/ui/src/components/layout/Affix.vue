@@ -52,6 +52,14 @@ let mounted = false;
 
 const useBottom = computed(() => props.offsetBottom !== undefined && props.offsetTop === undefined);
 
+function finiteOr(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isFinite(value) ? value : fallback;
+}
+
+const offsetTop = computed(() => finiteOr(props.offsetTop, 0));
+const offsetBottom = computed(() => finiteOr(props.offsetBottom, 0));
+const zIndex = computed(() => finiteOr(props.zIndex, 20));
+
 const resolvedUi = computed(() => resolveUi({ root: "", content: "" }, props.ui, props.class));
 
 const placeholderStyle = computed(() =>
@@ -66,17 +74,27 @@ const contentStyle = computed(() => {
     position: "fixed" as const,
     left: pin.left,
     width: pin.width,
-    zIndex: props.zIndex,
+    zIndex: zIndex.value,
   };
   return useBottom.value
-    ? { ...base, bottom: `${props.offsetBottom ?? 0}px` }
-    : { ...base, top: `${props.offsetTop ?? 0}px` };
+    ? { ...base, bottom: `${offsetBottom.value}px` }
+    : { ...base, top: `${offsetTop.value}px` };
 });
 
 function resolveContainer(): HTMLElement | Window {
   if (props.target instanceof HTMLElement) return props.target;
   if (typeof props.target === "string" && props.target) {
-    return document.querySelector<HTMLElement>(props.target) ?? window;
+    if (props.target.startsWith("#")) {
+      const raw = props.target.slice(1);
+      if (!raw) return window;
+      const byId = document.getElementById(raw);
+      if (byId) return byId;
+    }
+    try {
+      return document.querySelector<HTMLElement>(props.target) ?? window;
+    } catch {
+      return window;
+    }
   }
   return window;
 }
@@ -104,11 +122,9 @@ function measure(): void {
   }
   const rect = element.getBoundingClientRect();
   const view = viewportRect();
-  const offsetTop = props.offsetTop ?? 0;
-  const offsetBottom = props.offsetBottom ?? 0;
   const next = useBottom.value
-    ? rect.bottom > view.bottom - offsetBottom
-    : rect.top < view.top + offsetTop;
+    ? rect.bottom > view.bottom - offsetBottom.value
+    : rect.top < view.top + offsetTop.value;
 
   if (next) {
     pin.left = `${rect.left}px`;

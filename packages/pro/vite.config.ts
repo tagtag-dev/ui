@@ -19,7 +19,6 @@ export default defineConfig({
         "src/**/__tests__/**",
         "src/**/*.d.ts",
         "src/**/types.ts",
-        "src/index.ts",
         "src/designer.ts",
         "src/flow.ts",
       ],
@@ -37,7 +36,6 @@ export default defineConfig({
     minify: true,
     deps: { dts: { neverBundle: true } },
     entry: {
-      index: "src/index.ts",
       designer: "src/designer.ts",
       flow: "src/flow.ts",
     },

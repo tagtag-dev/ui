@@ -3,7 +3,8 @@
 /** 按精度与自定义千分位分隔符格式化数字（负数符号保留）。 */
 export function formatNumber(value: number, precision = 0, separator = ","): string {
   if (!Number.isFinite(value)) return "";
-  const fixed = Math.abs(value).toFixed(Math.max(0, Math.trunc(precision)));
+  const digits = Number.isFinite(precision) ? Math.min(100, Math.max(0, Math.trunc(precision))) : 0;
+  const fixed = Math.abs(value).toFixed(digits);
   const [integer, fraction] = fixed.split(".");
   const grouped = integer.replace(/\B(?=(\d{3})+(?!\d))/g, separator);
   const sign = value < 0 ? "-" : "";

@@ -15,6 +15,13 @@ describe("toCsvCell", () => {
   it("对象转 JSON 后再转义", () => {
     expect(toCsvCell({ a: 1 })).toBe('"{""a"":1}"');
   });
+
+  it("循环引用或无法序列化的对象退化为空串", () => {
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    expect(toCsvCell(circular)).toBe('""');
+    expect(toCsvCell({ toJSON: () => undefined })).toBe('""');
+  });
 });
 
 describe("buildCsv", () => {
@@ -34,12 +41,22 @@ describe("buildCsv", () => {
   it("无 label 时回退到 key", () => {
     expect(buildCsv([{ key: "id" }], [{ id: 1 }])).toBe('"id"\r\n"1"');
   });
+
+  it("数据行为 null/undefined 时按空单元格输出", () => {
+    const columns: DataTableColumn[] = [
+      { key: "name", label: "姓名" },
+      { key: "age", label: "年龄" },
+    ];
+    expect(buildCsv(columns, [null, undefined])).toBe('"姓名","年龄"\r\n"",""\r\n"",""');
+  });
 });
 
 describe("downloadCsv", () => {
-  it("创建带 BOM 的 CSV Blob，触发下载并释放地址", () => {
+  it("创建带 BOM 的 CSV Blob，触发下载并延迟释放地址", async () => {
     const anchor = document.createElement("a");
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {
+      expect(anchor.parentElement).toBe(document.body);
+    });
     const createElement = vi.spyOn(document, "createElement").mockReturnValue(anchor);
     const createObjectURL = vi.fn((blob: Blob) => {
       expect(blob.type).toBe("text/csv;charset=utf-8");
@@ -58,6 +75,11 @@ describe("downloadCsv", () => {
       expect(anchor.getAttribute("download")).toBe("users.csv");
       expect(anchor.getAttribute("href")).toBe("blob:tagtag");
       expect(click).toHaveBeenCalledTimes(1);
+      // 点击后立即清理临时锚点，避免残留 DOM 节点。
+      expect(anchor.parentElement).toBeNull();
+      // 释放被延到下一个宏任务，避免部分浏览器取消下载。
+      expect(revokeObjectURL).not.toHaveBeenCalled();
+      await new Promise((resolve) => setTimeout(resolve, 0));
       expect(revokeObjectURL).toHaveBeenCalledWith("blob:tagtag");
     } finally {
       URL.createObjectURL = originalCreate;

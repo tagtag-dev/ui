@@ -48,9 +48,9 @@ export class InterceptorManager<C> {
     return this.handlers.size;
   }
 
-  /** 依次执行拦截器。 */
+  /** 依次执行拦截器；运行期间的注册 / 移除不影响本轮。 */
   async run(context: C): Promise<void> {
-    for (const handler of this.handlers.values()) {
+    for (const handler of Array.from(this.handlers.values())) {
       await handler(context);
     }
   }

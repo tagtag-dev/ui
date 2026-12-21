@@ -1,9 +1,8 @@
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { resetTagTagConfig } from "../config";
 import { createTagTag } from "../runtime";
-import { registerAffix, useTagTabsStore } from "../tabs";
+import { useTagTabsStore } from "../tabs";
 
 const PREFIX = "tabs-test";
 
@@ -47,12 +46,10 @@ function setup() {
 
 beforeEach(() => {
   stubBrowser();
-  resetTagTagConfig();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("useTagTabsStore · 标签操作", () => {
@@ -173,12 +170,12 @@ describe("useTagTabsStore · 持久化", () => {
     expect(storage.get(`${PREFIX}:tabs_visible:portal`)).toBe("false");
   });
 
-  it("读取历史标签时迁移旧固定路径并按路径去重", () => {
+  it("读取历史标签时按路径去重", () => {
     storage.set(
       `${PREFIX}:tabs_v1`,
       JSON.stringify({
         portal: [
-          { path: "/", title: "旧首页" },
+          { path: "/", title: "首页" },
           { path: "/a", title: "A" },
           { path: "/a", title: "A2" },
         ],
@@ -187,6 +184,7 @@ describe("useTagTabsStore · 持久化", () => {
     const { store } = setup();
     expect(store.tabsOf("portal")).toEqual([
       { path: "/portal", title: "门户", icon: "i-lucide-home" },
+      { path: "/", title: "首页" },
       { path: "/a", title: "A" },
     ]);
   });
@@ -197,12 +195,17 @@ describe("useTagTabsStore · 持久化", () => {
     expect(store.tabsOf("portal").map((tab) => tab.path)).toEqual(["/portal"]);
   });
 
-  it("显隐偏好兼容旧全局键，并允许按外壳覆盖", () => {
-    storage.set(`${PREFIX}:tabs_visible`, "false");
-    storage.set(`${PREFIX}:tabs_visible:portal`, "true");
+  it("显隐偏好按外壳分别持久化", async () => {
     const { store } = setup();
-    expect(store.barVisibleOf("portal")).toBe(true);
-    expect(store.barVisibleOf("admin")).toBe(false);
+    store.setBarVisible("admin", false);
+    await nextTick();
+
+    expect(storage.get(`${PREFIX}:tabs_visible:portal`)).toBe("true");
+    expect(storage.get(`${PREFIX}:tabs_visible:admin`)).toBe("false");
+
+    const reloaded = setup().store;
+    expect(reloaded.barVisibleOf("portal")).toBe(true);
+    expect(reloaded.barVisibleOf("admin")).toBe(false);
   });
 
   it("restore 在挂载后补回水合前的本地会话", () => {
@@ -219,15 +222,5 @@ describe("useTagTabsStore · 持久化", () => {
     expect(store.tabsOf("portal").map((tab) => tab.path)).toEqual(["/portal", "/a"]);
     expect(store.tabsOf("admin").map((tab) => tab.path)).toEqual(["/admin", "/x"]);
     expect(store.barVisibleOf("admin")).toBe(false);
-  });
-});
-
-describe("registerAffix", () => {
-  it("写入默认上下文的固定标签", () => {
-    registerAffix("portal", { path: "/home", title: "工作台" });
-    const pinia = createPinia();
-    setActivePinia(pinia);
-    const store = useTagTabsStore(pinia);
-    expect(store.affixOf("portal")).toEqual({ path: "/home", title: "工作台" });
   });
 });

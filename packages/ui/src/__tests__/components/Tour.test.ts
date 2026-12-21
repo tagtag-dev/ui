@@ -46,6 +46,37 @@ afterEach(() => {
 });
 
 describe("Tour", () => {
+  it("current 为 NaN 时回退第一步并正常渲染", async () => {
+    const wrapper = mountComponent(Tour, {
+      props: {
+        open: true,
+        current: Number.NaN,
+        steps: [{ title: "第一步" }, { title: "第二步" }],
+      },
+    });
+    await settle();
+
+    expect(card().textContent).toContain("第一步");
+    expect(card().textContent).toContain("1 / 2");
+    wrapper.unmount();
+  });
+
+  it("非法选择器目标不抛错并按居中回退", async () => {
+    const wrapper = mountComponent(Tour, {
+      props: {
+        open: true,
+        current: 0,
+        steps: [{ target: "#123", title: "无效目标" }],
+      },
+    });
+    await settle();
+
+    const cardEl = card();
+    expect(cardEl.textContent).toContain("无效目标");
+    expect(cardEl.dataset.placement).toBe("center");
+    wrapper.unmount();
+  });
+
   it("打开后高亮目标并按方位定位卡片", async () => {
     createTarget("tour-target", { left: 300, top: 100, width: 80, height: 32 });
     const wrapper = mountComponent(Tour, {
@@ -205,6 +236,64 @@ describe("Tour", () => {
     expect(beforeNext).toHaveBeenCalledTimes(3);
     expect(wrapper.emitted("change")?.[0]?.[0]).toBe(1);
     expect(wrapper.emitted("update:current")?.[0]).toEqual([1]);
+  });
+
+  it("关闭后异步守卫返回不推进步骤", async () => {
+    let resolveGuard!: (value: boolean) => void;
+    const beforeNext = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolveGuard = resolve;
+        }),
+    );
+    const wrapper = mountComponent(Tour, {
+      props: {
+        open: true,
+        current: 0,
+        steps: [{ title: "第一步", beforeNext }, { title: "第二步" }],
+      },
+    });
+    await settle();
+
+    findBodyButton("下一步")?.click();
+    await settle();
+    await wrapper.setProps({ open: false });
+    await settle();
+    resolveGuard(true);
+    await settle(3);
+
+    expect(wrapper.emitted("update:current")).toBeUndefined();
+    expect(wrapper.emitted("change")).toBeUndefined();
+  });
+
+  it("关闭后重新打开时旧的异步守卫不推进新会话", async () => {
+    let resolveGuard!: (value: boolean) => void;
+    const beforeNext = vi.fn(
+      () =>
+        new Promise<boolean>((resolve) => {
+          resolveGuard = resolve;
+        }),
+    );
+    const wrapper = mountComponent(Tour, {
+      props: {
+        open: true,
+        current: 0,
+        steps: [{ title: "第一步", beforeNext }, { title: "第二步" }],
+      },
+    });
+    await settle();
+
+    findBodyButton("下一步")?.click();
+    await settle();
+    await wrapper.setProps({ open: false });
+    await settle();
+    await wrapper.setProps({ open: true });
+    await settle();
+    resolveGuard(true);
+    await settle(3);
+
+    expect(wrapper.emitted("update:current")).toBeUndefined();
+    expect(wrapper.emitted("change")).toBeUndefined();
   });
 
   it("点击遮罩关闭并受 closeOnOverlay 控制", async () => {

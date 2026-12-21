@@ -1,11 +1,11 @@
 import {
-  configureTagTag,
   createTagTag,
   createTagTagRouter,
   useThemeStore,
   type DeepPartial,
   type TagTagAuthAdapter,
   type TagTagConfig,
+  type TagTagContext,
   type TagTagMenuAdapter,
   type TagTagRouterOptions,
   type TagTab,
@@ -19,17 +19,17 @@ import { setUiLocale, type UiLocale } from "./config";
 import { createTagTagUi } from "./vue-plugin.ts";
 
 export {
-  configureTagTag,
   createTagTag,
   createTagTagRouter,
+  patchTagTagConfig,
   useTagTag,
-  useTagTagConfig,
   useThemeStore,
 } from "@tagjs/core";
 export type {
   DeepPartial,
   TagTagAuthAdapter,
   TagTagConfig,
+  TagTagContext,
   TagTagMenuAdapter,
   TagTagRouterOptions,
   TagTab,
@@ -43,6 +43,8 @@ export type { TagTagVuePluginOptions } from "./vue-plugin.ts";
 export type TagTagApp = VueApp & {
   /** 本次创建的 Pinia 实例；`createTagTagApp` 已在挂载前创建主题 Store。 */
   pinia: Pinia;
+  /** 本次创建的运行时上下文（配置、HTTP、消息、401 订阅等）。 */
+  tagtag: TagTagContext;
   /** 装配的路由实例；未传 `routes` / `router` 时为 `undefined`。 */
   router?: Router;
 };
@@ -81,10 +83,10 @@ export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
 /**
  * 一键创建 TagTag 应用：配置、Pinia、主题 Store、UI 插件与路由一次完成。
  *
- * <p>等价于旧写法 `configureTagTag` + `createApp` + `createPinia` +
- * `app.use(ui)` + `useThemeStore` + `app.use(router)`，但不暴露装配顺序，
- * 避免主题在 Pinia 之前初始化之类的常见错误。需要在挂载前做额外装配
- * （鉴权、错误处理、`router.isReady()`）时，从返回值上取 `pinia` 与 `router`。
+ * <p>等价于 `createApp` + `createPinia` + `createTagTag` + `app.use(ui)` +
+ * `useThemeStore` + `app.use(router)`，但不暴露装配顺序，避免主题在 Pinia
+ * 之前初始化之类的常见错误。需要在挂载前做额外装配（鉴权、错误处理、
+ * `router.isReady()`）时，从返回值上取 `pinia`、`tagtag` 与 `router`。
  *
  * @example
  * ```ts
@@ -119,15 +121,14 @@ export function createTagTagApp(options: TagTagAppOptions = {}): TagTagApp {
     ...config
   } = options;
 
-  // 兼容旧行为：全局默认配置随应用一起更新（测试与旧 API 读取 useTagTagConfig）。
-  configureTagTag(config);
   if (locale) setUiLocale(locale);
 
   const app = createApp(root ?? TagTagRoot) as TagTagApp;
   const pinia = createPinia();
   app.use(pinia);
   // 应用级上下文：配置 / HTTP / 消息 / 缓存 / 适配器与固定标签都绑定到本次 pinia。
-  app.use(createTagTag({ config, pinia, auth, menus, affix }));
+  const tagtag = createTagTag({ config, pinia, auth, menus, affix });
+  app.use(tagtag);
   app.use(createTagTagUi({ permission }));
   // 主题 Store 在创建时立即应用一次，配合构建期的 themeBoot 脚本消除首屏闪烁。
   useThemeStore(pinia);
@@ -140,6 +141,7 @@ export function createTagTagApp(options: TagTagAppOptions = {}): TagTagApp {
   if (router) app.use(router);
 
   app.pinia = pinia;
+  app.tagtag = tagtag;
   app.router = router;
   return app;
 }

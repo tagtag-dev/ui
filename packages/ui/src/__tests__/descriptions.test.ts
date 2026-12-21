@@ -38,6 +38,10 @@ describe("Descriptions 类名映射", () => {
     expect(descriptionsSpanClass(4)).toBe("sm:col-span-4");
   });
 
+  it("超出范围的列数回退两列", () => {
+    expect(descriptionsGridClass(9 as never, false).join(" ")).toContain("sm:grid-cols-2");
+  });
+
   it("超出范围的跨列回退空串", () => {
     expect(descriptionsSpanClass(9)).toBe("");
   });

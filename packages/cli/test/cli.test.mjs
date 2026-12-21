@@ -404,16 +404,6 @@ describe("init", () => {
     assert.ok(existsSync(join(dir, "src/config/app.ts")));
   });
 
-  it("旧完整模板给出 example 迁移提示", () => {
-    const cwd = sandbox();
-    const vue = cli(["init", "old-vue", "-t", "vue-full", "--no-install", "--no-git"], cwd);
-    assert.equal(vue.status, 1);
-    assert.match(vue.stderr, /tagtag example vue old-vue/);
-    const nuxt = cli(["init", "old-nuxt", "-t", "full-nuxt", "--no-install", "--no-git"], cwd);
-    assert.equal(nuxt.status, 1);
-    assert.match(nuxt.stderr, /tagtag example nuxt old-nuxt/);
-  });
-
   it("完整示例快照与 apps/* 同步", () => {
     const result = spawnSync(
       process.execPath,

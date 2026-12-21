@@ -76,7 +76,7 @@ const canEdit = can(["user:update", "user:create"], "all"); // any | all
 - 管理区校验 `canAccessAdmin`；
 - `meta.permission` 逐条校验；
 - `afterEach` 写页面标题，`routeLoading` 驱动顶栏进度；
-- HTTP 401 统一触发 `onUnauthorized()`，清态回登录页。
+- HTTP 401 统一清空令牌并触发上下文的 `unauthorized` 订阅集合，清态回登录页。
 
 ```ts
 { path: "/users", name: "users", component: () => import("./pages/UsersPage.vue"),

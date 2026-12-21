@@ -41,52 +41,47 @@ describe("容器元数据", () => {
 });
 
 describe("栅格归一化", () => {
-  it("normalizeSpanValue 处理 full、旧列数与越界", () => {
-    expect(normalizeSpanValue("full", 24)).toBe(24);
-    expect(normalizeSpanValue(1, 2)).toBe(12);
-    expect(normalizeSpanValue(2, 2)).toBe(24);
-    expect(normalizeSpanValue(undefined, 2)).toBe(12);
-    expect(normalizeSpanValue(undefined, 24)).toBe(24);
-    expect(normalizeSpanValue(100, 24)).toBe(24);
-    expect(normalizeSpanValue(0, 24)).toBe(24);
-    expect(normalizeSpanValue("auto", 24)).toBe(24);
+  it("normalizeSpanValue 处理 full 与越界", () => {
+    expect(normalizeSpanValue("full")).toBe(24);
+    expect(normalizeSpanValue(12)).toBe(12);
+    expect(normalizeSpanValue(undefined)).toBe(24);
+    expect(normalizeSpanValue(100)).toBe(24);
+    expect(normalizeSpanValue(0)).toBe(24);
+    expect(normalizeSpanValue("auto")).toBe(24);
   });
 
-  it("normalizeGridFields 递归处理容器旧列数与子字段", () => {
-    const fields = normalizeGridFields(
-      [
-        {
-          key: "g1",
-          name: "g1",
-          widget: "group",
-          container: "group",
-          columns: 2,
-          span: 1,
-          children: [
-            { key: "f1", name: "a", widget: "input", span: 1 },
-            { key: "f2", name: "b", widget: "input", span: 2 },
-          ],
-        },
-        {
-          key: "g2",
-          name: "g2",
-          widget: "group",
-          container: "group",
-          children: [{ key: "f4", name: "d", widget: "input", span: 30 }],
-        },
-        {
-          key: "x",
-          name: "x",
-          widget: "input",
-          children: [{ key: "f5", name: "e", widget: "input" }],
-        },
-        { key: "f3", name: "c", widget: "input", span: "full" },
-      ],
-      24,
-    );
+  it("normalizeGridFields 递归处理容器子字段并移除列数", () => {
+    const fields = normalizeGridFields([
+      {
+        key: "g1",
+        name: "g1",
+        widget: "group",
+        container: "group",
+        columns: 2,
+        span: 1,
+        children: [
+          { key: "f1", name: "a", widget: "input", span: 1 },
+          { key: "f2", name: "b", widget: "input", span: 2 },
+        ],
+      },
+      {
+        key: "g2",
+        name: "g2",
+        widget: "group",
+        container: "group",
+        children: [{ key: "f4", name: "d", widget: "input", span: 30 }],
+      },
+      {
+        key: "x",
+        name: "x",
+        widget: "input",
+        children: [{ key: "f5", name: "e", widget: "input" }],
+      },
+      { key: "f3", name: "c", widget: "input", span: "full" },
+    ]);
     expect(fields[0]).not.toHaveProperty("columns");
     expect(fields[0]?.span).toBe(1);
-    expect(fields[0]?.children?.map((item) => item.span)).toEqual([12, 24]);
+    expect(fields[0]?.children?.map((item) => item.span)).toEqual([1, 2]);
     expect(fields[1]?.children?.[0]?.span).toBe(24);
     expect(fields[2]?.children?.[0]?.span).toBe(24);
     expect(fields[3]?.span).toBe(24);
@@ -219,6 +214,15 @@ describe("inspector 额外分支", () => {
     expect(toConditionDraft({ field: "v", op: "eq", value: Symbol("说明") }).value).toBe("说明");
     expect(toConditionDraft({ field: "v", op: "eq", value: Symbol() }).value).toBe("");
     expect(toConditionDraft({ field: "v", op: "eq", value: () => 1 }).value).toBe("");
+
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    expect(toConditionDraft({ field: "v", op: "eq", value: circular }).value).toBe(
+      "[object Object]",
+    );
+    expect(toConditionDraft({ field: "v", op: "eq", value: { n: 1n } }).value).toBe(
+      "[object Object]",
+    );
     expect(toConditionDraft(true)).toMatchObject({ enabled: false, field: "" });
   });
 

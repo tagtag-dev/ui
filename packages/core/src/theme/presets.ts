@@ -230,21 +230,9 @@ export const GALLERY_PRESETS: ThemePreset[] = [
 
 export const DEFAULT_PRESET_ID = "neutral";
 
-/** 旧版本预设 id → 新核心预设，保证本地偏好平滑迁移。 */
-const LEGACY_PRESET_ALIASES: Record<string, string> = {
-  brand: "neutral",
-  site: "neutral",
-  default: "neutral",
-  mono: "contrast",
-  macos: "ocean",
-};
-
 export function findPreset(id: string | null | undefined): ThemePreset | undefined {
   if (!id) return undefined;
-  const normalized = LEGACY_PRESET_ALIASES[id] ?? id;
-  return (
-    PRESETS.find((p) => p.id === normalized) ?? GALLERY_PRESETS.find((p) => p.id === normalized)
-  );
+  return PRESETS.find((p) => p.id === id) ?? GALLERY_PRESETS.find((p) => p.id === id);
 }
 
 export const FALLBACK_PRESET = findPreset(DEFAULT_PRESET_ID) as ThemePreset;

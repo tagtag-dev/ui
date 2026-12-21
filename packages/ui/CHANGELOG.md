@@ -1,5 +1,15 @@
 # @tagjs/ui
 
+## 0.0.7
+
+### Patch Changes
+
+- 移除 `@tagjs/ui/vue` 对 `configureTagTag` / `useTagTagConfig` 的再导出，统一使用 `createTagTag` / `patchTagTagConfig` / `useTagTag`；`createTagTagApp()` 返回值新增 `tagtag` 上下文，便于挂载前取用 `http` / `messages`。Nuxt 模块不再注入 `configureTagTag` 兼容层，自动导入由 `useTagTagConfig` 改为 `useTagTag`。**BREAKING**。
+
+- 加固组件边界：尺寸 / 索引 / 分页 / 进度 / 文件数量等数值统一按有限值归一化；`cancelAnimationFrame`、`scrollBy`、`scrollIntoView`、`getComputedStyle`、`clipboard`、选择器查询等浏览器 API 缺失或非法时安全降级；未知 `tone` / `status` / `mode` 回退默认；修复虚拟列表、JSON 循环引用、表格分页与日历非法日期等边界问题。
+- Updated dependencies []:
+  - @tagjs/core@0.0.7
+
 ## 0.0.6
 
 ### Patch Changes

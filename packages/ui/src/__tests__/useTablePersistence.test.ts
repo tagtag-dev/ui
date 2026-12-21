@@ -1,4 +1,4 @@
-import { afterEach, beforeEach, describe, expect, it } from "vite-plus/test";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { defineComponent, h, nextTick, ref } from "vue";
 import {
   useTablePersistence,
@@ -53,6 +53,7 @@ describe("useTablePersistence", () => {
   });
 
   afterEach(() => {
+    vi.restoreAllMocks();
     window.localStorage.clear();
   });
 
@@ -73,6 +74,18 @@ describe("useTablePersistence", () => {
     expect(vm.columnVisibility).toEqual({ name: false });
     expect(vm.columnPinning).toEqual({ left: ["name"] });
     expect(vm.columnFilters).toEqual({ q: "abc" });
+  });
+
+  it("挂载恢复状态时不回写 localStorage", async () => {
+    window.localStorage.setItem(KEY, JSON.stringify({ density: "compact" }));
+    const setItem = vi.spyOn(Storage.prototype, "setItem");
+
+    const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
+    await nextTick();
+    await nextTick();
+
+    expect(vm.density).toBe("compact");
+    expect(setItem).not.toHaveBeenCalled();
   });
 
   it("未提供筛选时忽略持久化中的 columnFilters", () => {
@@ -106,6 +119,62 @@ describe("useTablePersistence", () => {
     const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
 
     expect(vm.density).toBe("default");
+  });
+
+  it("存储值为 null 时不卡死回写，后续变更仍持久化", async () => {
+    window.localStorage.setItem(KEY, "null");
+
+    const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
+    expect(vm.density).toBe("default");
+
+    vm.density = "compact";
+    await nextTick();
+    await nextTick();
+
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "{}")).toMatchObject({
+      density: "compact",
+    });
+  });
+
+  it("损坏的字段类型被忽略且不抛错", () => {
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        density: "huge",
+        columnVisibility: { name: "yes", age: true },
+        columnPinning: { left: "name" },
+        columnFilters: { q: 42, s: "ok" },
+      }),
+    );
+
+    const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
+
+    expect(vm.density).toBe("default");
+    expect(vm.columnVisibility).toEqual({ name: true, age: true });
+    expect(vm.columnPinning).toEqual({ left: [] });
+    expect(vm.columnFilters).toEqual({ s: "ok" });
+  });
+
+  it("storageKey 动态切换时读取新键保存的状态", async () => {
+    const other = "tagtag:table-other";
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify({ density: "compact", columnFilters: { q: "first" } }),
+    );
+    window.localStorage.setItem(
+      other,
+      JSON.stringify({ density: "default", columnFilters: { q: "second" } }),
+    );
+    const wrapper = mountComponent(makeHarness(true), { props: { storageKey: KEY } });
+    const vm = vmOf(wrapper);
+    expect(vm.density).toBe("compact");
+    expect(vm.columnFilters).toEqual({ q: "first" });
+
+    await wrapper.setProps({ storageKey: other });
+    await nextTick();
+
+    expect(vm.density).toBe("default");
+    expect(vm.columnFilters).toEqual({ q: "second" });
   });
 
   it("storageKey 为空时不读写 localStorage", async () => {

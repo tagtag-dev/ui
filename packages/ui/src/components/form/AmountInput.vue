@@ -62,7 +62,11 @@ const focused = ref(false);
 const text = ref(formatAmount(model.value, props.precision));
 
 const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
-const lowerBound = computed(() => (props.allowNegative ? props.min : Math.max(props.min ?? 0, 0)));
+const lowerBound = computed(() => {
+  const min = props.min !== undefined && Number.isFinite(props.min) ? props.min : undefined;
+  if (props.allowNegative) return min;
+  return min === undefined ? 0 : Math.max(min, 0);
+});
 
 watch(
   () => model.value,

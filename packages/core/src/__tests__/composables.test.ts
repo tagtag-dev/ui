@@ -53,7 +53,7 @@ describe("usePageTitle", () => {
     expect(usePageTitleOverride().value).toBeNull();
   });
 
-  it("路由已变化时销毁不清理其他页面的覆盖", async () => {
+  it("路由变化后销毁仍清理旧覆盖，避免返回时复活过期标题", async () => {
     mocks.route = reactive({ path: "/a" });
     const source = ref("页面");
     const scope = effectScope();
@@ -62,7 +62,24 @@ describe("usePageTitle", () => {
 
     mocks.route.path = "/b";
     scope.stop();
-    expect(usePageTitleOverride().value).toEqual({ path: "/a", title: "页面" });
+    expect(usePageTitleOverride().value).toBeNull();
+  });
+
+  it("销毁不清理其他页面已接管的覆盖", () => {
+    mocks.route = reactive({ path: "/a" });
+    const first = effectScope();
+    first.run(() => usePageTitle(ref("旧页面")));
+    expect(usePageTitleOverride().value).toEqual({ path: "/a", title: "旧页面" });
+
+    mocks.route.path = "/b";
+    const second = effectScope();
+    second.run(() => usePageTitle(ref("新页面")));
+    expect(usePageTitleOverride().value).toEqual({ path: "/b", title: "新页面" });
+
+    first.stop();
+    expect(usePageTitleOverride().value).toEqual({ path: "/b", title: "新页面" });
+    second.stop();
+    expect(usePageTitleOverride().value).toBeNull();
   });
 });
 
@@ -106,6 +123,19 @@ describe("useShellSidebar", () => {
     await nextTick();
     expect(panel.collapsed.value).toBe(true);
     expect(panel.width.value).toBe("72px");
+  });
+
+  it("折叠宽度非有限值时回退默认 64px", () => {
+    const panel = useShellSidebar({
+      widthKey: "shell:test-width-d",
+      collapsedKey: "shell:test-collapsed-d",
+      defaultWidth: 240,
+      minWidth: 200,
+      maxWidth: 400,
+      collapsedWidth: Number.NaN,
+    });
+    panel.toggleCollapsed();
+    expect(panel.width.value).toBe("64px");
   });
 
   it("拖拽宽度与键盘调整遵循 min / max", () => {

@@ -19,7 +19,10 @@ function readCollapsed(key: string): boolean {
 /** 外壳侧栏的折叠 + 拖拽宽度：两个壳只有 key 不同，逻辑收成一份。 */
 export function useShellSidebar(options: ShellSidebarOptions) {
   const collapsedKey = computed(() => toValue(options.collapsedKey));
-  const collapsedWidth = computed(() => toValue(options.collapsedWidth) ?? 64);
+  const collapsedWidth = computed(() => {
+    const value = toValue(options.collapsedWidth);
+    return value !== undefined && Number.isFinite(value) && value >= 0 ? value : 64;
+  });
   const minWidth = computed(() => toValue(options.minWidth));
   const maxWidth = computed(() => toValue(options.maxWidth));
 

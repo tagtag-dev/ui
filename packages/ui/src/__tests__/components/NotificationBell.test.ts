@@ -97,6 +97,22 @@ describe("NotificationBell", () => {
     expect(store.unreadCount).toBe(0);
   });
 
+  it("未知分类回退系统配色而不产生空样式", async () => {
+    const items = [
+      { id: "odd-1", title: "未知分类", category: "unknown" },
+    ] as unknown as NotificationInput[];
+
+    const wrapper = mountComponent(NotificationBell, {
+      props: { items },
+      global: { plugins: [pinia] },
+    });
+    await settle(2);
+
+    const tile = wrapper.find(".accent-tile");
+    expect(tile.exists()).toBe(true);
+    expect(tile.attributes("style")).toContain("--accent-h: 243");
+  });
+
   it("未读超过 99 显示 99+", async () => {
     const items: NotificationInput[] = Array.from({ length: 101 }, (_, index) => ({
       id: `n-${index}`,

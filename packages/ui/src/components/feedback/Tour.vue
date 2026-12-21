@@ -101,7 +101,12 @@ const resolvedUi = computed(() =>
 
 const activeIndex = computed(() => {
   const max = Math.max(0, props.steps.length - 1);
-  return Math.min(Math.max(0, Math.round(current.value)), max);
+  const currentIndex = current.value;
+  const safeIndex =
+    typeof currentIndex === "number" && Number.isFinite(currentIndex)
+      ? Math.round(currentIndex)
+      : 0;
+  return Math.min(Math.max(0, safeIndex), max);
 });
 const total = computed(() => props.steps.length);
 const step = computed<TourStep | null>(() => props.steps[activeIndex.value] ?? null);
@@ -112,6 +117,7 @@ const targetRect = ref<TourRect | null>(null);
 const measuredHeight = ref(0);
 const cardRef = ref<HTMLElement | null>(null);
 const busy = ref(false);
+let sessionToken = 0;
 
 const cardSize = computed(() => ({
   width: Math.min(TOUR_CARD_WIDTH, Math.max(160, viewport.value.width - 16)),
@@ -149,8 +155,18 @@ const highlightStyle = computed(() => {
 function resolveTarget(): HTMLElement | null {
   const target = step.value?.target;
   if (!target || typeof document === "undefined") return null;
-  if (typeof target === "function") return target();
-  return document.querySelector(target) as HTMLElement | null;
+  if (typeof target === "function") {
+    try {
+      return target();
+    } catch {
+      return null;
+    }
+  }
+  try {
+    return document.querySelector(target) as HTMLElement | null;
+  } catch {
+    return null;
+  }
 }
 
 function measure(scroll = false): void {
@@ -239,17 +255,18 @@ async function next(): Promise<void> {
     finish();
     return;
   }
+  const token = sessionToken;
   busy.value = true;
   try {
     if (activeStep.beforeNext) {
       const result = await activeStep.beforeNext();
-      if (result === false) return;
+      if (result === false || !open.value || token !== sessionToken) return;
     }
     goTo(activeIndex.value + 1);
   } catch {
     // 守卫抛错时停留在当前步骤。
   } finally {
-    busy.value = false;
+    if (token === sessionToken) busy.value = false;
   }
 }
 
@@ -282,6 +299,7 @@ function handleOverlay(): void {
 watch(
   () => open.value,
   (value) => {
+    sessionToken += 1;
     if (value) {
       addListeners();
       void syncPosition(true);

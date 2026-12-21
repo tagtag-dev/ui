@@ -87,6 +87,21 @@ describe("operations 额外分支", () => {
     expect(moveFieldTo(schema, "f3", "missing")).toBe(schema);
   });
 
+  it("非有限目标位置不误移动，插入位置回退为末尾", () => {
+    const schema = createFormSchema({
+      fields: [
+        container("g1", [field({ key: "f1", name: "a" }), field({ key: "f2", name: "b" })]),
+        field({ key: "f3", name: "c" }),
+      ],
+    });
+    expect(moveField(schema, "f3", Number.NaN)).toBe(schema);
+    expect(moveField(schema, "f3", Number.POSITIVE_INFINITY)).toBe(schema);
+    expect(shiftField(schema, "f3", Number.NaN)).toBe(schema);
+
+    const appended = addFieldTo(schema, "g1", field({ key: "f9", name: "x" }), Number.NaN);
+    expect(appended.fields[0]?.children?.map((item) => item.key)).toEqual(["f1", "f2", "f9"]);
+  });
+
   it("duplicateField 处理缺失 key、容器标题与名称冲突", () => {
     const schema = createFormSchema({
       fields: [container("g1", [field({ key: "f1", name: "a" })], { label: "基本信息" })],

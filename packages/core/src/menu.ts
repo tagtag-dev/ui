@@ -102,6 +102,8 @@ export const useMenuStore = defineStore("tagtag-menu", () => {
   const portalTree = ref<MenuNode[]>([]);
   const loaded = ref(false);
   let loading: Promise<void> | null = null;
+  /** 重置代次：作废此前已发起、尚未返回的加载，避免 reset 后被旧响应回写。 */
+  let epoch = 0;
 
   const adminSections = computed(() => toNavSections(adminTree.value));
   const portalSections = computed(() => toNavSections(portalTree.value));
@@ -109,15 +111,19 @@ export const useMenuStore = defineStore("tagtag-menu", () => {
   /** 从上下文注册的菜单适配器加载菜单（演示模式下也可由应用直接 `setTrees`）。 */
   function ensureLoaded(): Promise<void> {
     if (loaded.value || !ctx.menus) return Promise.resolve();
-    loading ??= ctx.menus
+    if (loading) return loading;
+    const current = ++epoch;
+    const task = ctx.menus
       .load()
       .then(({ admin, portal }) => {
+        if (current !== epoch) return;
         setTrees(admin, portal ?? []);
       })
       .finally(() => {
-        loading = null;
+        if (loading === task) loading = null;
       });
-    return loading;
+    loading = task;
+    return task;
   }
 
   function setTrees(admin: MenuNode[], portal: MenuNode[] = []): void {
@@ -139,6 +145,8 @@ export const useMenuStore = defineStore("tagtag-menu", () => {
   }
 
   function reset(): void {
+    epoch += 1;
+    loading = null;
     adminTree.value = [];
     portalTree.value = [];
     loaded.value = false;

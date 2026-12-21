@@ -35,12 +35,12 @@ export interface TagTagNuxtOptions {
   themeBoot?: boolean;
   /** localStorage 前缀，必须与运行时配置一致，默认 `tagtag`。 */
   storagePrefix?: string;
-  /** 应用名，写入 `configureTagTag`，默认 `tagtag`。 */
+  /** 应用名，写入运行时上下文，默认 `tagtag`。 */
   appName?: string;
   /** 默认主色与中性色；不传时沿用 @tagjs/core 的预设。 */
   colors?: { primary?: string; neutral?: string };
   /**
-   * 额外透传给 `configureTagTag` 的配置，如 `apiBase`、`titleSuffix`、`demo`。
+   * 额外透传给 `createTagTag({ config })` 的配置，如 `apiBase`、`titleSuffix`、`demo`。
    *
    * <p>`appName`、`storagePrefix`、`colors` 仍以模块顶层选项为准，避免首屏脚本
    * 与运行时 Store 使用不同的存储前缀。
@@ -114,11 +114,11 @@ export default defineNuxtModule<TagTagNuxtOptions>({
     }
 
     if (options.autoImports) {
-      // 页面里直接写 useTagTagConfig() / useThemeStore()，不必逐处 import。
+      // 页面里直接写 useTagTag() / useThemeStore()，不必逐处 import。
       addImportsSources({
         from: "@tagjs/core",
         imports: [
-          "useTagTagConfig",
+          "useTagTag",
           "useThemeStore",
           "useAuthStore",
           "useMenuStore",
@@ -147,23 +147,15 @@ export default defineNuxtModule<TagTagNuxtOptions>({
     addPluginTemplate({
       filename: "tagtag-ui.plugin.mjs",
       getContents: () => {
-        const imports = [
-          "configureTagTag",
+        const pluginImports = [
+          "createTagTag",
           ...(options.permission ? ["permissionPlugin"] : []),
           ...(hasPinia ? ["useThemeStore"] : []),
-        ];
-        const pluginImports = [
-          "configureTagTag",
-          "createTagTag",
-          ...imports.filter((name) => name !== "configureTagTag"),
         ];
         return [
           `import { ${pluginImports.join(", ")} } from "@tagjs/core";`,
           "",
           "export default defineNuxtPlugin((nuxtApp) => {",
-          // 兼容层：让自动导入的 useTagTagConfig() 等旧 API 读到同一份配置；
-          // 应用内组件优先通过 useTagTag() 读取独立上下文。
-          `  configureTagTag(${JSON.stringify(runtimeConfig)});`,
           `  const tagtag = createTagTag({`,
           `    config: ${JSON.stringify(runtimeConfig)},`,
           ...(options.affix ? [`    affix: ${JSON.stringify(options.affix)},`] : []),

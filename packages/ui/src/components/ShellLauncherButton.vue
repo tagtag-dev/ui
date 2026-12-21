@@ -13,17 +13,18 @@ const props = withDefaults(
   { variant: "header" },
 );
 
+const appLabel = computed(() => props.app?.label ?? "");
 const hue = computed(() => String(hueFromString(props.app?.key ?? props.activeKey ?? "shell")));
-const initial = computed(() => props.app?.label.slice(0, 1) ?? "");
+const initial = computed(() => appLabel.value.slice(0, 1));
 const label = computed(() => props.app?.label ?? uiConfig.shell.launcher);
 const title = computed(() =>
   props.app
-    ? `${uiConfig.shell.launcher} · ${uiConfig.shell.currentApp}：${props.app.label}`
+    ? `${uiConfig.shell.launcher} · ${uiConfig.shell.currentApp}：${appLabel.value}`
     : uiConfig.shell.launcher,
 );
 const ariaLabel = computed(() =>
   props.app
-    ? `${uiConfig.shell.openLauncher}，${uiConfig.shell.currentApp}：${props.app.label}`
+    ? `${uiConfig.shell.openLauncher}，${uiConfig.shell.currentApp}：${appLabel.value}`
     : uiConfig.shell.openLauncher,
 );
 </script>

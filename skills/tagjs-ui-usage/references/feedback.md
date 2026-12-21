@@ -61,14 +61,16 @@
 ## 全局消息
 
 ```ts
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 
-message.success("已保存");
-message.error("保存失败", { description: "请检查网络" });
-message.promise(save(), { loading: "提交中", success: "已完成", error: "提交失败" });
+const { messages } = useTagTag();
+
+messages.success("已保存");
+messages.error("保存失败", { description: "请检查网络" });
+messages.promise(save(), { loading: "提交中", success: "已完成", error: "提交失败" });
 ```
 
-`message` 只维护状态，展示由 `@tagjs/ui` 的 `MessageProvider` 渲染（`TagTagRoot` 已内置）。
+`messages` 是当前应用上下文的命令总线，只维护状态，展示由 `@tagjs/ui` 的 `MessageProvider` 渲染（`TagTagRoot` 已内置，自动连接当前上下文）。
 
 ## Tour
 

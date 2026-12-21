@@ -18,10 +18,12 @@ export function clampPanelWidth(
   minWidth: number,
   maxWidth?: number,
 ): number {
-  const viewport = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : minWidth;
-  const lower = Math.min(minWidth, viewport);
-  const upper = Math.max(lower, maxWidth === undefined ? viewport : Math.min(maxWidth, viewport));
-  const normalized = Number.isFinite(width) ? width : minWidth;
+  const safeMin = Number.isFinite(minWidth) ? Math.max(0, minWidth) : 0;
+  const safeMax = maxWidth !== undefined && Number.isFinite(maxWidth) ? maxWidth : undefined;
+  const viewport = Number.isFinite(viewportWidth) && viewportWidth > 0 ? viewportWidth : safeMin;
+  const lower = Math.min(safeMin, viewport);
+  const upper = Math.max(lower, safeMax === undefined ? viewport : Math.min(safeMax, viewport));
+  const normalized = Number.isFinite(width) ? width : safeMin;
   return Math.min(Math.max(normalized, lower), upper);
 }
 
@@ -97,15 +99,25 @@ export function useResizablePanel(options: UseResizablePanelOptions): UseResizab
   const viewportWidth = ref(typeof window === "undefined" ? defaultWidth.value : window.innerWidth);
   const dragging = ref(false);
 
+  const normalizedMin = computed(() =>
+    Number.isFinite(minWidth.value) ? Math.max(0, minWidth.value) : 0,
+  );
+  const normalizedMax = computed(() => {
+    const max = maxWidthOption.value;
+    return max !== undefined && Number.isFinite(max) ? Math.max(0, max) : undefined;
+  });
+
   const effectiveWidth = computed(() =>
-    clampPanelWidth(width.value, viewportWidth.value, minWidth.value, maxWidthOption.value),
+    clampPanelWidth(width.value, viewportWidth.value, normalizedMin.value, normalizedMax.value),
   );
-  const maxWidth = computed(() =>
-    Math.max(
-      Math.min(viewportWidth.value, maxWidthOption.value ?? viewportWidth.value),
-      minWidth.value,
-    ),
-  );
+  const maxWidth = computed(() => {
+    const min = normalizedMin.value;
+    const viewport =
+      Number.isFinite(viewportWidth.value) && viewportWidth.value > 0 ? viewportWidth.value : min;
+    const upper =
+      normalizedMax.value === undefined ? viewport : Math.min(normalizedMax.value, viewport);
+    return Math.max(upper, min);
+  });
 
   let dragStartX = 0;
   let dragStartWidth = 0;
@@ -136,8 +148,8 @@ export function useResizablePanel(options: UseResizablePanelOptions): UseResizab
     width.value = clampPanelWidth(
       widthFromDrag(dragStartWidth, dragStartX, event.clientX, edge),
       viewportWidth.value,
-      minWidth.value,
-      maxWidthOption.value,
+      normalizedMin.value,
+      normalizedMax.value,
     );
   }
 
@@ -153,7 +165,7 @@ export function useResizablePanel(options: UseResizablePanelOptions): UseResizab
   }
 
   function onPointerDown(event: PointerEvent): void {
-    if (event.button !== 0) return;
+    if (event.button !== 0 || dragging.value) return;
     event.preventDefault();
     event.stopPropagation();
     dragStartX = event.clientX;
@@ -176,17 +188,23 @@ export function useResizablePanel(options: UseResizablePanelOptions): UseResizab
     else if (event.key === "Home") next = defaultWidth.value;
     if (next === null) return;
     event.preventDefault();
-    width.value = clampPanelWidth(next, viewportWidth.value, minWidth.value, maxWidthOption.value);
+    width.value = clampPanelWidth(
+      next,
+      viewportWidth.value,
+      normalizedMin.value,
+      normalizedMax.value,
+    );
     persist();
   }
 
   function setWidth(px: number): void {
+    const min = normalizedMin.value;
     const upper =
-      maxWidthOption.value === undefined
+      normalizedMax.value === undefined
         ? Number.POSITIVE_INFINITY
-        : Math.max(minWidth.value, maxWidthOption.value);
+        : Math.max(min, normalizedMax.value);
     const normalized = Number.isFinite(px) ? px : defaultWidth.value;
-    width.value = Math.min(Math.max(normalized, minWidth.value), upper);
+    width.value = Math.min(Math.max(normalized, min), upper);
     persist();
   }
 

@@ -100,10 +100,10 @@ const designField = computed<FormFieldSchema>(() => {
   };
 });
 
-const nodeSpan = computed(() => normalizeSpanValue(props.field.span, FORM_GRID_COLUMNS));
+const nodeSpan = computed(() => normalizeSpanValue(props.field.span));
 
 function childrenSpan(field: DesignField): number {
-  return normalizeSpanValue(field.span, FORM_GRID_COLUMNS);
+  return normalizeSpanValue(field.span);
 }
 
 const SPAN_LABELS: Record<number, string> = {
@@ -116,7 +116,7 @@ const SPAN_LABELS: Record<number, string> = {
 };
 
 function spanLabel(field: DesignField): string {
-  const span = normalizeSpanValue(field.span, FORM_GRID_COLUMNS);
+  const span = normalizeSpanValue(field.span);
   return SPAN_LABELS[span] ?? `${span}/${FORM_GRID_COLUMNS}`;
 }
 

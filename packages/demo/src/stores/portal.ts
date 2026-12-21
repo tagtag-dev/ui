@@ -166,11 +166,7 @@ export const usePortalStore = defineStore("tagtag-admin-portal", () => {
   }));
 
   /** 办理待办：通过或驳回后从队列移除，并把结果（含审批意见）记入已办列表。 */
-  function resolveTask(
-    id: string,
-    approved: boolean,
-    comment = "",
-  ): PortalTaskResult | undefined {
+  function resolveTask(id: string, approved: boolean, comment = ""): PortalTaskResult | undefined {
     const task = tasks.value.find((item) => item.id === id);
     if (!task) return undefined;
     const result: PortalTaskResult = {

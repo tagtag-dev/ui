@@ -98,7 +98,7 @@ export function createFormSchema(input: Partial<FormSchemaV1> = {}): FormSchemaV
     id: input.id ?? "form",
     ...(input.title ? { title: input.title } : {}),
     columns: FORM_GRID_COLUMNS,
-    fields: normalizeGridFields(fields, input.columns ?? FORM_GRID_COLUMNS),
+    fields: normalizeGridFields(fields),
   };
 }
 
@@ -126,6 +126,12 @@ export function uniqueFieldName(base: string, fields: Pick<DesignField, "name">[
   return `${normalized}_${index}`;
 }
 
+/** 把插入位置收敛到 `[0, length]`；非有限值回退为末尾追加。 */
+function clampIndex(index: number | undefined, length: number): number {
+  if (index === undefined || !Number.isFinite(index)) return length;
+  return Math.max(0, Math.min(Math.trunc(index), length));
+}
+
 /** 在顶层指定位置插入字段。 */
 export function addField(
   schema: FormSchemaV1,
@@ -133,8 +139,7 @@ export function addField(
   index = schema.fields.length,
 ): FormSchemaV1 {
   const next = [...schema.fields];
-  const target = Math.max(0, Math.min(index, next.length));
-  next.splice(target, 0, field);
+  next.splice(clampIndex(index, next.length), 0, field);
   return { ...schema, fields: next };
 }
 
@@ -149,8 +154,7 @@ export function addFieldTo(
   const parent = findField(schema.fields, parentKey);
   if (!parent) return schema;
   const children = [...(parent.children ?? [])];
-  const target = Math.max(0, Math.min(index ?? children.length, children.length));
-  children.splice(target, 0, field);
+  children.splice(clampIndex(index, children.length), 0, field);
   return updateField(schema, parentKey, { children });
 }
 
@@ -208,8 +212,9 @@ export function removeField(schema: FormSchemaV1, key: string): FormSchemaV1 {
   return removed ? { ...schema, fields } : schema;
 }
 
-/** 在同级列表中移动字段（越界自动收敛）。 */
+/** 在同级列表中移动字段（越界自动收敛；非有限目标位置视为无效拖放，保持原位）。 */
 export function moveField(schema: FormSchemaV1, key: string, toIndex: number): FormSchemaV1 {
+  if (!Number.isFinite(toIndex)) return schema;
   const parent = findParent(schema.fields, key);
   const siblings = parent?.children ?? schema.fields;
   const current = siblings.findIndex((field) => field.key === key);
@@ -217,7 +222,7 @@ export function moveField(schema: FormSchemaV1, key: string, toIndex: number): F
   const next = [...siblings];
   const [item] = next.splice(current, 1);
   if (!item) return schema;
-  const target = Math.max(0, Math.min(toIndex, next.length));
+  const target = Math.max(0, Math.min(Math.trunc(toIndex), next.length));
   next.splice(target, 0, item);
   if (target === current) return schema;
   if (parent) return updateField(schema, parent.key, { children: next });

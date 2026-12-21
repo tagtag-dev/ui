@@ -69,6 +69,14 @@ describe("collectJsonPaths", () => {
     expect(collectJsonPaths(value, 2)).toEqual(["$", "$.user", "$.list"]);
     expect(collectJsonPaths(value, 3)).toEqual(["$", "$.user", "$.user.address", "$.list"]);
   });
+
+  it("循环引用与非法层数不会无限递归", () => {
+    const circular: Record<string, unknown> = { name: "loop" };
+    circular.self = circular;
+    expect(collectJsonPaths(circular, 4)).toEqual(["$"]);
+    expect(collectJsonPaths(circular, Number.NaN)).toEqual([]);
+    expect(collectJsonPaths(circular, Number.POSITIVE_INFINITY)).toEqual([]);
+  });
 });
 
 describe("buildJsonRows", () => {

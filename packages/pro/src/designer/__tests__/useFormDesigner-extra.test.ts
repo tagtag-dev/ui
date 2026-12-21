@@ -176,4 +176,23 @@ describe("useFormDesigner · 选择与历史", () => {
     designer.endDrag();
     expect(designer.dropTarget.value).toBeNull();
   });
+
+  it("历史上限与合并窗口非法值归一化", () => {
+    const designer = useFormDesigner({ historyLimit: -1, editWindowMs: Number.NaN });
+    designer.add("input");
+    designer.add("input");
+    designer.add("input");
+
+    expect(designer.canUndo.value).toBe(true);
+    designer.undo();
+    expect(designer.canUndo.value).toBe(false);
+
+    const invalid = useFormDesigner({ historyLimit: Number.NaN });
+    invalid.add("input");
+    invalid.add("input");
+    expect(() => invalid.undo()).not.toThrow();
+    expect(invalid.canUndo.value).toBe(true);
+    invalid.undo();
+    expect(invalid.canUndo.value).toBe(false);
+  });
 });

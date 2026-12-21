@@ -56,19 +56,34 @@ let container: HTMLElement | Window | undefined;
 
 const labelText = computed(() => props.label ?? uiConfig.backTop.label);
 
+const resolvedThreshold = computed(() =>
+  Number.isFinite(props.threshold) ? props.threshold : 240,
+);
+const resolvedZIndex = computed(() => (Number.isFinite(props.zIndex) ? props.zIndex : 40));
+
 const resolvedUi = computed(() => resolveUi({ root: "transition-opacity" }, props.ui, props.class));
 
 const positionStyle = computed(() => ({
   position: props.position,
   right: props.right,
   bottom: props.bottom,
-  zIndex: props.zIndex,
+  zIndex: resolvedZIndex.value,
 }));
 
 function resolveContainer(): HTMLElement | Window {
   if (props.target instanceof HTMLElement) return props.target;
   if (typeof props.target === "string" && props.target) {
-    return document.querySelector<HTMLElement>(props.target) ?? window;
+    if (props.target.startsWith("#")) {
+      const raw = props.target.slice(1);
+      if (!raw) return window;
+      const byId = document.getElementById(raw);
+      if (byId) return byId;
+    }
+    try {
+      return document.querySelector<HTMLElement>(props.target) ?? window;
+    } catch {
+      return window;
+    }
   }
   return window;
 }
@@ -78,7 +93,7 @@ function readScrollTop(): number {
 }
 
 function handleScroll(): void {
-  visible.value = readScrollTop() > props.threshold;
+  visible.value = readScrollTop() > resolvedThreshold.value;
 }
 
 function bind(): void {
@@ -95,13 +110,17 @@ function unbind(): void {
 
 function toTop(): void {
   const behavior: ScrollBehavior = "smooth";
-  if (container instanceof HTMLElement) container.scrollTo({ top: 0, behavior });
-  else window.scrollTo({ top: 0, behavior });
+  if (container instanceof HTMLElement) {
+    if (typeof container.scrollTo === "function") container.scrollTo({ top: 0, behavior });
+    return;
+  }
+  if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior });
 }
 
 onMounted(bind);
 onBeforeUnmount(unbind);
 watch(() => props.target, bind);
+watch(() => props.threshold, handleScroll);
 </script>
 
 <template>

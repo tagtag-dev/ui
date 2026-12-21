@@ -43,7 +43,7 @@ const queried = computed(() => {
   const q = keyword.value.trim().toLowerCase();
   if (!q) return props.apps;
   return props.apps.filter(
-    (m) => m.label.toLowerCase().includes(q) || m.description.toLowerCase().includes(q),
+    (m) => m.label.toLowerCase().includes(q) || (m.description ?? "").toLowerCase().includes(q),
   );
 });
 const searching = computed(() => keyword.value.trim().length > 0);

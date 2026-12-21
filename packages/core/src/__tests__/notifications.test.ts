@@ -49,6 +49,10 @@ describe("通知纯函数", () => {
     expect(formatRelativeTime(now - 2 * day, now)).toBe("2 天前");
     const old = new Date(2025, 11, 1, 9, 0, 0).getTime();
     expect(formatRelativeTime(old, now)).toBe("2025-12-01");
+    expect(formatRelativeTime(Number.NaN, now)).toBe("");
+    expect(formatRelativeTime(Number.POSITIVE_INFINITY, now)).toBe("");
+    expect(formatRelativeTime(now, Number.NaN)).toBe("");
+    expect(formatRelativeTime(-1e20, 0)).toBe("");
   });
 });
 
@@ -69,6 +73,29 @@ describe("useNotificationStore", () => {
     store.add({ title: "旧", createdAt: 100, id: "old" });
     store.add({ title: "新", createdAt: 200, id: "new" });
     expect(store.items.map((item) => item.id)).toEqual(["new", "old"]);
+  });
+
+  it("addMany 批量新增与逐条 add 顺序一致且返回值按入参顺序", () => {
+    const batch = useNotificationStore();
+    batch.addMany([
+      { title: "a", createdAt: 100, id: "a" },
+      { title: "b", createdAt: 200, id: "b" },
+      { title: "c", createdAt: 200, id: "c" },
+    ]);
+    setActivePinia(createPinia());
+    const sequential = useNotificationStore();
+    sequential.add({ title: "a", createdAt: 100, id: "a" });
+    sequential.add({ title: "b", createdAt: 200, id: "b" });
+    sequential.add({ title: "c", createdAt: 200, id: "c" });
+    expect(batch.items.map((item) => item.id)).toEqual(sequential.items.map((item) => item.id));
+    expect(batch.items.map((item) => item.id)).toEqual(["c", "b", "a"]);
+  });
+
+  it("addMany 空数组不改状态", () => {
+    const store = useNotificationStore();
+    store.add({ title: "已有", id: "x" });
+    expect(store.addMany([])).toEqual([]);
+    expect(store.items).toHaveLength(1);
   });
 
   it("markRead / markUnread / markAllRead 驱动未读数", () => {

@@ -43,7 +43,16 @@ const emit = defineEmits<{ close: [] }>();
 
 const scale = ref(1);
 const rotation = ref(0);
-const downloading = ref(false);
+
+const scaleBounds = computed(() => {
+  const min = Number.isFinite(props.minScale) && props.minScale > 0 ? props.minScale : 0.5;
+  const max = Number.isFinite(props.maxScale) && props.maxScale > 0 ? props.maxScale : 4;
+  return { min: Math.min(min, max), max: Math.max(min, max) };
+});
+const zoomStepValue = computed(() =>
+  Number.isFinite(props.zoomStep) && props.zoomStep > 0 ? props.zoomStep : 0.25,
+);
+const rotateStepValue = computed(() => (Number.isFinite(props.rotateStep) ? props.rotateStep : 90));
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -69,12 +78,13 @@ function reset(): void {
 }
 
 function zoom(direction: 1 | -1): void {
-  const next = scale.value + direction * props.zoomStep;
-  scale.value = Math.min(props.maxScale, Math.max(props.minScale, Number(next.toFixed(3))));
+  const { min, max } = scaleBounds.value;
+  const next = scale.value + direction * zoomStepValue.value;
+  scale.value = Math.min(max, Math.max(min, Number(next.toFixed(3))));
 }
 
 function rotate(): void {
-  rotation.value = (rotation.value + props.rotateStep) % 360;
+  rotation.value = (rotation.value + rotateStepValue.value) % 360;
 }
 
 function close(): void {
@@ -96,8 +106,9 @@ function download(): void {
   link.href = props.src;
   link.download = props.alt || "image";
   link.rel = "noopener";
+  document.body.appendChild(link);
   link.click();
-  downloading.value = false;
+  link.remove();
 }
 
 function bindKeydown(): void {
@@ -140,7 +151,7 @@ onBeforeUnmount(unbindKeydown);
           type="button"
           data-slot="zoom-out"
           :aria-label="uiConfig.imagePreview.zoomOut"
-          :disabled="scale <= minScale"
+          :disabled="scale <= scaleBounds.min"
           @click="zoom(-1)"
         >
           <UIcon name="i-lucide-zoom-out" class="size-4" />
@@ -149,7 +160,7 @@ onBeforeUnmount(unbindKeydown);
           type="button"
           data-slot="zoom-in"
           :aria-label="uiConfig.imagePreview.zoomIn"
-          :disabled="scale >= maxScale"
+          :disabled="scale >= scaleBounds.max"
           @click="zoom(1)"
         >
           <UIcon name="i-lucide-zoom-in" class="size-4" />
@@ -175,7 +186,7 @@ onBeforeUnmount(unbindKeydown);
           type="button"
           data-slot="download"
           :aria-label="uiConfig.imagePreview.download"
-          :disabled="!src || downloading"
+          :disabled="!src"
           @click="download"
         >
           <UIcon name="i-lucide-download" class="size-4" />

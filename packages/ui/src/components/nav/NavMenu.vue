@@ -6,7 +6,7 @@
  * 语义化 `nav` 根节点与可配置的 `aria-label`；尺寸 / 对齐 / 等分 / 外壳等常用布局档位；
  * 折叠栏自动启用 tooltip 与子菜单浮层。视觉仍复用 Nuxt UI 语义令牌与 `variant`。
  */
-import { computed } from "vue";
+import { computed, getCurrentInstance } from "vue";
 import { uiConfig } from "../../config";
 import {
   resolveUi,
@@ -77,6 +77,32 @@ const props = withDefaults(
 const isVertical = computed(() => props.orientation === "vertical");
 const resolvedAriaLabel = computed(() => props.ariaLabel ?? uiConfig.shell.navLabel);
 
+const instance = getCurrentInstance();
+const hasControlledModel = computed(() => {
+  const vnodeProps = instance?.vnode.props;
+  return !!vnodeProps && ("modelValue" in vnodeProps || "onUpdate:modelValue" in vnodeProps);
+});
+
+function stripDefaultOpen(items: NavMenuItem[]): NavMenuItem[] {
+  return items.map((item) => {
+    if (!item.children?.length) return item;
+    const next = { ...item };
+    delete next.defaultOpen;
+    delete next.open;
+    next.children = stripDefaultOpen(item.children);
+    return next;
+  });
+}
+
+/**
+ * `UNavigationMenu` 会把 `defaultOpen` 作为折叠面板的 `defaultValue`。
+ * 一旦外部用 `v-model` 接管选中值，收起后值为 `undefined`，reka 又会回退到
+ * `defaultValue`，导致展开项无法再次收起。受控模式下移除这两个初始展开标记。
+ */
+const resolvedItems = computed(() =>
+  hasControlledModel.value ? stripDefaultOpen(props.items) : props.items,
+);
+
 const sizeStyles = computed(() => {
   switch (props.size) {
     case "sm":
@@ -127,7 +153,8 @@ const resolvedUi = computed(() =>
         props.collapsed && isVertical.value ? "justify-center px-3" : "",
       ],
       linkLeadingIcon: sizeStyles.value.icon,
-      content: "rounded-xl border border-default bg-default shadow-lg",
+      content: isVertical.value ? "rounded-xl border border-default bg-default shadow-lg" : "",
+      viewport: ["empty:hidden", "rounded-xl border border-default bg-default shadow-none ring-0"],
       childList: isVertical.value ? "w-full" : "min-w-44",
       separator: "mx-2 my-1.5 h-px bg-default",
     },
@@ -142,7 +169,7 @@ const resolvedUi = computed(() =>
     v-model="model"
     :as="as"
     :aria-label="resolvedAriaLabel"
-    :items="items"
+    :items="resolvedItems"
     :orientation="orientation"
     :color="color"
     :variant="variant"

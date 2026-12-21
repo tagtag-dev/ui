@@ -25,6 +25,13 @@ describe("金额格式化", () => {
     expect(formatAmount(Number.NaN)).toBe("");
   });
 
+  it("非法精度被归一化而不抛错", () => {
+    expect(() => formatAmount(1.5, -1)).not.toThrow();
+    expect(formatAmount(1.5, -1)).toBe("2");
+    expect(() => formatAmount(1.5, 99)).not.toThrow();
+    expect(formatAmount(1.5, Number.NaN)).toBe("1.50");
+  });
+
   it("plainNumber 输出不带千分位的编辑态文本", () => {
     expect(plainNumber(1234.5)).toBe("1234.5");
     expect(plainNumber(null)).toBe("");
@@ -50,12 +57,21 @@ describe("数值收敛", () => {
     expect(roundTo(1.2345, 2)).toBe(1.23);
     expect(roundTo(1.2355, 2)).toBe(1.24);
     expect(roundTo(12.345, 0)).toBe(12);
+    expect(roundTo(12.6, -1)).toBe(13);
+    expect(roundTo(1.5, Number.NaN)).toBe(1.5);
   });
 
   it("clampNumber 收敛到区间内", () => {
     expect(clampNumber(150, 0, 100)).toBe(100);
     expect(clampNumber(-5, 0)).toBe(0);
     expect(clampNumber(5, 0, 100)).toBe(5);
+  });
+
+  it("clampNumber 忽略非有限边界", () => {
+    expect(clampNumber(5, Number.NaN, Number.NaN)).toBe(5);
+    expect(clampNumber(5, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY)).toBe(5);
+    expect(clampNumber(-5, Number.NEGATIVE_INFINITY, 10)).toBe(-5);
+    expect(clampNumber(50, 0, Number.POSITIVE_INFINITY)).toBe(50);
   });
 
   it("toNullableNumber 把空串与非法值归一为 null", () => {

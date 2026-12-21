@@ -1,0 +1,40 @@
+version: 2
+updates:
+  # 依赖更新 PR 与现有 audit.yml 门禁互补：dependabot 定期开出 PR，
+  # audit 在 pnpm-lock.yaml 变更时跑 `pnpm audit --audit-level high` 把关。
+  - package-ecosystem: npm
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    # 仓库用 pnpm catalog 集中管版本（catalogMode: prefer），dependabot 对 catalog
+    # 条目的支持有限；这里只提交可安全更新的 PR，catalog 版本升级仍由人工核对后同步。
+    groups:
+      npm-minor-patch:
+        update-types:
+          - "minor"
+          - "patch"
+    labels:
+      - dependencies
+    commit-message:
+      prefix: "chore(deps)"
+
+  - package-ecosystem: github-actions
+    directory: "/"
+    schedule:
+      interval: weekly
+      day: monday
+      time: "03:00"
+      timezone: Asia/Shanghai
+    open-pull-requests-limit: 5
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+    labels:
+      - ci
+    commit-message:
+      prefix: "chore(ci)"

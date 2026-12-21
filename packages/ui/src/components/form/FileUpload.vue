@@ -189,7 +189,9 @@ async function startUpload(task: UploadTask): Promise<void> {
     const result = await props.upload(task.file, {
       signal: controller.signal,
       onProgress: (percent) => {
-        const next = Math.max(0, Math.min(100, Math.round(percent)));
+        if (controller.signal.aborted) return;
+        const safe = Number.isFinite(percent) ? percent : 0;
+        const next = Math.max(0, Math.min(100, Math.round(safe)));
         task.progress = next;
         emit("upload-progress", task.file, next);
       },
@@ -222,6 +224,10 @@ function statusLabel(task: UploadTask): string {
 
 onMounted(() => syncTasks(model.value));
 onBeforeUnmount(() => {
+  cropLoadToken += 1;
+  const pending = cropPending;
+  cropPending = null;
+  pending?.resolve(null);
   for (const controller of controllers.values()) controller.abort();
   controllers.clear();
   handlePointerUp();
@@ -270,12 +276,22 @@ async function handlePaste(event: ClipboardEvent): Promise<void> {
   if (!pasted.length) return;
   event.preventDefault();
 
-  const current = toFiles(model.value);
-  if (props.multiple) model.value = [...current, ...pasted];
-  else model.value = pasted[0] ?? null;
-
-  await nextTick();
   emit("paste", pasted);
+
+  const current = toFiles(model.value);
+  const results: File[] = [];
+  for (const file of pasted) {
+    if (cropOptions.value && isImageFile(file)) {
+      const cropped = await requestCrop(file);
+      if (!cropped) return;
+      results.push(cropped);
+    } else {
+      results.push(file);
+    }
+  }
+
+  model.value = props.multiple ? [...current, ...results] : (results[0] ?? null);
+  await nextTick();
   emit("change", model.value);
   syncTasks(model.value);
 }
@@ -291,7 +307,8 @@ const cropOffset = reactive({ x: 0, y: 0 });
 const cropBusy = ref(false);
 const cropError = ref("");
 let cropPending: { resolve: (file: File | null) => void } | null = null;
-let dragState: { x: number; y: number; ox: number; oy: number } | null = null;
+let cropLoadToken = 0;
+let dragState: { pointerId: number; x: number; y: number; ox: number; oy: number } | null = null;
 
 const cropFrameHeight = computed(() =>
   Math.round(cropFrameWidth / (cropOptions.value?.aspectRatio ?? 1)),
@@ -343,13 +360,17 @@ async function openCropImage(file: File): Promise<void> {
     cropError.value = uiConfig.fileUpload.cropFailed;
     return;
   }
+  const token = ++cropLoadToken;
+  cropImage.value = null;
   revokeCropSrc();
   cropSrc.value = URL.createObjectURL(file);
   try {
     const image = await loadCropImage(cropSrc.value);
+    if (token !== cropLoadToken) return;
     cropImage.value = image;
     cropZoom.value = 1;
     await nextTick();
+    if (token !== cropLoadToken) return;
     const layout = centerCropOffset({
       naturalWidth: image.naturalWidth || image.width || 1,
       naturalHeight: image.naturalHeight || image.height || 1,
@@ -360,6 +381,7 @@ async function openCropImage(file: File): Promise<void> {
     cropOffset.x = layout.offsetX;
     cropOffset.y = layout.offsetY;
   } catch {
+    if (token !== cropLoadToken) return;
     revokeCropSrc();
     cropError.value = uiConfig.fileUpload.cropFailed;
   }
@@ -367,6 +389,7 @@ async function openCropImage(file: File): Promise<void> {
 
 function requestCrop(file: File): Promise<File | null> {
   return new Promise((resolve) => {
+    cropPending?.resolve(null);
     cropPending = { resolve };
     cropFile.value = file;
     cropError.value = "";
@@ -376,6 +399,7 @@ function requestCrop(file: File): Promise<File | null> {
 }
 
 function finishCrop(result: File | null): void {
+  cropLoadToken += 1;
   cropOpen.value = false;
   cropImage.value = null;
   revokeCropSrc();
@@ -392,6 +416,10 @@ function cancelCrop(): void {
   if (file) emit("crop-cancel", file);
   finishCrop(null);
 }
+
+watch(cropOpen, (isOpen) => {
+  if (!isOpen && cropPending) cancelCrop();
+});
 
 async function confirmCrop(): Promise<void> {
   const file = cropFile.value;
@@ -414,25 +442,35 @@ async function confirmCrop(): Promise<void> {
 }
 
 function handlePointerDown(event: PointerEvent): void {
-  if (!cropImage.value) return;
-  dragState = { x: event.clientX, y: event.clientY, ox: cropOffset.x, oy: cropOffset.y };
+  if (!cropImage.value || dragState) return;
+  dragState = {
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    ox: cropOffset.x,
+    oy: cropOffset.y,
+  };
   if (typeof window !== "undefined") {
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
   }
 }
 
 function handlePointerMove(event: PointerEvent): void {
-  if (!dragState) return;
+  if (!dragState || event.pointerId !== dragState.pointerId) return;
   cropOffset.x = dragState.ox + (event.clientX - dragState.x);
   cropOffset.y = dragState.oy + (event.clientY - dragState.y);
 }
 
-function handlePointerUp(): void {
+function handlePointerUp(event?: PointerEvent): void {
+  if (!dragState) return;
+  if (event && event.pointerId !== dragState.pointerId) return;
   dragState = null;
   if (typeof window !== "undefined") {
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", handlePointerUp);
+    window.removeEventListener("pointercancel", handlePointerUp);
   }
 }
 

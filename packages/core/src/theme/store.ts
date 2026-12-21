@@ -1,4 +1,4 @@
-import { computed, ref, watch } from "vue";
+import { computed, onScopeDispose, ref, watch } from "vue";
 import { defineStore, skipHydrate } from "pinia";
 import type { TagTagConfig } from "../config";
 import { createPersistedState, storageKey } from "../persisted";
@@ -48,11 +48,8 @@ function defaultSettings(config: TagTagConfig): ThemeSettings {
   };
 }
 
-/** 解析持久化 JSON：兼容旧字段 `accent` / `fontScale`，非法值回落 `base`。 */
-type StoredThemeSettings = Partial<ThemeSettings> & {
-  accent?: string;
-  fontScale?: number;
-};
+/** 解析持久化 JSON：非法值回落默认设置。 */
+type StoredThemeSettings = Partial<ThemeSettings>;
 
 function normalizeStored(
   parsed: StoredThemeSettings | null | undefined,
@@ -66,17 +63,10 @@ function normalizeStored(
         ? parsed.mode
         : base.mode,
     preset: preset.id,
-    primary:
-      typeof parsed.primary === "string"
-        ? parsed.primary
-        : typeof parsed.accent === "string"
-          ? parsed.accent
-          : base.primary,
+    primary: typeof parsed.primary === "string" ? parsed.primary : base.primary,
     neutral: typeof parsed.neutral === "string" ? parsed.neutral : base.neutral,
     radius: normalizeRadius(parsed.radius),
-    fontSize: normalizeFontSize(
-      parsed.fontSize ?? (typeof parsed.fontScale === "number" ? parsed.fontScale * 14 : undefined),
-    ),
+    fontSize: normalizeFontSize(parsed.fontSize),
     sidebar: normalizeSidebar(parsed.sidebar),
     gradients: parsed.gradients !== false,
   };
@@ -126,7 +116,9 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
 
   function systemPrefersDark(): boolean {
     return (
-      typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
+      typeof window !== "undefined" &&
+      typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-color-scheme: dark)").matches
     );
   }
 
@@ -224,7 +216,7 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
   }
 
   function toggleMode(): void {
-    settings.value.mode = resolvedMode.value === "dark" ? "light" : "dark";
+    settings.value.mode = isDark.value ? "light" : "dark";
   }
 
   /** 恢复默认主题（预设 + 字号 + 侧栏背景 + 外观模式全部还原）。 */
@@ -241,12 +233,18 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
     { deep: true, immediate: true },
   );
 
-  if (typeof window !== "undefined") {
-    const media = window.matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener("change", (event) => {
-      systemDark.value = event.matches;
-    });
+  let media: MediaQueryList | undefined;
+  const onSystemThemeChange = (event: MediaQueryListEvent): void => {
+    systemDark.value = event.matches;
+  };
+  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+    media = window.matchMedia("(prefers-color-scheme: dark)");
+    media.addEventListener?.("change", onSystemThemeChange);
   }
+  onScopeDispose(() => {
+    media?.removeEventListener?.("change", onSystemThemeChange);
+    persisted.dispose();
+  });
 
   /** 圆角的可读文案。 */
   function radiusText(value: number): string {

@@ -16,6 +16,13 @@ describe("数字格式化", () => {
     expect(formatNumber(-1234, 0)).toBe("-1,234");
     expect(formatNumber(Number.NaN)).toBe("");
   });
+
+  it("非法精度不抛错", () => {
+    expect(() => formatNumber(1.5, Number.POSITIVE_INFINITY)).not.toThrow();
+    expect(formatNumber(1.5, Number.NaN)).toBe("2");
+    expect(formatNumber(1.5, -1)).toBe("2");
+    expect(formatNumber(1.5, 999)).toBe(`1.${"5".padEnd(100, "0")}`);
+  });
 });
 
 describe("数字缓动", () => {

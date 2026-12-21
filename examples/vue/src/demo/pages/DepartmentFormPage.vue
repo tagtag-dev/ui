@@ -2,11 +2,13 @@
 /** 部门新增 / 编辑 —— 独立路由页面，支持指定上级部门。 */
 import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import { EmptyState, Form, FormItem, PageShell } from "@tagjs/ui";
 import FormSurface from "../components/FormSurface.vue";
 import PreviewCard from "../components/PreviewCard.vue";
 import { ROOT_PARENT, useAdminStore } from "../stores/admin";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();
@@ -27,7 +29,8 @@ const draft = reactive({
   leader: current.value?.leader ?? "",
   members: current.value?.members ?? 0,
   description: current.value?.description ?? "",
-  parentId: current.value?.parentId ?? parentFromQuery ?? ROOT_PARENT,
+  // 顶级部门的 parentId 是空字符串，需回退到「顶级部门」哨兵值。
+  parentId: current.value?.parentId || parentFromQuery || ROOT_PARENT,
 });
 
 const parentOptions = computed(() => {
@@ -121,7 +124,7 @@ function handleSubmit(): void {
 
     <div
       v-if="!editing || current"
-      class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]"
+      class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]"
     >
       <FormSurface
         eyebrow="组织架构"
@@ -187,7 +190,7 @@ function handleSubmit(): void {
         </Form>
       </FormSurface>
 
-      <aside class="space-y-4 xl:sticky xl:top-4">
+      <aside class="space-y-5 xl:sticky xl:top-5">
         <PreviewCard>
           <div class="flex items-start gap-3">
             <span

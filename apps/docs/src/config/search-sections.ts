@@ -114,7 +114,7 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "无障碍与键盘",
     "相关",
   ],
-  "/docs/components/pro": ["概述", "表单设计器", "流程设计器", "授权与能力", "Pro API"],
+  "/docs/components/pro": ["概述", "表单设计器", "流程设计器", "Pro API"],
   "/docs/api": ["API 参考"],
   "/docs/skills": ["什么是 Skills", "三个技能", "用法", "安装", "模块划分", "目录约定"],
   "/docs/architecture": [
@@ -126,5 +126,5 @@ export const PAGE_SECTIONS: Record<string, string[]> = {
     "目录结构",
   ],
   "/docs/roadmap": ["当前进度", "反馈与贡献"],
-  "/docs/changelog": ["v0.0.6", "v0.0.5", "v0.0.4", "v0.0.3", "v0.0.2", "v0.0.1"],
+  "/docs/changelog": ["v0.0.7", "v0.0.6", "v0.0.5", "v0.0.4", "v0.0.3", "v0.0.2", "v0.0.1"],
 };

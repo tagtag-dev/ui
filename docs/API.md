@@ -1730,9 +1730,9 @@
 | --- | --- | --- | --- |
 | `locale` | `string` | `"zh-CN"` | 区域语言，用于月份与星期文案。 |
 | `firstDayOfWeek` | `number` | `1` | 一周起始：0 = 周日，1 = 周一。 |
-| `min` | `CalendarValue` | `undefined` | 可选最早日期。 |
-| `max` | `CalendarValue` | `undefined` | 可选最晚日期。 |
-| `disabledDate` | `(date: Date) => boolean` | `undefined` | 自定义禁用规则。 |
+| `min` | `CalendarDate` | `undefined` | 可选最早日期。 |
+| `max` | `CalendarDate` | `undefined` | 可选最晚日期。 |
+| `disabledDate` | `(date: CalendarDate) => boolean` | `undefined` | 自定义禁用规则。 |
 | `showToday` | `boolean` | `true` | 是否展示「今天」快捷按钮。 |
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
@@ -1741,9 +1741,9 @@
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `change` | `[date: Date]` | — |
-| `select` | `[date: Date]` | — |
-| `month-change` | `[month: Date]` | — |
+| `change` | `[date: CalendarDate]` | — |
+| `select` | `[date: CalendarDate]` | — |
+| `month-change` | `[month: CalendarDate]` | — |
 
 ## Image
 

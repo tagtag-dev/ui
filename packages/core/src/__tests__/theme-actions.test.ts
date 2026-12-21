@@ -1,7 +1,6 @@
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { resetTagTagConfig } from "../config";
 import { useThemeStore } from "../theme/store";
 import { DEFAULT_FONT_SIZE, DEFAULT_SIDEBAR } from "../theme/options";
 
@@ -12,7 +11,7 @@ let classList: { toggle: ReturnType<typeof vi.fn> };
 let style: { setProperty: ReturnType<typeof vi.fn> };
 let dataset: Record<string, string>;
 
-function setup(options: { prefersDark?: boolean; stored?: string } = {}) {
+function setup(options: { prefersDark?: boolean; stored?: string; matchMedia?: boolean } = {}) {
   storage = new Map();
   if (options.stored !== undefined) storage.set(KEY, options.stored);
   vi.stubGlobal("localStorage", {
@@ -21,11 +20,15 @@ function setup(options: { prefersDark?: boolean; stored?: string } = {}) {
     removeItem: (key: string) => storage.delete(key),
   });
   vi.stubGlobal("window", {
-    matchMedia: () => ({
-      matches: options.prefersDark ?? false,
-      addEventListener: () => {},
-      removeEventListener: () => {},
-    }),
+    ...(options.matchMedia === false
+      ? {}
+      : {
+          matchMedia: () => ({
+            matches: options.prefersDark ?? false,
+            addEventListener: () => {},
+            removeEventListener: () => {},
+          }),
+        }),
     addEventListener: () => {},
     removeEventListener: () => {},
   });
@@ -49,13 +52,10 @@ function setup(options: { prefersDark?: boolean; stored?: string } = {}) {
   return useThemeStore(pinia);
 }
 
-beforeEach(() => {
-  resetTagTagConfig();
-});
+beforeEach(() => {});
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("useThemeStore · 应用主题", () => {
@@ -86,10 +86,24 @@ describe("useThemeStore · 应用主题", () => {
     expect(store.isDark).toBe(false);
   });
 
+  it("连续调用 toggleMode 连续翻转，不依赖渲染刷新", () => {
+    const store = setup();
+    store.toggleMode();
+    expect(store.settings.mode).toBe("dark");
+    store.toggleMode();
+    expect(store.settings.mode).toBe("light");
+  });
+
   it("跟随系统时读取 matchMedia 偏好", () => {
     const store = setup({ prefersDark: true });
     expect(store.isDark).toBe(true);
     expect(store.resolvedMode).toBe("dark");
+  });
+
+  it("宿主缺少 matchMedia 时回落亮色且不抛错", () => {
+    const store = setup({ matchMedia: false });
+    expect(store.isDark).toBe(false);
+    expect(store.resolvedMode).toBe("light");
   });
 });
 
@@ -159,12 +173,12 @@ describe("useThemeStore · 设置项", () => {
     expect(store.radiusText(0.375)).toBe("0.375rem 圆角");
   });
 
-  it("兼容旧版 accent / fontScale 字段", () => {
+  it("读取已持久化的主题字段", () => {
     const store = setup({
       stored: JSON.stringify({
         mode: "dark",
-        accent: "red",
-        fontScale: 1.1,
+        primary: "red",
+        fontSize: 15,
         sidebar: "forest",
         gradients: false,
       }),

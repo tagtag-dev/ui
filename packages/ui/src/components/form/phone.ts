@@ -1,10 +1,11 @@
 /** 中国大陆手机号默认位数。 */
 export const PHONE_LENGTH = 11;
 
-/** 只保留数字，可选截断到最大位数。 */
+/** 只保留数字，可选截断到最大位数；非有限或非正数上限视为不限制。 */
 export function digitsOnly(value: string | number | null | undefined, maxLength?: number): string {
   const digits = String(value ?? "").replace(/\D/g, "");
-  return maxLength && maxLength > 0 ? digits.slice(0, maxLength) : digits;
+  if (maxLength === undefined || !Number.isFinite(maxLength) || maxLength <= 0) return digits;
+  return digits.slice(0, Math.floor(maxLength));
 }
 
 /** 移除国家码 / 空格 / 连字符等，归一为纯数字（13 位且以 86 开头时去掉 86）。 */

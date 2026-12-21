@@ -239,4 +239,32 @@ describe("Affix", () => {
     expect(removeContainer).toHaveBeenCalledWith("scroll", expect.any(Function));
     expect(removeWindow).toHaveBeenCalledWith("resize", expect.any(Function));
   });
+
+  it("non-finite offsets and zIndex fall back to safe values", async () => {
+    setViewportHeight(600);
+    rootRect = { top: -10, left: 0, width: 200, height: 40 };
+    const wrapper = mountComponent(Affix, {
+      props: { offsetTop: Number.NaN, zIndex: Number.POSITIVE_INFINITY },
+    });
+    await settle(1);
+
+    expect(findRoot(wrapper).attributes("data-affixed")).toBe("true");
+    expect(findContent(wrapper).style.top).toBe("0px");
+    expect(findContent(wrapper).style.zIndex).toBe("20");
+  });
+
+  it("非法选择器 target 不抛错并回退监听窗口", async () => {
+    setViewportHeight(600);
+    rootRect = { top: -10, left: 0, width: 200, height: 40 };
+    const wrapper = mountComponent(Affix, {
+      props: { target: "#123", offsetTop: 0 },
+    });
+    await settle(1);
+
+    expect(findRoot(wrapper).attributes("data-affixed")).toBe("true");
+    rootRect = { top: 100, left: 0, width: 200, height: 40 };
+    window.dispatchEvent(new Event("scroll"));
+    await nextTick();
+    expect(findRoot(wrapper).attributes("data-affixed")).toBe("false");
+  });
 });

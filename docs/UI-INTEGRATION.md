@@ -129,7 +129,7 @@ export const routes: RouteRecordRaw[] = [
 - 默认根组件是 `TagTagRoot`（`UApp > RouterView + MessageProvider`，语言包自动注入），需要自定义时传 `root`；
 - 返回标准 `VueApp`，并额外挂载 `pinia` 与 `router`（未传路由时为 `undefined`），可在挂载前做鉴权、错误处理与 `await app.router.isReady()`。
 
-`@tagjs/ui/vue` 同时 re-export `configureTagTag`、`createTagTag`、`useTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入。
+`@tagjs/ui/vue` 同时 re-export `createTagTag`、`useTagTag`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入；`createTagTagApp` 返回值额外挂载 `pinia`、`router` 与 `tagtag` 上下文。
 
 ### 手工装配
 
@@ -207,7 +207,7 @@ export default defineNuxtConfig({
 - 以 `colorMode: false` 安装并配置 `@nuxt/ui`，明暗统一交给 TagTag 主题 Store；
 - 通过 Nuxt 模块依赖声明 `@nuxt/ui`，`@nuxt/icon`、`@nuxt/fonts` 等会被一并安装，不会出现 `#build/nuxt-icon-svg` 缺失；
 - 注册 `Tag*` 自动导入（如 `<TagPageShell />`），范围严格等于 `@tagjs/ui` 的公开导出；
-- 自动导入 `@tagjs/core` 的 `useTagTagConfig`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore`、`useNotificationStore`、`useRequest`、`usePageTitle`（`autoImports: false` 可关闭）；
+- 自动导入 `@tagjs/core` 的 `useTagTag`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore`、`useNotificationStore`、`useRequest`、`usePageTitle`（`autoImports: false` 可关闭）；
 - 生成运行时插件：通过 `createTagTag` 创建并安装应用上下文（配置 / HTTP / 消息 / 鉴权与菜单适配器 / 固定标签）、注册 `v-permission`，并在挂载前创建主题 Store；
 - 按 `tagtag.storagePrefix` 把首屏防闪烁脚本注入 `<head>`；
 - 为工作区源码模式补充 `build.transpile`。

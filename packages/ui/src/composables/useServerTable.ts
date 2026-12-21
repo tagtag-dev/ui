@@ -85,6 +85,12 @@ function cloneFilters<F>(filters: F): F {
   return { ...filters } as F;
 }
 
+function normalizePositive(value: number | undefined, fallback: number): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 1
+    ? Math.floor(value)
+    : fallback;
+}
+
 /**
  * 创建服务端表格控制器。
  *
@@ -97,9 +103,11 @@ export function useServerTable<T, F = Record<string, unknown>>(
   options: UseServerTableOptions<T, F>,
 ): UseServerTableReturn<T, F> {
   const initialFilters = cloneFilters(options.initialFilters ?? ({} as F)) as F;
+  const initialPage = normalizePositive(options.initialPage, 1);
+  const initialPageSize = normalizePositive(options.initialPageSize, 10);
 
-  const page = ref(options.initialPage ?? 1);
-  const pageSize = ref(options.initialPageSize ?? 10);
+  const page = ref(initialPage);
+  const pageSize = ref(initialPageSize);
   const sorting = ref<DataTableSort[]>(options.initialSorting ?? []);
   const filters = ref<F>(cloneFilters(initialFilters)) as Ref<F>;
   const rows = shallowRef<T[]>([]) as Ref<T[]>;
@@ -124,8 +132,9 @@ export function useServerTable<T, F = Record<string, unknown>>(
     try {
       const result = await options.fetcher(query.value, { signal: lease.signal });
       if (!gate.isCurrent(lease.id)) return;
-      rows.value = result.rows ?? [];
-      total.value = result.total ?? 0;
+      rows.value = Array.isArray(result.rows) ? result.rows : [];
+      const nextTotal = Number(result.total);
+      total.value = Number.isFinite(nextTotal) && nextTotal >= 0 ? nextTotal : 0;
     } catch (caught) {
       if (!gate.isCurrent(lease.id)) return;
       if (lease.signal.aborted) return;
@@ -146,20 +155,25 @@ export function useServerTable<T, F = Record<string, unknown>>(
       scheduled = true;
       queueMicrotask(() => {
         scheduled = false;
+        // 本批次只对应这一轮取数；期间新触发的变更走下一轮，不能被本轮结果提前结算。
+        const batch = waiters.splice(0);
         void fetchNow().finally(() => {
-          const pending = waiters.splice(0);
-          for (const done of pending) done();
+          for (const done of batch) done();
         });
       });
     });
   }
 
-  watch(page, () => void schedule());
-  watch(pageSize, () => {
-    if (page.value !== 1) page.value = 1;
-    void schedule();
-  });
-  watch(sorting, () => void schedule(), { deep: true });
+  watch(page, () => void schedule(), { flush: "sync" });
+  watch(
+    pageSize,
+    () => {
+      if (page.value !== 1) page.value = 1;
+      void schedule();
+    },
+    { flush: "sync" },
+  );
+  watch(sorting, () => void schedule(), { deep: true, flush: "sync" });
 
   function applyFilters(next: F): Promise<void> {
     filters.value = cloneFilters(next);
@@ -172,16 +186,15 @@ export function useServerTable<T, F = Record<string, unknown>>(
   }
 
   function reload(): Promise<void> {
+    if (scheduled) return schedule();
     return fetchNow();
   }
 
   function reset(): Promise<void> {
     filters.value = cloneFilters(initialFilters);
     if (sorting.value.length) sorting.value = [];
-    if (pageSize.value !== (options.initialPageSize ?? 10)) {
-      pageSize.value = options.initialPageSize ?? 10;
-    }
-    if (page.value !== (options.initialPage ?? 1)) page.value = options.initialPage ?? 1;
+    if (pageSize.value !== initialPageSize) pageSize.value = initialPageSize;
+    if (page.value !== initialPage) page.value = initialPage;
     return schedule();
   }
 

@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useAuthStore, useTagTag, useTagTagConfig } from "@tagjs/core";
+import { useAuthStore, useTagTag } from "@tagjs/core";
 import { BrandMark, ShellUserMenu, ThemeSettingsButton, type DropdownMenuItem } from "@tagjs/ui";
 
-const config = useTagTagConfig();
+const tagtag = useTagTag();
+const config = tagtag.config;
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
 
 // 令牌失效时 mock 适配器会清空 token；此时不要停在空后台，直接回登录页。
-if (!auth.isAuthenticated && !useTagTag().getToken()) {
+if (!auth.isAuthenticated && !tagtag.getToken()) {
   void router.replace({ name: "login" });
 }
 

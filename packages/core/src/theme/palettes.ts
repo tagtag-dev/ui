@@ -551,7 +551,12 @@ function hexToOklch(hex: string): { l: number; c: number; h: number } | null {
 function parseSeed(seed: string): { l: number; c: number; h: number } | null {
   const oklch = /^oklch\(\s*([\d.]+)%?\s+([\d.]+)\s+([\d.]+)/i.exec(seed.trim());
   if (oklch) {
-    return { l: Number(oklch[1]) / 100, c: Number(oklch[2]), h: Number(oklch[3]) };
+    const l = Number(oklch[1]) / 100;
+    const c = Number(oklch[2]);
+    const h = Number(oklch[3]);
+    // 形如 `oklch(. 0.2 10)` 的非法数字会让 Number 得到 NaN，进而污染整份色板。
+    if (!Number.isFinite(l) || !Number.isFinite(c) || !Number.isFinite(h)) return null;
+    return { l, c, h };
   }
   return hexToOklch(seed);
 }
@@ -628,5 +633,7 @@ export function isLightPalette(name: string | undefined): boolean {
 /** 色点 / 徽标统一的渐变底色。 */
 export function swatchGradient(name: string | undefined): string {
   const { light, mid, dark } = swatchColors(name);
-  return `linear-gradient(135deg, ${light ?? mid}, ${dark ?? mid})`;
+  const start = light ?? mid ?? "#818cf8";
+  const end = dark ?? mid ?? "#4f46e5";
+  return `linear-gradient(135deg, ${start}, ${end})`;
 }

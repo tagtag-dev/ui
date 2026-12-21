@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/pro",
-  "version": "0.0.6",
+  "version": "0.0.7",
   "description": "TagTag Pro —— 免费开源增强层：低代码通用拖拽等组件",
   "keywords": [
     "admin",
@@ -34,13 +34,7 @@
   ],
   "type": "module",
   "sideEffects": false,
-  "types": "./dist/index.d.ts",
   "exports": {
-    ".": {
-      "development": "./src/index.ts",
-      "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
-    },
     "./designer": {
       "development": "./src/designer.ts",
       "types": "./dist/designer.d.ts",

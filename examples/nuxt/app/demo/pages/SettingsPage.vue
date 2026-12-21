@@ -10,7 +10,6 @@ import {
   PRIMARY_PALETTES,
   RADIUS_OPTIONS,
   isLightPalette,
-  message,
   readStorage,
   storageKey,
   swatchGradient,
@@ -26,6 +25,8 @@ import {
   defaultBrandSettings,
   type BrandSettings,
 } from "../config/brand";
+
+const message = useTagTag().messages;
 
 const theme = useThemeStore();
 const config = useTagTag().config;

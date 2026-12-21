@@ -1,5 +1,16 @@
 # @tagjs/pro
 
+## 0.0.7
+
+### Patch Changes
+
+- 设计器与流程画布加固边界输入：`historyLimit` / `editWindowMs` 归一化；节点与连线端点对非有限坐标归零；`moveFlowNode`、`duplicateFlowNode` 与字段插入索引对 `NaN` / `Infinity` 安全；自动布局间距回退默认。
+
+- 移除历史商业授权遗留：删除 `@tagjs/pro` 根入口及 `useLicenseStore`、`parseLicenseKey`、`PRO_FEATURES` 等许可证工具，同步清理文档、安全说明与对应测试；Pro 仅保留 `designer` / `flow` 子入口。
+- Updated dependencies []:
+  - @tagjs/core@0.0.7
+  - @tagjs/ui@0.0.7
+
 ## 0.0.6
 
 ### Patch Changes

@@ -112,6 +112,32 @@ describe("NavMenu", () => {
     expect(flat(lg.linkLeadingIcon)).toBe("size-5");
   });
 
+  it("空浮层视口隐藏，避免横向导航下方出现描边线；浮层只保留单层外壳", () => {
+    const ui = navProps(mountNav()).ui as Record<string, unknown>;
+    expect(flat(ui.viewport)).toContain("empty:hidden");
+    expect(flat(ui.viewport)).toContain("rounded-xl");
+    expect(flat(ui.viewport)).toContain("border-default");
+    expect(flat(ui.viewport)).toContain("shadow-none");
+    expect(flat(ui.content)).not.toContain("border-default");
+    expect(flat(ui.content)).not.toContain("shadow-lg");
+  });
+
+  it("受控 v-model 下移除 defaultOpen，保证展开后可再次收起", () => {
+    const treeItems = [
+      { label: "首页" },
+      { label: "系统", defaultOpen: true, children: [{ label: "用户" }] },
+    ];
+    const controlled = navProps(
+      mountNav({ items: treeItems, modelValue: "home", "onUpdate:modelValue": () => {} }),
+    );
+    const controlledItems = controlled.items as Array<Record<string, unknown>>;
+    expect(controlledItems[1]?.defaultOpen).toBeUndefined();
+    expect(controlledItems[1]?.children).toEqual([{ label: "用户" }]);
+
+    const uncontrolled = navProps(mountNav({ items: treeItems }));
+    expect((uncontrolled.items as Array<Record<string, unknown>>)[1]?.defaultOpen).toBe(true);
+  });
+
   it("disabled / valueKey / labelKey 透传", () => {
     const props = navProps(
       mountNav({ disabled: true, valueKey: "id", labelKey: "text", type: "single" }),

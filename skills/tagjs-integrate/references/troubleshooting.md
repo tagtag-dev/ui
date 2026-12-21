@@ -44,7 +44,7 @@ pnpm dlx @tagjs/cli@<version> init my-app -t vue
 
 - 检查 `apiBase` 是否与后端一致，登录接口是否返回 `token`。
 - 自定义 `auth` 适配器时确认实现了 `login` / `fetchSession`（`logout`、`updateProfile` 可选）。
-- 401 会清空令牌并触发 `onUnauthorized()`；避免在 401 处理里再次发起受保护请求。
+- 401 会清空令牌并触发上下文 `tagtag.unauthorized` 订阅；避免在 401 处理里再次发起受保护请求。
 
 ## 开发期源码 vs 构建产物
 

@@ -37,6 +37,19 @@ describe("ShellLauncherButton", () => {
     expect(wrapper.classes().join(" ")).toContain("w-full");
   });
 
+  it("app 缺少 label 时首字与标题降级为空串而不报错", () => {
+    const app = { key: "empty", label: undefined as unknown as string, entry: "/docs" };
+    const wrapper = mountComponent(ShellLauncherButton, { props: { app } });
+
+    expect(wrapper.exists()).toBe(true);
+    expect(wrapper.attributes("title")).toBe(
+      `${uiConfig.shell.launcher} · ${uiConfig.shell.currentApp}：`,
+    );
+    expect(wrapper.attributes("aria-label")).toBe(
+      `${uiConfig.shell.openLauncher}，${uiConfig.shell.currentApp}：`,
+    );
+  });
+
   it("app 缺少 key 时使用 activeKey 计算色相", () => {
     const hue = vi.fn(() => 200);
     const wrapper = mountComponent(ShellLauncherButton, {

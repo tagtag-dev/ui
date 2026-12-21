@@ -188,20 +188,44 @@ function handleExpandedUpdate(value: unknown[]): void {
   if (!keyword.value) expanded.value = value;
 }
 
+let loadEpoch = 0;
+let disposed = false;
+
+function loadExpandedLazy(): void {
+  if (disposed || !props.loadData || !currentExpanded.value?.length) return;
+  const openKeys = new Set<unknown>(currentExpanded.value);
+  for (const item of findLazyNodes(baseItems.value, openKeys)) {
+    void loadNode(item);
+  }
+}
+
+watch(
+  () => props.loadData,
+  () => {
+    loadEpoch += 1;
+    loadingKeys.clear();
+    for (const key of Object.keys(loadedChildren)) delete loadedChildren[key];
+    void nextTick(loadExpandedLazy);
+  },
+);
+
 async function loadNode(item: TreeNode): Promise<void> {
-  if (!props.loadData) return;
+  if (disposed || !props.loadData) return;
   const key = keyOf(item);
   if (loadingKeys.has(key) || loadedChildren[key] !== undefined) return;
+  const epoch = loadEpoch;
   loadingKeys.add(key);
   try {
     const children = await props.loadData(item);
+    // 加载期间数据源已切换或组件已卸载：丢弃过期结果
+    if (disposed || epoch !== loadEpoch) return;
     const list = Array.isArray(children) ? children : [];
     loadedChildren[key] = list;
     emit("load", item, list);
   } catch (error) {
-    emit("load-error", item, error);
+    if (!disposed && epoch === loadEpoch) emit("load-error", item, error);
   } finally {
-    loadingKeys.delete(key);
+    if (epoch === loadEpoch) loadingKeys.delete(key);
   }
 }
 
@@ -214,17 +238,7 @@ function findLazyNodes(nodes: TreeNode[], openKeys: Set<unknown>): TreeNode[] {
   return result;
 }
 
-watch(
-  currentExpanded,
-  (value) => {
-    if (!props.loadData || !value?.length) return;
-    const openKeys = new Set<unknown>(value);
-    for (const item of findLazyNodes(baseItems.value, openKeys)) {
-      void loadNode(item);
-    }
-  },
-  { immediate: true },
-);
+watch(currentExpanded, loadExpandedLazy, { immediate: true });
 
 const root = ref<HTMLElement | null>(null);
 
@@ -267,17 +281,42 @@ function treeItemElements(): HTMLElement[] {
 function visibleNodes(): VisibleNode[] {
   const elements = treeItemElements();
   const result: VisibleNode[] = [];
-  let cursor = 0;
-  const walk = (nodes: TreeNode[]) => {
+
+  // 收集当前展示树内的节点索引，用于按数据键映射 DOM，避免虚拟化只渲染部分行时按文档顺序错配。
+  const byKey = new Map<string, TreeNode>();
+  const byLabel = new Map<string, TreeNode[]>();
+  const collect = (nodes: readonly TreeNode[]) => {
     for (const item of nodes) {
-      const el = elements[cursor];
-      cursor += 1;
-      if (!el) return;
-      result.push({ item, el });
-      if (item.children?.length && el.hasAttribute("data-expanded")) walk(item.children);
+      const key = keyOf(item);
+      if (!byKey.has(key)) byKey.set(key, item);
+      const label = labelOf(item);
+      const bucket = byLabel.get(label);
+      if (bucket) bucket.push(item);
+      else byLabel.set(label, [item]);
+      if (item.children?.length) collect(item.children);
     }
   };
-  walk(displayItems.value);
+  collect(displayItems.value);
+
+  const unmatched: HTMLElement[] = [];
+  for (const el of elements) {
+    const key = el.querySelector<HTMLElement>("[data-tree-key]")?.dataset.treeKey;
+    const item = key === undefined ? undefined : byKey.get(key);
+    if (item) result.push({ item, el });
+    else unmatched.push(el);
+  }
+
+  // 自定义节点 slot 未带数据键时，按唯一标签文本回退匹配，仍匹配不到则跳过。
+  if (unmatched.length) {
+    const used = new Set(result.map((entry) => keyOf(entry.item)));
+    for (const el of unmatched) {
+      const text = (el.querySelector('[data-slot="linkLabel"]')?.textContent ?? "").trim();
+      const candidates = (byLabel.get(text) ?? []).filter((item) => !used.has(keyOf(item)));
+      if (candidates.length !== 1) continue;
+      used.add(keyOf(candidates[0]));
+      result.push({ item: candidates[0], el });
+    }
+  }
   return result;
 }
 
@@ -450,7 +489,11 @@ function handleDragEnd(): void {
 }
 
 onMounted(scheduleDraggableSync);
-onBeforeUnmount(() => finishDrag(false));
+onBeforeUnmount(() => {
+  disposed = true;
+  loadEpoch += 1;
+  finishDrag(false);
+});
 watch(
   [displayItems, currentExpanded, () => props.draggable, () => props.disabled],
   scheduleDraggableSync,
@@ -538,8 +581,11 @@ watch(
           <UIcon v-else-if="slotProps.selected" name="i-lucide-check" class="size-2.5" />
         </span>
       </template>
-      <template v-if="$slots['item-label']" #item-label="slotProps">
-        <slot name="item-label" v-bind="slotProps" />
+      <template #item-label="slotProps">
+        <span :data-tree-key="keyOf(slotProps.item)" class="contents">
+          <slot v-if="$slots['item-label']" name="item-label" v-bind="slotProps" />
+          <template v-else>{{ labelOf(slotProps.item) }}</template>
+        </span>
       </template>
       <template v-if="$slots['item-trailing']" #item-trailing="slotProps">
         <slot name="item-trailing" v-bind="slotProps" />

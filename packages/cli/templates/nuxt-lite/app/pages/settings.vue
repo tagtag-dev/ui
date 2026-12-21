@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import { PageShell } from "@tagjs/ui";
+
+const message = useTagTag().messages;
 
 definePageMeta({ layout: "admin", title: "系统设置" });
 
-const config = useTagTagConfig();
+const config = useTagTag().config;
 const auth = useAuthStore();
 
 const saved = ref(false);

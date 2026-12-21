@@ -65,31 +65,65 @@ function sameFilters(a: object, b: object): boolean {
   return aKeys.every((key) => Object.hasOwn(right, key) && sameValue(left[key], right[key]));
 }
 
-/** 判断查询值是否为空（`undefined`、`null`、空串、空数组、非法日期）。 */
+/** 判断查询值是否为空（`undefined`、`null`、空串、空数组、空对象、非法日期）。 */
 function isEmptyValue(value: unknown): boolean {
   if (value === undefined || value === null) return true;
   if (typeof value === "string") return value === "";
   if (Array.isArray(value)) return value.length === 0;
   if (value instanceof Date) return Number.isNaN(value.getTime());
+  if (isPlainObject(value)) return Object.keys(value).length === 0;
   return false;
 }
 
-/** 按初始值的类型把原始查询值转换成对应类型；未知/非法值原样返回。 */
-function coerceQueryValue(raw: SearchStateQueryRaw[string], sample: unknown): unknown {
+/** 标记 JSON 形式的查询值解析失败，用于回退到初始值。 */
+const INVALID_QUERY_VALUE = Symbol("invalid-query-value");
+
+/** 尝试把 JSON 形式的查询值还原为数组 / 对象，普通字符串原样返回。 */
+function decodeQueryValue(raw: unknown): unknown {
+  if (typeof raw !== "string") return raw;
+  const text = raw.trim();
+  const isArray = text.startsWith("[") && text.endsWith("]");
+  const isObject = text.startsWith("{") && text.endsWith("}");
+  if (!isArray && !isObject) return raw;
+  try {
+    return JSON.parse(text);
+  } catch {
+    return INVALID_QUERY_VALUE;
+  }
+}
+
+/** 按初始值的类型把原始查询值转换成对应类型；未知/非法值回退到初始值。 */
+function coerceQueryValue(raw: unknown, sample: unknown): unknown {
+  const decoded = decodeQueryValue(raw);
+  if (decoded === INVALID_QUERY_VALUE) return cloneValue(sample);
   if (Array.isArray(sample)) {
-    const items = Array.isArray(raw) ? raw : String(raw).split(",");
+    const items = Array.isArray(decoded) ? decoded : String(decoded).split(",");
     const elementSample = sample[0];
     return items
-      .filter((item): item is string | number => item !== "" && item !== null && item !== undefined)
+      .filter((item) => !isEmptyValue(item))
       .map((item) => coerceQueryValue(item, elementSample));
   }
-  const text = Array.isArray(raw) ? raw.join(",") : String(raw);
+  if (isPlainObject(sample)) {
+    if (!isPlainObject(decoded)) return cloneValue(sample);
+    const source = decoded as Record<string, unknown>;
+    const defaults = sample as Record<string, unknown>;
+    const result: Record<string, unknown> = {};
+    for (const key of Object.keys(defaults)) {
+      result[key] = Object.hasOwn(source, key)
+        ? coerceQueryValue(source[key], defaults[key])
+        : cloneValue(defaults[key]);
+    }
+    return result;
+  }
+  const text = Array.isArray(decoded) ? decoded.join(",") : String(decoded);
   if (typeof sample === "number") {
     const parsed = Number(text);
     return Number.isFinite(parsed) ? parsed : sample;
   }
   if (typeof sample === "boolean") {
-    return text === "true" || text === "1";
+    if (text === "true" || text === "1") return true;
+    if (text === "false" || text === "0") return false;
+    return sample;
   }
   if (sample instanceof Date) {
     const date = new Date(text);
@@ -98,11 +132,23 @@ function coerceQueryValue(raw: SearchStateQueryRaw[string], sample: unknown): un
   return text;
 }
 
+function safeJson(value: unknown): string | undefined {
+  try {
+    return JSON.stringify(value);
+  } catch {
+    return undefined;
+  }
+}
+
 /** 把单个筛选值序列化为查询字符串；空值返回 `undefined`。 */
 function serializeValue(value: unknown): string | undefined {
   if (isEmptyValue(value)) return undefined;
   if (value instanceof Date) return value.toISOString();
-  if (Array.isArray(value)) return value.map((item) => String(item)).join(",");
+  if (Array.isArray(value)) {
+    const items = value.filter((item) => !isEmptyValue(item));
+    return items.length ? safeJson(items) : undefined;
+  }
+  if (isPlainObject(value)) return safeJson(value);
   return String(value);
 }
 
@@ -220,17 +266,31 @@ export function useSearchState<F extends object = Record<string, unknown>>(
   const initial = cloneValue(options.initialFilters ?? ({} as F));
   const adapter = options.query;
   const live = options.live ?? false;
-  const debounceMs = options.debounce ?? 250;
+  // 防抖毫秒数归一化为非负有限值，避免 NaN/负数被 setTimeout 当作 0ms。
+  const debounceMs =
+    typeof options.debounce === "number" &&
+    Number.isFinite(options.debounce) &&
+    options.debounce >= 0
+      ? options.debounce
+      : 250;
 
   const parse = (raw: SearchStateQueryRaw): F =>
     adapter?.parse ? adapter.parse(raw) : defaultParse(raw, initial);
   const serialize = (filters: F): SearchStateQueryValue =>
     adapter?.serialize ? adapter.serialize(filters) : defaultSerialize(filters, initial);
+  /** 解析失败（如非法 JSON 查询或自定义 parse 抛错）时回退到初始条件。 */
+  const safeParse = (raw: SearchStateQueryRaw): F => {
+    try {
+      return parse(raw);
+    } catch {
+      return cloneValue(initial);
+    }
+  };
   const writeQuery = (filters: F): void => {
     adapter?.write(serialize(filters));
   };
 
-  const hydrated = adapter ? parse(adapter.read()) : cloneValue(initial);
+  const hydrated = adapter ? safeParse(adapter.read()) : cloneValue(initial);
 
   const draft = ref<F>(cloneValue(hydrated)) as Ref<F>;
   const applied = ref<F>(cloneValue(hydrated)) as Ref<F>;
@@ -295,7 +355,7 @@ export function useSearchState<F extends object = Record<string, unknown>>(
   }
 
   function fromQuery(raw: SearchStateQueryRaw): F {
-    return commit(parse(raw));
+    return commit(safeParse(raw));
   }
 
   if (live) {

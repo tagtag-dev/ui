@@ -47,6 +47,17 @@ describe("BackTop", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
   });
 
+  it("容器缺少 scrollTo 时点击回顶不抛错", async () => {
+    const container = makeContainer(240);
+    container.scrollTo = undefined as unknown as typeof container.scrollTo;
+    const wrapper = mountComponent(BackTop, {
+      props: { target: container, threshold: 100 },
+    });
+    await settle(1);
+
+    await expect(wrapper.get("button").trigger("click")).resolves.toBeUndefined();
+  });
+
   it("target 变化后重新绑定滚动容器", async () => {
     const first = makeContainer(0);
     const second = makeContainer(300);
@@ -90,6 +101,41 @@ describe("BackTop", () => {
     await button.trigger("click");
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
     scrollTo.mockRestore();
+  });
+
+  it("threshold 变化后按当前滚动位置立即刷新显隐", async () => {
+    const container = makeContainer(150);
+    const wrapper = mountComponent(BackTop, {
+      props: { target: container, threshold: 100 },
+    });
+    await settle(1);
+    expect(wrapper.find('[data-slot="root"]').exists()).toBe(true);
+
+    await wrapper.setProps({ threshold: 300 });
+    await nextTick();
+    await settle(1);
+    expect(wrapper.find('[data-slot="root"]').exists()).toBe(false);
+
+    await wrapper.setProps({ threshold: 100 });
+    await nextTick();
+    await settle(1);
+    expect(wrapper.find('[data-slot="root"]').exists()).toBe(true);
+  });
+
+  it("非法选择器与不合法阈值、层级回退安全值", async () => {
+    Object.defineProperty(window, "scrollY", { configurable: true, writable: true, value: 300 });
+    const wrapper = mountComponent(BackTop, {
+      props: {
+        target: "#123",
+        threshold: Number.NaN,
+        zIndex: Number.POSITIVE_INFINITY,
+      },
+    });
+    await settle(1);
+    const root = wrapper.find('[data-slot="root"]');
+    expect(root.exists()).toBe(true);
+    expect((root.element as HTMLElement).style.zIndex).toBe("40");
+    wrapper.unmount();
   });
 
   it("支持 CSS 选择器目标，选择器缺失时回退到窗口", async () => {

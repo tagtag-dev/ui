@@ -2,11 +2,13 @@
 /** 菜单管理 —— 导航目录与菜单的树形编辑器；新增与编辑走独立路由页面。 */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { cloneMenuTree, hueFromString, message, useMenuStore, type MenuNode } from "@tagjs/core";
+import { cloneMenuTree, hueFromString, useTagTag, useMenuStore, type MenuNode } from "@tagjs/core";
 import { DEMO_ADMIN_MENU } from "@tagjs/core/demo";
 import { ConfirmDialog, DataPanel, Descriptions, EmptyState, PageShell, Tree } from "@tagjs/ui";
 import type { DescriptionsItem, TreeNode } from "@tagjs/ui";
 import { useTreeSelection } from "../composables/useTreeSelection";
+
+const message = useTagTag().messages;
 
 const menu = useMenuStore();
 const route = useRoute();

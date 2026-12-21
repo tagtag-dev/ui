@@ -65,7 +65,8 @@ const META: Record<
 };
 
 const meta = computed(() => {
-  const entry = META[props.status];
+  const entry =
+    (META as Record<string, (typeof META)["info"] | undefined>)[props.status] ?? META.info;
   return { ...entry, title: uiConfig.result[entry.titleKey] };
 });
 const resolvedIcon = computed(() => props.icon ?? meta.value.icon);

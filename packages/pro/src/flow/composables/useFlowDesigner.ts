@@ -43,8 +43,13 @@ export interface UseFlowDesignerOptions {
 
 /** 流程设计器状态与纯操作入口（不依赖 DOM，可独立测试）。 */
 export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
-  const historyLimit = options.historyLimit ?? 50;
-  const editWindowMs = options.editWindowMs ?? 700;
+  const historyLimit = Number.isFinite(options.historyLimit)
+    ? Math.max(1, Math.floor(options.historyLimit as number))
+    : 50;
+  const editWindowMs =
+    Number.isFinite(options.editWindowMs) && (options.editWindowMs as number) >= 0
+      ? (options.editWindowMs as number)
+      : 700;
   const now = options.now ?? Date.now;
 
   const schema = ref<FlowSchemaV1>(createFlowSchema(options.schema));
@@ -258,6 +263,7 @@ export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
 
   function importSchema(input: unknown): FlowSchemaV1 {
     const parsed = parseFlowSchema(input);
+    breakEdit();
     selection.value = null;
     setSchema(parsed);
     return parsed;

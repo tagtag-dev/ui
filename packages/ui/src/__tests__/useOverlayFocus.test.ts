@@ -57,4 +57,29 @@ describe("useOverlayFocus · 抽屉焦点陷阱", () => {
 
     scope.stop();
   });
+
+  it("打开后很快关闭时不再残留 aria-modal 与焦点接管", async () => {
+    const trigger = makeButton("打开");
+    document.body.append(trigger);
+    trigger.focus();
+
+    const panel = document.createElement("div");
+    panel.className = "tagtag-drawer-race";
+    document.body.append(panel);
+
+    const open = ref(false);
+    const scope = effectScope();
+    scope.run(() => useOverlayFocus(open, ".tagtag-drawer-race"));
+
+    open.value = true;
+    await nextTick();
+    open.value = false;
+    await nextTick();
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    await nextTick();
+
+    expect(panel.hasAttribute("aria-modal")).toBe(false);
+    expect(document.activeElement).toBe(trigger);
+    scope.stop();
+  });
 });

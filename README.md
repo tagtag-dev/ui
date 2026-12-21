@@ -62,7 +62,7 @@ pnpm test         # 单元测试
 
 交互入口：`/portal` 为员工工作台（任务、应用、申请、公告），`/admin` 为企业后台，右上角一键互跳；门户支持「分栏 / 门户」两种版式。
 
-演示模式内置账号：`admin / admin123`（任意账号密码亦可登录）。关闭演示模式只需在 `configureTagTag` 中设置 `demo: false` 并配置后端 `/auth/*`。
+演示模式内置账号：`admin / admin123`（任意账号密码亦可登录）。关闭演示模式只需在 `createTagTag({ config: { demo: false } })` 中关闭 `demo` 并配置后端 `/auth/*`。
 
 ## 版本与稳定性
 
@@ -175,7 +175,7 @@ export default defineNuxtConfig({
     appName: "my-app",
     storagePrefix: "my-app",
     colors: { primary: "indigo", neutral: "slate" },
-    // 业务字段合并进 configureTagTag（apiBase / titleSuffix / demo / footer 等）
+    // 业务字段合并进运行时上下文配置（apiBase / titleSuffix / demo / footer 等）
     config: { apiBase: "/api", titleSuffix: " · MY APP" },
   },
   css: ["~/assets/main.css"],

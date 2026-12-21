@@ -131,6 +131,13 @@ const errorMessage = computed(() => {
 
 const errorVisible = computed(() => Boolean(props.error));
 
+const resolvedLoadingRows = computed(() => {
+  const rows = props.loadingRows;
+  if (!Number.isFinite(rows)) return 3;
+  if (rows <= 0) return 0;
+  return Math.min(200, Math.floor(rows));
+});
+
 function keyAt(item: unknown, index: number): string | number {
   return resolveListKey(item, index, props.itemKey);
 }
@@ -184,10 +191,10 @@ function itemClass(item: unknown, index: number): ClassValue {
     </header>
 
     <div v-if="loading" data-slot="loading" role="status" :class="resolvedUi.loading">
-      <slot name="loading" :rows="loadingRows">
+      <slot name="loading" :rows="resolvedLoadingRows">
         <p v-if="loadingText" class="px-4 py-3 text-xs text-muted">{{ loadingText }}</p>
         <div
-          v-for="row in loadingRows"
+          v-for="row in resolvedLoadingRows"
           :key="row"
           class="flex items-center gap-3 px-4"
           :class="dense ? 'py-2' : 'py-3'"

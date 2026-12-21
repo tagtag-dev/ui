@@ -1,10 +1,4 @@
-import {
-  cloneMenuTree,
-  onUnauthorized,
-  useAuthStore,
-  useMenuStore,
-  useTagTabsStore,
-} from "@tagjs/core";
+import { cloneMenuTree, useAuthStore, useMenuStore, useTagTag, useTagTabsStore } from "@tagjs/core";
 import { DEMO_ADMIN_MENU, DEMO_PORTAL_MENU } from "@tagjs/core/demo";
 import { loadBrandOverrides } from "~/demo/config/brand";
 import { APP_ENV } from "~/config/env";
@@ -18,6 +12,7 @@ import { APP_ENV } from "~/config/env";
  */
 export default defineNuxtPlugin(async (nuxtApp) => {
   const pinia = nuxtApp.$pinia;
+  const tagtag = useTagTag(pinia);
 
   // 品牌覆盖在应用挂载后写入当前上下文（此时模块生成的上下文已安装并绑定 Pinia）。
   if (import.meta.client) {
@@ -51,7 +46,7 @@ export default defineNuxtPlugin(async (nuxtApp) => {
     });
   }
 
-  onUnauthorized(() => {
+  tagtag.unauthorized.add(() => {
     auth.reset();
     useTagTabsStore(pinia).reset();
     if (APP_ENV.demo) {

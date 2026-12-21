@@ -42,4 +42,19 @@ describe("Progress", () => {
 
     expect(wrapper.text()).not.toContain("40%");
   });
+
+  it("非有限数值与 max 回退到合法范围", () => {
+    const nanValue = mountComponent(Progress, { props: { modelValue: Number.NaN } });
+    expect(nanValue.text()).toContain("0%");
+
+    const infinityValue = mountComponent(Progress, {
+      props: { modelValue: Number.POSITIVE_INFINITY },
+    });
+    expect(infinityValue.text()).toContain("0%");
+
+    const infinityMax = mountComponent(Progress, {
+      props: { modelValue: 50, max: Number.POSITIVE_INFINITY },
+    });
+    expect(infinityMax.text()).toContain("50%");
+  });
 });

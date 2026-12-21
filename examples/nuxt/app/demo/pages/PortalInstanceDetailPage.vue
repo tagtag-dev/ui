@@ -38,6 +38,9 @@ const detailItems = computed<DescriptionsItem[]>(() => {
     { key: "processName", label: "流程名称", value: item.processName },
     { key: "startTime", label: "发起时间", value: item.startTime },
     { key: "status", label: "当前状态", value: portalInstanceStatus(item).label },
+    ...(item.note
+      ? ([{ key: "note", label: "申请说明", value: item.note, span: 2 }] as DescriptionsItem[])
+      : []),
   ];
 });
 
@@ -135,6 +138,13 @@ function goBack(): void {
             </template>
             <template #status>
               <StatusDot v-if="status" :label="status.label" :tone="status.tone" variant="pill" />
+            </template>
+            <template #note="{ value }">
+              <p
+                class="rounded-xl border border-default/60 bg-elevated/40 p-3 text-sm leading-7 text-default"
+              >
+                {{ value }}
+              </p>
             </template>
           </Descriptions>
         </DataPanel>

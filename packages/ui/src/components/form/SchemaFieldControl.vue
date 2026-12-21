@@ -28,6 +28,11 @@ const props = defineProps<{
   setValue: (value: unknown) => void;
 }>();
 
+function toFiniteNumber(value: unknown): number {
+  const number = Number(value ?? 0);
+  return Number.isFinite(number) ? number : 0;
+}
+
 function controlProps(field: FormFieldSchema): Record<string, unknown> {
   const base = { ...field.props };
   if (field.placeholder !== undefined) base.placeholder = field.placeholder;
@@ -362,7 +367,7 @@ function temporalProps(
   <USlider
     v-else-if="field.widget === 'slider'"
     v-bind="controlProps(field)"
-    :model-value="Number(state[field.name] ?? 0)"
+    :model-value="toFiniteNumber(state[field.name])"
     :disabled="disabled"
     @update:model-value="(v: number | number[] | undefined) => setValue(v ?? 0)"
   />
@@ -377,7 +382,7 @@ function temporalProps(
   <UInputRating
     v-else-if="field.widget === 'rating'"
     v-bind="controlProps(field)"
-    :model-value="Number(state[field.name] ?? 0)"
+    :model-value="toFiniteNumber(state[field.name])"
     :disabled="disabled"
     @update:model-value="(v: number) => setValue(v)"
   />

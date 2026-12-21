@@ -2,10 +2,9 @@
  * 运行时上下文容器：把配置、HTTP、拦截器、消息总线、i18n、令牌与 401 订阅
  * 收进一个可独立创建的实例，给应用一个明确的「边界」。
  *
- * <p>`createTagTag()` 适合多实例 / SSR / 测试；模块级 `configureTagTag`、`http`、
- * `message` 等兼容 API 全部委托给默认上下文（单例）。Pinia Store 通过
- * `useTagTag()` 解析：优先取当前 activePinia 绑定的上下文，其次取组件注入，
- * 最后回落到默认上下文。
+ * <p>`createTagTag()` 适合多实例 / SSR / 测试；Pinia Store 通过 `useTagTag()`
+ * 解析：优先取显式传入的 Pinia 绑定的上下文，其次取当前 activePinia 绑定的
+ * 上下文、组件注入，最后回落到默认上下文。
  */
 import { getCurrentInstance, reactive } from "vue";
 import type { App, InjectionKey } from "vue";
@@ -13,7 +12,6 @@ import { getActivePinia, type Pinia } from "pinia";
 import {
   mergeTagTagConfig,
   resolveTagTagConfig,
-  useTagTagConfig,
   type DeepPartial,
   type TagTagConfig,
 } from "./config";
@@ -153,9 +151,11 @@ export function createTagTag(options: TagTagOptions = {}): TagTagContext {
   return buildContext(config, options, new RequestCache());
 }
 
-/** 默认上下文：与 `configureTagTag` / `useTagTagConfig` 共享同一份响应式配置。 */
+/** 未安装应用上下文时的兜底上下文（SSR / 测试 / 独立调用 composable）。 */
 export function getDefaultContext(): TagTagContext {
-  if (!defaultContext) defaultContext = buildContext(useTagTagConfig(), {}, sharedRequestCache);
+  if (!defaultContext) {
+    defaultContext = buildContext(reactive(resolveTagTagConfig()), {}, sharedRequestCache);
+  }
   return defaultContext;
 }
 
@@ -168,21 +168,27 @@ export function bindTagTagContext(pinia: Pinia, context: TagTagContext): void {
  * 把配置补丁合并进当前生效的应用上下文（组件注入 → 绑定 Pinia → 默认上下文）。
  *
  * <p>运行期修改品牌文案、页脚、标题后缀等动态配置用它；响应式更新会立即反映到
- * 读取 `useTagTag().config` 的组件与 Store。与模块级 `configureTagTag`（只改全局
- * 默认配置）区分，后者保留给兼容调用与首次装配。
+ * 读取 `useTagTag().config` 的组件与 Store。
  */
 export function patchTagTagConfig(patch: DeepPartial<TagTagConfig>): void {
   mergeTagTagConfig(useTagTag().config, patch);
 }
 
-/** 取当前生效的运行时上下文：activePinia 绑定 → 组件注入 → 默认上下文。 */
-export function useTagTag(): TagTagContext {
-  // 仅在浏览器 / happy-dom 等 DOM 环境查询 Pinia，避免纯 Node 单测下触发
+/**
+ * 取当前生效的运行时上下文：显式 Pinia → activePinia → 组件注入 → 默认上下文。
+ *
+ * <p>在引导脚本、路由中间件等组件外位置可显式传 `pinia`，直接命中 `install`
+ * 时绑定的上下文，不依赖 activePinia 副作用。
+ */
+export function useTagTag(pinia?: Pinia): TagTagContext {
+  const explicit = pinia ? piniaContexts.get(pinia) : undefined;
+  if (explicit) return explicit;
+  // 仅在浏览器 / happy-dom 等 DOM 环境查询 activePinia，避免纯 Node 单测下触发
   // Pinia 的 SSR 诊断告警（此时直接回落默认上下文即可）。
   if (typeof window !== "undefined" && typeof document !== "undefined") {
-    const pinia = getActivePinia();
-    if (pinia) {
-      const bound = piniaContexts.get(pinia);
+    const active = getActivePinia();
+    if (active) {
+      const bound = piniaContexts.get(active);
       if (bound) return bound;
     }
   }

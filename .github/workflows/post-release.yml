@@ -1,9 +1,11 @@
 name: Post-release
 
 on:
-  workflow_run:
-    workflows: [Release]
-    types: [completed]
+  # 仅监听真实发布打出的版本 tag：release.yml 只在 !dry_run 成功发布后 push tag，
+  # 避免 dry-run（默认）完成后触发 smoke 去查一个根本没发布的版本而超时失败。
+  push:
+    tags:
+      - "v*"
   workflow_dispatch:
 
 concurrency:
@@ -16,7 +18,7 @@ permissions:
 jobs:
   smoke:
     name: Release smoke
-    if: github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success'
+    if: github.event_name == 'workflow_dispatch' || startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

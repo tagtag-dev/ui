@@ -76,11 +76,16 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
   }
 
   async function login(credentials: TagTagCredentials): Promise<void> {
+    // 开始新登录即进入新代次：作废在途的会话恢复与更早的登录，避免旧响应覆盖新会话
+    const epoch = ++sessionEpoch;
     loading.value = true;
     try {
-      applySession(await adapter().login(credentials, ctx.http));
+      const result = await adapter().login(credentials, ctx.http);
+      // 登录在途期间又发起登录 / 发生 reset / logout：丢弃这份过期响应
+      if (epoch !== sessionEpoch) return;
+      applySession(result);
     } finally {
-      loading.value = false;
+      if (epoch === sessionEpoch) loading.value = false;
     }
   }
 
@@ -106,10 +111,10 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
         // 由 HTTP 层的 401 处理器统一清态，这里不重复处理
       })
       .finally(() => {
-        // 只清理自己这一代的请求状态，避免覆盖 reset 后新发起会话的 loading
-        if (epoch !== sessionEpoch) return;
-        loading.value = false;
+        // 无论代次都清理自己这一代的在途 Promise，避免陈旧 Promise 被后续 ensureUser 复用
         if (sessionInFlight === task) sessionInFlight = null;
+        // 只清理自己这一代的 loading，避免覆盖 reset / 新登录后的状态
+        if (epoch === sessionEpoch) loading.value = false;
       });
     sessionInFlight = task;
     return task;
@@ -129,10 +134,13 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
     user.value = { ...user.value, ...patch };
     const current = adapter();
     if (!current.updateProfile) return;
+    const epoch = sessionEpoch;
     void current
       .updateProfile(patch, ctx.http)
       .then((updated) => {
-        if (updated && user.value) user.value = { ...user.value, ...updated };
+        // 期间登出 / 重新登录：丢弃旧会话的资料响应，避免合并进新用户
+        if (!updated || epoch !== sessionEpoch || !user.value) return;
+        user.value = { ...user.value, ...updated };
       })
       .catch(() => {
         // 远端失败：保留本地乐观更新
@@ -151,11 +159,14 @@ export const useAuthStore = defineStore("tagtag-auth", () => {
   }
 
   async function logout(): Promise<void> {
+    const epoch = sessionEpoch;
     try {
       if (!ctx.config.demo) await adapter().logout?.(ctx.http);
     } catch {
       // 后端不可用也要能登出本地
     }
+    // 登出在途期间已重新登录 / 被更新的登出取代：不要清掉当前会话
+    if (epoch !== sessionEpoch) return;
     reset();
     ctx.setToken(null);
   }

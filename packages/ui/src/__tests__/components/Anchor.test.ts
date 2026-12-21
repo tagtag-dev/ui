@@ -196,4 +196,40 @@ describe("Anchor", () => {
     await wrapper.find('[data-slot="link"]').trigger("click");
     expect(wrapper.emitted("change")).toBeUndefined();
   });
+
+  it("当前激活项被禁用后清除激活状态", async () => {
+    section("sec-a", 200);
+    const wrapper = mountComponent(Anchor, {
+      props: { items: [{ title: "A", href: "#sec-a" }] },
+    });
+    await settle();
+    expect(wrapper.findAll('[data-slot="link"]')[0].attributes("data-active")).toBe("true");
+
+    await wrapper.setProps({ items: [{ title: "A", href: "#sec-a", disabled: true }] });
+    await settle();
+    expect(wrapper.findAll('[data-slot="link"]')[0].attributes("data-active")).toBe("false");
+  });
+
+  it("Invalid selectors and non-finite offsets stay safe", async () => {
+    section("123", 0);
+    const wrapper = mountComponent(Anchor, {
+      props: {
+        offsetTop: Number.NaN,
+        items: [
+          { title: "坏选择器", href: "[broken" },
+          { title: "数字 id", href: "#123" },
+        ],
+      },
+    });
+    await settle();
+
+    const links = wrapper.findAll('[data-slot="link"]');
+    expect(links).toHaveLength(2);
+    expect(links[1].attributes("data-active")).toBe("true");
+    const emittedCount = wrapper.emitted("change")?.length ?? 0;
+    await links[0].trigger("click");
+    expect(wrapper.emitted("change")?.length ?? 0).toBe(emittedCount);
+    await links[1].trigger("click");
+    expect(wrapper.emitted("change")?.at(-1)?.[0]).toBe("#123");
+  });
 });

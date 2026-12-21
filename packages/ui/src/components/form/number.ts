@@ -1,17 +1,23 @@
 import type { NumberRange } from "../../ui";
 
+/** 归一化小数位到 Intl / 四舍五入支持的 0..20；非法值回退默认精度。 */
+export function normalizePrecision(precision: number): number {
+  if (!Number.isFinite(precision)) return 2;
+  return Math.min(20, Math.max(0, Math.trunc(precision)));
+}
+
 /** 按指定小数位四舍五入（先放大再取整，规避常见浮点误差）。 */
 export function roundTo(value: number, precision = 2): number {
   if (!Number.isFinite(value)) return value;
-  const factor = 10 ** Math.max(0, Math.trunc(precision));
+  const factor = 10 ** normalizePrecision(precision);
   return Math.round(value * factor) / factor;
 }
 
-/** 把数值收敛到 [min, max] 区间；`undefined` 表示该端不限制。 */
+/** 把数值收敛到 [min, max] 区间；`undefined` 或非有限边界表示该端不限制。 */
 export function clampNumber(value: number, min?: number, max?: number): number {
   let next = value;
-  if (min !== undefined && next < min) next = min;
-  if (max !== undefined && next > max) next = max;
+  if (min !== undefined && Number.isFinite(min) && next < min) next = min;
+  if (max !== undefined && Number.isFinite(max) && next > max) next = max;
   return next;
 }
 
@@ -26,9 +32,10 @@ export function parseAmount(text: string): number | null {
 /** 把金额格式化为带千分位的展示文本；空值返回空字符串。 */
 export function formatAmount(value: number | null | undefined, precision = 2): string {
   if (value === null || value === undefined || !Number.isFinite(value)) return "";
+  const digits = normalizePrecision(precision);
   return new Intl.NumberFormat("zh-CN", {
-    minimumFractionDigits: precision,
-    maximumFractionDigits: precision,
+    minimumFractionDigits: digits,
+    maximumFractionDigits: digits,
   }).format(value);
 }
 

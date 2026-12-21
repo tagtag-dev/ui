@@ -47,7 +47,7 @@
 
 ## 3. 运行时配置
 
-`createTagTag()` 创建一个应用级运行时上下文（配置、HTTP 客户端、拦截器、消息总线、i18n、请求缓存、401 订阅、鉴权 / 菜单适配器与固定标签），`install(app)` 会把上下文 provide 给组件、并绑定到对应的 Pinia 实例；Pinia Store 通过 `useTagTag()` 取当前应用上下文，多实例 / SSR / 测试互不污染。`configureTagTag()`、`http`、`message` 等模块级 API 保留为「默认上下文」的兼容门面。
+`createTagTag()` 创建一个应用级运行时上下文（配置、HTTP 客户端、拦截器、消息总线、i18n、请求缓存、401 订阅、鉴权 / 菜单适配器与固定标签），`install(app)` 会把上下文 provide 给组件、并绑定到对应的 Pinia 实例；Pinia Store 通过 `useTagTag()` 取当前应用上下文，组件外位置可显式传 Pinia（`useTagTag(pinia)`），多实例 / SSR / 测试互不污染。
 
 Nuxt 侧无需手写：`tagtag.appName`、`storagePrefix`、`colors`、`config` 与 `affix` 会在模块生成的运行时插件中组装为 `createTagTag({ config, affix, pinia })` 并安装。
 
@@ -61,7 +61,7 @@ Nuxt 侧无需手写：`tagtag.appName`、`storagePrefix`、`colors`、`config` 
   - 管理区校验 `canAccessAdmin`；
   - `meta.permission` 逐条校验；
   - `afterEach` 写入页面标题，`routeLoading` 驱动顶栏进度。
-- HTTP 层 401 统一触发 `onUnauthorized()`，清态并回登录页。
+- HTTP 层 401 统一清空令牌并触发上下文的 `unauthorized` 订阅集合，清态并回登录页。
 
 ## 5. 外壳（AppShell）
 
@@ -129,7 +129,7 @@ Nuxt UI 的配色声明位于 `@layer theme`，未分层的行内变量天然优
 
 ## 10. Pro 增强层
 
-`@tagjs/pro` 为 MIT 免费开源增强层，不再承担收费或授权职责；当前以低代码通用拖拽设计器（表单设计器 + 运行态渲染器 + 流程设计器 + 流程运行态引擎）为主，作为可选横向能力叠加在 Core / UI 之上，不改变开源部分的 API。流程运行态引擎为纯函数实现，直接消费 `FlowSchemaV1`，实例快照可 JSON 持久化，不绑定后端或数据库。现有 `useLicenseStore` 仅保留为可选的功能开关与信息展示辅助，不作为商业授权校验。
+`@tagjs/pro` 为 MIT 免费开源增强层，不再承担收费或授权职责；当前以低代码通用拖拽设计器（表单设计器 + 运行态渲染器 + 流程设计器 + 流程运行态引擎）为主，作为可选横向能力叠加在 Core / UI 之上，不改变开源部分的 API。流程运行态引擎为纯函数实现，直接消费 `FlowSchemaV1`，实例快照可 JSON 持久化，不绑定后端或数据库。
 
 ## 11. 构建与发版
 

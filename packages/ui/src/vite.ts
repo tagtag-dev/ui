@@ -15,7 +15,7 @@ export interface TagTagUIOptions extends NuxtUIOptions {
   /**
    * 顺带注入首屏主题脚本，避免再单独注册 `themeBoot()`。
    *
-   * <p>`storagePrefix` 必须与 `configureTagTag` 一致；传 `true` 时使用默认前缀。
+   * <p>`storagePrefix` 必须与 `createTagTagApp` / `createTagTag` 一致；传 `true` 时使用默认前缀。
    */
   themeBoot?: boolean | ThemeBootOptions;
 }

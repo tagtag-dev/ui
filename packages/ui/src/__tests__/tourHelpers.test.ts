@@ -91,4 +91,17 @@ describe("resolveTourPosition", () => {
       }),
     ).toEqual({ top: 320, left: 340, placement: "center" });
   });
+
+  it("视口 / 卡片 / 目标 / 间距为非有限值时仍输出有限坐标", () => {
+    const position = resolveTourPosition({
+      target: { x: Number.NaN, y: 0, width: 60, height: 30 },
+      viewport: { width: Number.NaN, height: Number.POSITIVE_INFINITY },
+      card: { width: Number.NaN, height: Number.NaN },
+      margin: Number.NaN,
+      gap: Number.NaN,
+    });
+    expect(Number.isFinite(position.top)).toBe(true);
+    expect(Number.isFinite(position.left)).toBe(true);
+    expect(position.placement).toBe("center");
+  });
 });

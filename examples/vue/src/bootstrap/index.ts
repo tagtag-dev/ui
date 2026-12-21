@@ -1,4 +1,3 @@
-import { onUnauthorized } from "@tagjs/core";
 import { createTagTagApp } from "@tagjs/ui/vue";
 import { resolveAppConfig } from "@/config/app";
 import { loadBrandOverrides } from "@/demo/config/brand";
@@ -35,7 +34,7 @@ export async function bootstrap(): Promise<void> {
 
   installErrorHandlers(app, router);
   seedMenus(app.pinia);
-  onUnauthorized(() => resetSession(app.pinia, router));
+  app.tagtag.unauthorized.add(() => resetSession(app.pinia, router));
 
   await router.isReady();
   app.mount("#app");

@@ -24,9 +24,9 @@ const emit = defineEmits<{ refresh: [] }>();
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: "flex flex-wrap items-center gap-3 rounded-lg border border-default bg-default px-3 py-2",
-      filters: "flex min-w-0 flex-[1_1_20rem] flex-wrap items-center gap-2",
-      actions: "ms-auto flex shrink-0 items-center gap-2",
+      root: "grid grid-cols-[minmax(0,1fr)_auto] items-start gap-3 rounded-lg border border-default bg-default px-3 py-2",
+      filters: "flex min-w-0 flex-wrap items-center gap-2",
+      actions: "flex shrink-0 items-center gap-2",
     },
     props.ui,
     props.class,

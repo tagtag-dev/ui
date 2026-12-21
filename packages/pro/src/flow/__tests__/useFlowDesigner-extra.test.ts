@@ -179,5 +179,17 @@ describe("useFlowDesigner · 编辑与历史", () => {
     const imported = designer.importSchema(exported);
     expect(imported.nodes).toHaveLength(3);
     expect(designer.selection.value).toBeNull();
+
+    const limited = useFlowDesigner({ schema: sample(), historyLimit: -5, editWindowMs: Infinity });
+    limited.addNode("task");
+    limited.addNode("task");
+    expect(limited.canUndo.value).toBe(true);
+    limited.undo();
+    expect(limited.canUndo.value).toBe(false);
+
+    const invalid = useFlowDesigner({ schema: sample(), historyLimit: Number.NaN });
+    invalid.addNode("task");
+    expect(() => invalid.undo()).not.toThrow();
+    expect(invalid.canUndo.value).toBe(false);
   });
 });

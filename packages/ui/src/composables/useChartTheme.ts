@@ -87,6 +87,10 @@ export function useChartTheme(options: UseChartThemeOptions) {
 
   function scheduleThemeSync(): void {
     if (themeFrame) return;
+    if (typeof requestAnimationFrame === "undefined") {
+      syncTheme();
+      return;
+    }
     themeFrame = requestAnimationFrame(() => {
       themeFrame = 0;
       syncTheme();
@@ -94,7 +98,7 @@ export function useChartTheme(options: UseChartThemeOptions) {
   }
 
   function cancelThemeSync(): void {
-    if (themeFrame) cancelAnimationFrame(themeFrame);
+    if (themeFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(themeFrame);
     themeFrame = 0;
   }
 
@@ -117,9 +121,8 @@ export function useChartTheme(options: UseChartThemeOptions) {
 
   watch([() => options.followDocumentTheme(), () => options.dark()], () => {
     syncThemeSubscription();
+    syncTheme();
   });
-
-  watch(() => options.dark(), syncTheme);
 
   watch(() => options.themeTokens(), syncTheme, { deep: true });
 

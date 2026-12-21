@@ -5,7 +5,7 @@ import { AuthLayout, BrandMark } from "@tagjs/ui";
 definePageMeta({ layout: false, title: "登录" });
 
 const auth = useAuthStore();
-const config = useTagTagConfig();
+const config = useTagTag().config;
 const route = useRoute();
 
 const rememberKey = `${config.storagePrefix}:login:user`;

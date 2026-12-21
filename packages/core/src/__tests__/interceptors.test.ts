@@ -88,6 +88,19 @@ describe("InterceptorManager", () => {
     expect(order).toEqual([1]);
   });
 
+  it("运行期间新注册的处理器不在本轮执行", async () => {
+    const order: string[] = [];
+    const manager = new InterceptorManager<Ctx>();
+    manager.use(async () => {
+      order.push("first");
+      manager.use(() => void order.push("late"));
+    });
+    await manager.run({ path: "/a" });
+    expect(order).toEqual(["first"]);
+    await manager.run({ path: "/b" });
+    expect(order).toEqual(["first", "first", "late"]);
+  });
+
   it("空管理器 run 安全返回", async () => {
     const manager = new InterceptorManager<Ctx>();
     await expect(manager.run({ path: "/a" })).resolves.toBeUndefined();

@@ -104,4 +104,30 @@ describe("SplitPane", () => {
 
     expect(localStorage.getItem("split-pane-test")).toBe("296");
   });
+
+  it("容器尚未测量时 setSize 按 [min, max] 夹取而非压到下限", async () => {
+    vi.spyOn(HTMLElement.prototype, "getBoundingClientRect").mockReturnValue({
+      width: 0,
+      height: 0,
+      top: 0,
+      left: 0,
+      right: 0,
+      bottom: 0,
+      x: 0,
+      y: 0,
+      toJSON: () => ({}),
+    } as DOMRect);
+
+    const wrapper = mountPane({ min: 180, max: 400 });
+    const vm = wrapper.vm as unknown as { setSize: (next: number) => void };
+
+    vm.setSize(300);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted("resize")?.at(-1)).toEqual([300]);
+    expect(wrapper.find("[data-slot='first']").attributes("style")).toContain("width: 300px");
+
+    vm.setSize(9999);
+    await wrapper.vm.$nextTick();
+    expect(wrapper.emitted("resize")?.at(-1)).toEqual([400]);
+  });
 });

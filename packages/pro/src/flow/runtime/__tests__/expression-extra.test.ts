@@ -35,6 +35,13 @@ describe("evaluateFlowExpression 比较分支", () => {
   it("严格相等、字符串数值比较与字典序比较", () => {
     expect(evaluateFlowExpression('type === "leave"', { type: "leave" })).toBe(true);
     expect(evaluateFlowExpression('type !== "leave"', { type: "other" })).toBe(true);
+    expect(evaluateFlowExpression("days === 3", { days: 3 })).toBe(true);
+    expect(evaluateFlowExpression("days === '3'", { days: 3 })).toBe(false);
+    expect(evaluateFlowExpression("days !== '3'", { days: 3 })).toBe(true);
+    expect(evaluateFlowExpression("flag === 1", { flag: true })).toBe(false);
+    expect(evaluateFlowExpression('a === "5"', { a: 5n })).toBe(false);
+    expect(evaluateFlowExpression("a == b", { a: { x: 1 }, b: { x: 1 } })).toBe(true);
+    expect(evaluateFlowExpression("a === b", { a: { x: 1 }, b: { x: 1 } })).toBe(false);
     expect(evaluateFlowExpression("a < b", { a: "2", b: "10" })).toBe(true);
     expect(evaluateFlowExpression("a >= b", { a: "10", b: "2" })).toBe(true);
     expect(evaluateFlowExpression('name <= "a"', { name: "a" })).toBe(true);

@@ -132,9 +132,10 @@ function stripForeignInlineVars(): void {
 }
 
 export function installInlineGuard(): void {
-  if (inlineGuardInstalled || typeof MutationObserver === "undefined") return;
+  if (inlineGuardInstalled || typeof document === "undefined") return;
   inlineGuardInstalled = true;
   stripForeignInlineVars();
+  if (typeof MutationObserver === "undefined") return;
   new MutationObserver(() => {
     stripForeignInlineVars();
   }).observe(document.documentElement, { attributes: true, attributeFilter: ["style"] });

@@ -81,7 +81,7 @@ const categoryHue: Record<NotificationCategory, number> = {
 };
 
 function accentOf(notice: NotificationItem): number {
-  return categoryHue[notice.category ?? "system"];
+  return categoryHue[notice.category ?? "system"] ?? categoryHue.system;
 }
 
 function markAllRead(): void {

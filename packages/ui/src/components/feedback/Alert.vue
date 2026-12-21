@@ -51,7 +51,7 @@ const TONE_ICON: Record<DialogTone, string> = {
 
 const dismissed = ref(false);
 const resolvedIcon = computed(() =>
-  props.showIcon ? (props.icon ?? TONE_ICON[props.tone]) : undefined,
+  props.showIcon ? (props.icon ?? TONE_ICON[props.tone] ?? TONE_ICON.info) : undefined,
 );
 const resolvedUi = computed(() => resolveUi({ description: "opacity-100" }, props.ui, props.class));
 

@@ -86,18 +86,23 @@ const formState = computed(() => props.state as never);
 const formSchema = computed(() => props.schema as never);
 const formValidate = computed(() => props.validate as never);
 
-const isPresetColumns = computed(() => props.columns >= 1 && props.columns <= 4);
+const resolvedColumns = computed(() => {
+  const columns = props.columns;
+  return Number.isFinite(columns) && columns >= 1 ? Math.floor(columns) : 1;
+});
+
+const isPresetColumns = computed(() => resolvedColumns.value >= 1 && resolvedColumns.value <= 4);
 
 const gridClass = computed(() => {
-  if (props.columns === 4) return "sm:grid-cols-4";
-  if (props.columns === 3) return "sm:grid-cols-3";
-  if (props.columns === 2) return "sm:grid-cols-2";
-  if (props.columns === 1) return "grid-cols-1";
+  if (resolvedColumns.value === 4) return "sm:grid-cols-4";
+  if (resolvedColumns.value === 3) return "sm:grid-cols-3";
+  if (resolvedColumns.value === 2) return "sm:grid-cols-2";
+  if (resolvedColumns.value === 1) return "grid-cols-1";
   return "";
 });
 
 const gridStyle = computed<Record<string, string> | undefined>(() =>
-  isPresetColumns.value ? undefined : { "--form-cols": String(Math.max(1, props.columns)) },
+  isPresetColumns.value ? undefined : { "--form-cols": String(resolvedColumns.value) },
 );
 
 const alignClass = computed(() => {
@@ -142,7 +147,7 @@ defineExpose({
 
     <div
       v-if="showFooter || $slots.footer"
-      class="flex flex-wrap items-center gap-2 pt-1"
+      class="mt-5 flex flex-wrap items-center gap-2"
       :class="alignClass"
     >
       <template v-if="align === 'between'">

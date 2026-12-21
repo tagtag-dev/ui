@@ -33,6 +33,16 @@ describe("Result", () => {
     expect(wrapper.find('[data-slot="description"]').exists()).toBe(false);
   });
 
+  it("未知 status 回退到 info 而不抛错", async () => {
+    const wrapper = mountComponent(Result, {
+      props: { status: "unknown" as never, title: "兜底" },
+    });
+    await settle();
+
+    expect(wrapper.text()).toContain("兜底");
+    expect(wrapper.get('[data-slot="icon-wrap"]').classes()).toContain("text-info");
+  });
+
   it("class 与 ui.root 合并到根节点", async () => {
     const wrapper = mountComponent(Result, {
       props: { title: "合并", class: "root-extra", ui: { root: "root-ui" } },

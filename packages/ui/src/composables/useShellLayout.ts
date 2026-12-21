@@ -5,14 +5,13 @@
  *
  * <p>布局文件只保留产品差异：品牌文案由 `variant` 决定，面板快捷入口与
  * 顶部导航形态由布局自行补充；侧栏宽高键统一为
- * `${storagePrefix}:shell:${scope}:sidebar-*`，并自动迁移历史键。
+ * `${storagePrefix}:shell:${scope}:sidebar-*`。
  */
 import { computed, watch, type ComputedRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
 import {
   flattenNavItems,
-  readStorage,
   storageKey,
   useAuthStore,
   useMenuStore,
@@ -20,7 +19,6 @@ import {
   useTagTabsStore,
   useTagTag,
   useThemeStore,
-  writeStorage,
   type TagTagLinkTarget,
   type TagTagModule,
   type TagTagNavItem,
@@ -83,12 +81,6 @@ export interface ShellLayout {
   search: (placeholder: string, actions?: CommandPaletteItem[]) => ShellSearchConfig;
   handleLogout: () => Promise<void>;
   toggleTheme: () => void;
-}
-
-function migrateStorageKey(legacyKey: string, nextKey: string): void {
-  if (readStorage(nextKey) !== null) return;
-  const legacy = readStorage(legacyKey);
-  if (legacy !== null) writeStorage(nextKey, legacy);
 }
 
 export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
@@ -223,26 +215,10 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
     subtitle: isPortal ? config.portalSubtitle : config.adminSubtitle,
   }));
 
-  const sidebarKeys = computed(() => {
-    const prefix = config.storagePrefix;
-    const legacyPrefix = isPortal ? `${prefix}-portal` : "tagtag-admin";
-    return {
-      width: storageKey(prefix, "shell", options.scope, "sidebar-width"),
-      collapsed: storageKey(prefix, "shell", options.scope, "sidebar-collapsed"),
-      legacyWidth: `${legacyPrefix}-sidebar-width`,
-      legacyCollapsed: `${legacyPrefix}-sidebar-collapsed`,
-    };
-  });
-
-  // 历史键一次性迁移到统一命名空间，避免改前缀后设置丢失。
-  watch(
-    sidebarKeys,
-    (keys) => {
-      migrateStorageKey(keys.legacyWidth, keys.width);
-      migrateStorageKey(keys.legacyCollapsed, keys.collapsed);
-    },
-    { immediate: true },
-  );
+  const sidebarKeys = computed(() => ({
+    width: storageKey(config.storagePrefix, "shell", options.scope, "sidebar-width"),
+    collapsed: storageKey(config.storagePrefix, "shell", options.scope, "sidebar-collapsed"),
+  }));
 
   const sidebar = computed<ShellSidebarConfig>(() => {
     const cfg = isPortal ? config.sidebar.portal : config.sidebar.admin;

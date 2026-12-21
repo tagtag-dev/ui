@@ -1,11 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useAuthStore, useTagTagConfig } from "@tagjs/core";
+import { useAuthStore, useTagTag } from "@tagjs/core";
 import { AuthLayout, BrandMark } from "@tagjs/ui";
 
 const auth = useAuthStore();
-const config = useTagTagConfig();
+const config = useTagTag().config;
 const route = useRoute();
 const router = useRouter();
 

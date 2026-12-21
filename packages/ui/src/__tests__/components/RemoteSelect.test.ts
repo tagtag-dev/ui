@@ -70,6 +70,15 @@ describe("RemoteSelect", () => {
     expect(wrapper.emitted("load")).toHaveLength(2);
   });
 
+  it("loader 返回非数组时归一化为空选项", async () => {
+    const loader = vi.fn().mockResolvedValue(undefined);
+    const wrapper = mountComponent(RemoteSelect, { props: { loader } });
+    await settle(3);
+
+    expect(wrapper.emitted("load")?.[0]).toEqual([[]]);
+    expect(selectProps(wrapper, "items")).toEqual([]);
+  });
+
   it("loader 抛错时清空选项并抛 error", async () => {
     const failure = new Error("网络错误");
     const loader = vi.fn().mockRejectedValue(failure);
@@ -77,6 +86,59 @@ describe("RemoteSelect", () => {
     await settle(3);
 
     expect(wrapper.emitted("error")?.[0]).toEqual([failure]);
+    expect(selectProps(wrapper, "items")).toEqual([]);
+  });
+
+  it("搜索词降到 minChars 以下时取消待执行的加载", async () => {
+    const loader = vi.fn().mockResolvedValue([]);
+    const wrapper = mountComponent(RemoteSelect, {
+      props: { loader, immediate: false, minChars: 2, debounce: 20 },
+    });
+    await settle(2);
+    const select = wrapper.findComponent(USelectMenu) as unknown as {
+      vm: { $emit: (event: string, ...args: unknown[]) => void };
+    };
+
+    select.vm.$emit("update:searchTerm", "ab");
+    await settle(1);
+    select.vm.$emit("update:searchTerm", "a");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(loader).not.toHaveBeenCalled();
+
+    select.vm.$emit("update:searchTerm", "abc");
+    await new Promise((resolve) => setTimeout(resolve, 50));
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(loader).toHaveBeenCalledWith("abc");
+  });
+
+  it("搜索词降到 minChars 以下时丢弃在途响应并复位 loading", async () => {
+    let resolveLoader!: (items: unknown[]) => void;
+    const loader = vi.fn(
+      () =>
+        new Promise<unknown[]>((resolve) => {
+          resolveLoader = resolve;
+        }),
+    );
+    const wrapper = mountComponent(RemoteSelect, {
+      props: { loader, immediate: false, minChars: 2, debounce: 0 },
+    });
+    await settle(2);
+    const select = wrapper.findComponent(USelectMenu) as unknown as {
+      vm: { $emit: (event: string, ...args: unknown[]) => void };
+    };
+
+    select.vm.$emit("update:searchTerm", "ab");
+    await new Promise((resolve) => setTimeout(resolve, 10));
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(selectProps(wrapper, "loading")).toBe(true);
+
+    select.vm.$emit("update:searchTerm", "a");
+    await settle(2);
+    expect(selectProps(wrapper, "loading")).toBe(false);
+
+    resolveLoader([{ label: "旧结果", value: "old" }]);
+    await settle(3);
+    expect(wrapper.emitted("load")).toBeUndefined();
     expect(selectProps(wrapper, "items")).toEqual([]);
   });
 
@@ -89,5 +151,24 @@ describe("RemoteSelect", () => {
     expect(selectProps(wrapper, "loading")).toBe(true);
     expect(selectProps(wrapper, "disabled")).toBe(true);
     expect(selectProps(wrapper, "multiple")).toBe(true);
+  });
+
+  it("展开时取消待执行的防抖加载，避免重复请求", async () => {
+    const loader = vi.fn().mockResolvedValue([]);
+    const wrapper = mountComponent(RemoteSelect, {
+      props: { loader, immediate: false, debounce: 40 },
+    });
+    await settle(2);
+    const select = wrapper.findComponent(USelectMenu) as unknown as {
+      vm: { $emit: (event: string, ...args: unknown[]) => void };
+    };
+
+    select.vm.$emit("update:searchTerm", "ab");
+    await settle(1);
+    select.vm.$emit("update:open", true);
+    await new Promise((resolve) => setTimeout(resolve, 80));
+
+    expect(loader).toHaveBeenCalledTimes(1);
+    expect(loader).toHaveBeenCalledWith("ab");
   });
 });

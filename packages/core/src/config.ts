@@ -1,5 +1,3 @@
-import { reactive } from "vue";
-
 /** 侧栏尺寸策略（含折叠后的宽度由 UI 层负责）。 */
 export interface TagTagSidebarConfig {
   defaultWidth: number;
@@ -54,8 +52,6 @@ export const DEFAULTS: TagTagConfig = {
   footer: { left: "TagTag Framework", right: "开源 · 可扩展 · 企业级" },
 };
 
-const state = reactive<TagTagConfig>(structuredClone(DEFAULTS));
-
 function isPlainObject(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
@@ -79,27 +75,10 @@ export function mergeTagTagConfig(target: TagTagConfig, patch: DeepPartial<TagTa
 
 /** 基于默认值生成一份独立配置对象（多实例上下文使用）。 */
 export function resolveTagTagConfig(patch?: DeepPartial<TagTagConfig>): TagTagConfig {
-  const config = structuredClone(DEFAULTS);
+  const config: TagTagConfig =
+    typeof structuredClone === "function"
+      ? structuredClone(DEFAULTS)
+      : (JSON.parse(JSON.stringify(DEFAULTS)) as TagTagConfig);
   if (patch) mergeTagTagConfig(config, patch);
   return config;
-}
-
-/**
- * 配置框架。应在创建 pinia 与路由之前调用一次。
- *
- * @example
- * configureTagTag({ appName: "tagtag-bpm", adminTitle: "TAGTAG BPM", apiBase: "/api" });
- */
-export function configureTagTag(patch: DeepPartial<TagTagConfig>): void {
-  mergeTagTagConfig(state, patch);
-}
-
-/** 读取当前配置（响应式）。 */
-export function useTagTagConfig(): TagTagConfig {
-  return state;
-}
-
-/** 恢复默认配置（测试 / 多实例场景）。 */
-export function resetTagTagConfig(): void {
-  Object.assign(state, structuredClone(DEFAULTS));
 }

@@ -86,6 +86,17 @@ describe("Image", () => {
     expect(wrapper.get('[data-slot="image"]').attributes("loading")).toBe("eager");
   });
 
+  it("非法数字尺寸不输出 NaN/Infinity 样式", async () => {
+    const wrapper = mountComponent(Image, {
+      props: { src: "/cover.png", width: Number.NaN, height: Number.POSITIVE_INFINITY },
+    });
+    await settle();
+
+    const style = wrapper.get('[data-slot="root"]').attributes("style") ?? "";
+    expect(style).not.toContain("NaN");
+    expect(style).not.toContain("Infinity");
+  });
+
   it("preview 开启后点击打开灯箱并抛出 preview", async () => {
     const wrapper = mountComponent(Image, {
       props: { src: "/cover.png", alt: "封面", preview: true },

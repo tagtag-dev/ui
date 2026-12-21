@@ -71,6 +71,6 @@ createThemeBootScript({ storagePrefix: "my-app" });
 | `affixOf(scope)` / `tabsByScope`           | 读取固定标签 / 原始按作用域列表                      |
 | `restore()`                                | SSR 水合后补回本地会话标签（仅客户端挂载后调用一次） |
 
-- 固定标签（不可关闭）每个作用域只有一条 `TagTab`：`createTagTag({ affix: { admin: { path, title, icon } } })` 或 `registerAffix(scope, tab)` 注入；核心兜底为 `{ path: "/", title: "首页" }`。
+- 固定标签（不可关闭）每个作用域只有一条 `TagTab`：由 `createTagTag({ affix: { admin: { path, title, icon } } })` 注入；核心兜底为 `{ path: "/", title: "首页" }`。
 - `scope` 为 `"admin"` / `"portal"`，两套标签列表互不影响。
 - 标签按作用域持久化到本地存储（键含 `storagePrefix`），布局在路由变化时调用 `add()`。

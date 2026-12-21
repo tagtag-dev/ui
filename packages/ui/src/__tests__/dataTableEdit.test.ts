@@ -87,4 +87,11 @@ describe("isSameEditValue", () => {
     expect(isSameEditValue("a", "b")).toBe(false);
     expect(isSameEditValue(1, 2)).toBe(false);
   });
+
+  it("循环引用值不抛错", () => {
+    const circular: Record<string, unknown> = { id: 1 };
+    circular.self = circular;
+    expect(() => isSameEditValue(circular, "x")).not.toThrow();
+    expect(isSameEditValue(circular, "x")).toBe(false);
+  });
 });

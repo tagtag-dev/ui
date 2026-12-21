@@ -81,7 +81,7 @@ await router.isReady();
 app.mount("#app");
 ```
 
-返回值是标准 `VueApp`，额外挂载 `pinia` 与 `router`。`@tagjs/ui/vue` 同时 re-export `createTagTag`、`useTagTag`、`useTagTagConfig`、`useThemeStore`、`createTagTagRouter`。
+返回值是标准 `VueApp`，额外挂载 `pinia`、`router` 与 `tagtag`（当前运行时上下文）。`@tagjs/ui/vue` 同时 re-export `createTagTag`、`useTagTag`、`useThemeStore`、`createTagTagRouter`。
 
 ## 手工装配
 

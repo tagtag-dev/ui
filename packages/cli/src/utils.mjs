@@ -259,11 +259,6 @@ export function validatePackageName(name) {
   return segmentError(name);
 }
 
-/** 兼容旧调用点：单段包名校验。 */
-export function validateName(name) {
-  return validatePackageName(name);
-}
-
 export function toPackageName(dirName) {
   return (
     dirName

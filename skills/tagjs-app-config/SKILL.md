@@ -68,7 +68,7 @@ export default defineNuxtConfig({
 
 - `storagePrefix` 在 `createTagTagApp` / `themeBoot` / Nuxt `tagtag.storagePrefix` 三处保持一致。
 - 关闭演示模式后需提供 `/auth/login`、`/auth/me`、`/auth/logout`，或自定义 `auth` 适配器。
-- 模块级 `configureTagTag()`、`http`、`message` 只是默认上下文的兼容门面，新代码优先 `useTagTag()`。
+- 每个 `createTagTag()` 上下文独立持有配置、HTTP、消息与 401 订阅；组件内用 `useTagTag()`，组件外用 `useTagTag(pinia)` 或直接持有上下文引用。
 
 ## 相关技能
 

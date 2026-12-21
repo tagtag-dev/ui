@@ -18,6 +18,12 @@ const props = withDefaults(
 
 const resolvedUi = computed(() => resolveUi({ root: "" }, props.ui, props.class));
 const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
+const resolvedRows = computed(() => {
+  const rows = props.rows;
+  if (!Number.isFinite(rows)) return 4;
+  if (rows <= 0) return 0;
+  return Math.min(200, Math.floor(rows));
+});
 </script>
 
 <template>
@@ -28,7 +34,11 @@ const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
       aria-hidden="true"
       class="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
     >
-      <div v-for="i in rows" :key="i" class="rounded-xl border border-default bg-default p-4">
+      <div
+        v-for="i in resolvedRows"
+        :key="i"
+        class="rounded-xl border border-default bg-default p-4"
+      >
         <div class="h-3 w-1/2 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-4 h-7 w-1/3 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-3 h-2.5 w-2/3 bg-muted motion-safe:animate-pulse rounded" />
@@ -36,7 +46,11 @@ const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
     </div>
 
     <div v-else-if="variant === 'cards'" aria-hidden="true" class="space-y-3">
-      <div v-for="i in rows" :key="i" class="rounded-xl border border-default bg-default p-4">
+      <div
+        v-for="i in resolvedRows"
+        :key="i"
+        class="rounded-xl border border-default bg-default p-4"
+      >
         <div class="h-3 w-2/5 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-3 h-3 w-4/5 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-2 h-3 w-1/3 bg-muted motion-safe:animate-pulse rounded" />
@@ -49,7 +63,11 @@ const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
         <div class="mt-4 h-3 w-2/3 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-2 h-3 w-1/2 bg-muted motion-safe:animate-pulse rounded" />
       </div>
-      <div v-for="i in rows" :key="i" class="h-32 rounded-xl border border-default bg-default p-5">
+      <div
+        v-for="i in resolvedRows"
+        :key="i"
+        class="h-32 rounded-xl border border-default bg-default p-5"
+      >
         <div class="h-4 w-1/4 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-4 h-3 w-3/4 bg-muted motion-safe:animate-pulse rounded" />
         <div class="mt-2 h-3 w-1/2 bg-muted motion-safe:animate-pulse rounded" />
@@ -57,7 +75,7 @@ const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
     </div>
 
     <div v-else-if="variant === 'list'" aria-hidden="true" class="divide-y divide-default">
-      <div v-for="i in rows" :key="i" class="flex items-center gap-3 px-4 py-2.5">
+      <div v-for="i in resolvedRows" :key="i" class="flex items-center gap-3 px-4 py-2.5">
         <div class="h-4 w-1/4 bg-muted motion-safe:animate-pulse rounded" />
         <div class="h-4 flex-1 bg-muted motion-safe:animate-pulse rounded" />
       </div>
@@ -66,7 +84,7 @@ const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
     <div v-else aria-hidden="true" class="rounded-xl border border-default bg-default p-4">
       <div class="h-4 w-1/3 bg-muted motion-safe:animate-pulse rounded" />
       <div
-        v-for="i in rows"
+        v-for="i in resolvedRows"
         :key="i"
         class="mt-3 flex items-center gap-4 border-t border-default pt-3"
       >

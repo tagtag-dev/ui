@@ -10,28 +10,37 @@ import { INSTALL_COMMANDS, RUN_COMMANDS, commandVersion, pascalCase } from "./ut
  * <p>必须跟 core/ui 的发布版本同步，而不是跟随 `@tagjs/cli` 自身版本：
  * 只发 CLI 时若用 CLI 版本，脚手架会指向不存在的依赖版本（ETARGET）。
  */
-export const FRAMEWORK_VERSION = "^0.0.6";
+export const FRAMEWORK_VERSION = "^0.0.7";
 
-const VERSIONS = {
+/**
+ * 生成项目依赖的版本表。除下方 EXCEPTIONS 标注的项外，必须与根 pnpm-workspace.yaml
+ * 的 catalog 保持一致；`scripts/check-template-versions.mjs` 在 CI 里校验这一约束。
+ *
+ * <p>保持同步是为了让用户 `init` / `example` 生成的项目与仓库自身用同一组版本，
+ * 避免安全修复升级了 catalog 却漏掉模板。
+ */
+export const VERSIONS = {
   nuxtUi: "^4.13.2",
   tailwindcss: "^4.3.5",
-  iconifyLucide: "^1.2.165",
+  iconifyLucide: "^1.2.166",
   pluginVue: "^6.1.1",
+  // 例外：模板面向外部项目，刻意保留 TS 5.x（catalog 已升到 6.x）。
   typescript: "^5.9.3",
   // 精确锁定：vite-plus 内部依赖的 vite 也是精确版本（npm:@voidzero-dev/vite-plus-core@8.4.2000），
   // 用 ^ 会在它发新版时引入第二份内核，和下方 vite 别名不再一致。
   vitePlus: "1.10.0",
   vite: "npm:@voidzero-dev/vite-plus-core@8.4.2000",
   vue: "^3.5.47",
-  vueRouter: "^5.6.1",
+  vueRouter: "^5.7.1",
   pinia: "^4.1.0",
   ofetch: "^1.5.1",
   echarts: "^6.1.0",
   uqr: "^0.1.3",
+  // 例外：catalog 未收录 @types/node，由模板直接声明。
   typeNode: "^26.6.12",
   nuxt: "^4.7.1",
   piniaNuxt: "^1.0.3",
-  vueTsc: "^3.4.1",
+  vueTsc: "^3.4.2",
 };
 
 /** 轻量模板目录（vue-lite / nuxt-lite）；完整示例由 `examples/` 仓库目录与 `tagtag example` 提供。 */

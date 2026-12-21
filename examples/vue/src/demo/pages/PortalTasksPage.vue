@@ -3,7 +3,7 @@
 import { computed, ref, watch } from "vue";
 import { useRouter } from "vue-router";
 import { DataTable, PageShell, SearchForm, StatusDot, ToolbarBand } from "@tagjs/ui";
-import type { DataTableColumn } from "@tagjs/ui";
+import type { DataTableColumn, PageTabItem } from "@tagjs/ui";
 import FlashBanner from "../components/FlashBanner.vue";
 import { useFlash } from "../composables/useFlash";
 import { portalTaskPriority, usePortalStore, type PortalTask } from "../stores/portal";
@@ -13,6 +13,12 @@ const portal = usePortalStore();
 
 const keyword = ref("");
 const priority = ref<"all" | "urgent" | "normal">("all");
+const tab = ref<"pending" | "done">("pending");
+
+const tabs = computed<PageTabItem[]>(() => [
+  { key: "pending", label: "待我处理", count: portal.tasks.length },
+  { key: "done", label: "已办", count: portal.taskResults.length },
+]);
 
 const priorityOptions = [
   { label: "全部优先级", value: "all" },
@@ -22,7 +28,8 @@ const priorityOptions = [
 
 const filtered = computed(() => {
   const kw = keyword.value.trim().toLowerCase();
-  return portal.tasks.filter((task) => {
+  const source = tab.value === "done" ? portal.taskResults : portal.tasks;
+  return source.filter((task) => {
     const priorityOk = priority.value === "all" || task.priority === priority.value;
     const kwOk =
       !kw ||
@@ -33,14 +40,15 @@ const filtered = computed(() => {
   });
 });
 
-const columns: DataTableColumn[] = [
+const columns = computed<DataTableColumn[]>(() => [
   { key: "name", label: "任务" },
   { key: "businessKey", label: "业务单号" },
   { key: "applicant", label: "申请人" },
   { key: "priority", label: "优先级" },
-  { key: "createTime", label: "提交时间" },
+  ...(tab.value === "done" ? ([{ key: "result", label: "办理结果" }] as DataTableColumn[]) : []),
+  { key: "createTime", label: tab.value === "done" ? "办理时间" : "提交时间" },
   { key: "actions", label: "操作", align: "right", exportable: false },
-];
+]);
 
 const page = ref(1);
 const pageSize = ref(8);
@@ -49,6 +57,12 @@ const rowSelection = ref<Record<string, boolean>>({});
 watch([keyword, priority], () => {
   page.value = 1;
 });
+
+function switchTab(value: string): void {
+  tab.value = value as "pending" | "done";
+  page.value = 1;
+  rowSelection.value = {};
+}
 
 const { message: flash, notify } = useFlash();
 
@@ -82,7 +96,14 @@ async function refresh(): Promise<void> {
 </script>
 
 <template>
-  <PageShell title="任务中心" description="集中处理待办审批，紧急事项优先展示。" size="sm">
+  <PageShell
+    title="任务中心"
+    description="集中处理待办审批，紧急事项优先展示。"
+    size="sm"
+    :tabs="tabs"
+    :tab="tab"
+    @update:tab="switchTab"
+  >
     <FlashBanner :message="flash" @close="flash = ''" />
 
     <ToolbarBand :loading="portal.loading" @refresh="refresh">
@@ -106,7 +127,9 @@ async function refresh(): Promise<void> {
         </SearchForm>
       </template>
       <template #actions>
-        <span class="text-xs text-dimmed">共 {{ filtered.length }} 条待办</span>
+        <span class="text-xs text-dimmed">
+          共 {{ filtered.length }} 条{{ tab === "done" ? "已办" : "待办" }}
+        </span>
       </template>
     </ToolbarBand>
 
@@ -119,13 +142,13 @@ async function refresh(): Promise<void> {
       :total="filtered.length"
       :loading="portal.loading"
       paginate
-      selectable
+      :selectable="tab === 'pending'"
       row-id="id"
-      unit-label="条待办"
+      :unit-label="tab === 'done' ? '条已办' : '条待办'"
       :page-size-options="[8, 15, 30]"
-      empty-icon="i-lucide-check-circle-2"
-      empty-title="没有符合条件的待办"
-      empty-description="调整筛选条件后再看看"
+      :empty-icon="tab === 'done' ? 'i-lucide-history' : 'i-lucide-check-circle-2'"
+      :empty-title="tab === 'done' ? '还没有已办记录' : '没有符合条件的待办'"
+      :empty-description="tab === 'done' ? '办理过的待办会显示在这里' : '调整筛选条件后再看看'"
     >
       <template #selection="{ selectedRows, clearSelection }">
         <UButton
@@ -175,13 +198,44 @@ async function refresh(): Promise<void> {
         />
       </template>
 
+      <template #result-cell="{ row }">
+        <div class="flex flex-col gap-1">
+          <StatusDot
+            :label="row.original.approved ? '已通过' : '已驳回'"
+            :tone="row.original.approved ? 'run' : 'ended'"
+            variant="pill"
+          />
+          <span v-if="row.original.comment" class="line-clamp-1 text-11 text-dimmed">
+            意见：{{ row.original.comment }}
+          </span>
+        </div>
+      </template>
+
       <template #createTime-cell="{ row }">
-        <span class="text-xs text-muted">{{ row.original.createTime }}</span>
+        <span class="text-xs text-muted">
+          {{
+            tab === "done"
+              ? new Date(row.original.handledAt).toLocaleString("zh-CN", {
+                  month: "2-digit",
+                  day: "2-digit",
+                  hour: "2-digit",
+                  minute: "2-digit",
+                })
+              : row.original.createTime
+          }}
+        </span>
       </template>
 
       <template #actions-cell="{ row }">
         <div class="flex justify-end">
-          <UButton label="办理" size="xs" variant="soft" @click="openTask(row.original)" />
+          <UButton
+            v-if="tab === 'pending'"
+            label="办理"
+            size="xs"
+            variant="soft"
+            @click="openTask(row.original)"
+          />
+          <span v-else class="text-xs text-dimmed">已办结</span>
         </div>
       </template>
     </DataTable>

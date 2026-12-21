@@ -39,8 +39,12 @@ function visibleChildren(field: FormFieldSchema): FormFieldSchema[] {
   return (field.children ?? []).filter((child) => isFieldVisible(child, props.state));
 }
 
+function normalizeColumns(value: number | undefined): number {
+  return typeof value === "number" && Number.isFinite(value) && value >= 1 ? Math.floor(value) : 1;
+}
+
 function containerColumns(field: FormFieldSchema): number {
-  return field.columns ?? props.columns;
+  return normalizeColumns(field.columns ?? props.columns);
 }
 
 function columnsStyle(columns: number): Record<string, string> {
@@ -52,9 +56,11 @@ function containerStyle(field: FormFieldSchema): Record<string, string> {
 }
 
 function spanValue(field: FormFieldSchema): number {
-  const columns = Math.max(1, props.columns);
+  const columns = normalizeColumns(props.columns);
   if (field.span === "full") return columns;
-  if (typeof field.span === "number") return Math.min(Math.max(field.span, 1), columns);
+  if (typeof field.span === "number" && Number.isFinite(field.span)) {
+    return Math.min(Math.max(Math.floor(field.span), 1), columns);
+  }
   return field.container ? columns : Math.min(1, columns);
 }
 

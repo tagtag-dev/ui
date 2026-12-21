@@ -88,6 +88,23 @@ describe("DiffViewer", () => {
     expect(wrapper.find('[data-slot="header"]').exists()).toBe(true);
   });
 
+  it("非正或非有限的 maxHeight 不生成非法样式", async () => {
+    const wrapper = mountComponent(DiffViewer, {
+      props: { before: "a", after: "b", maxHeight: Number.NaN },
+    });
+    const style = () => wrapper.get('[data-slot="body"]').attributes("style") ?? "";
+    expect(style()).not.toContain("max-height");
+
+    await wrapper.setProps({ maxHeight: -10 });
+    expect(style()).not.toContain("max-height");
+
+    await wrapper.setProps({ maxHeight: 0 });
+    expect(style()).not.toContain("max-height");
+
+    await wrapper.setProps({ maxHeight: Number.POSITIVE_INFINITY });
+    expect(style()).not.toContain("max-height");
+  });
+
   it("无标题且关闭统计时不渲染头部", () => {
     const wrapper = mountComponent(DiffViewer, {
       props: { before: "a", after: "b", showStats: false },

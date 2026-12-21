@@ -112,4 +112,20 @@ describe("useFlowDesigner", () => {
     designer.undo();
     expect(designer.nodes.value.find((node) => node.key === "n2")!.x).toBe(220);
   });
+
+  it("导入后重置编辑合并批次，后续修改可单独撤销", () => {
+    let clock = 0;
+    const designer = useFlowDesigner({ now: () => clock, editWindowMs: 500 });
+    const node = designer.addNode("start")!;
+    designer.updateNode(node.key, { label: "旧" });
+
+    designer.importSchema(sample());
+    const imported = designer.nodes.value.find((item) => item.key === node.key)!;
+    expect(imported.label).toBe("开始");
+
+    clock = 100;
+    designer.updateNode(node.key, { label: "新" });
+    designer.undo();
+    expect(designer.nodes.value.find((item) => item.key === node.key)!.label).toBe("开始");
+  });
 });

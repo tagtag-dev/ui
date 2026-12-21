@@ -29,7 +29,7 @@ defineSlots<{
     </div>
 
     <header
-      class="relative flex flex-wrap items-start justify-between gap-3 border-b border-default/70 px-4 py-4 sm:px-5"
+      class="relative flex flex-wrap items-start justify-between gap-3 border-b border-default/70 px-4 py-4 sm:px-5 sm:py-5"
     >
       <div class="flex min-w-0 items-start gap-3">
         <span v-if="icon" class="accent-tile grid size-10 shrink-0 place-items-center rounded-xl">
@@ -50,7 +50,7 @@ defineSlots<{
       </div>
     </header>
 
-    <div class="relative p-4 sm:p-5">
+    <div class="relative p-5 sm:p-6">
       <slot />
     </div>
   </section>

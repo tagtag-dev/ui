@@ -17,17 +17,34 @@ const props = defineProps<{
   class?: ClassValue;
 }>();
 
+const safeTotal = computed(() => {
+  const total = Math.trunc(props.total);
+  return Number.isFinite(props.total) && total > 0 ? total : 0;
+});
+
+const safePage = computed(() => {
+  const current = Math.trunc(page.value);
+  return Number.isFinite(page.value) && current >= 1 ? current : 1;
+});
+
+const safePageSize = computed(() => {
+  const size = Math.trunc(pageSize.value);
+  return Number.isFinite(pageSize.value) && size >= 1 ? size : 10;
+});
+
 const rangeText = computed(() => {
-  if (props.total <= 0) return "";
-  const from = (page.value - 1) * pageSize.value + 1;
-  if (from > props.total) return "";
-  const to = Math.min(page.value * pageSize.value, props.total);
+  const total = safeTotal.value;
+  if (total <= 0) return "";
+  const size = safePageSize.value;
+  const from = (safePage.value - 1) * size + 1;
+  if (from > total) return "";
+  const to = Math.min(safePage.value * size, total);
   const { rangePrefix, rangeDash } = uiConfig.pagination;
   const unit = props.unitLabel ?? uiConfig.pagination.unit;
   return `${rangePrefix} ${from}${rangeDash}${to} ${unit}`;
 });
 
-const totalPages = computed(() => Math.max(1, pageCount(props.total, pageSize.value)));
+const totalPages = computed(() => Math.max(1, pageCount(safeTotal.value, safePageSize.value)));
 
 /** 每页条数变化时回到第一页，避免停留在新条数下不存在的页码。 */
 watch(
@@ -39,9 +56,14 @@ watch(
 
 /** 总数收缩或页码越界时自动收敛到有效范围。 */
 watch(totalPages, () => {
-  const next = clampPage(page.value, props.total, pageSize.value);
+  const next = clampPage(page.value, safeTotal.value, safePageSize.value);
   if (next !== page.value) page.value = next;
 });
+
+function setPageSize(value: number | string): void {
+  const next = Number(value);
+  if (Number.isFinite(next) && next > 0) pageSize.value = next;
+}
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -56,7 +78,7 @@ const resolvedUi = computed(() =>
   <div data-slot="root" :class="resolvedUi.root">
     <div class="flex flex-wrap items-center gap-x-2.5 gap-y-1 text-xs tabular-nums">
       <span class="font-medium text-highlighted">
-        {{ uiConfig.pagination.totalPrefix }} {{ total }}
+        {{ uiConfig.pagination.totalPrefix }} {{ safeTotal }}
         {{ unitLabel ?? uiConfig.pagination.unit }}
       </span>
       <span v-if="rangeText" class="text-dimmed">{{ rangeText }}</span>
@@ -70,14 +92,14 @@ const resolvedUi = computed(() =>
         size="xs"
         class="w-24"
         :aria-label="uiConfig.pagination.perPageLabel"
-        @update:model-value="(v: number | string) => (pageSize = Number(v))"
+        @update:model-value="setPageSize"
       />
     </div>
 
     <UPagination
       v-model:page="page"
-      :total="total"
-      :items-per-page="pageSize"
+      :total="safeTotal"
+      :items-per-page="safePageSize"
       :ui="resolvedUi.pagination"
       color="neutral"
       variant="soft"

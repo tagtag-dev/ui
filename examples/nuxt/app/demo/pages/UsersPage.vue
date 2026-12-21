@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /** 用户管理 —— 账号列表；新增、编辑与详情走独立路由页面。 */
-import { ref, watch } from "vue";
-import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataTable,
@@ -20,14 +20,19 @@ import type { DataTableColumn, DictOption } from "@tagjs/ui";
 import { ADMIN_DEPARTMENTS_OPTIONS, type AdminUser } from "../data/admin";
 import { useAdminStore } from "../stores/admin";
 
+const message = useTagTag().messages;
+
 interface UserFilters {
   keyword: string;
   status: "all" | "active" | "disabled";
   department: string;
+  role: string;
+  mfa: "all" | "enabled" | "disabled";
+  phone: string;
+  joinedAfter: string;
 }
 
 const admin = useAdminStore();
-const route = useRoute();
 const router = useRouter();
 
 /** 模拟服务端：按筛选 / 排序 / 分页返回当前页；接入后端时替换为真实接口即可。 */
@@ -38,17 +43,21 @@ async function fetchUsers(query: {
   filters: UserFilters;
 }): Promise<{ rows: AdminUser[]; total: number }> {
   await new Promise((resolve) => setTimeout(resolve, 120));
-  const { keyword: kw, status, department } = query.filters;
+  const { keyword: kw, status, department, role, mfa, phone, joinedAfter } = query.filters;
   const needle = kw.trim().toLowerCase();
   const matched = admin.users.filter((user) => {
     const statusOk = status === "all" || user.status === status;
     const deptOk = department === "all" || user.department === department;
+    const roleOk = role === "all" || user.role === role;
+    const mfaOk = mfa === "all" || (mfa === "enabled" ? user.mfa : !user.mfa);
+    const phoneOk = !phone.trim() || (user.phone ?? "").includes(phone.trim());
+    const joinedOk = !joinedAfter || user.joinedAt >= joinedAfter;
     const kwOk =
       !needle ||
       [user.name, user.username, user.email, user.phone ?? "", user.department].some((field) =>
         field.toLowerCase().includes(needle),
       );
-    return statusOk && deptOk && kwOk;
+    return statusOk && deptOk && roleOk && mfaOk && phoneOk && joinedOk && kwOk;
   });
   const rule = query.sorting[0];
   const ordered = rule
@@ -79,7 +88,15 @@ const {
 } = useListPage<AdminUser, UserFilters>({
   fetcher: fetchUsers,
   initialPageSize: 5,
-  initialFilters: { keyword: "", status: "all", department: "all" },
+  initialFilters: {
+    keyword: "",
+    status: "all",
+    department: "all",
+    role: "all",
+    mfa: "all",
+    phone: "",
+    joinedAfter: "",
+  },
   normalize: (filters) => ({ ...filters, keyword: filters.keyword.trim() }),
 });
 
@@ -153,15 +170,6 @@ function handleInvite(): void {
   });
 }
 
-// 兼容旧链接：?action=create 重定向到独立新增页。
-watch(
-  () => route.query.action,
-  (action) => {
-    if (action === "create") void router.replace("/admin/users/new");
-  },
-  { immediate: true },
-);
-
 const statusOptions = [
   { label: "全部状态", value: "all" },
   { label: "已启用", value: "active" },
@@ -174,6 +182,12 @@ const departmentFilterOptions = [
   ...departmentOptions.map((department) => ({ label: department, value: department })),
 ];
 
+const mfaOptions = [
+  { label: "全部 MFA 状态", value: "all" },
+  { label: "已开启 MFA", value: "enabled" },
+  { label: "未开启 MFA", value: "disabled" },
+];
+
 const roleDict: DictOption[] = [
   { label: "超级管理员", value: "超级管理员", color: "error", icon: "i-lucide-shield" },
   { label: "运营管理员", value: "运营管理员", color: "warning", icon: "i-lucide-settings" },
@@ -181,6 +195,11 @@ const roleDict: DictOption[] = [
   { label: "成员", value: "成员", color: "primary", icon: "i-lucide-user" },
   { label: "访客", value: "访客", color: "neutral", icon: "i-lucide-eye" },
 ];
+const roleFilterOptions = [
+  { label: "全部角色", value: "all" },
+  ...roleDict.map((role) => ({ label: role.label, value: String(role.value) })),
+];
+
 const departmentDict: DictOption[] = departmentOptions.map((department) => ({
   label: department,
   value: department,
@@ -253,16 +272,42 @@ function statusLabel(status: AdminUser["status"]): string {
             v-model="filterDraft.status"
             :items="statusOptions"
             size="sm"
-            class="w-32"
             aria-label="状态筛选"
           />
           <USelect
             v-model="filterDraft.department"
             :items="departmentFilterOptions"
             size="sm"
-            class="w-36"
             aria-label="部门筛选"
           />
+          <USelect
+            v-model="filterDraft.role"
+            :items="roleFilterOptions"
+            size="sm"
+            aria-label="角色筛选"
+          />
+          <USelect
+            v-model="filterDraft.mfa"
+            :items="mfaOptions"
+            size="sm"
+            aria-label="MFA 状态筛选"
+          />
+          <template #advanced>
+            <UInput
+              v-model="filterDraft.phone"
+              icon="i-lucide-phone"
+              placeholder="按手机号筛选"
+              size="sm"
+              aria-label="手机号"
+            />
+            <UInput
+              v-model="filterDraft.joinedAfter"
+              type="date"
+              size="sm"
+              :max="new Date().toISOString().slice(0, 10)"
+              aria-label="加入日期不早于"
+            />
+          </template>
         </SearchForm>
       </template>
       <template #actions>

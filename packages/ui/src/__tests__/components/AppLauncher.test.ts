@@ -96,6 +96,20 @@ describe("AppLauncher", () => {
     );
   });
 
+  it("缺少 description 的应用在搜索时不崩溃", async () => {
+    const incomplete = [
+      { key: "legacy", label: "旧应用", entry: "/legacy" },
+    ] as unknown as TagTagModule[];
+    await openLauncher({ apps: incomplete });
+    const input = dialog()?.querySelector("input") as HTMLInputElement;
+
+    input.value = "旧";
+    input.dispatchEvent(new Event("input"));
+    await settle(2);
+
+    expect(appButton("旧应用")).toBeTruthy();
+  });
+
   it("点击应用抛 select 并关闭面板", async () => {
     const { launcher } = await openLauncher();
 

@@ -131,6 +131,7 @@ export function createTagTagRouter(options: TagTagRouterOptions): Router {
   router.afterEach((to) => {
     routeLoading.value = false;
     const { config } = useTagTag();
+    if (typeof document === "undefined") return;
     const title = typeof to.meta.title === "string" ? to.meta.title : "";
     document.title = title
       ? `${title}${config.titleSuffix ? ` · ${config.titleSuffix}` : ""}`

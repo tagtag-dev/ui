@@ -16,6 +16,14 @@ describe("digitsOnly", () => {
     expect(digitsOnly("138001380001234", 11)).toBe("13800138000");
     expect(digitsOnly("abc")).toBe("");
   });
+
+  it("非有限或非正数上限视为不限制，小数上限向下取整", () => {
+    expect(digitsOnly("13800138000", Number.POSITIVE_INFINITY)).toBe("13800138000");
+    expect(digitsOnly("13800138000", Number.NaN)).toBe("13800138000");
+    expect(digitsOnly("13800138000", 0)).toBe("13800138000");
+    expect(digitsOnly("13800138000", -1)).toBe("13800138000");
+    expect(digitsOnly("13800138000", 3.9)).toBe("138");
+  });
 });
 
 describe("normalizePhone", () => {

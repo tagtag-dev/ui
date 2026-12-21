@@ -24,6 +24,8 @@ export function useOverlayFocus(open: Ref<boolean>, selector: string) {
   let panel: HTMLElement | null = null;
   let previous: HTMLElement | null = null;
   let listening = false;
+  /** 打开/关闭代次：作废在等待 DOM 期间已被关闭或重新打开的调用。 */
+  let token = 0;
 
   function focusableElements(): HTMLElement[] {
     if (!panel) return [];
@@ -63,12 +65,17 @@ export function useOverlayFocus(open: Ref<boolean>, selector: string) {
   }
 
   function findPanel(): HTMLElement | null {
-    return document.querySelector<HTMLElement>(selector);
+    try {
+      return document.querySelector<HTMLElement>(selector);
+    } catch {
+      return null;
+    }
   }
 
   watch(
     open,
     async (value) => {
+      const current = ++token;
       if (!value) {
         release();
         if (previous?.isConnected) previous.focus();
@@ -77,9 +84,11 @@ export function useOverlayFocus(open: Ref<boolean>, selector: string) {
       }
       previous = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       await nextTick();
+      if (current !== token) return;
       panel = findPanel();
       if (!panel) {
         await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        if (current !== token) return;
         panel = findPanel();
       }
       if (!panel) return;
@@ -92,5 +101,8 @@ export function useOverlayFocus(open: Ref<boolean>, selector: string) {
     { flush: "post", immediate: true },
   );
 
-  onScopeDispose(release);
+  onScopeDispose(() => {
+    token += 1;
+    release();
+  });
 }

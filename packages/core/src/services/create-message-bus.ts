@@ -69,6 +69,15 @@ const DEFAULT_DURATION: Record<MessageTone, number> = {
   error: 5000,
 };
 
+function normalizeTone(tone: MessageTone | undefined): MessageTone {
+  return tone && Object.hasOwn(DEFAULT_DURATION, tone) ? tone : "info";
+}
+
+function normalizeDuration(value: number | undefined, fallback: number): number {
+  if (value === undefined) return fallback;
+  return Number.isFinite(value) && value >= 0 ? value : fallback;
+}
+
 export interface MessagePromiseOptions<T> {
   loading?: string | MessageOptions;
   success?: string | MessageOptions | ((value: T) => string | MessageOptions | undefined);
@@ -113,7 +122,7 @@ function resolveState(state: string | MessageOptions | undefined | null): Messag
   return typeof state === "string" ? { title: state } : state;
 }
 
-/** 创建一条独立的消息总线（默认导出 `message` 使用其中的默认实例）。 */
+/** 创建一条独立的消息总线（每个 `createTagTag()` 上下文持有一条）。 */
 export function createMessageBus(): MessageBus {
   let seed = 0;
   let driver: MessageDriver | null = null;
@@ -152,12 +161,12 @@ export function createMessageBus(): MessageBus {
     }
 
     const id = nextId();
-    const tone = options.tone ?? "info";
+    const tone = normalizeTone(options.tone);
     const resolved: ResolvedMessage = {
       ...options,
       id,
       tone,
-      duration: options.duration ?? DEFAULT_DURATION[tone],
+      duration: normalizeDuration(options.duration, DEFAULT_DURATION[tone]),
     };
 
     active.set(id, resolved);
@@ -170,12 +179,12 @@ export function createMessageBus(): MessageBus {
     const current = active.get(id);
     if (!current) return;
 
-    const tone = patch.tone ?? current.tone;
+    const tone = patch.tone === undefined ? current.tone : normalizeTone(patch.tone);
     const next: ResolvedMessage = {
       ...current,
       ...patch,
       tone,
-      duration: patch.duration ?? current.duration,
+      duration: normalizeDuration(patch.duration, current.duration),
     };
     active.set(id, next);
 

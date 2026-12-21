@@ -87,7 +87,7 @@ const nuxtSteps = [
   {
     title: "注册 Nuxt 模块",
     description:
-      "只需注册 @tagjs/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并自动导入 useTagTagConfig、useThemeStore 等 Store 与 composables；appName、storagePrefix 与配色写入运行时和首屏脚本，业务字段如 titleSuffix、apiBase 放进 config 即可。",
+      "只需注册 @tagjs/ui/nuxt：它会以 colorMode: false 安装 @nuxt/ui、注册 Tag* 自动导入，并自动导入 useTagTag、useThemeStore 等 Store 与 composables；appName、storagePrefix 与配色写入运行时和首屏脚本，业务字段如 titleSuffix、apiBase 放进 config 即可。",
     code: nuxtConfigCode,
     lang: "ts",
     filename: "nuxt.config.ts",

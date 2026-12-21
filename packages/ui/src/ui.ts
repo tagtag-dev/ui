@@ -313,9 +313,6 @@ export interface DiffSplitRow {
 /** 图片填充方式，对应 `object-fit`。 */
 export type ImageFit = "cover" | "contain" | "fill" | "none" | "scale-down";
 
-/** 日历值：日期对象、可解析字符串或时间戳。 */
-export type CalendarValue = Date | string | number;
-
 /** 图片裁剪选项。 */
 export interface FileCropOptions {
   /** 裁剪框宽高比（宽 / 高），默认 1。 */

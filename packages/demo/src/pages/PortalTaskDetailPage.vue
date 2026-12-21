@@ -2,11 +2,13 @@
 /** 待办详情 —— 独立路由页面，确认申请信息后直接通过或驳回。 */
 import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import { DataPanel, Descriptions, EmptyState, PageShell, StatusDot } from "@tagjs/ui";
 import type { DescriptionsItem } from "@tagjs/ui";
 import DetailHero from "../components/DetailHero.vue";
 import { portalTaskPriority, usePortalStore } from "../stores/portal";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();

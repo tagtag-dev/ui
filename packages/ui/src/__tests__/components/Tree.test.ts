@@ -175,6 +175,98 @@ describe("Tree", () => {
     expect(wrapper.text()).toContain(uiConfig.tree.loading);
     expect(wrapper.text()).not.toContain("研发");
   });
+
+  it("loadData 切换后丢弃上一数据源的迟到加载结果", async () => {
+    const lazyItems = [{ label: "总部", lazy: true }];
+    let resolveOld!: (value: Array<{ label: string }>) => void;
+    const oldLoad = vi.fn(
+      () =>
+        new Promise<Array<{ label: string }>>((resolve) => {
+          resolveOld = resolve;
+        }),
+    );
+    const wrapper = mountComponent(Tree, { props: { items: lazyItems, loadData: oldLoad } });
+    await settle();
+
+    await treeItems(wrapper)[0].trigger("click");
+    await settle(1);
+    expect(oldLoad).toHaveBeenCalledTimes(1);
+
+    await wrapper.setProps({ loadData: vi.fn(async () => [{ label: "新研发" }]) });
+    await settle(1);
+
+    resolveOld([{ label: "旧研发" }]);
+    await settle(2);
+
+    const loads = wrapper.emitted("load") ?? [];
+    expect(loads.some(([, children]) => JSON.stringify(children).includes("旧研发"))).toBe(false);
+    expect(wrapper.text()).not.toContain("旧研发");
+  });
+
+  it("loadData 切换后清空旧缓存并重新加载已展开的懒节点", async () => {
+    const lazyItems = [{ label: "总部", lazy: true }];
+    const oldLoad = vi.fn(async () => [{ label: "旧研发" }]);
+    const newLoad = vi.fn(async () => [{ label: "新研发" }]);
+    const wrapper = mountComponent(Tree, { props: { items: lazyItems, loadData: oldLoad } });
+    await settle();
+
+    await treeItems(wrapper)[0].trigger("click");
+    await settle(3);
+    expect(wrapper.text()).toContain("旧研发");
+
+    await wrapper.setProps({ loadData: newLoad });
+    await settle(3);
+
+    expect(newLoad).toHaveBeenCalledTimes(1);
+    expect(wrapper.text()).not.toContain("旧研发");
+    expect(wrapper.text()).toContain("新研发");
+  });
+
+  it("卸载后丢弃在途的懒加载结果且不再抛 load", async () => {
+    const lazyItems = [{ label: "总部", lazy: true }];
+    let resolveLoad!: (value: Array<{ label: string }>) => void;
+    const loadData = vi.fn(
+      () =>
+        new Promise<Array<{ label: string }>>((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+    const wrapper = mountComponent(Tree, { props: { items: lazyItems, loadData } });
+    await settle();
+
+    await treeItems(wrapper)[0].trigger("click");
+    await settle(1);
+    expect(loadData).toHaveBeenCalledTimes(1);
+
+    wrapper.unmount();
+    resolveLoad([{ label: "研发" }]);
+    await settle(3);
+
+    expect(wrapper.emitted("load")).toBeUndefined();
+  });
+
+  it("切换 loadData 后立即卸载不再发起新加载", async () => {
+    const lazyItems = [{ label: "总部", lazy: true }];
+    const oldLoad = vi.fn(async () => [{ label: "旧研发" }]);
+    const newLoad = vi.fn(async () => [{ label: "新研发" }]);
+    const wrapper = mountComponent(Tree, { props: { items: lazyItems, loadData: oldLoad } });
+    await settle();
+
+    await treeItems(wrapper)[0].trigger("click");
+    await settle(3);
+    expect(wrapper.text()).toContain("旧研发");
+
+    void wrapper.setProps({ loadData: newLoad });
+    wrapper.unmount();
+    await settle(3);
+
+    expect(newLoad).not.toHaveBeenCalled();
+    expect(
+      (wrapper.emitted("load") ?? []).some(([, children]) =>
+        JSON.stringify(children).includes("新研发"),
+      ),
+    ).toBe(false);
+  });
 });
 
 describe("Tree 拖拽排序", () => {
@@ -442,5 +534,26 @@ describe("Tree 拖拽排序", () => {
     expect(wrapper.find('[data-slot="drop-indicator"]').exists()).toBe(false);
     expect(element(wrapper, 1).hasAttribute("data-dragging")).toBe(false);
     expect(wrapper.emitted("drag-end")).toHaveLength(1);
+  });
+
+  it("虚拟化只渲染部分行时仍按节点键映射拖拽目标", async () => {
+    const wrapper = mountDraggable();
+    await settle();
+    treeItems(wrapper).forEach((item, index) => {
+      (item.element as HTMLElement).dataset.index = String(index);
+    });
+
+    // 模拟虚拟化：首行滚出视口后 DOM 中只剩后两行
+    treeItems(wrapper)[0].element.remove();
+    const remaining = treeItems(wrapper);
+    expect(remaining).toHaveLength(2);
+
+    (remaining[0].element as HTMLElement).dispatchEvent(dragEvent("dragstart", 60));
+    await settle();
+    expect(wrapper.emitted("drag-start")?.at(-1)).toEqual([dragItems[1]]);
+
+    (remaining[1].element as HTMLElement).dispatchEvent(dragEvent("dragover", 82));
+    await settle();
+    expect(wrapper.emitted("drag-over")?.at(-1)).toEqual([dragItems[2], "before"]);
   });
 });

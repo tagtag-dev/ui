@@ -31,6 +31,8 @@ const { schema, nodes, edges, selection, selectedNode, selectedEdge, issues, can
   designer;
 
 const exportHint = ref("");
+let exportTimer: number | undefined;
+let exportToken = 0;
 const importOpen = ref(false);
 const importText = ref("");
 const importError = ref("");
@@ -75,14 +77,20 @@ function onInspectorEdgeUpdate(
 async function handleExport(): Promise<void> {
   const json = designer.exportJSON();
   emit("export", json);
+  const token = ++exportToken;
+  let hint = "已生成 JSON";
   try {
     await navigator.clipboard?.writeText(json);
-    exportHint.value = "已复制 JSON";
+    hint = "已复制 JSON";
   } catch {
-    exportHint.value = "已生成 JSON";
+    hint = "已生成 JSON";
   }
-  window.setTimeout(() => {
+  if (token !== exportToken) return;
+  exportHint.value = hint;
+  if (exportTimer !== undefined) window.clearTimeout(exportTimer);
+  exportTimer = window.setTimeout(() => {
     exportHint.value = "";
+    exportTimer = undefined;
   }, 1600);
 }
 
@@ -153,7 +161,10 @@ function onKeydown(event: KeyboardEvent): void {
 }
 
 onMounted(() => window.addEventListener("keydown", onKeydown));
-onBeforeUnmount(() => window.removeEventListener("keydown", onKeydown));
+onBeforeUnmount(() => {
+  window.removeEventListener("keydown", onKeydown);
+  if (exportTimer !== undefined) window.clearTimeout(exportTimer);
+});
 
 defineExpose({ designer });
 </script>

@@ -80,6 +80,7 @@ const columns = [
       "0.0.4 独立项目渲染修复",
       "0.0.5 Pro 开源发布与体积预算收紧",
       "0.0.6 P2 组件收口与完整示例拉取",
+      "0.0.7 兼容门面收口与运行时加固",
       "组件补齐（List / VirtualList / Calendar / Image / Anchor / Affix 等）",
       "P2 收口（Tour / DiffViewer / Cropper）",
       "CLI 模板收敛与 tagtag example",

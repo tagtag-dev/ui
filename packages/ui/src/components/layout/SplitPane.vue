@@ -74,16 +74,42 @@ function persist(value: number): void {
   writeStorage(props.storageKey, String(Math.round(value)));
 }
 
+function finiteMin(value: number): number {
+  return Number.isFinite(value) ? Math.max(0, value) : 0;
+}
+
+function finiteMax(min: number, value: number | undefined): number | undefined {
+  if (value === undefined || !Number.isFinite(value)) return undefined;
+  return Math.max(min, value);
+}
+
 const available = computed(() =>
-  Math.max(0, containerSize.value - (props.resizable ? DIVIDER_SIZE : 0) - props.minSecond),
+  Math.max(
+    0,
+    containerSize.value - (props.resizable ? DIVIDER_SIZE : 0) - finiteMin(props.minSecond),
+  ),
 );
 
 const rawSize = computed(() => size.value ?? internal.value);
 
-const effectiveSize = computed(() => {
-  if (containerSize.value <= 0) return rawSize.value;
-  return clampPanelWidth(rawSize.value, available.value, props.min, props.max);
-});
+/** 容器尚未测量时按声明的 `[min, max]` 夹取，避免被视口兜底逻辑压到下限。 */
+function clampUnmeasured(value: number): number {
+  const min = finiteMin(props.min);
+  const upper = finiteMax(min, props.max) ?? Number.POSITIVE_INFINITY;
+  const normalized = Number.isFinite(value) ? value : min;
+  return Math.min(Math.max(normalized, min), upper);
+}
+
+const effectiveSize = computed(() =>
+  containerSize.value > 0
+    ? clampPanelWidth(
+        rawSize.value,
+        available.value,
+        finiteMin(props.min),
+        finiteMax(finiteMin(props.min), props.max),
+      )
+    : clampUnmeasured(rawSize.value),
+);
 
 const firstStyle = computed(() =>
   props.direction === "horizontal"
@@ -116,13 +142,15 @@ const resolvedUi = computed(() =>
 );
 
 function applySize(next: number): void {
-  const upper = containerSize.value > 0 ? available.value : Number.POSITIVE_INFINITY;
-  const normalized = clampPanelWidth(
-    next,
-    containerSize.value > 0 ? upper : Math.max(upper, next),
-    props.min,
-    props.max,
-  );
+  const normalized =
+    containerSize.value > 0
+      ? clampPanelWidth(
+          next,
+          available.value,
+          finiteMin(props.min),
+          finiteMax(finiteMin(props.min), props.max),
+        )
+      : clampUnmeasured(next);
   internal.value = normalized;
   if (size.value !== undefined) size.value = normalized;
   emit("resize", normalized);
@@ -130,9 +158,10 @@ function applySize(next: number): void {
 
 let dragStartCoord = 0;
 let dragStartSize = 0;
+let dragPointerId: number | null = null;
 
 function onPointerMove(event: PointerEvent): void {
-  if (!dragging.value) return;
+  if (!dragging.value || event.pointerId !== dragPointerId) return;
   event.preventDefault();
   const coord = props.direction === "horizontal" ? event.clientX : event.clientY;
   const next =
@@ -142,8 +171,10 @@ function onPointerMove(event: PointerEvent): void {
   applySize(next);
 }
 
-function stopDragging(): void {
+function stopDragging(event?: PointerEvent): void {
   if (!dragging.value) return;
+  if (event && event.pointerId !== dragPointerId) return;
+  dragPointerId = null;
   dragging.value = false;
   if (typeof document !== "undefined") {
     document.body.style.cursor = "";
@@ -156,8 +187,9 @@ function stopDragging(): void {
 }
 
 function onPointerDown(event: PointerEvent): void {
-  if (!props.resizable || event.button !== 0) return;
+  if (!props.resizable || event.button !== 0 || dragging.value) return;
   event.preventDefault();
+  dragPointerId = event.pointerId;
   dragStartCoord = props.direction === "horizontal" ? event.clientX : event.clientY;
   dragStartSize = effectiveSize.value;
   dragging.value = true;
@@ -216,6 +248,14 @@ onBeforeUnmount(() => {
 watch(
   () => props.direction,
   () => measure(),
+);
+
+watch(
+  () => props.storageKey,
+  () => {
+    const stored = readStored();
+    if (stored !== null) applySize(stored);
+  },
 );
 
 defineExpose({

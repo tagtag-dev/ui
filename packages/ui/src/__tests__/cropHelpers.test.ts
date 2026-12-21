@@ -48,6 +48,48 @@ describe("crop helpers", () => {
       aspectRatio: 1,
       quality: 0.92,
     });
+    expect(
+      resolveCropOptions({
+        aspectRatio: Number.POSITIVE_INFINITY,
+        quality: Number.NaN,
+        outputWidth: Number.POSITIVE_INFINITY,
+        outputHeight: Number.NaN,
+      }),
+    ).toEqual({
+      aspectRatio: 1,
+      quality: 0.92,
+      outputWidth: undefined,
+      outputHeight: undefined,
+      type: undefined,
+    });
+  });
+
+  it("crop helpers 对非有限几何参数回退为有效值", () => {
+    const offset = centerCropOffset({
+      naturalWidth: Number.NaN,
+      naturalHeight: Number.POSITIVE_INFINITY,
+      frameWidth: Number.NaN,
+      frameHeight: 0,
+      zoom: Number.POSITIVE_INFINITY,
+    });
+    expect(Number.isFinite(offset.scale)).toBe(true);
+    expect(Number.isFinite(offset.offsetX)).toBe(true);
+    expect(Number.isFinite(offset.offsetY)).toBe(true);
+
+    const layout = createCropLayout({
+      naturalWidth: Number.NaN,
+      naturalHeight: Number.NaN,
+      frameWidth: Number.NaN,
+      frameHeight: Number.NaN,
+      zoom: Number.NaN,
+      offsetX: Number.NaN,
+      offsetY: Number.POSITIVE_INFINITY,
+      outputWidth: Number.POSITIVE_INFINITY,
+      outputHeight: Number.NaN,
+    });
+    expect(Number.isFinite(layout.scale)).toBe(true);
+    expect(Number.isFinite(layout.outputWidth)).toBe(true);
+    expect(Number.isFinite(layout.outputHeight)).toBe(true);
   });
 
   it("centerCropOffset 按铺满与缩放计算居中偏移", () => {

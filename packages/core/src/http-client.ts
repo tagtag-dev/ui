@@ -46,7 +46,12 @@ export const DEFAULT_RETRY: RetryOptions = {
 
 /** 第 `attempt` 次重试的等待时长（attempt 从 1 起，指数增长并封顶）。 */
 export function backoffDelay(attempt: number, base = 300, max = 3000): number {
-  return Math.min(base * 2 ** Math.max(0, attempt - 1), max);
+  const safeBase = Number.isFinite(base) && base >= 0 ? base : 300;
+  const safeMax = Number.isFinite(max) && max >= 0 ? max : 3000;
+  const safeAttempt = Number.isFinite(attempt) ? Math.max(0, Math.floor(attempt) - 1) : 0;
+  // 指数封顶到 60，避免超大 attempt 让 2 ** n 溢出为 Infinity 后再乘出 NaN。
+  const delay = safeBase * 2 ** Math.min(safeAttempt, 60);
+  return Math.min(delay, safeMax);
 }
 
 /** 方法是否允许重试（缺省视为 GET）。 */
@@ -84,6 +89,37 @@ export interface WithRetryContext {
   signal?: AbortSignal;
 }
 
+/** 等待退避时长，但若 signal 在等待期间取消则立即以取消错误结束。 */
+function waitDelay(
+  ms: number,
+  signal: AbortSignal | undefined,
+  sleep: (ms: number) => Promise<void>,
+) {
+  if (!signal) return sleep(ms);
+  if (signal.aborted) return Promise.reject(abortError(signal));
+  return new Promise<void>((resolve, reject) => {
+    const onAbort = () => {
+      signal.removeEventListener("abort", onAbort);
+      reject(abortError(signal));
+    };
+    signal.addEventListener("abort", onAbort, { once: true });
+    sleep(ms).then(
+      () => {
+        signal.removeEventListener("abort", onAbort);
+        resolve();
+      },
+      (error) => {
+        signal.removeEventListener("abort", onAbort);
+        reject(error);
+      },
+    );
+  });
+}
+
+function abortError(signal: AbortSignal): unknown {
+  return signal.reason ?? new DOMException("aborted", "AbortError");
+}
+
 /** 以指数退避执行任务，失败按策略重试。 */
 export async function withRetry<T>(
   task: (attempt: number) => Promise<T>,
@@ -105,7 +141,7 @@ export async function withRetry<T>(
       if (!retryable) throw error;
       const delay = backoffDelay(attempt, options.baseDelay, options.maxDelay);
       context.onRetry?.(error, attempt, delay);
-      await sleep(delay);
+      await waitDelay(delay, context.signal, sleep);
     }
   }
 }
@@ -181,6 +217,11 @@ function resolvePolicy(request: FetchOptions & RequestExtras, base: RetryOptions
   if (retryPolicy === false || retryPolicy === 0) policy.retries = 0;
   else if (typeof retryPolicy === "number") policy.retries = retryPolicy;
   else if (retryPolicy) Object.assign(policy, retryPolicy);
+  // 次数归一化为非负整数；非有限值（如 Infinity / NaN）回退为不重试，避免死循环。
+  policy.retries = Number.isFinite(policy.retries) ? Math.max(0, Math.floor(policy.retries)) : 0;
+  if (!Array.isArray(policy.methods)) policy.methods = DEFAULT_RETRY.methods;
+  if (!Array.isArray(policy.retryStatusCodes))
+    policy.retryStatusCodes = DEFAULT_RETRY.retryStatusCodes;
   const method = typeof request.method === "string" ? request.method : "GET";
   if (!isRetryableMethod(method, policy.methods)) policy.retries = 0;
   return policy;
@@ -199,7 +240,7 @@ export function createHttpClient(options: HttpClientOptions): HttpClient {
   const raw = ofetch.create({
     retry: 0,
     async onRequest({ request, options: fetchOptions }) {
-      fetchOptions.baseURL = options.baseURL();
+      if (fetchOptions.baseURL === undefined) fetchOptions.baseURL = options.baseURL();
       const headers = new Headers(fetchOptions.headers as HeadersInit | undefined);
       const token = options.getToken?.();
       if (token && !headers.has("Authorization")) headers.set("Authorization", `Bearer ${token}`);

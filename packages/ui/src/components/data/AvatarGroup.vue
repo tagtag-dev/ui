@@ -41,7 +41,10 @@ const CHIP_SIZE: Record<ControlSize, string> = {
   lg: "size-9 text-sm",
 };
 
-const visible = computed(() => props.items.slice(0, Math.max(0, props.max)));
+const resolvedMax = computed(() =>
+  Number.isFinite(props.max) ? Math.max(0, Math.floor(props.max)) : 4,
+);
+const visible = computed(() => props.items.slice(0, resolvedMax.value));
 const overflow = computed(() => Math.max(0, props.items.length - visible.value.length));
 const overflowLabel = computed(() =>
   uiConfig.avatarGroup.more.replace("{count}", String(overflow.value)),

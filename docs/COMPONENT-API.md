@@ -536,24 +536,24 @@ interface DataTableColumn {
 
 ### SearchForm
 
-搜索栏，`inline` 行内筛选条 / `grid` 字段栅格。
+搜索栏，`inline` 行内筛选条 / `grid` 字段栅格。行内模式按容器宽度排成自适应栅格（列宽 8rem–14rem，桌面最多 4 列），首行放不下的字段自动折叠进展开区（无需手动分组）；展开后常显字段与 `#advanced` 字段在同一栅格内连续排成多行（每行多个字段，不会每项独占一行），操作区固定在首行右侧。
 
-| 属性                                                           | 类型                   | 默认       | 说明                                    |
-| -------------------------------------------------------------- | ---------------------- | ---------- | --------------------------------------- |
-| `layout`                                                       | `"inline" \| "grid"`   | `"inline"` | 排列方式                                |
-| `columns`                                                      | `2 \| 3 \| 4`          | `3`        | 栅格模式列数                            |
-| `bordered`                                                     | `boolean`              | `true`     | 边框                                    |
-| `loading`                                                      | `boolean`              | `false`    | 查询按钮 loading                        |
-| `live`                                                         | `boolean`              | `false`    | 即时筛选，隐藏提交                      |
-| `showSubmit`                                                   | `boolean`              | `true`     | 显示提交                                |
-| `showReset`                                                    | `boolean`              | `true`     | 显示重置                                |
-| `submitLabel` / `resetLabel` / `expandLabel` / `collapseLabel` | `string`               | —          | 文案                                    |
-| `defaultExpanded`                                              | `boolean`              | `false`    | 默认展开进阶字段                        |
-| `expanded`                                                     | `boolean \| undefined` | —          | `v-model:expanded` 受控展开             |
-| `ui` / `class`                                                 | —                      | —          | 槽位覆写（`root` / `grid` / `actions`） |
+| 属性                                                           | 类型                   | 默认       | 说明                                                 |
+| -------------------------------------------------------------- | ---------------------- | ---------- | ---------------------------------------------------- |
+| `layout`                                                       | `"inline" \| "grid"`   | `"inline"` | 排列方式                                             |
+| `columns`                                                      | `2 \| 3 \| 4`          | `3`        | 栅格模式列数                                         |
+| `bordered`                                                     | `boolean`              | `true`     | 边框                                                 |
+| `loading`                                                      | `boolean`              | `false`    | 查询按钮 loading                                     |
+| `live`                                                         | `boolean`              | `false`    | 即时筛选，隐藏提交                                   |
+| `showSubmit`                                                   | `boolean`              | `true`     | 显示提交                                             |
+| `showReset`                                                    | `boolean`              | `true`     | 显示重置                                             |
+| `submitLabel` / `resetLabel` / `expandLabel` / `collapseLabel` | `string`               | —          | 文案                                                 |
+| `defaultExpanded`                                              | `boolean`              | `false`    | 默认展开进阶字段                                     |
+| `expanded`                                                     | `boolean \| undefined` | —          | `v-model:expanded` 受控展开                          |
+| `ui` / `class`                                                 | —                      | —          | 槽位覆写（`root` / `grid` / `actions` / `advanced`） |
 
 - 事件：`submit`、`reset`
-- 插槽：`default`（常显字段）、`advanced`（展开字段）、`actions`（操作区左侧附加控件）
+- 插槽：`default`（常显字段，首行放不下的自动折叠）、`advanced`（展开字段，与常显字段同栅格连续排列）、`actions`（操作区左侧附加控件）
 
 ---
 

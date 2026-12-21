@@ -2,8 +2,8 @@
 import { computed } from "vue";
 import { BrandMark, ShellUserMenu, ThemeSettingsButton, type DropdownMenuItem } from "@tagjs/ui";
 
-// useAuthStore / useTagTagConfig 由 @tagjs/ui/nuxt 自动导入。
-const config = useTagTagConfig();
+// useAuthStore / useTagTag 由 @tagjs/ui/nuxt 自动导入。
+const config = useTagTag().config;
 const auth = useAuthStore();
 const route = useRoute();
 

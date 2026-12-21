@@ -7,7 +7,7 @@
 当前两个文件的问题**不是"文件太长"**，而是三件事混在一起：
 
 1. **职责没有边界**：构建配置里塞了图标清单、主题色、代理、别名；入口里塞了框架配置、主题、演示数据、401 会话策略。
-2. **顺序靠隐式副作用**：`configureTagTag()` 依赖"先于 router 执行"，但 ES import 会先把 `router` 模块求值，实际顺序与注释相反，只是配置对象恰好是响应式的才没有暴露问题。
+2. **顺序靠隐式副作用**：旧全局配置 API 依赖"先于 router 执行"，但 ES import 会先把 `router` 模块求值，实际顺序与注释相反，只是配置对象恰好是响应式的才没有暴露问题。
 3. **环境不可配**：端口、代理、标题、配色全部写死，dev / staging / prod 只能改代码。
 
 建议按**三层**重构，并优先在仓库现有结构上扩展，而不是另起一套：
@@ -41,7 +41,7 @@
 
 | 位置                  | 问题                                                       | 影响                                                                                                   |
 | --------------------- | ---------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
-| `main.ts` 顶部 import | `import router` 先于 `configureTagTag()` 执行              | 与 `ARCHITECTURE.md §3` 的"先配置再建路由"相反；当前仅因配置是 `reactive` 单例才没炸，属于**隐式契约** |
+| `main.ts` 顶部 import | `import router` 先于旧全局配置 API 执行                    | 与 `ARCHITECTURE.md §3` 的"先配置再建路由"相反；当前仅因配置是 `reactive` 单例才没炸，属于**隐式契约** |
 | `main.ts` 入口主体    | 入口同时承担组合根、框架配置、主题、演示数据、401 会话策略 | 任何一项变化都要改入口；无法单测、无法复用                                                             |
 | `main.ts` demo seed   | `DEMO_ADMIN_MENU` 在入口写死，401 时又重复 seed            | 业务/演示数据污染入口；seed 与 reset 逻辑重复                                                          |
 | `main.ts` 401 处理    | 直接操作 3 个 store + router                               | 会话清理没有单一出口，后面加 store 容易漏                                                              |
@@ -224,7 +224,7 @@ export async function bootstrap(): Promise<void> {
 
   installErrorHandlers(app, router); // 4. 全局错误与路由错误
   seedMenus(app.pinia); // 5. 仅 demo 注入菜单
-  onUnauthorized(() => resetSession(app.pinia, router)); // 6. 401 单一出口
+  app.tagtag.unauthorized.add(() => resetSession(app.pinia, router)); // 6. 401 单一出口
 
   await router.isReady(); // 7. 首屏导航完成
   app.mount("#app");
@@ -238,16 +238,16 @@ export async function bootstrap(): Promise<void> {
 | `createTagTagApp`（上下文 / Pinia / 主题） | 所有 store 与 mount | 应用上下文绑定 Pinia；主题要早于首屏渲染 |
 | `installErrorHandlers`                     | 首次导航            | 尽早接管渲染与路由错误                   |
 | `seedMenus`                                | 首次导航            | 导航要读菜单                             |
-| `onUnauthorized`                           | 任何请求前          | 401 统一清态                             |
+| `app.tagtag.unauthorized`                  | 任何请求前          | 401 统一清态                             |
 | `mount`                                    | 最后                | —                                        |
 
 ### 5.4 配置三级模型
 
-| 级别       | 来源                                                              | 可变性           | 例子                   |
-| ---------- | ----------------------------------------------------------------- | ---------------- | ---------------------- |
-| 构建期常量 | `import.meta.env` / `define`                                      | 打包后不可变     | API base、主题色、版本 |
-| 运行期配置 | `window.__TAGTAG_CONFIG__` / `/config.json`                       | 部署后可改       | 网关地址、租户、开关   |
-| 框架配置   | `createTagTag({ config })` 上下文配置（兼容 `configureTagTag()`） | 应用级响应式对象 | 标题、侧栏尺寸、footer |
+| 级别       | 来源                                        | 可变性           | 例子                   |
+| ---------- | ------------------------------------------- | ---------------- | ---------------------- |
+| 构建期常量 | `import.meta.env` / `define`                | 打包后不可变     | API base、主题色、版本 |
+| 运行期配置 | `window.__TAGTAG_CONFIG__` / `/config.json` | 部署后可改       | 网关地址、租户、开关   |
+| 框架配置   | `createTagTag({ config })` 上下文配置       | 应用级响应式对象 | 标题、侧栏尺寸、footer |
 
 推荐：先做前两级（构建期 + 框架配置）；需要容器化多环境时再加运行期配置，避免过早引入 `/config.json` 的加载时序问题。
 
@@ -282,7 +282,7 @@ router.onError((error) => {
 
 ### 5.7 顺序陷阱（已解决）
 
-重构前入口用 `import router from "./router"`，`router/index.ts` 顶层的 `createTagTagRouter()` 会在 `configureTagTag()` **之前**求值；当时没出问题只是因为 `createTagTagRouter` 内部拿到的是响应式配置单例引用，守卫到导航时才读。
+重构前入口用 `import router from "./router"`，`router/index.ts` 顶层的 `createTagTagRouter()` 会在旧全局配置 API **之前**求值；当时没出问题只是因为 `createTagTagRouter` 内部拿到的是响应式配置单例引用，守卫到导航时才读。
 
 现在路由改为 `createAppRouter()` 工厂，由 `bootstrap` 创建后作为 `router` 选项传给 `createTagTagApp`，配置在该函数内部先于路由安装执行，入口不再 import 路由单例。改动时仍需遵守：**任何 store / 路由读取配置前，`createTagTagApp`（内部创建并安装 `createTagTag` 应用上下文）必须已经执行**。
 
@@ -321,7 +321,7 @@ router.onError((error) => {
 
 - [x] `vp check` 0 错误；`vp run -r build` 通过。
 - [x] `VITE_API_PROXY_TARGET` / `VITE_DEV_PORT` / `VITE_PRIMARY_COLOR` 改动后**无需改代码**即可生效。
-- [x] `configureTagTag` 与 `createAppRouter` 的先后由代码结构保证，不依赖 import 顺序。
+- [x] `createTagTag`（应用上下文）与 `createAppRouter` 的先后由代码结构保证，不依赖 import 顺序。
 - [x] 401 只有 `resetSession()` 一个出口；demo seed 只有 `seedMenus()` 一个出口。
 - [x] 图标对比：dev 全量页面无 `Failed to resolve` / 图标空块；生产产物包含全部用到的图标。
 - [x] 首屏无主题闪烁；全局错误可被捕获。

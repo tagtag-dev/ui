@@ -37,6 +37,16 @@ describe("LoadingSkeleton", () => {
     expect(wrapper.text()).not.toContain(uiConfig.skeleton.loading);
   });
 
+  it("rows 为非有限值、负数或小数时归一化且不抛错", () => {
+    for (const rows of [Number.NaN, Number.POSITIVE_INFINITY, -3, 2.8]) {
+      expect(() => mountSkeleton({ rows })).not.toThrow();
+    }
+    expect(pulseCount(mountSkeleton({ rows: Number.NaN }))).toBe(1 + 4 * 4);
+    expect(pulseCount(mountSkeleton({ rows: Number.POSITIVE_INFINITY }))).toBe(1 + 4 * 4);
+    expect(pulseCount(mountSkeleton({ rows: -3 }))).toBe(1);
+    expect(pulseCount(mountSkeleton({ rows: 2.8 }))).toBe(1 + 2 * 4);
+  });
+
   it("ui 与 class 合并到根节点", () => {
     const wrapper = mountSkeleton({ ui: { root: "custom-skeleton" }, class: "extra-skeleton" });
 

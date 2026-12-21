@@ -1,7 +1,7 @@
-import { describe, expect, it } from "vite-plus/test";
+import { describe, expect, it, vi } from "vite-plus/test";
 import { RouterLinkStub } from "@vue/test-utils";
 import { createPinia, setActivePinia } from "pinia";
-import { defineComponent, h } from "vue";
+import { defineComponent, h, reactive } from "vue";
 import { createMemoryHistory, createRouter, type Router } from "vue-router";
 import UApp from "@nuxt/ui/components/App.vue";
 import { useTagTabsStore } from "@tagjs/core";
@@ -146,5 +146,48 @@ describe("AppShell", () => {
     const section = wrapper.find("section");
     expect(section.exists()).toBe(true);
     expect(section.classes()).not.toContain("px-4");
+  });
+
+  it("外部页面插槽下切换 flush 路由同样生效", async () => {
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    useTagTabsStore().reset();
+    const router = createTestRouter();
+    await router.push("/admin/dashboard");
+    await router.isReady();
+
+    const Harness = defineComponent({
+      render: () =>
+        h(UApp, null, {
+          default: () =>
+            h(
+              AppShell,
+              { ...baseProps, glow: "unless-flush" },
+              { default: () => h("div", { "data-test": "external-page" }, "内容") },
+            ),
+        }),
+    });
+    const wrapper = mountComponent(Harness, { global: { plugins: [pinia, router], stubs } });
+    await settle(2);
+    expect(wrapper.find(".page-glow").exists()).toBe(true);
+
+    await router.push("/flush");
+    await settle(2);
+    expect(wrapper.find(".page-glow").exists()).toBe(false);
+    expect(wrapper.find("section").classes()).not.toContain("px-4");
+  });
+
+  it("scroll 属性切换为 document 时补挂窗口滚动监听", async () => {
+    const add = vi.spyOn(window, "addEventListener");
+    const props = reactive({ scroll: "contained" });
+    await mountShell(props);
+
+    const count = () => add.mock.calls.filter(([type]) => type === "scroll").length;
+    expect(count()).toBe(0);
+
+    props.scroll = "document";
+    await settle(2);
+    expect(count()).toBe(1);
+    add.mockRestore();
   });
 });

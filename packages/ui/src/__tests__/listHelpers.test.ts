@@ -71,4 +71,31 @@ describe("list helpers", () => {
     expect(result.start).toBe(0);
     expect(result.end).toBe(0);
   });
+
+  it("createVirtualWindow 遇到 NaN / Infinity 时回退到安全值", () => {
+    const result = createVirtualWindow({
+      scrollTop: Number.NaN,
+      viewportHeight: Number.NaN,
+      itemHeight: Number.NaN,
+      total: 10,
+      overscan: Number.NaN,
+    });
+    expect(result).toEqual({
+      start: 0,
+      end: 3,
+      totalHeight: 10,
+      offset: 0,
+      visibleCount: 3,
+    });
+
+    const infinite = createVirtualWindow({
+      scrollTop: Number.POSITIVE_INFINITY,
+      viewportHeight: 100,
+      itemHeight: 40,
+      total: Number.POSITIVE_INFINITY,
+    });
+    expect(infinite.totalHeight).toBe(0);
+    expect(infinite.start).toBe(0);
+    expect(infinite.end).toBe(0);
+  });
 });

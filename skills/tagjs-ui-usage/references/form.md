@@ -68,6 +68,8 @@
 | `defaultExpanded` / `v-model:expanded` | `false`    | 进阶字段折叠       |
 
 - 事件：`submit`、`reset`；插槽：`default`、`advanced`、`actions`
+- 行内模式按容器宽度排成自适应栅格（列宽 8rem–14rem，桌面最多 4 列），操作区固定在首行右侧；首行放不下的字段自动折叠，展开后常显与 `#advanced` 字段在同一栅格连续排成多行
+- `ui` 槽位：`root` / `grid` / `actions` / `advanced`
 
 ## SchemaForm
 

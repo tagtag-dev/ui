@@ -3,7 +3,7 @@ import type { FormContainerKind, FormContainerTab, FormFieldSchema } from "@tagj
 /** 统一栅格列数：页面与容器都使用 24 栅格。 */
 export const FORM_GRID_COLUMNS = 24;
 
-/** 表单栅格列数：Schema 始终保存为 24，旧数据（1–4）在解析时迁移。 */
+/** 表单栅格列数：始终为 24。 */
 export type FormColumns = number;
 
 /** 布局容器类型。 */

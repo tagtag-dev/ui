@@ -3,25 +3,27 @@
  * 日历：月视图日期选择，支持区间约束与自定义禁用。
  *
  * <p>提供上/下月切换、「回到今天」与 6×7 网格；周起始、区域语言可配置。
- * 值类型沿用 `CalendarValue`（Date / 可解析字符串 / 时间戳），选中时抛 `Date`。
+ * 值类型为 `@internationalized/date` 的 `CalendarDate`，选中时抛出同一类型。
  */
 import { computed, ref, watch } from "vue";
-import { resolveUi, type CalendarValue, type ClassValue, type UIProp } from "../../ui";
+import {
+  getLocalTimeZone,
+  isSameDay,
+  startOfMonth,
+  today,
+  type CalendarDate,
+} from "@internationalized/date";
+import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 import {
-  addMonths,
   buildCalendarDays,
   calendarWeekdays,
   formatCalendarMonth,
   isDateDisabled,
-  isSameDay,
-  startOfDay,
-  startOfMonth,
-  toCalendarDate,
   type CalendarCell,
 } from "./calendar";
 
-const model = defineModel<CalendarValue | null>({ default: null });
+const model = defineModel<CalendarDate | null>({ default: null });
 
 const props = withDefaults(
   defineProps<{
@@ -30,11 +32,11 @@ const props = withDefaults(
     /** 一周起始：0 = 周日，1 = 周一。 */
     firstDayOfWeek?: number;
     /** 可选最早日期。 */
-    min?: CalendarValue;
+    min?: CalendarDate;
     /** 可选最晚日期。 */
-    max?: CalendarValue;
+    max?: CalendarDate;
     /** 自定义禁用规则。 */
-    disabledDate?: (date: Date) => boolean;
+    disabledDate?: (date: CalendarDate) => boolean;
     /** 是否展示「今天」快捷按钮。 */
     showToday?: boolean;
     ui?: UIProp;
@@ -52,13 +54,14 @@ const props = withDefaults(
 );
 
 const emit = defineEmits<{
-  change: [date: Date];
-  select: [date: Date];
-  "month-change": [month: Date];
+  change: [date: CalendarDate];
+  select: [date: CalendarDate];
+  "month-change": [month: CalendarDate];
 }>();
 
-const selectedDate = computed(() => toCalendarDate(model.value));
-const viewDate = ref<Date>(startOfMonth(selectedDate.value ?? new Date()));
+const selectedDate = computed(() => model.value);
+const todayDate = today(getLocalTimeZone());
+const viewDate = ref<CalendarDate>(startOfMonth(selectedDate.value ?? todayDate));
 
 watch(selectedDate, (date) => {
   if (date) viewDate.value = startOfMonth(date);
@@ -69,8 +72,8 @@ const weekdays = computed(() => calendarWeekdays(props.locale, props.firstDayOfW
 const title = computed(() => formatCalendarMonth(viewDate.value, props.locale));
 
 const disabledOptions = computed(() => ({
-  min: toCalendarDate(props.min),
-  max: toCalendarDate(props.max),
+  min: props.min,
+  max: props.max,
   disabledDate: props.disabledDate,
 }));
 
@@ -106,7 +109,7 @@ function isSelected(cell: CalendarCell): boolean {
 }
 
 function isToday(cell: CalendarCell): boolean {
-  return isSameDay(cell.date, startOfDay(new Date()));
+  return isSameDay(cell.date, todayDate);
 }
 
 function cellClass(cell: CalendarCell): ClassValue {
@@ -127,18 +130,18 @@ function select(cell: CalendarCell): void {
 }
 
 function shiftMonth(amount: number): void {
-  viewDate.value = addMonths(viewDate.value, amount);
+  viewDate.value = viewDate.value.add({ months: amount });
   emit("month-change", viewDate.value);
 }
 
 function goToday(): void {
-  const today = startOfDay(new Date());
-  viewDate.value = startOfMonth(today);
+  const current = today(getLocalTimeZone());
+  viewDate.value = startOfMonth(current);
   emit("month-change", viewDate.value);
-  if (!isDateDisabled(today, disabledOptions.value)) {
-    model.value = today;
-    emit("change", today);
-    emit("select", today);
+  if (!isDateDisabled(current, disabledOptions.value)) {
+    model.value = current;
+    emit("change", current);
+    emit("select", current);
   }
 }
 </script>
@@ -197,7 +200,7 @@ function goToday(): void {
         :data-today="isToday(cell) ? 'true' : 'false'"
         :disabled="isDisabled(cell)"
         :aria-selected="isSelected(cell) ? 'true' : 'false'"
-        :aria-label="`${cell.date.getFullYear()}-${cell.date.getMonth() + 1}-${cell.date.getDate()}`"
+        :aria-label="cell.key"
         :class="cellClass(cell)"
         @click="select(cell)"
       >

@@ -27,7 +27,7 @@ function selectSidebar(value: SidebarBg): void {
 
 function onWidthInput(value: number | number[] | undefined): void {
   const next = Array.isArray(value) ? value[0] : value;
-  if (next !== undefined) emit("update:width", next);
+  if (next !== undefined && Number.isFinite(next)) emit("update:width", next);
 }
 </script>
 

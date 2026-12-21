@@ -81,6 +81,24 @@ describe("SearchForm", () => {
     expect(wrapper.find('input[name="status"]').exists()).toBe(false);
   });
 
+  it("进阶区独立于操作区渲染，展开后操作区仍留在原处", async () => {
+    const wrapper = mountComponent(SearchForm, {
+      slots: {
+        default: '<input name="keyword" />',
+        advanced: '<input name="owner" />',
+      },
+    });
+
+    const toggle = findButton(wrapper, "展开筛选");
+    await toggle?.trigger("click");
+
+    const region = wrapper.get('[data-slot="advanced"]');
+    expect(region.find('input[name="owner"]').exists()).toBe(true);
+    expect(region.find('input[name="keyword"]').exists()).toBe(false);
+    expect(region.text()).not.toContain("查询");
+    expect(wrapper.get('[data-slot="actions"]').text()).toContain("查询");
+  });
+
   it("defaultExpanded 控制初始展开状态", () => {
     const wrapper = mountComponent(SearchForm, {
       props: { defaultExpanded: true },

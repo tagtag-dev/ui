@@ -108,4 +108,27 @@ describe("useResizablePanel · 指针拖拽", () => {
     ).not.toThrow();
     expect(panel.width.value).toBe(240);
   });
+
+  it("拖拽中重复按下不会覆盖待恢复的原始光标", () => {
+    const panel = useResizablePanel({
+      storageKey: "panel-drag-d",
+      defaultWidth: 240,
+      minWidth: 200,
+      maxWidth: 400,
+    });
+    const event = {
+      button: 0,
+      clientX: 100,
+      preventDefault: () => {},
+      stopPropagation: () => {},
+    };
+
+    panel.onPointerDown(event as never);
+    panel.onPointerDown(event as never);
+    handlers.get("pointerup")?.({});
+
+    expect(panel.dragging.value).toBe(false);
+    expect(bodyStyle.cursor).toBe("default");
+    expect(bodyStyle.userSelect).toBe("text");
+  });
 });

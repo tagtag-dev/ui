@@ -32,16 +32,22 @@ export function escapeXml(text: string): string {
     .replace(/'/g, "&apos;");
 }
 
-/** 合并默认值；间距与字号做下限保护，避免生成 0 尺寸画布。 */
+/** 有限数值归一化，非法值回退默认。 */
+function finiteOr(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isFinite(value) ? value : fallback;
+}
+
+/** 合并默认值；字号与间距做下限保护，避免生成非法或 0 尺寸画布。 */
 export function resolveWatermarkOptions(options: WatermarkOptions): ResolvedWatermarkOptions {
+  const opacity = options.opacity ?? 0.08;
   return {
     text: options.text,
-    fontSize: Math.max(1, options.fontSize ?? 14),
+    fontSize: Math.max(1, finiteOr(options.fontSize, 14)),
     color: options.color ?? "#000000",
-    opacity: Math.min(1, Math.max(0, options.opacity ?? 0.08)),
-    rotate: options.rotate ?? -22,
-    gapX: Math.max(1, options.gapX ?? 160),
-    gapY: Math.max(1, options.gapY ?? 160),
+    opacity: Number.isNaN(opacity) ? 0.08 : Math.min(1, Math.max(0, opacity)),
+    rotate: finiteOr(options.rotate, -22),
+    gapX: Math.max(1, finiteOr(options.gapX, 160)),
+    gapY: Math.max(1, finiteOr(options.gapY, 160)),
   };
 }
 

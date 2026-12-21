@@ -1,4 +1,4 @@
-import { useTagTagConfig } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import { describe, expect, it } from "vite-plus/test";
 import { nextTick } from "vue";
 import { createMemoryHistory, createRouter } from "vue-router";
@@ -28,8 +28,9 @@ describe("createTagTagApp", () => {
     });
 
     expect(app.version).toBeTruthy();
-    expect(useTagTagConfig().appName).toBe("unit-app");
-    expect(useTagTagConfig().storagePrefix).toBe("unit-app");
+    expect(app.tagtag.config.appName).toBe("unit-app");
+    expect(app.tagtag.config.storagePrefix).toBe("unit-app");
+    expect(useTagTag(app.pinia)).toBe(app.tagtag);
   });
 
   it("无路由时也能创建", () => {

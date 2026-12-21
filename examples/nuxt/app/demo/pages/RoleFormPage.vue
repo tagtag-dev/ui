@@ -2,11 +2,13 @@
 /** 角色新增 / 编辑 —— 独立路由页面，权限矩阵在列表页统一配置。 */
 import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import { EmptyState, Form, FormItem, PageShell } from "@tagjs/ui";
 import FormSurface from "../components/FormSurface.vue";
 import PreviewCard from "../components/PreviewCard.vue";
 import { useAdminStore } from "../stores/admin";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();
@@ -101,7 +103,7 @@ function handleSubmit(): void {
       </span>
     </template>
 
-    <div v-if="editable" class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]">
+    <div v-if="editable" class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]">
       <FormSurface
         eyebrow="角色配置"
         :title="editing ? '编辑角色信息' : '创建新角色'"
@@ -151,7 +153,7 @@ function handleSubmit(): void {
         </Form>
       </FormSurface>
 
-      <aside class="space-y-4 xl:sticky xl:top-4">
+      <aside class="space-y-5 xl:sticky xl:top-5">
         <PreviewCard>
           <div class="flex flex-col items-center text-center">
             <span

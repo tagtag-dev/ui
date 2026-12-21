@@ -155,6 +155,15 @@ describe("Chart 交互与状态", () => {
     wrapper.unmount();
   });
 
+  it("非有限尺寸被忽略，不写入非法样式", async () => {
+    const wrapper = await mountChart({ height: Number.NaN, width: Number.POSITIVE_INFINITY });
+
+    const style = wrapper.find('[data-slot="root"]').attributes("style") ?? "";
+    expect(style).not.toContain("NaN");
+    expect(style).not.toContain("Infinity");
+    wrapper.unmount();
+  });
+
   it("切换 empty 销毁并重建实例", async () => {
     const wrapper = await mountChart();
     expect(mocks.init).toHaveBeenCalledTimes(1);

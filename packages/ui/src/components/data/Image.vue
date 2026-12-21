@@ -77,7 +77,10 @@ const RADIUS_CLASS: Record<"none" | "sm" | "md" | "lg" | "full", string> = {
 
 function sizeValue(value: number | string | undefined): string | undefined {
   if (value === undefined) return undefined;
-  return typeof value === "number" ? `${value}px` : value;
+  if (typeof value === "number") {
+    return Number.isFinite(value) ? `${value}px` : undefined;
+  }
+  return value;
 }
 
 const rootStyle = computed(() => ({

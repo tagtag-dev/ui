@@ -64,6 +64,29 @@ describe("FormDialog", () => {
     expect(wrapper.emitted("update:open")).toBeUndefined();
   });
 
+  it("异步校验期间重复点击保存只提交一次", async () => {
+    let resolveValidate!: (issues: unknown[]) => void;
+    const validate = vi.fn(
+      () =>
+        new Promise<unknown[]>((resolve) => {
+          resolveValidate = resolve;
+        }),
+    );
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const wrapper = await openFormDialog({ onSubmit, validate });
+    const button = findBodyButton("保存") as HTMLButtonElement;
+
+    button.click();
+    button.click();
+    await settle(2);
+    expect(validate).toHaveBeenCalledTimes(1);
+
+    resolveValidate([]);
+    await settle(4);
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("success")).toHaveLength(1);
+  });
+
   it("closeOnSuccess=false 时成功后不关闭", async () => {
     const wrapper = await openFormDialog({
       onSubmit: vi.fn().mockResolvedValue(undefined),

@@ -40,6 +40,16 @@ describe("NumberRangeInput", () => {
     expect(wrapper.emitted("update:modelValue")?.at(-1)?.[0]).toEqual({ min: 2, max: null });
   });
 
+  it("name 透传到两个数值输入框", async () => {
+    const wrapper = mountComponent(NumberRangeInput, {
+      props: { modelValue: { min: 1, max: 9 }, name: "price" },
+    });
+    await settle(1);
+
+    const fields = wrapper.findAllComponents({ name: "InputNumber" });
+    expect(fields.map((field) => field.props("name"))).toEqual(["price", "price"]);
+  });
+
   it("separator 为空时不渲染分隔符", async () => {
     const wrapper = mountComponent(NumberRangeInput, {
       props: { modelValue: { min: null, max: null }, separator: "" },

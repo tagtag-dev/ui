@@ -106,8 +106,12 @@ const isEmpty = computed(() => lines.value.length === 0);
 
 const bodyStyle = computed(() => {
   if (props.maxHeight === undefined) return undefined;
-  const value = typeof props.maxHeight === "number" ? `${props.maxHeight}px` : props.maxHeight;
-  return { maxHeight: value };
+  if (typeof props.maxHeight === "number") {
+    return Number.isFinite(props.maxHeight) && props.maxHeight > 0
+      ? { maxHeight: `${props.maxHeight}px` }
+      : undefined;
+  }
+  return props.maxHeight ? { maxHeight: props.maxHeight } : undefined;
 });
 </script>
 

@@ -1,7 +1,6 @@
 import { nextTick } from "vue";
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { resetTagTagConfig } from "../config";
 import { useThemeStore } from "../theme/store";
 
 const KEY = "tagtag:theme";
@@ -43,7 +42,6 @@ beforeEach(() => {
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("useThemeStore · 跨标签同步", () => {

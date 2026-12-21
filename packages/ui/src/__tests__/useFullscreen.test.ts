@@ -89,6 +89,19 @@ describe("useFullscreen", () => {
     wrapper.unmount();
   });
 
+  it("未进入全屏时卸载不覆盖 body 既有 overflow", async () => {
+    const Harness = defineComponent({
+      setup() {
+        useFullscreen();
+        return () => h("div", { "data-test": "value" }, "idle");
+      },
+    });
+    document.body.style.overflow = "auto";
+    const wrapper = mountComponent(Harness);
+    wrapper.unmount();
+    expect(document.body.style.overflow).toBe("auto");
+  });
+
   it("卸载时移除监听并恢复滚动", async () => {
     const Harness = defineComponent({
       setup() {
@@ -110,5 +123,46 @@ describe("useFullscreen", () => {
 
     wrapper.unmount();
     expect(document.body.style.overflow).toBe("clip");
+  });
+
+  it("多个全屏实例共享滚动锁，最后一个退出才恢复", async () => {
+    const Harness = defineComponent({
+      setup() {
+        const first = useFullscreen();
+        const second = useFullscreen();
+        return () =>
+          h("div", [
+            h("button", {
+              "data-test": "first",
+              onClick: () => {
+                first.isFullscreen.value = !first.isFullscreen.value;
+              },
+            }),
+            h("button", {
+              "data-test": "second",
+              onClick: () => {
+                second.isFullscreen.value = !second.isFullscreen.value;
+              },
+            }),
+          ]);
+      },
+    });
+    document.body.style.overflow = "auto";
+    const wrapper = mountComponent(Harness);
+
+    await wrapper.find('[data-test="first"]').trigger("click");
+    await wrapper.find('[data-test="second"]').trigger("click");
+    await nextTick();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await wrapper.find('[data-test="first"]').trigger("click");
+    await nextTick();
+    expect(document.body.style.overflow).toBe("hidden");
+
+    await wrapper.find('[data-test="second"]').trigger("click");
+    await nextTick();
+    expect(document.body.style.overflow).toBe("auto");
+
+    wrapper.unmount();
   });
 });

@@ -85,26 +85,30 @@ export function normalizeChartColor(value: string | undefined): string | undefin
   if (!text) return undefined;
   if (HEX_COLOR_RE.test(text)) return text;
   if (typeof document === "undefined") return text;
-  colorCanvas ??= document.createElement("canvas");
-  colorCanvas.width = 1;
-  colorCanvas.height = 1;
-  // 该画布只做「写入 1px → 读取像素」的颜色归一化，显式声明频繁回读以消除浏览器告警。
-  const ctx = colorCanvas.getContext("2d", { willReadFrequently: true });
-  if (!ctx) return text;
-  const sentinel = "#010203";
-  ctx.fillStyle = sentinel;
-  ctx.fillStyle = text;
-  if (ctx.fillStyle === sentinel && text.toLowerCase() !== sentinel) return undefined;
-  ctx.clearRect(0, 0, 1, 1);
-  ctx.fillRect(0, 0, 1, 1);
-  const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
-  if (!a) return undefined;
-  return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+  try {
+    colorCanvas ??= document.createElement("canvas");
+    colorCanvas.width = 1;
+    colorCanvas.height = 1;
+    // 该画布只做「写入 1px → 读取像素」的颜色归一化，显式声明频繁回读以消除浏览器告警。
+    const ctx = colorCanvas.getContext("2d", { willReadFrequently: true });
+    if (!ctx) return text;
+    const sentinel = "#010203";
+    ctx.fillStyle = sentinel;
+    ctx.fillStyle = text;
+    if (ctx.fillStyle === sentinel && text.toLowerCase() !== sentinel) return undefined;
+    ctx.clearRect(0, 0, 1, 1);
+    ctx.fillRect(0, 0, 1, 1);
+    const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data;
+    if (!a) return undefined;
+    return a === 255 ? `rgb(${r}, ${g}, ${b})` : `rgba(${r}, ${g}, ${b}, ${(a / 255).toFixed(3)})`;
+  } catch {
+    return text;
+  }
 }
 
 /** 合并语义色与回退调色板，去重后最多保留 8 个颜色。 */
 export function buildChartTheme(input: ChartThemeInput = {}): ChartTheme {
-  const mode = input.mode ?? "light";
+  const mode: ChartMode = input.mode === "dark" ? "dark" : "light";
   const tokens = MODE_TOKENS[mode];
   const semantic = [
     input.primary,
@@ -184,7 +188,13 @@ function resolveCssColor(value: string, probe: HTMLElement): string | undefined 
 
 /** 从容器继承的 CSS 变量里读取主题令牌；无 DOM 时返回空对象。 */
 export function readChartTokens(el: HTMLElement | null): ChartThemeTokens {
-  if (typeof window === "undefined" || typeof document === "undefined") return {};
+  if (
+    typeof window === "undefined" ||
+    typeof document === "undefined" ||
+    typeof getComputedStyle !== "function"
+  ) {
+    return {};
+  }
   const probe = el ?? document.documentElement;
   const style = getComputedStyle(probe);
   const read = (...names: string[]): string | undefined => {

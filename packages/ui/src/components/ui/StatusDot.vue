@@ -38,7 +38,8 @@ const badgeColor: Record<Tone, string> = {
   idle: "neutral",
 };
 
-const dotClass = computed(() => dot[props.tone]);
+const dotClass = computed(() => dot[props.tone] ?? dot.idle);
+const resolvedBadgeColor = computed(() => badgeColor[props.tone] ?? "neutral");
 /** `UBadge` 没有 root 槽位，`ui.root` 与 `class` 一起落到徽标根节点。 */
 const pillUi = computed(() => {
   const { root: _root, ...rest } = props.ui ?? {};
@@ -57,7 +58,7 @@ const dotUi = computed(() =>
 <template>
   <UBadge
     v-if="variant === 'pill'"
-    :color="badgeColor[tone]"
+    :color="resolvedBadgeColor"
     variant="soft"
     size="sm"
     :ui="pillUi"

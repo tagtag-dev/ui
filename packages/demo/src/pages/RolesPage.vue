@@ -2,7 +2,7 @@
 /** 角色权限 —— 角色列表 + 权限矩阵；新建与编辑走独立路由页面。 */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
@@ -21,6 +21,8 @@ import {
   type PermissionGroup,
 } from "../data/admin";
 import { useAdminStore } from "../stores/admin";
+
+const message = useTagTag().messages;
 
 const admin = useAdminStore();
 const route = useRoute();
@@ -91,7 +93,10 @@ watch(
 const dirty = computed(() => {
   const role = activeRole.value;
   if (!role) return false;
-  return [...role.grants].sort().join("|") !== [...grants.value].sort().join("|");
+  // 权限集合无重复且顺序无关：长度 + 双向包含即可，避免建数组排序。
+  if (role.grants.length !== grants.value.length) return true;
+  const saved = new Set(role.grants);
+  return grants.value.some((key) => !saved.has(key));
 });
 
 // 切换角色时若存在未保存修改，先确认再放弃

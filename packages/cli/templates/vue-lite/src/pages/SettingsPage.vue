@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { ref } from "vue";
-import { message, useAuthStore, useTagTagConfig } from "@tagjs/core";
+import { useAuthStore, useTagTag } from "@tagjs/core";
 import { PageShell } from "@tagjs/ui";
 
-const config = useTagTagConfig();
+const message = useTagTag().messages;
+
+const config = useTagTag().config;
 const auth = useAuthStore();
 
 const saved = ref(false);

@@ -99,7 +99,13 @@ export interface ConditionDraft {
 function formatConditionValue(value: unknown): string {
   if (value === undefined || value === null) return "";
   if (Array.isArray(value)) return value.map((item) => formatConditionValue(item)).join(", ");
-  if (typeof value === "object") return JSON.stringify(value) ?? "";
+  if (typeof value === "object") {
+    try {
+      return JSON.stringify(value) ?? "";
+    } catch {
+      return Object.prototype.toString.call(value);
+    }
+  }
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean" || typeof value === "bigint") {
     return String(value);

@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import type { RouteRecordRaw } from "vue-router";
 import type { TagTagAuthAdapter } from "../auth-adapter";
-import { resetTagTagConfig } from "../config";
 import { createTagTagRouter, routeLoading } from "../router";
 import { createTagTag } from "../runtime";
 
@@ -132,12 +131,10 @@ function setup(
 
 beforeEach(() => {
   stubBrowser();
-  resetTagTagConfig();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("createTagTagRouter · 导航守卫", () => {

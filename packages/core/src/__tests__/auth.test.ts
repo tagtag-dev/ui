@@ -1,7 +1,6 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 import { DEMO_TOKEN, type TagTagAuthAdapter } from "../auth-adapter";
-import { resetTagTagConfig } from "../config";
 import { createTagTag } from "../runtime";
 import { useAuthStore, type TagTagLoginResult, type TagTagUser } from "../auth";
 
@@ -75,12 +74,10 @@ function setup(adapter: TagTagAuthAdapter = createAdapter(), demo = false) {
 
 beforeEach(() => {
   stubBrowser();
-  resetTagTagConfig();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("useAuthStore · 会话状态", () => {
@@ -315,11 +312,136 @@ describe("useAuthStore · 资料与登出", () => {
     expect(logout).not.toHaveBeenCalled();
   });
 
+  it("登录在途时发生登出，过期响应不会写回会话与令牌", async () => {
+    let resolveLogin!: (value: TagTagLoginResult) => void;
+    const { store, ctx } = setup(
+      createAdapter({
+        login: () =>
+          new Promise<TagTagLoginResult>((resolve) => {
+            resolveLogin = resolve;
+          }),
+      }),
+      true,
+    );
+    const pending = store.login({ username: "admin", password: "x" });
+    expect(store.loading).toBe(true);
+    await store.logout();
+    resolveLogin(loginResult());
+    await pending;
+
+    expect(store.isAuthenticated).toBe(false);
+    expect(store.user).toBeNull();
+    expect(store.roles).toEqual([]);
+    expect(store.loading).toBe(false);
+    expect(ctx.getToken()).toBeNull();
+  });
+
   it("reset 清空会话但保留令牌", async () => {
     const { store, ctx } = setup();
     await store.login({ username: "admin", password: "x" });
     store.reset();
     expect(store.isAuthenticated).toBe(false);
     expect(ctx.getToken()).toBe("token-1");
+  });
+});
+
+describe("useAuthStore · 并发会话", () => {
+  it("并发登录时以最后一次登录为准，较早响应被丢弃", async () => {
+    const resolvers: Array<(value: TagTagLoginResult) => void> = [];
+    const login = vi.fn(
+      () =>
+        new Promise<TagTagLoginResult>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const { store, ctx } = setup(createAdapter({ login }), true);
+
+    const first = store.login({ username: "a", password: "1" });
+    const second = store.login({ username: "b", password: "2" });
+
+    resolvers[0](
+      loginResult({ token: "old-token", user: { ...adminUser, id: "old", username: "old" } }),
+    );
+    await first;
+    resolvers[1](
+      loginResult({ token: "new-token", user: { ...adminUser, id: "new", username: "new" } }),
+    );
+    await second;
+
+    expect(store.user?.id).toBe("new");
+    expect(store.user?.username).toBe("new");
+    expect(ctx.getToken()).toBe("new-token");
+    expect(store.loading).toBe(false);
+  });
+
+  it("登出后陈旧会话 Promise 不阻塞后续会话恢复", async () => {
+    type Session = { user: TagTagUser; roles: string[]; permissions: string[] };
+    const resolvers: Array<(value: Session) => void> = [];
+    const fetchSession = vi.fn(
+      () =>
+        new Promise<Session>((resolve) => {
+          resolvers.push(resolve);
+        }),
+    );
+    const { store, ctx } = setup(createAdapter({ fetchSession }), true);
+    ctx.setToken("token-1");
+
+    const pending = store.ensureUser();
+    await store.logout();
+    resolvers[0]({ user: adminUser, roles: ["ADMIN"], permissions: ["*"] });
+    await pending;
+    expect(store.isAuthenticated).toBe(false);
+
+    ctx.setToken("token-2");
+    const again = store.ensureUser();
+    await new Promise((resolve) => setTimeout(resolve, 0));
+    resolvers[1]({ user: adminUser, roles: ["MEMBER"], permissions: [] });
+    await again;
+
+    expect(fetchSession).toHaveBeenCalledTimes(2);
+    expect(store.isAuthenticated).toBe(true);
+    expect(store.roles).toEqual(["MEMBER"]);
+  });
+
+  it("登出在途期间重新登录，登出不再清空新会话", async () => {
+    let resolveLogout!: () => void;
+    const logout = vi.fn(
+      () =>
+        new Promise<void>((resolve) => {
+          resolveLogout = resolve;
+        }),
+    );
+    const { store, ctx } = setup(createAdapter({ logout }));
+
+    await store.login({ username: "admin", password: "x" });
+    const pending = store.logout();
+    await store.login({ username: "admin", password: "x" });
+
+    resolveLogout();
+    await pending;
+
+    expect(store.isAuthenticated).toBe(true);
+    expect(store.user?.id).toBe("u-1");
+    expect(ctx.getToken()).toBe("token-1");
+  });
+
+  it("重新登录后旧资料响应不会合并进新用户", async () => {
+    let resolveProfile!: (value: { displayName: string }) => void;
+    const updateProfile = vi.fn(
+      () =>
+        new Promise<{ displayName: string }>((resolve) => {
+          resolveProfile = resolve;
+        }),
+    );
+    const { store } = setup(createAdapter({ updateProfile }));
+
+    await store.login({ username: "admin", password: "x" });
+    store.updateProfile({ displayName: "旧名字" });
+    await store.login({ username: "admin", password: "x" });
+
+    resolveProfile({ displayName: "远端旧值" });
+    await new Promise((resolve) => setTimeout(resolve, 0));
+
+    expect(store.user?.displayName).toBe("系统管理员");
   });
 });

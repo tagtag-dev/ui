@@ -3,6 +3,17 @@ import { autoLayoutFlow, flowEdgeLabelPoint, flowEdgePath } from "../layout";
 import { createFlowSchema } from "../operations";
 
 describe("连线几何", () => {
+  it("非有限坐标按 0 处理，路径与标签不出现 NaN/Infinity", () => {
+    const path = flowEdgePath(
+      { x: Number.NaN, y: Number.POSITIVE_INFINITY },
+      { x: Number.NEGATIVE_INFINITY, y: Number.NaN },
+    );
+    expect(path).not.toMatch(/NaN|Infinity/);
+    expect(flowEdgeLabelPoint({ x: Number.NaN, y: Number.NaN }, { x: 100, y: 100 })).toEqual({
+      x: 142,
+      y: 88,
+    });
+  });
   it("生成贝塞尔路径与标签坐标", () => {
     expect(flowEdgePath({ x: 0, y: 0 }, { x: 400, y: 100 })).toBe(
       "M 184 38 C 292 38, 292 138, 400 138",
@@ -43,6 +54,26 @@ describe("autoLayoutFlow", () => {
       ["a", 110, 20],
       ["b", 110, 70],
       ["c", 210, 20],
+    ]);
+  });
+
+  it("布局参数为非有限值时回退默认原点与间距", () => {
+    const schema = createFlowSchema({
+      nodes: [
+        { key: "s", type: "start", label: "开始", x: 0, y: 0 },
+        { key: "t", type: "task", label: "任务", x: 0, y: 0 },
+      ],
+      edges: [{ key: "e1", from: "s", to: "t" }],
+    });
+    const laidOut = autoLayoutFlow(schema, {
+      originX: Number.NaN,
+      originY: Number.POSITIVE_INFINITY,
+      gapX: Number.NaN,
+      gapY: Number.NaN,
+    });
+    expect(laidOut.nodes.map((node) => [node.x, node.y])).toEqual([
+      [40, 60],
+      [300, 60],
     ]);
   });
 

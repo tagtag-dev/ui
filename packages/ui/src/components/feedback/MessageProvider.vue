@@ -1,13 +1,13 @@
 <script setup lang="ts">
 /**
- * 消息渲染桥：把 `@tagjs/core` 的 message 命令翻译成 Nuxt UI toast。
+ * 消息渲染桥：把当前应用上下文的 `messages` 命令翻译成 Nuxt UI toast。
  *
  * <p>必须在 `<UApp>` 内挂载一次（toast 视口由 UApp 的 UToaster 提供）。接入后，
- * 任意位置（组件外亦可）调用 `message.success(...)` 都能展示。
+ * 调用 `useTagTag().messages.success(...)`（或共享该上下文的封装）即可展示。
  */
 import { onBeforeUnmount, onMounted } from "vue";
 import { useToast } from "@nuxt/ui/composables";
-import { connectMessageDriver, type MessageDriver, type ResolvedMessage } from "@tagjs/core";
+import { useTagTag, type MessageDriver, type ResolvedMessage } from "@tagjs/core";
 
 const TONE_META = {
   success: { color: "success", icon: "i-lucide-circle-check" },
@@ -17,10 +17,11 @@ const TONE_META = {
 } as const;
 
 const toast = useToast();
+const { messages } = useTagTag();
 const records = new Map<string, ResolvedMessage>();
 
 function toastBody(current: ResolvedMessage) {
-  const meta = TONE_META[current.tone];
+  const meta = TONE_META[current.tone] ?? TONE_META.info;
   return {
     title: current.title,
     description: current.description,
@@ -62,7 +63,7 @@ const driver: MessageDriver = {
 let disconnect: (() => void) | null = null;
 
 onMounted(() => {
-  disconnect = connectMessageDriver(driver);
+  disconnect = messages.connectDriver(driver);
 });
 
 onBeforeUnmount(() => {

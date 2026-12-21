@@ -47,6 +47,10 @@ export function useTabScroller() {
 
   function scheduleEdgeUpdate(): void {
     if (edgeRaf) return;
+    if (typeof requestAnimationFrame === "undefined") {
+      void settleEdgeMasks();
+      return;
+    }
     edgeRaf = requestAnimationFrame(() => {
       edgeRaf = 0;
       void settleEdgeMasks();
@@ -62,16 +66,17 @@ export function useTabScroller() {
 
   function scrollByStep(direction: -1 | 1): void {
     const el = scrollerEl.value;
-    el?.scrollBy({
+    if (!el || typeof el.scrollBy !== "function") return;
+    el.scrollBy({
       left: direction * Math.max(160, Math.round(el.clientWidth * 0.7)),
       behavior: "smooth",
     });
   }
 
   function revealActive(): void {
-    scrollerEl.value
-      ?.querySelector('[aria-current="page"]')
-      ?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
+    const target = scrollerEl.value?.querySelector<HTMLElement>('[aria-current="page"]');
+    if (!target || typeof target.scrollIntoView !== "function") return;
+    target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }
 
   onMounted(() => {
@@ -86,7 +91,7 @@ export function useTabScroller() {
   onBeforeUnmount(() => {
     resizeObserver?.disconnect();
     resizeObserver = null;
-    if (edgeRaf) cancelAnimationFrame(edgeRaf);
+    if (edgeRaf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(edgeRaf);
     edgeRaf = 0;
   });
 

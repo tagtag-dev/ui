@@ -29,6 +29,16 @@ describe("StatusDot", () => {
     expect(html).toContain("pill-ui-root");
   });
 
+  it("未知 tone 回退 idle 样式而不输出 undefined", async () => {
+    const wrapper = mountComponent(StatusDot, {
+      props: { label: "未知", tone: "mystery" as never },
+    });
+    await settle();
+
+    expect(wrapper.html()).toContain("bg-dimmed");
+    expect(wrapper.html()).not.toContain("undefined");
+  });
+
   it("pill 形态其它 ui 槽位仍然生效", async () => {
     const wrapper = mountComponent(StatusDot, {
       props: { label: "状态", variant: "pill", ui: { base: "uppercase" } },

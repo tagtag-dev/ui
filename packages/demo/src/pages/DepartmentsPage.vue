@@ -2,7 +2,7 @@
 /** 组织架构 —— 部门树 + 详情面板；新增与编辑走独立路由页面。 */
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import {
   ConfirmDialog,
   DataPanel,
@@ -18,6 +18,8 @@ import type { DataTableColumn, DescriptionsItem, TreeNode } from "@tagjs/ui";
 import type { Department } from "../data/admin";
 import { useAdminStore } from "../stores/admin";
 import { useTreeSelection } from "../composables/useTreeSelection";
+
+const message = useTagTag().messages;
 
 interface DepartmentNode extends Department {
   children: DepartmentNode[];
@@ -196,7 +198,7 @@ function exportDepartments(): void {
   link.href = url;
   link.download = `departments-${new Date().toISOString().slice(0, 10)}.csv`;
   link.click();
-  URL.revokeObjectURL(url);
+  setTimeout(() => URL.revokeObjectURL(url), 0);
   message.success("已导出部门数据", { description: `${admin.departments.length} 条记录` });
 }
 

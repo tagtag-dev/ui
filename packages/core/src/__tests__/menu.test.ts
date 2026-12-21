@@ -1,6 +1,5 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
-import { resetTagTagConfig } from "../config";
 import {
   cloneMenuTree,
   flattenNavItems,
@@ -51,12 +50,10 @@ function stubBrowser(): void {
 
 beforeEach(() => {
   stubBrowser();
-  resetTagTagConfig();
 });
 
 afterEach(() => {
   vi.unstubAllGlobals();
-  resetTagTagConfig();
 });
 
 describe("菜单树转换", () => {
@@ -121,6 +118,31 @@ describe("useMenuStore", () => {
       "menu-2",
     ]);
     expect(store.portalSections[0]?.items[0]?.to).toBe("/");
+  });
+
+  it("reset 作废在途加载，旧响应不再回写", async () => {
+    let resolveLoad!: (value: { admin: MenuNode[]; portal?: MenuNode[] }) => void;
+    const load = vi.fn(
+      () =>
+        new Promise<{ admin: MenuNode[]; portal?: MenuNode[] }>((resolve) => {
+          resolveLoad = resolve;
+        }),
+    );
+    const pinia = createPinia();
+    setActivePinia(pinia);
+    const ctx = createTagTag({ config: { demo: true }, menus: { load }, pinia });
+    ctx.install({ provide: () => {} } as never);
+    const store = useMenuStore(pinia);
+
+    const pending = store.ensureLoaded();
+    store.reset();
+    resolveLoad({ admin: tree });
+    await pending;
+    expect(store.loaded).toBe(false);
+    expect(store.adminTree).toEqual([]);
+
+    void store.ensureLoaded();
+    expect(load).toHaveBeenCalledTimes(2);
   });
 
   it("没有适配器时 ensureLoaded 立即完成", async () => {

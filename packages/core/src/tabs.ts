@@ -2,7 +2,7 @@ import { ref, watch } from "vue";
 import { defineStore } from "pinia";
 import { readStorage, writeStorage } from "./storage";
 import { storageKey } from "./persisted";
-import { getDefaultContext, useTagTag } from "./runtime";
+import { useTagTag } from "./runtime";
 
 /** 标签工具栏的单个标签。 */
 export interface TagTab {
@@ -18,26 +18,15 @@ export type TagTabScope = "portal" | "admin";
 const SCOPES: TagTabScope[] = ["portal", "admin"];
 
 /**
- * 未注册固定标签时的中性兜底。
+ * 未声明固定标签时的中性兜底。
  *
- * <p>具体外壳的首页路径与标题属于应用语义，由 `createTagTag({ affix })` 或
- * `registerAffix(scope, tab)` 注入；核心不内置任何应用的页面信息。
+ * <p>具体外壳的首页路径与标题属于应用语义，由 `createTagTag({ affix })`
+ * 注入；核心不内置任何应用的页面信息。
  */
 const FALLBACK_AFFIX: Record<TagTabScope, TagTab> = {
   portal: { path: "/", title: "首页", icon: "i-lucide-layout-dashboard" },
   admin: { path: "/", title: "首页", icon: "i-lucide-layout-dashboard" },
 };
-
-/** 历史版本的固定标签路径：加载时迁移到当前注册的固定标签路径。 */
-const LEGACY_AFFIX_PATHS: Record<TagTabScope, string[]> = {
-  portal: ["/"],
-  admin: ["/admin"],
-};
-
-/** 注册某个外壳的固定标签（不可关闭、始终存在的锚点页）。 */
-export function registerAffix(scope: TagTabScope, tab: TagTab): void {
-  getDefaultContext().affix[scope] = { ...tab };
-}
 
 function normalizeTabs(value: unknown): TagTab[] {
   if (!Array.isArray(value)) return [];
@@ -49,14 +38,11 @@ function normalizeTabs(value: unknown): TagTab[] {
   );
 }
 
-/** 迁移历史固定标签并按路径去重，避免旧会话残留重复标签。 */
-function migrateAndDedupe(scope: TagTabScope, tabs: TagTab[], affixPath: string): TagTab[] {
-  const legacy = LEGACY_AFFIX_PATHS[scope];
-  return tabs
-    .map((tab) =>
-      legacy.includes(tab.path) && tab.path !== affixPath ? { ...tab, path: affixPath } : tab,
-    )
-    .filter((tab, index, list) => list.findIndex((item) => item.path === tab.path) === index);
+/** 按路径去重，避免重复标签。 */
+function dedupeTabs(tabs: TagTab[]): TagTab[] {
+  return tabs.filter(
+    (tab, index, list) => list.findIndex((item) => item.path === tab.path) === index,
+  );
 }
 
 function buildTabs(
@@ -71,9 +57,7 @@ function buildTabs(
     const affixPath = affix[scope].path;
     result[scope] = [
       { ...affix[scope] },
-      ...migrateAndDedupe(scope, normalizeTabs(parsed[scope]), affixPath).filter(
-        (tab) => tab.path !== affixPath,
-      ),
+      ...dedupeTabs(normalizeTabs(parsed[scope])).filter((tab) => tab.path !== affixPath),
     ];
   }
   return result;
@@ -99,19 +83,8 @@ function visibilityKey(prefix: string, scope: TagTabScope): string {
   return storageKey(prefix, "tabs_visible", scope);
 }
 
-/** 旧版全局显隐键：仅作迁移回退，新版本按外壳分别持久化。 */
-function legacyVisibilityKey(prefix: string): string {
-  return storageKey(prefix, "tabs_visible");
-}
-
 function loadVisibility(prefix: string): Record<TagTabScope, boolean> {
-  let fallback = true;
-  try {
-    fallback = readStorage(legacyVisibilityKey(prefix)) !== "false";
-  } catch {
-    // 存储不可用时使用默认值
-  }
-  const result: Record<TagTabScope, boolean> = { portal: fallback, admin: fallback };
+  const result: Record<TagTabScope, boolean> = { portal: true, admin: true };
   for (const scope of SCOPES) {
     try {
       const raw = readStorage(visibilityKey(prefix, scope));

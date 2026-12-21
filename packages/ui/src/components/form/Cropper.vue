@@ -144,13 +144,20 @@ const options = computed<ResolvedCropOptions>(() => {
   return resolveCropOptions(input) ?? DEFAULT_OPTIONS;
 });
 
-const frameWidth = computed(() => Math.max(1, Math.round(props.frameWidth)));
+function finiteOr(value: number | undefined, fallback: number): number {
+  return value !== undefined && Number.isFinite(value) ? value : fallback;
+}
+
+const frameWidth = computed(() => Math.max(1, Math.round(finiteOr(props.frameWidth, 320))));
 const frameHeight = computed(() =>
   Math.max(1, Math.round(frameWidth.value / options.value.aspectRatio)),
 );
-const zoomMin = computed(() => Math.max(1, props.minZoom));
-const zoomMax = computed(() => Math.max(zoomMin.value, props.maxZoom));
-const zoomStepValue = computed(() => (props.zoomStep > 0 ? props.zoomStep : 0.05));
+const zoomMin = computed(() => Math.max(1, finiteOr(props.minZoom, 1)));
+const zoomMax = computed(() => Math.max(zoomMin.value, finiteOr(props.maxZoom, 3)));
+const zoomStepValue = computed(() => {
+  const step = finiteOr(props.zoomStep, 0.05);
+  return step > 0 ? step : 0.05;
+});
 
 const image = shallowRef<HTMLImageElement | null>(null);
 const zoom = ref(zoomMin.value);
@@ -267,13 +274,16 @@ async function confirm(): Promise<CropImageOutput | null> {
   const current = image.value;
   const layout = cropLayout.value;
   if (!current || !layout) return null;
+  const token = loadToken;
   busy.value = true;
   error.value = "";
   try {
     const result = await cropImageOutput(current, layout, options.value);
+    if (token !== loadToken) return null;
     emit("confirm", result, layout);
     return result;
   } catch {
+    if (token !== loadToken) return null;
     const message = errorMessage(uiConfig.cropper.exportFailed);
     error.value = message;
     emit("error", message);
@@ -284,6 +294,7 @@ async function confirm(): Promise<CropImageOutput | null> {
 }
 
 interface DragState {
+  pointerId: number;
   x: number;
   y: number;
   ox: number;
@@ -293,25 +304,35 @@ interface DragState {
 let dragState: DragState | null = null;
 
 function handlePointerDown(event: PointerEvent): void {
-  if (props.disabled || !image.value) return;
-  dragState = { x: event.clientX, y: event.clientY, ox: offset.x, oy: offset.y };
+  if (props.disabled || !image.value || dragState) return;
+  dragState = {
+    pointerId: event.pointerId,
+    x: event.clientX,
+    y: event.clientY,
+    ox: offset.x,
+    oy: offset.y,
+  };
   if (typeof window !== "undefined") {
     window.addEventListener("pointermove", handlePointerMove);
     window.addEventListener("pointerup", handlePointerUp);
+    window.addEventListener("pointercancel", handlePointerUp);
   }
 }
 
 function handlePointerMove(event: PointerEvent): void {
-  if (!dragState) return;
+  if (!dragState || event.pointerId !== dragState.pointerId) return;
   offset.x = dragState.ox + (event.clientX - dragState.x);
   offset.y = dragState.oy + (event.clientY - dragState.y);
 }
 
-function handlePointerUp(): void {
+function handlePointerUp(event?: PointerEvent): void {
+  if (!dragState) return;
+  if (event && event.pointerId !== dragState.pointerId) return;
   dragState = null;
   if (typeof window !== "undefined") {
     window.removeEventListener("pointermove", handlePointerMove);
     window.removeEventListener("pointerup", handlePointerUp);
+    window.removeEventListener("pointercancel", handlePointerUp);
   }
 }
 

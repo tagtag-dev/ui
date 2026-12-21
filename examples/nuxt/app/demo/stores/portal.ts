@@ -12,6 +12,7 @@ import {
   type PortalNotice,
   type PortalProcess,
   type PortalTask,
+  type PortalTaskResult,
 } from "../data/portal";
 
 export type {
@@ -20,6 +21,7 @@ export type {
   PortalNotice,
   PortalProcess,
   PortalTask,
+  PortalTaskResult,
 } from "../data/portal";
 
 /** 实例分类：全部 / 进行中 / 已结束 / 已挂起。 */
@@ -63,6 +65,7 @@ export const usePortalStore = defineStore("tagtag-admin-portal", () => {
   const ctx = useTagTag();
 
   const tasks = ref<PortalTask[]>([...DEMO_TASKS]);
+  const taskResults = ref<PortalTaskResult[]>([]);
   const instances = ref<PortalInstance[]>([...DEMO_INSTANCES]);
   const apps = ref<PortalApp[]>([...DEMO_APPS]);
   const notices = ref<PortalNotice[]>([...DEMO_NOTICES]);
@@ -162,16 +165,23 @@ export const usePortalStore = defineStore("tagtag-admin-portal", () => {
     processCount: processes.value.length,
   }));
 
-  /** 办理待办：通过或驳回后从队列移除，返回被处理的项。 */
-  function resolveTask(id: string, _approved: boolean): PortalTask | undefined {
+  /** 办理待办：通过或驳回后从队列移除，并把结果（含审批意见）记入已办列表。 */
+  function resolveTask(id: string, approved: boolean, comment = ""): PortalTaskResult | undefined {
     const task = tasks.value.find((item) => item.id === id);
     if (!task) return undefined;
+    const result: PortalTaskResult = {
+      ...task,
+      approved,
+      comment: comment.trim(),
+      handledAt: Date.now(),
+    };
     tasks.value = tasks.value.filter((item) => item.id !== id);
-    return task;
+    taskResults.value = [result, ...taskResults.value];
+    return result;
   }
 
   /** 发起流程：新建一张进行中的实例，返回所选流程。 */
-  function startProcess(key: string): PortalProcess | undefined {
+  function startProcess(key: string, note = ""): PortalProcess | undefined {
     const process = processes.value.find((entry) => entry.key === key);
     if (!process) return undefined;
     const now = new Date();
@@ -187,6 +197,7 @@ export const usePortalStore = defineStore("tagtag-admin-portal", () => {
         startTime: "刚刚",
         ended: false,
         suspended: false,
+        note: note.trim(),
       },
       ...instances.value,
     ];
@@ -207,6 +218,7 @@ export const usePortalStore = defineStore("tagtag-admin-portal", () => {
 
   return {
     tasks,
+    taskResults,
     instances,
     apps,
     notices,

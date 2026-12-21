@@ -86,6 +86,17 @@ describe("Form", () => {
     expect(wrapper.find("form > div:last-child").classes()).toContain("justify-between");
   });
 
+  it("columns 非有限值时回退单列", async () => {
+    for (const columns of [Number.NaN, Number.POSITIVE_INFINITY]) {
+      const wrapper = mountForm({ columns });
+      await settle();
+
+      expect(wrapper.find(".grid").classes()).toContain("grid-cols-1");
+      expect(wrapper.find(".grid").attributes("style") ?? "").not.toContain("NaN");
+      expect(wrapper.find(".grid").attributes("style") ?? "").not.toContain("Infinity");
+    }
+  });
+
   it("暴露 setErrors 后错误消息渲染到对应字段", async () => {
     const state = reactive({ name: "" });
     const wrapper = mountComponent(Form, {

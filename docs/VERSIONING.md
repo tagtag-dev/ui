@@ -4,8 +4,8 @@
 
 ## 1. 当前阶段
 
-- 最新版本：`0.0.6`（`0.0.1` 至 `0.0.5` 已发布；本版收口 P2 组件、CLI 模板收敛为三模板并新增 `tagtag example` 拉取完整示例，见 `docs/release-notes/0.0.6/`），后续按 patch / minor 递增。
-- `0.x` 期间遵循语义化版本的「意图」，但允许在 **minor** 版本中调整公开 API；每次不兼容变更都会在 `docs/release-notes/<version>/` 与文档站更新日志中标注 **BREAKING**。`0.0.1`–`0.0.6` 处于 0.0.x 早期窗口，公开导出收敛、模板调整与 `init -t vue-full|nuxt-full` 移除已按此方式标注，后续版本严格按 minor / patch 约定执行。
+- 最新版本：`0.0.7`（`0.0.1` 至 `0.0.6` 已发布；本版移除历史兼容门面与 Pro 许可证遗留、统一运行时上下文，并加固 Core / UI / Pro 的边界输入，见 `docs/release-notes/0.0.7/`），后续按 patch / minor 递增。
+- `0.x` 期间遵循语义化版本的「意图」，但允许在 **minor** 版本中调整公开 API；每次不兼容变更都会在 `docs/release-notes/<version>/` 与文档站更新日志中标注 **BREAKING**。`0.0.1`–`0.0.7` 处于 0.0.x 早期窗口，公开导出收敛、模板调整、兼容门面移除与 `init -t vue-full|nuxt-full` 移除已按此方式标注，后续版本严格按 minor / patch 约定执行。
 - `patch` 只包含缺陷修复、可访问性修复、文档与内部实现调整，不新增破坏性行为。
 - 公开 API 的定义：`@tagjs/*` 各入口的显式导出、组件的 props / emits / slots、CSS 设计令牌名称与语义、`@tagjs/ui/vite` 插件选项。
 

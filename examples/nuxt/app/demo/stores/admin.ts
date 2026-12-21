@@ -60,6 +60,12 @@ export const useAdminStore = defineStore("tagtag-demo-admin", () => {
     );
   }
 
+  /** 按角色名联动角色成员数（按名称匹配；无对应角色定义时跳过）。 */
+  function adjustRoleMembers(roleName: string, delta: number): void {
+    const role = roles.value.find((item) => item.name === roleName);
+    if (role) role.members = Math.max(0, role.members + delta);
+  }
+
   function createUser(input: UserInput): AdminUser {
     const username = input.username.trim();
     const user: AdminUser = {
@@ -76,18 +82,28 @@ export const useAdminStore = defineStore("tagtag-demo-admin", () => {
       lastActive: "尚未登录",
     };
     users.value = [user, ...users.value];
+    adjustRoleMembers(user.role, 1);
     return user;
   }
 
   function updateUser(id: string, input: UserInput): AdminUser | undefined {
     const user = findUser(id);
     if (!user) return undefined;
+    // store 层兜底：绕过表单校验的调用也不能写出重复账号 / 邮箱。
+    if (hasDuplicateUser("username", input.username, id)) return undefined;
+    const email = input.email.trim();
+    if (email && hasDuplicateUser("email", email, id)) return undefined;
+    const previousRole = user.role;
     user.name = input.name.trim();
     user.username = input.username.trim();
     user.email = input.email.trim() || `${user.username}@tagtag.cn`;
     user.phone = input.phone.trim() || undefined;
     user.department = input.department;
     user.role = input.role;
+    if (previousRole !== user.role) {
+      adjustRoleMembers(previousRole, -1);
+      adjustRoleMembers(user.role, 1);
+    }
     return user;
   }
 
@@ -95,6 +111,7 @@ export const useAdminStore = defineStore("tagtag-demo-admin", () => {
     const user = findUser(id);
     if (!user) return undefined;
     users.value = users.value.filter((item) => item.id !== id);
+    adjustRoleMembers(user.role, -1);
     return user;
   }
 
@@ -205,17 +222,15 @@ export const useAdminStore = defineStore("tagtag-demo-admin", () => {
   function updateDepartment(id: string, input: DepartmentInput): Department | undefined {
     const target = findDepartment(id);
     if (!target) return undefined;
+    // 上级不能是自身或自身的后代，否则组织树会成环、节点从树中消失。
+    const requestedParent = input.parentId === ROOT_PARENT ? "" : input.parentId;
+    if (requestedParent && descendantDepartmentIds(id).has(requestedParent)) return undefined;
     target.name = input.name.trim();
     target.code = input.code.trim() || target.code;
     target.leader = input.leader.trim();
     target.members = Number(input.members ?? 0);
     target.description = input.description.trim() || "暂无描述";
-    target.parentId =
-      input.parentId === id
-        ? target.parentId
-        : input.parentId === ROOT_PARENT
-          ? ""
-          : input.parentId;
+    target.parentId = requestedParent;
     return target;
   }
 

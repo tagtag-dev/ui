@@ -4,6 +4,7 @@ import type { EChartsOption } from "echarts";
 import {
   AvatarGroup,
   Calendar,
+  CalendarDate,
   CountTo,
   Descriptions,
   DiffViewer,
@@ -19,7 +20,6 @@ import {
   Tree,
   VirtualList,
   type AvatarGroupItem,
-  type CalendarValue,
   type DescriptionsItem,
   type StepItem,
   type TimelineItem,
@@ -170,7 +170,7 @@ const virtualItems = Array.from({ length: 500 }, (_, index) => ({
   name: `任务日志 #${index + 1}`,
 }));
 
-const calendarValue = ref<CalendarValue | null>(new Date(2026, 11, 19));
+const calendarValue = ref<CalendarDate | null>(new CalendarDate(2026, 12, 19));
 
 const avatarItems: AvatarGroupItem[] = [
   { id: "u1", name: "林可" },
@@ -237,13 +237,13 @@ const mediaCode = vueSfc(
 import {
   AvatarGroup,
   Calendar,
+  CalendarDate,
   Image,
   ImagePreview,
   type AvatarGroupItem,
-  type CalendarValue,
 } from "@tagjs/ui";
 
-const date = ref<CalendarValue | null>(new Date());
+const date = ref<CalendarDate | null>(new CalendarDate(2026, 12, 19));
 const open = ref(false);
 const src = "/images/demo.png";
 const members: AvatarGroupItem[] = [

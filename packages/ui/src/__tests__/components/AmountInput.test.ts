@@ -66,6 +66,37 @@ describe("AmountInput", () => {
     expect(inputValue(wrapper)).toBe("0.00");
   });
 
+  it("非有限的 min/max 不会把金额变成 Infinity 或破坏下限", async () => {
+    const wrapper = mountComponent(AmountInput, {
+      props: {
+        modelValue: 5,
+        min: Number.POSITIVE_INFINITY,
+        max: Number.NEGATIVE_INFINITY,
+      },
+    });
+    await settle();
+
+    const input = wrapper.find("input");
+    await input.trigger("focus");
+    await input.setValue("6");
+    await input.trigger("blur");
+    await settle(2);
+
+    expect(wrapper.emitted("update:modelValue")?.at(-1)).toEqual([6]);
+    expect(inputValue(wrapper)).toBe("6.00");
+
+    const noNegative = mountComponent(AmountInput, {
+      props: { modelValue: -3, allowNegative: false, min: Number.NaN },
+    });
+    await settle();
+    const noNegativeInput = noNegative.find("input");
+    await noNegativeInput.trigger("focus");
+    await noNegativeInput.trigger("blur");
+    await settle(2);
+
+    expect(noNegative.emitted("update:modelValue")?.at(-1)).toEqual([0]);
+  });
+
   it("非法输入在失焦后清空并回传 null", async () => {
     const wrapper = mountComponent(AmountInput, { props: { modelValue: 5 } });
     await settle();

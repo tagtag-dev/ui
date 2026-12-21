@@ -85,6 +85,29 @@ describe("节点与连线操作边界", () => {
     expect(moved.nodes.find((node) => node.key === "t")).toMatchObject({ x: 0, y: 10 });
   });
 
+  it("移动节点接收非有限坐标时保留原位置，复制节点不传播非有限坐标", () => {
+    const schema: FlowSchemaV1 = {
+      version: 1,
+      id: "bad",
+      nodes: [
+        { key: "bad", type: "task", label: "坏坐标", x: Number.NaN, y: Number.POSITIVE_INFINITY },
+        { key: "t", type: "task", label: "任务", x: 100, y: 50 },
+      ],
+      edges: [],
+    };
+    const moved = moveFlowNode(schema, "t", Number.NaN, Number.POSITIVE_INFINITY);
+    expect(moved.nodes.find((node) => node.key === "t")).toMatchObject({ x: 100, y: 50 });
+
+    const copy = duplicateFlowNode(schema, "t");
+    const duplicated = copy.nodes.find((node) => node.label === "任务 副本");
+    expect(duplicated?.x).toBe(132);
+    expect(duplicated?.y).toBe(82);
+    const badCopy = duplicateFlowNode(schema, "bad").nodes.find(
+      (node) => node.label === "坏坐标 副本",
+    );
+    expect(badCopy && Number.isFinite(badCopy.x) && Number.isFinite(badCopy.y)).toBe(true);
+  });
+
   it("更新/删除连线与带选项的新建连线", () => {
     const schema = createFlowSchema({
       nodes: [

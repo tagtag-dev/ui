@@ -107,7 +107,12 @@ describe("ImagePreview", () => {
   });
 
   it("下载按钮创建下载链接触发点击", async () => {
-    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(() => {});
+    let attachedOnClick = false;
+    const click = vi.spyOn(HTMLAnchorElement.prototype, "click").mockImplementation(function (
+      this: HTMLAnchorElement,
+    ) {
+      attachedOnClick = this.parentElement === document.body;
+    });
     const wrapper = mountComponent(ImagePreview, {
       props: { open: true, src: "/demo.png", alt: "封面" },
     });
@@ -116,6 +121,40 @@ describe("ImagePreview", () => {
     q('[data-slot="download"]').click();
     await settle();
     expect(click).toHaveBeenCalledTimes(1);
+    expect(attachedOnClick).toBe(true);
+    expect(document.body.querySelector("a")).toBeNull();
+
+    wrapper.unmount();
+  });
+
+  it("非有限缩放参数回退默认值，不产生 NaN 变换", async () => {
+    const wrapper = mountComponent(ImagePreview, {
+      props: {
+        open: true,
+        src: "/demo.png",
+        zoomStep: Number.NaN,
+        minScale: -1,
+        maxScale: Number.POSITIVE_INFINITY,
+        rotateStep: Number.NaN,
+      },
+    });
+    await settle();
+
+    q('[data-slot="zoom-in"]').click();
+    await settle();
+    expect(imageTransform()).toContain("scale(1.25)");
+    expect(imageTransform()).not.toContain("NaN");
+
+    q('[data-slot="zoom-out"]').click();
+    q('[data-slot="zoom-out"]').click();
+    q('[data-slot="zoom-out"]').click();
+    await settle();
+    expect(imageTransform()).toContain("scale(0.5)");
+    expect(q<HTMLButtonElement>('[data-slot="zoom-out"]').disabled).toBe(true);
+
+    q('[data-slot="rotate"]').click();
+    await settle();
+    expect(imageTransform()).toContain("rotate(90deg)");
 
     wrapper.unmount();
   });

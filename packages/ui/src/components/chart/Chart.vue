@@ -106,6 +106,7 @@ const { theme, createTheme, cancelThemeSync } = useChartTheme({
 
 let resizeObserver: ResizeObserver | undefined;
 let sizeObserver: ResizeObserver | undefined;
+let cancelSizeWait: (() => void) | undefined;
 let intersectionObserver: IntersectionObserver | undefined;
 let frameId = 0;
 let starting = false;
@@ -113,9 +114,12 @@ let generation = 0;
 
 function cssSize(value: string | number | undefined): string | undefined {
   if (value === undefined) return undefined;
-  if (typeof value === "number") return `${value}px`;
+  if (typeof value === "number") {
+    return Number.isFinite(value) && value >= 0 ? `${value}px` : undefined;
+  }
   const text = value.trim();
-  return /^-?\d+(?:\.\d+)?$/.test(text) ? `${text}px` : value;
+  if (!text) return undefined;
+  return /^\d+(?:\.\d+)?$/.test(text) ? `${text}px` : value;
 }
 
 const rootStyle = computed(() => ({
@@ -163,16 +167,21 @@ function applyLoading(loading: boolean): void {
 function waitForSize(el: HTMLElement): Promise<void> {
   if (el.clientWidth > 0 && el.clientHeight > 0) return Promise.resolve();
   if (typeof ResizeObserver === "undefined") {
+    if (typeof requestAnimationFrame === "undefined") return Promise.resolve();
     return new Promise((resolve) => requestAnimationFrame(() => resolve()));
   }
   return new Promise((resolve) => {
+    cancelSizeWait?.();
     sizeObserver?.disconnect();
+    const finish = () => {
+      sizeObserver?.disconnect();
+      sizeObserver = undefined;
+      cancelSizeWait = undefined;
+      resolve();
+    };
+    cancelSizeWait = finish;
     sizeObserver = new ResizeObserver(() => {
-      if (el.clientWidth > 0 && el.clientHeight > 0) {
-        sizeObserver?.disconnect();
-        sizeObserver = undefined;
-        resolve();
-      }
+      if (el.clientWidth > 0 && el.clientHeight > 0) finish();
     });
     sizeObserver.observe(el);
   });
@@ -207,6 +216,7 @@ async function setup(): Promise<void> {
     emit("ready", chart);
     bindResize();
   } catch (error) {
+    if (token !== generation) return;
     loadError.value = error;
     emit("error", error);
   } finally {
@@ -218,10 +228,13 @@ function dispose(): void {
   generation += 1;
   starting = false;
   cancelThemeSync();
+  intersectionObserver?.disconnect();
+  intersectionObserver = undefined;
+  cancelSizeWait?.();
   sizeObserver?.disconnect();
   sizeObserver = undefined;
   unbindResize();
-  if (frameId) cancelAnimationFrame(frameId);
+  if (frameId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frameId);
   frameId = 0;
   const chart = instance.value;
   if (chart) {
@@ -246,6 +259,10 @@ function retry(): void {
 
 function scheduleResize(): void {
   if (frameId) return;
+  if (typeof requestAnimationFrame === "undefined") {
+    instance.value?.resize();
+    return;
+  }
   frameId = requestAnimationFrame(() => {
     frameId = 0;
     instance.value?.resize();

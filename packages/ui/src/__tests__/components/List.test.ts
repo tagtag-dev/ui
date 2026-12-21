@@ -54,6 +54,16 @@ describe("List", () => {
     );
   });
 
+  it("loadingRows 为非有限值、负数或小数时不抛错", async () => {
+    for (const loadingRows of [Number.NaN, Number.POSITIVE_INFINITY, -2, 2.8]) {
+      const wrapper = mountComponent(List, {
+        props: { items, loading: true, loadingRows },
+      });
+      await settle();
+      expect(wrapper.find('[data-slot="loading"]').exists()).toBe(true);
+    }
+  });
+
   it("错误态区分字符串、Error 与布尔值并支持重试", async () => {
     const asString = mountComponent(List, {
       props: { items, error: "网络错误", retryText: "重试一下" },

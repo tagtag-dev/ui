@@ -58,6 +58,7 @@ const collapseText = computed(() => props.collapseLabel ?? uiConfig.jsonViewer.c
 const expanded = ref(new Set(collectJsonPaths(props.value, props.defaultExpandedDepth)));
 const copied = ref(false);
 let resetTimer: ReturnType<typeof setTimeout> | undefined;
+let disposed = false;
 
 watch(
   () => props.value,
@@ -68,6 +69,7 @@ watch(
 );
 
 onBeforeUnmount(() => {
+  disposed = true;
   if (resetTimer) clearTimeout(resetTimer);
 });
 
@@ -108,15 +110,37 @@ function toggle(path: string): void {
 }
 
 function textToCopy(): string {
-  return JSON.stringify(props.value, null, 2) ?? String(props.value);
+  try {
+    return JSON.stringify(props.value, null, 2) ?? String(props.value);
+  } catch {
+    const ancestors = new WeakSet<object>();
+    try {
+      return (
+        JSON.stringify(
+          props.value,
+          (_key, item: unknown) => {
+            if (item !== null && typeof item === "object") {
+              if (ancestors.has(item)) return "[Circular]";
+              ancestors.add(item);
+            }
+            return item;
+          },
+          2,
+        ) ?? String(props.value)
+      );
+    } catch {
+      return String(props.value);
+    }
+  }
 }
 
 async function copy(): Promise<void> {
   const text = textToCopy();
   emit("copy", text);
-  if (!navigator.clipboard?.writeText) return;
+  if (typeof navigator === "undefined" || !navigator.clipboard?.writeText) return;
   try {
     await navigator.clipboard.writeText(text);
+    if (disposed) return;
     copied.value = true;
     if (resetTimer) clearTimeout(resetTimer);
     resetTimer = setTimeout(() => {

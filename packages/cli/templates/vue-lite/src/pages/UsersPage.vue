@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref, watch } from "vue";
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
 import { departments, users as seed, type AdminUser } from "../data/admin";
+
+const message = useTagTag().messages;
 
 const rows = ref<AdminUser[]>(seed.map((user) => ({ ...user })));
 

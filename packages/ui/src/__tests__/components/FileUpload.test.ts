@@ -207,6 +207,29 @@ describe("FileUpload", () => {
     expect(wrapper.text()).toContain("待上传");
   });
 
+  it("移除文件后中止的上传不再上报迟到进度", async () => {
+    let report: ((percent: number) => void) | undefined;
+    const upload = vi.fn(
+      (_file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }) => {
+        report = context.onProgress;
+        return new Promise<string>(() => {});
+      },
+    );
+    const wrapper = mountComponent(FileUpload, { props: { modelValue: null, upload } });
+    const file = makeFile("late.txt", 1);
+
+    await wrapper.setProps({ modelValue: file });
+    await settle(1);
+    report?.(30);
+    expect(wrapper.emitted("upload-progress")?.at(-1)).toEqual([file, 30]);
+
+    await wrapper.setProps({ modelValue: null });
+    await settle(1);
+    report?.(80);
+
+    expect(wrapper.emitted("upload-progress")).toHaveLength(1);
+  });
+
   it("移除文件时中止进行中的上传并清理任务", async () => {
     let signal: AbortSignal | undefined;
     const upload = vi.fn(

@@ -4,7 +4,7 @@ import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import {
   hueFromString,
-  message,
+  useTagTag,
   useMenuStore,
   type MenuNode,
   type MenuNodeType,
@@ -13,6 +13,8 @@ import { EmptyState, Form, FormItem, PageShell } from "@tagjs/ui";
 import FormSurface from "../components/FormSurface.vue";
 import IconPicker from "../components/IconPicker.vue";
 import PreviewCard from "../components/PreviewCard.vue";
+
+const message = useTagTag().messages;
 
 const menu = useMenuStore();
 const route = useRoute();
@@ -196,7 +198,7 @@ function handleSubmit(): void {
 
     <div
       v-if="!editing || current"
-      class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]"
+      class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]"
     >
       <FormSurface
         eyebrow="菜单配置"
@@ -281,7 +283,7 @@ function handleSubmit(): void {
         </Form>
       </FormSurface>
 
-      <aside class="space-y-4 xl:sticky xl:top-4">
+      <aside class="space-y-5 xl:sticky xl:top-5">
         <PreviewCard>
           <div class="flex items-start gap-3">
             <span

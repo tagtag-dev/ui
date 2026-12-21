@@ -173,6 +173,16 @@ describe("createMockAdapter", () => {
     expect(onUnauthorized).toHaveBeenCalledTimes(1);
   });
 
+  it("非有限延迟直接返回，不会挂起", async () => {
+    const { client } = makeClient([
+      { path: "/infinity", delay: Number.POSITIVE_INFINITY, handler: () => 1 },
+      { path: "/nan", delay: Number.NaN, handler: () => 2 },
+    ]);
+
+    await expect(client.get("/infinity")).resolves.toBe(1);
+    await expect(client.get("/nan")).resolves.toBe(2);
+  });
+
   it("通过 createTagTag 上下文注入 Mock 并驱动 useRequest", async () => {
     const mock = createMockAdapter([{ path: "/profile", handler: () => ({ name: "林可" }) }]);
     const tagtag = createTagTag({ config: { apiBase: "/api" }, mock });

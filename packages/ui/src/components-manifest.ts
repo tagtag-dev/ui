@@ -122,8 +122,9 @@ export const ROOT_EXPORTS: readonly string[] = [
   'export type { TreeKeyGetter } from "./components/data/tree";',
   'export { createVirtualWindow, readListPath, resolveListKey, selectionKeys } from "./components/data/list";',
   'export type { ListKey, VirtualWindow, VirtualWindowInput } from "./components/data/list";',
-  'export {\n  addDays,\n  addMonths,\n  buildCalendarDays,\n  calendarWeekdays,\n  formatCalendarMonth,\n  isDateDisabled,\n  isSameDay,\n  isSameMonth,\n  startOfDay,\n  startOfMonth,\n  toCalendarDate,\n} from "./components/data/calendar";',
+  'export {\n  buildCalendarDays,\n  calendarWeekdays,\n  formatCalendarMonth,\n  isDateDisabled,\n} from "./components/data/calendar";',
   'export type { CalendarCell, CalendarDisabledOptions } from "./components/data/calendar";',
+  'export { CalendarDate } from "@internationalized/date";',
   'export { anchorKey, flattenAnchorItems, resolveActiveAnchor } from "./components/nav/anchor";',
   'export type { AnchorOffsetEntry, FlatAnchorItem } from "./components/nav/anchor";',
   'export {\n  canvasToBlob,\n  centerCropOffset,\n  createCropLayout,\n  cropImageFile,\n  cropImageOutput,\n  drawCropCanvas,\n  loadCropImage,\n  resolveCropOptions,\n} from "./components/form/crop";',
@@ -151,7 +152,7 @@ export const ROOT_EXPORTS: readonly string[] = [
   'export type {\n  CommandPaletteGroup,\n  CommandPaletteItem,\n  ContextMenuItem,\n  DropdownMenuItem,\n} from "@nuxt/ui";',
   'export type {\n  ShellNavSection,\n  ShellSidebarConfig,\n  ShellSearchConfig,\n  LauncherConfig,\n  ShellUserConfig,\n  ShellUserPanelItem,\n} from "./types";',
   'export type { TagTagLinkTarget, TagTagModule, TagTagNavSection } from "./types";',
-  'export type {\n  PortalLayoutMode,\n  PageTabItem,\n  StatItem,\n  KeyValueItem,\n  DescriptionsItem,\n  DataTableColumn,\n  DataTableDensity,\n  DataTableExpanded,\n  DataTableSubRows,\n  DataTableSort,\n  DataTablePinning,\n  DataTableCellEditor,\n  DataTableEditOption,\n  DataTableFilterKind,\n  BreadcrumbItem,\n  DialogTone,\n  DialogSize,\n  ControlSize,\n  ControlColor,\n  InputVariant,\n  NumberRange,\n  FileRejectReason,\n  TreeNode,\n  TreeDropPosition,\n  TreeDropEvent,\n  TimelineItem,\n  StepItem,\n  AnchorItem,\n  AvatarGroupItem,\n  CalendarValue,\n  ImageFit,\n  FileCropOptions,\n  FileUploadCrop,\n  CropLayout,\n  CropLayoutInput,\n  StatisticTone,\n  StatisticTrend,\n  FormFieldWidget,\n  FormFieldOption,\n  DictOption,\n  DictSource,\n  FormFieldVisibility,\n  FormFieldDisabled,\n  FormFieldValidator,\n  FormFieldSchema,\n  FormContainerKind,\n  FormContainerTab,\n  FieldError,\n  SpaceSize,\n  StackDirection,\n  StackAlign,\n  StackJustify,\n  GridAlign,\n  GridColumns,\n  NavMenuItem,\n  TourPlacement,\n  TourCloseReason,\n  TourStep,\n  DiffLineKind,\n  DiffLine,\n  DiffStats,\n  DiffSplitRow,\n} from "./ui";',
+  'export type {\n  PortalLayoutMode,\n  PageTabItem,\n  StatItem,\n  KeyValueItem,\n  DescriptionsItem,\n  DataTableColumn,\n  DataTableDensity,\n  DataTableExpanded,\n  DataTableSubRows,\n  DataTableSort,\n  DataTablePinning,\n  DataTableCellEditor,\n  DataTableEditOption,\n  DataTableFilterKind,\n  BreadcrumbItem,\n  DialogTone,\n  DialogSize,\n  ControlSize,\n  ControlColor,\n  InputVariant,\n  NumberRange,\n  FileRejectReason,\n  TreeNode,\n  TreeDropPosition,\n  TreeDropEvent,\n  TimelineItem,\n  StepItem,\n  AnchorItem,\n  AvatarGroupItem,\n  ImageFit,\n  FileCropOptions,\n  FileUploadCrop,\n  CropLayout,\n  CropLayoutInput,\n  StatisticTone,\n  StatisticTrend,\n  FormFieldWidget,\n  FormFieldOption,\n  DictOption,\n  DictSource,\n  FormFieldVisibility,\n  FormFieldDisabled,\n  FormFieldValidator,\n  FormFieldSchema,\n  FormContainerKind,\n  FormContainerTab,\n  FieldError,\n  SpaceSize,\n  StackDirection,\n  StackAlign,\n  StackJustify,\n  GridAlign,\n  GridColumns,\n  NavMenuItem,\n  TourPlacement,\n  TourCloseReason,\n  TourStep,\n  DiffLineKind,\n  DiffLine,\n  DiffStats,\n  DiffSplitRow,\n} from "./ui";',
 ];
 
 /** 各子路径入口的附加导出（仅类型 / 工具，不含组件）。 */
@@ -188,10 +189,11 @@ export const GROUP_EXPORTS: Record<ComponentGroup, readonly string[]> = {
     'export type { TreeKeyGetter } from "../components/data/tree";',
     'export { createVirtualWindow, readListPath, resolveListKey, selectionKeys } from "../components/data/list";',
     'export type { ListKey, VirtualWindow, VirtualWindowInput } from "../components/data/list";',
-    'export {\n  addDays,\n  addMonths,\n  buildCalendarDays,\n  calendarWeekdays,\n  formatCalendarMonth,\n  isDateDisabled,\n  isSameDay,\n  isSameMonth,\n  startOfDay,\n  startOfMonth,\n  toCalendarDate,\n} from "../components/data/calendar";',
+    'export {\n  buildCalendarDays,\n  calendarWeekdays,\n  formatCalendarMonth,\n  isDateDisabled,\n} from "../components/data/calendar";',
     'export type { CalendarCell, CalendarDisabledOptions } from "../components/data/calendar";',
+    'export { CalendarDate } from "@internationalized/date";',
     'export {\n  buildDiffSplitRows,\n  computeLineDiff,\n  diffStats,\n  splitDiffLines,\n} from "../components/data/diff";',
-    'export type {\n  TreeNode,\n  TreeDropPosition,\n  TreeDropEvent,\n  TimelineItem,\n  StepItem,\n  DescriptionsItem,\n  AnchorItem,\n  AvatarGroupItem,\n  CalendarValue,\n  ImageFit,\n  StatisticTone,\n  StatisticTrend,\n  DiffLineKind,\n  DiffLine,\n  DiffStats,\n  DiffSplitRow,\n} from "../ui";',
+    'export type {\n  TreeNode,\n  TreeDropPosition,\n  TreeDropEvent,\n  TimelineItem,\n  StepItem,\n  DescriptionsItem,\n  AnchorItem,\n  AvatarGroupItem,\n  ImageFit,\n  StatisticTone,\n  StatisticTrend,\n  DiffLineKind,\n  DiffLine,\n  DiffStats,\n  DiffSplitRow,\n} from "../ui";',
   ],
   layout: [
     'export {\n  buildWatermarkDataUrl,\n  buildWatermarkSvg,\n  escapeXml,\n  resolveWatermarkOptions,\n} from "../components/layout/watermark";',

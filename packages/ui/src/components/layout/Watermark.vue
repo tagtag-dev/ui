@@ -7,7 +7,7 @@
  */
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
-import { buildWatermarkDataUrl } from "./watermark";
+import { buildWatermarkDataUrl, resolveWatermarkOptions } from "./watermark";
 
 const props = withDefaults(
   defineProps<{
@@ -41,12 +41,13 @@ const resolvedUi = computed(() =>
   resolveUi({ root: "pointer-events-none inset-0 select-none" }, props.ui, props.class),
 );
 
+const resolved = computed(() => resolveWatermarkOptions(props));
 const style = computed(() => ({
   position: props.position,
-  zIndex: props.zIndex,
-  backgroundImage: `url("${buildWatermarkDataUrl(props)}")`,
+  zIndex: Number.isFinite(props.zIndex) ? props.zIndex : 10,
+  backgroundImage: `url("${buildWatermarkDataUrl(resolved.value)}")`,
   backgroundRepeat: "repeat",
-  backgroundSize: `${props.gapX}px ${props.gapY}px`,
+  backgroundSize: `${resolved.value.gapX}px ${resolved.value.gapY}px`,
 }));
 </script>
 

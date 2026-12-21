@@ -63,4 +63,19 @@ describe("JsonViewer", () => {
     expect(rows[0]?.text()).toContain("null");
     expect(rows[0]?.find("button").exists()).toBe(false);
   });
+
+  it("复制循环引用数据时降级为 [Circular] 而不抛错", async () => {
+    const value: Record<string, unknown> = { id: 1 };
+    value.self = value;
+    const wrapper = mountComponent(JsonViewer, { props: { value } });
+
+    const copy = wrapper
+      .find('[data-slot="toolbar"]')
+      .findAll("button")
+      .find((button) => button.text().includes(uiConfig.jsonViewer.copy));
+    await copy?.trigger("click");
+
+    const text = wrapper.emitted("copy")?.[0]?.[0] as string;
+    expect(text).toContain("[Circular]");
+  });
 });

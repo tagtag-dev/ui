@@ -21,8 +21,53 @@ interface Release {
 const releases: Release[] = [
   {
     version: SITE.version,
-    date: "2026-12-19",
+    date: "2026-12-21",
     latest: true,
+    summary:
+      "兼容层收口与健壮性加固：移除全局兼容门面与 Pro 许可证遗留，统一到运行时上下文；Core / UI / Pro 的边界输入与浏览器 API 全面加固。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.7",
+    groups: [
+      {
+        title: "破坏性变更",
+        icon: "i-lucide-triangle-alert",
+        items: [
+          "BREAKING：@tagjs/core 移除 ./http（http、request、getToken / setToken、拦截器、onUnauthorized）与 services/message（message、connectMessageDriver 等）兼容门面，改用 createTagTag() / useTagTag() 上的 http、messages、getToken()；同时移除 configureTagTag、useTagTagConfig、resetTagTagConfig 与 registerAffix。",
+          "BREAKING：@tagjs/ui/vue 不再再导出 configureTagTag / useTagTagConfig，createTagTagApp() 新增 tagtag 上下文；@tagjs/ui/nuxt 不再注入 configureTagTag 兼容层，自动导入改为 useTagTag。",
+          "BREAKING：@tagjs/pro 删除根入口及 useLicenseStore / parseLicenseKey / PRO_FEATURES 等许可证工具，仅保留 designer / flow 子入口；CLI 模板改用运行时上下文并删除 validateName 兼容别名。",
+        ],
+      },
+      {
+        title: "加固",
+        icon: "i-lucide-shield-check",
+        items: [
+          "尺寸、索引、分页、进度、文件数量、坐标、历史步数等数值按有限值归一化；浏览器 API 缺失（cancelAnimationFrame、scrollBy、scrollIntoView、getComputedStyle、matchMedia、MutationObserver、clipboard、structuredClone）时安全降级。",
+          "HTTP 重试退避归一化并限制指数上限；请求缓存容量与 TTL 非法值回退；会话 / 登出竞态、消息总线异常与相对时间非法日期不再逃逸。",
+          "设计器与流程画布：historyLimit / editWindowMs 归一化，节点与连线非有限坐标归零，移动 / 复制 / 字段插入索引对 NaN / Infinity 安全。",
+          "未知 tone / status / mode、非法 CSS 选择器、损坏持久化数据与循环引用 JSON 均回退安全默认值。",
+        ],
+      },
+      {
+        title: "工程",
+        icon: "i-lucide-gauge",
+        items: [
+          "依赖安全覆盖修复传递依赖漏洞，新增 audit 脚本与每周审计工作流；Check / Test 接入 Node 22 / 24 双版本矩阵；Core / Pro 接入覆盖率门禁。",
+          "新增 verify:release 与发布后校验工作流；check:versions 校验模板版本表与根 catalog 一致；新增 Dependabot 配置。",
+          "文档站补齐路由级 SEO 元信息、sitemap.xml 与 noindex 404，静态部署增加安全头与指纹资源缓存。",
+        ],
+      },
+      {
+        title: "修复",
+        icon: "i-lucide-wrench",
+        items: [
+          "修复后台 / 门户数据闭环与一致性：部门成环校验、角色 / 用户 / 菜单联动、门户任务与应用详情数据。",
+          "修复 CI dry-run 误触发发布后校验与版本发布 PR 的 changeset 校验；文档与 Skills 清理已删除 API 引用。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.6",
+    date: "2026-12-19",
     summary:
       "组件与工程双收口：P2 组件全部落地，CLI 收敛为三个轻量模板并用 example 拉取完整实例，后台新增 / 编辑 / 详情页独立化。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.6",

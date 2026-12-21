@@ -183,18 +183,6 @@ function printFiles(paths) {
   if (sorted.length > limit) dim(`  … 另有 ${sorted.length - limit} 个文件`);
 }
 
-/** 旧版打包在 CLI 里的完整模板：给出迁移提示，而不是只说未知模板。 */
-const REMOVED_TEMPLATE_HINTS = Object.assign(Object.create(null), {
-  "vue-full": "vue",
-  full: "vue",
-  "full-vue": "vue",
-  "admin-full": "vue",
-  "vue-admin-full": "vue",
-  "nuxt-full": "nuxt",
-  "full-nuxt": "nuxt",
-  "nuxt-admin-full": "nuxt",
-});
-
 function validateTarget(target, force) {
   if (existsSync(target) && !statSync(target).isDirectory()) {
     fail(`目标已存在且不是目录：${target}`);
@@ -272,12 +260,6 @@ async function commandInit(positionals, options) {
   const requested = options.template ?? (await chooseTemplate());
   const template = resolveTemplate(requested);
   if (!template) {
-    const exampleKind = REMOVED_TEMPLATE_HINTS[requested];
-    if (exampleKind) {
-      fail(
-        `\`${requested}\` 完整实例不再随 CLI 模板发布，请改用：\n  tagtag example ${exampleKind} ${pkgName}`,
-      );
-    }
     fail(`未知模板：${requested}（可选：${TEMPLATE_NAMES.join("、")}）`);
   }
 

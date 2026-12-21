@@ -21,7 +21,7 @@ const tagtag = createTagTag({
     colors: { primary: "indigo", neutral: "slate" },
   },
   // auth: httpAuthAdapter(),
-  // menus: { load: () => http("/menus") },
+  // menus: { load: () => tagtag.http("/menus") },
   affix: { admin: { path: "/", title: "首页", icon: "i-lucide-home" } },
   pinia,
 });
@@ -40,28 +40,28 @@ app.use(permissionPlugin);
 app.mount("#app");
 ```
 
-`app.use(tagtag)` 会 provide 上下文并绑定 Pinia；Store 通过 `useTagTag()` 取当前上下文。模块级 `configureTagTag()`、`http`、`message` 是「默认上下文」的兼容门面。
+`app.use(tagtag)` 会 provide 上下文并绑定 Pinia；Store 通过 `useTagTag()` 取当前上下文，组件外可显式传 Pinia（`useTagTag(pinia)`）。每个实例拥有独立配置、HTTP、消息与 401 订阅，没有跨实例的模块级全局门面。
 
 `createTagTag` 选项：`config`（`DeepPartial<TagTagConfig>`）、`pinia`、`auth`、`menus`、`affix`、`i18n`、`retry`。
 
 ## HTTP 与拦截器
 
-- `http(path)` 与 `.get/.post/...` 走同一套拦截器、令牌注入与重试。
+- `tagtag.http(path)` 与 `.get/.post/...` 走该上下文的拦截器、令牌注入与重试。
 - 默认只对幂等方法（GET / HEAD / OPTIONS）指数退避重试。
 - 单次覆盖：`retryPolicy: 3`、`onRetry(error, attempt, delay)`。
 - 独立客户端：`createHttpClient({ baseURL, getToken, clearToken, onUnauthorized, retry })`；`baseURL` 必须是 `() => string`（惰性读取）。
-- 令牌：`getToken()` / `setToken(token)`；`onUnauthorized(handler)` 订阅 401。
-- `addRequestInterceptor` / `addResponseInterceptor` / `addErrorInterceptor` 返回卸载函数，`clearInterceptors()` 一次性清空。
-- 401 自动清空令牌并触发 `onUnauthorized()` 订阅集合。
+- 令牌：`tagtag.getToken()` / `tagtag.setToken(token)`；`tagtag.unauthorized` 是 401 订阅集合。
+- 拦截器：`tagtag.interceptors.request/response/error.use(handler)` 返回可 `eject()` 的句柄，`clear()` 一次性清空。
+- 401 自动清空令牌并触发 `tagtag.unauthorized` 订阅集合。
 
 ```ts
-const detail = await http.get<User>("/users/1", {
+const detail = await tagtag.http.get<User>("/users/1", {
   retryPolicy: 3,
   onRetry: (error, attempt, delay) => console.warn(attempt, delay),
 });
 
-setToken("abc"); // 登录适配器内部已处理，一般无需手动调用
-onUnauthorized(() => router.replace({ name: "login" }));
+tagtag.setToken("abc"); // 登录适配器内部已处理，一般无需手动调用
+tagtag.unauthorized.add(() => router.replace({ name: "login" }));
 ```
 
 ## 通知
@@ -83,22 +83,25 @@ notifications.addMany(list); // upsert / setItems 用于服务端全量同步
 ## 消息与 i18n
 
 ```ts
-import { message, createI18n, setI18n } from "@tagjs/core";
+import { createI18n, createTagTag, setI18n } from "@tagjs/core";
 
-message.success("已保存");
-message.error("保存失败", { description: "请检查网络" });
-message.promise(save(), { loading: "提交中", success: "已完成", error: "提交失败" });
+const { messages } = createTagTag();
+
+messages.success("已保存");
+messages.error("保存失败", { description: "请检查网络" });
+messages.promise(save(), { loading: "提交中", success: "已完成", error: "提交失败" });
 
 setI18n(createI18n({ locale: "zh-CN", messages: { "zh-CN": { "app.title": "我的应用" } } }));
 ```
 
-`message` 只维护状态，展示由宿主通过 `connectMessageDriver` 接入；`@tagjs/ui` 提供默认渲染。i18n 未注入时回落到内置 zh-CN。
+`messages` 是上下文内置的命令总线，只维护状态，展示由宿主通过 `messages.connectDriver(driver)` 接入；`@tagjs/ui` 的 `MessageProvider` 会自动连接当前上下文。i18n 未注入时回落到内置 zh-CN。
 
 ## 请求与表单
 
 ```ts
 const { data, loading, error, run, refresh, mutate, cancel } = useRequest(
-  (params: { page: number }, { signal }) => http<UserPage>("/users", { query: params, signal }),
+  (params: { page: number }, { signal }) =>
+    tagtag.http<UserPage>("/users", { query: params, signal }),
   {
     immediate: true,
     defaultParams: { page: 1 },

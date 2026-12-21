@@ -2,7 +2,7 @@
 /** 用户新增 / 编辑 —— 独立路由页面，按 `:id` 是否存在切换模式。 */
 import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import {
   DictSelect,
   EmptyState,
@@ -17,6 +17,8 @@ import FormSurface from "../components/FormSurface.vue";
 import PreviewCard from "../components/PreviewCard.vue";
 import { ADMIN_DEPARTMENTS_OPTIONS } from "../data/admin";
 import { useAdminStore } from "../stores/admin";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();
@@ -125,7 +127,7 @@ function handleSubmit(): void {
 
     <div
       v-if="!editing || current"
-      class="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_20rem]"
+      class="grid items-start gap-5 xl:grid-cols-[minmax(0,1fr)_20rem]"
     >
       <FormSurface
         eyebrow="账号资料"
@@ -175,7 +177,7 @@ function handleSubmit(): void {
         </Form>
       </FormSurface>
 
-      <aside class="space-y-4 xl:sticky xl:top-4">
+      <aside class="space-y-5 xl:sticky xl:top-5">
         <PreviewCard>
           <div class="flex flex-col items-center text-center">
             <span

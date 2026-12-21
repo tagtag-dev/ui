@@ -244,6 +244,83 @@ describe("useSearchState · URL 查询同步", () => {
     expect(state.toQuery({ ...queryInitial, status: "stopped" })).toEqual({ status: "stopped" });
   });
 
+  it("BigInt 等不可 JSON 序列化的值被跳过而不是抛错", () => {
+    const state = useSearchState<Record<string, unknown>>({
+      initialFilters: { keyword: "" },
+    });
+
+    state.apply({ keyword: "订单", nested: { count: 1n } });
+    expect(state.toQuery()).toEqual({ keyword: "订单" });
+
+    state.apply({ keyword: "订单", nested: [1n] });
+    expect(state.toQuery()).toEqual({ keyword: "订单" });
+  });
+
+  it("数组字段含逗号时仍能正确往返序列化", () => {
+    const adapter = createAdapter();
+    const state = useSearchState<QueryFilters>({
+      initialFilters: queryInitial,
+      query: adapter.query,
+    });
+
+    state.apply({ ...queryInitial, tags: ["a,b", "c"] });
+    state.submit();
+
+    expect(adapter.writes[0]).toEqual({ tags: '["a,b","c"]' });
+    expect(state.fromQuery({ tags: '["a,b","c"]' }).tags).toEqual(["a,b", "c"]);
+  });
+
+  it("对象字段以 JSON 形式往返序列化", () => {
+    type RangeFilters = { keyword: string; range: { from: number; to: number } };
+    const rangeInitial: RangeFilters = { keyword: "", range: { from: 0, to: 0 } };
+    const adapter = createAdapter();
+    const state = useSearchState<RangeFilters>({
+      initialFilters: rangeInitial,
+      query: adapter.query,
+    });
+
+    state.apply({ keyword: "", range: { from: 1, to: 9 } });
+    state.submit();
+
+    expect(adapter.writes[0]).toEqual({ range: '{"from":1,"to":9}' });
+    expect(state.fromQuery({ range: '{"from":1,"to":9}' }).range).toEqual({ from: 1, to: 9 });
+  });
+
+  it("布尔查询值非法时回退到初始值", () => {
+    const adapter = createAdapter({ active: "maybe" });
+    const state = useSearchState<QueryFilters>({
+      initialFilters: { ...queryInitial, active: true },
+      query: adapter.query,
+    });
+    expect(state.draft.value.active).toBe(true);
+  });
+
+  it("查询值不是合法 JSON 时回退到初始值而不是抛错", () => {
+    const adapter = createAdapter({ tags: "[broken]", keyword: "订单" });
+    const state = useSearchState<QueryFilters>({
+      initialFilters: queryInitial,
+      query: adapter.query,
+    });
+
+    expect(state.draft.value.tags).toEqual([]);
+    expect(state.draft.value.keyword).toBe("订单");
+  });
+
+  it("自定义 parse 抛错时初始化回退到初始条件", () => {
+    const adapter = createAdapter({ q: "订单" });
+    const state = useSearchState<QueryFilters>({
+      initialFilters: queryInitial,
+      query: {
+        ...adapter.query,
+        parse: () => {
+          throw new Error("boom");
+        },
+      },
+    });
+
+    expect(state.draft.value).toEqual(queryInitial);
+  });
+
   it("支持自定义 parse / serialize", () => {
     const adapter = createAdapter();
     const custom: SearchStateQuery<QueryFilters> = {
@@ -298,6 +375,24 @@ describe("useSearchState · 即时模式", () => {
     expect(adapter.writes).toHaveLength(0);
     vi.advanceTimersByTime(1);
     expect(adapter.writes).toEqual([{ keyword: "ab" }]);
+  });
+
+  it("debounce 非法时回退为 250ms 而不是立即写入", async () => {
+    vi.useFakeTimers();
+    const adapter = createAdapter();
+    const state = useSearchState<QueryFilters>({
+      initialFilters: queryInitial,
+      query: adapter.query,
+      live: true,
+      debounce: Number.NaN,
+    });
+
+    state.draft.value.keyword = "订单";
+    await nextTick();
+    vi.advanceTimersByTime(249);
+    expect(adapter.writes).toHaveLength(0);
+    vi.advanceTimersByTime(1);
+    expect(adapter.writes).toEqual([{ keyword: "订单" }]);
   });
 
   it("flushQuery 立即写入待处理的查询且不重复", async () => {

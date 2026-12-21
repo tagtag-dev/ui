@@ -56,10 +56,24 @@ defineSlots<{
 
 const formRef = ref<FormApi | null>(null);
 const submitting = ref(false);
-const busy = computed(() => props.loading || submitting.value);
+const validating = ref(false);
+const busy = computed(() => props.loading || submitting.value || validating.value);
 
 function submitForm(): void {
-  void formRef.value?.submit();
+  if (busy.value) return;
+  const form = formRef.value;
+  if (!form) return;
+  validating.value = true;
+  const result = form.submit() as Promise<void> | undefined;
+  if (!result) {
+    validating.value = false;
+    return;
+  }
+  void result
+    .catch(() => {})
+    .finally(() => {
+      validating.value = false;
+    });
 }
 
 async function handleSubmit(event: unknown): Promise<void> {
@@ -70,6 +84,7 @@ async function handleSubmit(event: unknown): Promise<void> {
     emit("submit", event);
     return;
   }
+  if (submitting.value) return;
 
   submitting.value = true;
   try {

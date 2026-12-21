@@ -32,6 +32,8 @@ const props = withDefaults(
   },
 );
 
+const resolvedOffsetTop = computed(() => (Number.isFinite(props.offsetTop) ? props.offsetTop : 0));
+
 const emit = defineEmits<{
   change: [key: string, item: AnchorItem];
 }>();
@@ -60,7 +62,31 @@ function resolveTarget(): Window | HTMLElement | undefined {
   if (typeof window === "undefined") return undefined;
   if (!props.target) return window;
   if (typeof props.target !== "string") return props.target;
-  return document.querySelector<HTMLElement>(props.target) ?? window;
+  return findElement(props.target) ?? window;
+}
+
+/** 锚点 href 可能是 `#123` 这类非合法 CSS 选择器，按 id 优先查找并兜底。 */
+function findElement(href: string): HTMLElement | null {
+  if (typeof document === "undefined" || !href) return null;
+  if (href.startsWith("#")) {
+    const raw = href.slice(1);
+    if (!raw) return null;
+    const byId = document.getElementById(raw) ?? document.getElementById(safeDecode(raw));
+    if (byId) return byId;
+  }
+  try {
+    return document.querySelector<HTMLElement>(href);
+  } catch {
+    return null;
+  }
+}
+
+function safeDecode(value: string): string {
+  try {
+    return decodeURIComponent(value);
+  } catch {
+    return value;
+  }
 }
 
 function containerTop(): number {
@@ -73,12 +99,12 @@ function measure(): void {
   const entries = flat.value
     .filter((entry) => !entry.item.disabled)
     .map((entry) => {
-      const element = document.querySelector<HTMLElement>(entry.item.href);
+      const element = findElement(entry.item.href);
       if (!element) return undefined;
       return { key: entry.key, top: element.getBoundingClientRect().top - containerTop() };
     })
     .filter((entry): entry is { key: string; top: number } => Boolean(entry));
-  const next = resolveActiveAnchor(entries, props.offsetTop);
+  const next = resolveActiveAnchor(entries, resolvedOffsetTop.value);
   if (!next || next === activeKey.value) return;
   activeKey.value = next;
   const item = flat.value.find((entry) => entry.key === next)?.item;
@@ -106,7 +132,7 @@ function handleClick(event: MouseEvent, item: AnchorItem): void {
     return;
   }
   if (typeof document === "undefined") return;
-  const element = document.querySelector<HTMLElement>(item.href);
+  const element = findElement(item.href);
   if (!element) return;
   event.preventDefault();
   if (props.scrollIntoView) {
@@ -134,7 +160,19 @@ function unbind(): void {
 
 onMounted(bind);
 onBeforeUnmount(unbind);
-watch(() => props.items, measure, { deep: true });
+watch(
+  () => props.items,
+  () => {
+    if (
+      activeKey.value &&
+      !flat.value.some((entry) => !entry.item.disabled && entry.key === activeKey.value)
+    ) {
+      activeKey.value = undefined;
+    }
+    measure();
+  },
+  { deep: true, flush: "post" },
+);
 watch(
   () => props.target,
   () => {

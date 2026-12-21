@@ -140,7 +140,7 @@ function abortError(): Error {
 
 function wait(delay: number, signal?: AbortSignal): Promise<void> {
   if (signal?.aborted) return Promise.reject(abortError());
-  if (!delay || delay <= 0) return Promise.resolve();
+  if (!Number.isFinite(delay) || delay <= 0) return Promise.resolve();
   return new Promise((resolve, reject) => {
     const timer = setTimeout(() => {
       signal?.removeEventListener("abort", onAbort);

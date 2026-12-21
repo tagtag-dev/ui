@@ -39,9 +39,10 @@ export const DIALOG_ICON_TILE: Record<DialogTone, string> = {
   neutral: "bg-elevated text-muted",
 };
 
-/** `danger` 是 `tone="error"` 的语法糖。 */
+/** `danger` 是 `tone="error"` 的语法糖；未知语义色回退 `primary`。 */
 export function dialogTone(danger: boolean | undefined, tone: DialogTone): DialogTone {
-  return danger ? "error" : tone;
+  if (danger) return "error";
+  return tone && tone in DIALOG_ICON_TILE ? tone : "primary";
 }
 
 /** 关闭守卫：`beforeClose` 返回 false 或抛错都视为取消关闭。 */
@@ -75,11 +76,17 @@ export function useOverlayDialog(
     if (await runCloseGuard(props.beforeClose)) open.value = false;
   }
 
+  let confirming = false;
   async function handleConfirm(): Promise<void> {
-    if (props.loading) return;
-    emit("confirm");
-    if (!props.closeOnConfirm) return;
-    if (await runCloseGuard(props.beforeClose)) open.value = false;
+    if (props.loading || confirming) return;
+    confirming = true;
+    try {
+      emit("confirm");
+      if (!props.closeOnConfirm) return;
+      if (await runCloseGuard(props.beforeClose)) open.value = false;
+    } finally {
+      confirming = false;
+    }
   }
 
   function handleCancel(): void {

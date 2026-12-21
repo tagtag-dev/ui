@@ -24,6 +24,12 @@ describe("栅格列数", () => {
     expect(gridColumnsClass(12)).toBe("grid-cols-12");
   });
 
+  it("非法列数回退单列而不抛错", () => {
+    expect(gridColumnsClass(0 as never)).toBe("grid-cols-1");
+    expect(gridColumnsClass(13 as never, "md:")).toBe("md:grid-cols-1");
+    expect(gridColumnsClass(Number.NaN as never)).toBe("grid-cols-1");
+  });
+
   it("断点覆盖带前缀且为字面量", () => {
     expect(gridColumnsClass(2, "sm:")).toBe("sm:grid-cols-2");
     expect(gridColumnsClass(3, "md:")).toBe("md:grid-cols-3");

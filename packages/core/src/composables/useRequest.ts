@@ -109,8 +109,10 @@ export function useRequest<T, P = void>(
       options.onError?.(err, value as P);
       return undefined;
     } finally {
-      if (gate.isCurrent(id)) loading.value = false;
-      options.onFinally?.();
+      if (gate.isCurrent(id)) {
+        loading.value = false;
+        options.onFinally?.();
+      }
     }
   }
 

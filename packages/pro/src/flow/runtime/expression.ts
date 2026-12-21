@@ -256,7 +256,7 @@ class Parser {
       const op = this.next().value;
       const right = this.parseRelational();
       value =
-        op === "!==" ? !looseEqual(value, right) : compare(value, right, op === "===" ? "==" : op);
+        op === "===" ? value === right : op === "!==" ? value !== right : compare(value, right, op);
     }
     return value;
   }

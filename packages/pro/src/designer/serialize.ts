@@ -81,7 +81,7 @@ export function serializeFormSchema(schema: FormSchemaV1): SerializedFormSchema 
     id: schema.id,
     ...(schema.title ? { title: schema.title } : {}),
     columns: FORM_GRID_COLUMNS,
-    fields: normalizeGridFields(schema.fields, schema.columns).map(stripKey),
+    fields: normalizeGridFields(schema.fields).map(stripKey),
   };
 }
 
@@ -115,12 +115,11 @@ export function parseFormSchema(input: unknown): FormSchemaV1 {
   const rawFields = Array.isArray(source.fields) ? source.fields : [];
   const counter = { value: 0 };
   const fields = rawFields.map((item, index) => normalizeImportedField(item, index, counter));
-  const legacyColumns = typeof source.columns === "number" ? source.columns : FORM_GRID_COLUMNS;
   return {
     version: 1,
     id: typeof source.id === "string" && source.id ? source.id : "form",
     ...(typeof source.title === "string" && source.title ? { title: source.title } : {}),
     columns: FORM_GRID_COLUMNS,
-    fields: normalizeGridFields(fields, legacyColumns),
+    fields: normalizeGridFields(fields),
   };
 }

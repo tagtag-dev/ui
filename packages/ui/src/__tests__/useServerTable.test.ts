@@ -39,6 +39,20 @@ describe("useServerTable · 基础取数", () => {
     expect(table.error.value).toBeNull();
   });
 
+  it("非法初始分页与非有限 total 归一化", async () => {
+    const table = useServerTable<Row, Filters>({
+      fetcher: async () => ({ rows: [{ id: 1, name: "a" }], total: Number.NaN }),
+      initialPage: Number.NaN,
+      initialPageSize: Number.POSITIVE_INFINITY,
+      initialFilters: { keyword: "", status: "all" },
+    });
+    await flush();
+    expect(table.query.value.page).toBe(1);
+    expect(table.query.value.pageSize).toBe(10);
+    expect(table.total.value).toBe(0);
+    expect(table.rows.value).toHaveLength(1);
+  });
+
   it("pageSize 变化回到第一页并重新取数", async () => {
     const { calls } = makeQuerySpy();
     const table = useServerTable<Row, Filters>({
@@ -136,6 +150,42 @@ describe("useServerTable · 筛选联动", () => {
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ page: 1, pageSize: 20 });
   });
+
+  it("同 tick 改页码后立即 reload 合并为一次请求", async () => {
+    const { calls } = makeQuerySpy();
+    const table = useServerTable<Row, Filters>({
+      fetcher: async (query) => {
+        calls.push(query);
+        return { rows: [], total: 0 };
+      },
+      immediate: false,
+      initialFilters: { keyword: "", status: "all" },
+    });
+    table.page.value = 2;
+    const reloaded = table.reload();
+    await flush();
+    await reloaded;
+    expect(calls).toHaveLength(1);
+    expect(calls[0]).toMatchObject({ page: 2 });
+  });
+
+  it("调度待执行时 reload 复用同一批次，只发起一次请求", async () => {
+    const { calls } = makeQuerySpy();
+    const table = useServerTable<Row, Filters>({
+      fetcher: async (query) => {
+        calls.push(query);
+        return { rows: [], total: 0 };
+      },
+      immediate: false,
+      initialFilters: { keyword: "", status: "all" },
+    });
+    const applied = table.applyFilters({ keyword: "x", status: "all" });
+    const reloaded = table.reload();
+    await flush();
+    await Promise.all([applied, reloaded]);
+    expect(calls).toHaveLength(1);
+    expect(calls[0]?.filters.keyword).toBe("x");
+  });
 });
 
 describe("useServerTable · 竞态与错误", () => {
@@ -199,6 +249,40 @@ describe("useServerTable · 竞态与错误", () => {
     await table.reload();
     expect(table.error.value).toBeNull();
     expect(table.rows.value).toEqual([{ id: 9, name: "ok" }]);
+  });
+
+  it("旧请求结算不会提前兑现后续调度的 Promise", async () => {
+    const resolvers: Array<(value: { rows: Row[]; total: number }) => void> = [];
+    const table = useServerTable<Row, Filters>({
+      fetcher: () =>
+        new Promise((resolve) => {
+          resolvers.push(resolve);
+        }),
+      immediate: false,
+      initialFilters: { keyword: "", status: "all" },
+    });
+
+    const first = table.applyFilters({ keyword: "a", status: "all" });
+    await Promise.resolve();
+    await Promise.resolve();
+    const second = table.applyFilters({ keyword: "b", status: "all" });
+    await Promise.resolve();
+    await Promise.resolve();
+
+    let secondDone = false;
+    void second.then(() => {
+      secondDone = true;
+    });
+    resolvers[0]({ rows: [{ id: 1, name: "stale" }], total: 1 });
+    await first;
+    await Promise.resolve();
+    await Promise.resolve();
+    expect(secondDone).toBe(false);
+
+    resolvers[1]({ rows: [{ id: 2, name: "latest" }], total: 2 });
+    await second;
+    expect(secondDone).toBe(true);
+    expect(table.rows.value).toEqual([{ id: 2, name: "latest" }]);
   });
 
   it("reset 恢复分页、排序与筛选到初始值", async () => {

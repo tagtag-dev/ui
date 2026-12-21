@@ -68,7 +68,7 @@ const directory = `TagTag-Framework/
 const tokenFlow = `/* 应用样式入口：一行按顺序引入 tailwindcss、@nuxt/ui 与设计令牌 */
 @import "@tagjs/ui";
 
-/* 品牌色不在 CSS 里写死：createTagTagApp / configureTagTag({ colors }) 在运行时注入
+/* 品牌色不在 CSS 里写死：createTagTagApp / createTagTag({ config: { colors } }) 在运行时注入
    --ui-primary（浅色 600 / 深色 400），组件只消费 --ui-* 语义变量 */`;
 
 const bootstrap = `// 应用入口：一行装配应用上下文、Pinia、主题 Store、UI 插件与路由
@@ -175,9 +175,9 @@ export default defineNuxtConfig({
       <h2 class="text-base font-semibold tracking-tight text-highlighted">主题令牌流转</h2>
       <p class="text-sm leading-relaxed text-muted">
         品牌色由
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTagApp</code>
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTag</code>
         （或
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureTagTag</code
+        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTagApp</code
         >）/
         <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureUi</code> 写入
         CSS 变量，组件只消费

@@ -86,17 +86,27 @@ function place(
  */
 export function resolveTourPosition(input: ResolveTourPositionInput): TourPosition {
   const viewport = {
-    width: Math.max(1, input.viewport.width),
-    height: Math.max(1, input.viewport.height),
+    width: Number.isFinite(input.viewport.width) ? Math.max(1, input.viewport.width) : 1,
+    height: Number.isFinite(input.viewport.height) ? Math.max(1, input.viewport.height) : 1,
   };
   const card = {
-    width: Math.max(1, input.card.width),
-    height: Math.max(1, input.card.height),
+    width: Number.isFinite(input.card.width) ? Math.max(1, input.card.width) : 1,
+    height: Number.isFinite(input.card.height) ? Math.max(1, input.card.height) : 1,
   };
-  const margin = input.margin ?? VIEWPORT_MARGIN;
-  const gap = input.gap ?? TARGET_GAP;
+  const margin = Number.isFinite(input.margin)
+    ? Math.max(0, input.margin as number)
+    : VIEWPORT_MARGIN;
+  const gap = Number.isFinite(input.gap) ? (input.gap as number) : TARGET_GAP;
   const target = input.target;
-  if (!target || target.width <= 0 || target.height <= 0) {
+  if (
+    !target ||
+    !Number.isFinite(target.x) ||
+    !Number.isFinite(target.y) ||
+    !Number.isFinite(target.width) ||
+    !Number.isFinite(target.height) ||
+    target.width <= 0 ||
+    target.height <= 0
+  ) {
     return centered(viewport, card, margin);
   }
 

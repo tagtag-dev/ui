@@ -3,7 +3,7 @@ import { uiConfig } from "../../config";
 
 /** 人类可读的文件大小，如 `1.5 MB`。 */
 export function formatBytes(bytes?: number | null): string {
-  if (!bytes || bytes <= 0) return "0 B";
+  if (bytes === null || bytes === undefined || !Number.isFinite(bytes) || bytes <= 0) return "0 B";
   const units = ["B", "KB", "MB", "GB", "TB"];
   const exponent = Math.min(Math.floor(Math.log(bytes) / Math.log(1024)), units.length - 1);
   const value = bytes / 1024 ** exponent;
@@ -59,9 +59,13 @@ export function validateFiles(
     return true;
   });
 
-  if (maxFiles !== undefined && accepted.length > maxFiles) {
-    rejected.push(...accepted.slice(maxFiles));
-    accepted = accepted.slice(0, maxFiles);
+  const limit =
+    maxFiles !== undefined && Number.isFinite(maxFiles)
+      ? Math.max(0, Math.floor(maxFiles))
+      : undefined;
+  if (limit !== undefined && accepted.length > limit) {
+    rejected.push(...accepted.slice(limit));
+    accepted = accepted.slice(0, limit);
     reason ??= "count";
   }
 

@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
 import { menus as seed, type MenuItem, type MenuType } from "~/data/admin";
+
+const message = useTagTag().messages;
 
 definePageMeta({ layout: "admin", title: "菜单管理" });
 

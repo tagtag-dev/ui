@@ -53,14 +53,22 @@ const props = withDefaults(
   },
 );
 
-const valuePercent = computed(() => {
-  const max = props.max > 0 ? props.max : 100;
-  return Math.min(100, Math.max(0, ((model.value ?? 0) / max) * 100));
+/** 传给 `UProgress` 的值需落在 0..max，否则原语会打印非法 prop 警告。 */
+const resolvedMax = computed(() => {
+  const max = props.max;
+  return Number.isFinite(max) && max > 0 ? max : 100;
 });
 
-/** 传给 `UProgress` 的值需落在 0..max，否则原语会打印非法 prop 警告。 */
-const resolvedMax = computed(() => (props.max > 0 ? props.max : 100));
-const progressValue = computed(() => Math.min(resolvedMax.value, Math.max(0, model.value ?? 0)));
+const safeValue = computed(() => {
+  const value = model.value;
+  return typeof value === "number" && Number.isFinite(value) ? value : 0;
+});
+
+const valuePercent = computed(() =>
+  Math.min(100, Math.max(0, (safeValue.value / resolvedMax.value) * 100)),
+);
+
+const progressValue = computed(() => Math.min(resolvedMax.value, Math.max(0, safeValue.value)));
 
 const valueText = computed(() =>
   props.format ? props.format(valuePercent.value) : `${Math.round(valuePercent.value)}%`,

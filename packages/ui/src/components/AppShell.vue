@@ -174,6 +174,11 @@ function syncFlushLayout(): void {
   flush.value = routeFlush.value;
 }
 
+// 外部注入页面内容时没有内置 RouteTransition 的入场钩子，直接跟随路由 meta 同步。
+watch(routeFlush, (value) => {
+  if (hasPageSlot.value) flush.value = value;
+});
+
 const glowVisible = computed(() => props.glow === "always" || !flush.value);
 
 const sectionEl = ref<HTMLElement | null>(null);
@@ -192,12 +197,16 @@ function readScrollTop(): number {
 
 function writeScrollTop(top: number): void {
   if (props.scroll === "document") {
-    window.scrollTo(0, top);
+    if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      window.scrollTo(0, top);
+    }
     return;
   }
   const section = scrollSection();
   if (section) section.scrollTop = top;
-  else window.scrollTo(0, top);
+  else if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+    window.scrollTo(0, top);
+  }
 }
 
 function scrollToTop(): void {
@@ -269,17 +278,31 @@ function syncScrollState(): void {
   atTop.value = window.scrollY <= 4;
 }
 
+let scrollListening = false;
+function setScrollListening(enabled: boolean): void {
+  if (enabled === scrollListening) return;
+  scrollListening = enabled;
+  if (enabled) {
+    window.addEventListener("scroll", syncScrollState, { passive: true });
+    syncScrollState();
+  } else {
+    window.removeEventListener("scroll", syncScrollState);
+    atTop.value = true;
+  }
+}
+
 onMounted(() => {
   window.addEventListener("keydown", onGlobalShortcut);
   // 只有文档流外壳（门户）依赖 window 滚动判断顶栏贴合；独立滚动外壳恒为贴合态。
-  if (props.scroll === "document") {
-    window.addEventListener("scroll", syncScrollState, { passive: true });
-    syncScrollState();
-  }
+  setScrollListening(props.scroll === "document");
 });
+watch(
+  () => props.scroll,
+  (mode) => setScrollListening(mode === "document"),
+);
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onGlobalShortcut);
-  window.removeEventListener("scroll", syncScrollState);
+  setScrollListening(false);
 });
 
 /**

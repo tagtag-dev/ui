@@ -128,8 +128,11 @@ const errorText = computed(() => props.errorText ?? uiConfig.qrcode.error);
 const downloadText = computed(() => uiConfig.qrcode.download);
 
 function cssSize(value: number | string): string {
-  if (typeof value === "number") return `${value}px`;
+  if (typeof value === "number") {
+    return `${Number.isFinite(value) && value > 0 ? value : 180}px`;
+  }
   const text = value.trim();
+  if (!text) return "180px";
   return /^-?\d+(?:\.\d+)?$/.test(text) ? `${text}px` : value;
 }
 
@@ -157,6 +160,7 @@ function refresh(): void {
 
 function download(): void {
   if (!matrix.value || typeof document === "undefined") return;
+  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
   const svg = buildQrSvg({
     size: matrix.value.size,
     path: path.value,
@@ -170,8 +174,14 @@ function download(): void {
   link.href = url;
   link.download = props.downloadName ?? "qrcode.svg";
   link.rel = "noopener";
-  link.click();
-  setTimeout(() => URL.revokeObjectURL(url), 0);
+  // 部分浏览器只响应已挂载锚点的点击（如 Firefox），挂载后立即移除。
+  document.body.appendChild(link);
+  try {
+    link.click();
+  } finally {
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 0);
+  }
   emit("download");
 }
 </script>

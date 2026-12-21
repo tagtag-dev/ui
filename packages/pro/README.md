@@ -225,7 +225,3 @@ const designer = useFormDesigner({ registry: createWidgetRegistry([/* ... */]) }
 ```
 
 物料面板、画布与属性面板均由注册表驱动；`inspector` 可传入 `FormFieldSchema[]` 覆盖基础属性项，`propFields` 声明写入 `field.props` 的控件属性项。
-
-## 现有导出
-
-`@tagjs/pro` 另保留 `useLicenseStore`、`parseLicenseKey` 等工具，仅作为可选的功能开关与信息展示辅助，不再承担商业授权或收费校验。

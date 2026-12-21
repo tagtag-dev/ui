@@ -1,8 +1,10 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
-import { message } from "@tagjs/core";
+import { useTagTag } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
 import { departments as seed, users, type Department } from "../data/admin";
+
+const message = useTagTag().messages;
 
 interface TreeNode extends Department {
   children: string[];

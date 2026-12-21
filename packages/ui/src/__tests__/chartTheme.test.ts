@@ -20,6 +20,12 @@ describe("buildChartTheme", () => {
     expect(dark.background).toBe("#1e293b");
   });
 
+  it("非法 mode 回退到亮色", () => {
+    const theme = buildChartTheme({ mode: "sepia" as never });
+    expect(theme.mode).toBe("light");
+    expect(theme.text).toBe("#0f172a");
+  });
+
   it("语义色优先并去重，最多保留 8 个", () => {
     const theme = buildChartTheme({
       primary: "#111111",
@@ -202,5 +208,11 @@ describe("readChartTokens · DOM", () => {
     const probe = setupTokens({ "--ui-color-primary-500": "#123456" });
 
     expect(readChartTokens(probe).primary).toBe("#123456");
+  });
+
+  it("缺少 getComputedStyle 时返回空对象", () => {
+    globalThis.getComputedStyle = undefined as unknown as typeof globalThis.getComputedStyle;
+
+    expect(readChartTokens(document.body)).toEqual({});
   });
 });

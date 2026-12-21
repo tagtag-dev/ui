@@ -1,7 +1,11 @@
-import { describe, expect, it } from "vite-plus/test";
+import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import { nextTick } from "vue";
 import CountTo from "../../components/data/CountTo.vue";
 import { mountComponent } from "../helpers/mount";
+
+afterEach(() => {
+  vi.unstubAllGlobals();
+});
 
 describe("CountTo", () => {
   it("animated=false 直接渲染格式化后的数值", () => {
@@ -51,5 +55,25 @@ describe("CountTo", () => {
 
     await wrapper.setProps({ value: 256 });
     expect(wrapper.text()).toBe("256");
+  });
+
+  it("duration 非有限时回退默认时长而不是永远不结束", async () => {
+    let frameCallback: FrameRequestCallback | undefined;
+    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
+      frameCallback = callback;
+      return 1;
+    });
+    vi.stubGlobal("cancelAnimationFrame", () => {});
+
+    const wrapper = mountComponent(CountTo, {
+      props: { value: 42, animated: true, duration: Number.POSITIVE_INFINITY },
+    });
+    await nextTick();
+    expect(wrapper.text()).toBe("0");
+    expect(frameCallback).toBeTypeOf("function");
+
+    frameCallback?.(performance.now() + 5000);
+    await nextTick();
+    expect(wrapper.text()).toBe("42");
   });
 });

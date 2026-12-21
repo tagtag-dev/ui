@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, ref } from "vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import type { FormFieldSchema } from "@tagjs/ui/form";
@@ -62,6 +62,11 @@ const previewWidth = computed(
 
 const submitted = ref("");
 const copied = ref(false);
+let copiedTimer: number | undefined;
+
+onBeforeUnmount(() => {
+  if (copiedTimer !== undefined) window.clearTimeout(copiedTimer);
+});
 
 function onPreviewSubmit(): void {
   previewMessage.value = "校验通过，表单可以提交";
@@ -88,8 +93,10 @@ async function copySubmitted(): Promise<void> {
   try {
     await navigator.clipboard?.writeText(submitted.value);
     copied.value = true;
-    window.setTimeout(() => {
+    if (copiedTimer !== undefined) window.clearTimeout(copiedTimer);
+    copiedTimer = window.setTimeout(() => {
       copied.value = false;
+      copiedTimer = undefined;
     }, 1500);
   } catch {
     copied.value = false;

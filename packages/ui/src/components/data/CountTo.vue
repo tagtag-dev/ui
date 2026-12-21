@@ -45,7 +45,7 @@ let target = props.value;
 
 function stop(): void {
   if (frame) {
-    cancelAnimationFrame(frame);
+    if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
     frame = 0;
   }
 }
@@ -55,8 +55,15 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function normalizedDuration(): number {
+  const duration = props.duration;
+  if (!Number.isFinite(duration)) return 1200;
+  return Math.max(0, duration);
+}
+
 function tick(now: number): void {
-  const progress = props.duration > 0 ? Math.min((now - startTime) / props.duration, 1) : 1;
+  const duration = normalizedDuration();
+  const progress = duration > 0 ? Math.min(1, Math.max(0, (now - startTime) / duration)) : 1;
   display.value = interpolate(startValue, target, easeOutExpo(progress));
   if (progress < 1) {
     frame = requestAnimationFrame(tick);
@@ -72,13 +79,16 @@ function animateTo(value: number): void {
     display.value = value;
     return;
   }
-  startValue = display.value;
+  startValue = Number.isFinite(display.value) ? display.value : 0;
   target = value;
-  if (startValue === target || props.duration <= 0) {
+  if (startValue === target || normalizedDuration() <= 0) {
     display.value = value;
     return;
   }
-  startTime = performance.now();
+  startTime =
+    typeof performance !== "undefined" && typeof performance.now === "function"
+      ? performance.now()
+      : Date.now();
   frame = requestAnimationFrame(tick);
 }
 
@@ -105,7 +115,7 @@ onMounted(() => {
     return;
   }
   // 首帧已渲染目标值（SSR / 水合），在浏览器绘制前退回起点再开始动画。
-  display.value = props.from;
+  display.value = Number.isFinite(props.from) ? props.from : 0;
   animateTo(props.value);
 });
 

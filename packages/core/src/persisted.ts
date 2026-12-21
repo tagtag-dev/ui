@@ -81,7 +81,8 @@ export function createPersistedState<T>(options: PersistedStateOptions<T>): Pers
       return;
     }
     try {
-      state.value = parse(nextRaw, options.defaultValue);
+      const value = parse(nextRaw, options.defaultValue);
+      state.value = value === undefined ? options.defaultValue() : value;
     } catch {
       // 无法解析的数据：保持当前设置不变
     }

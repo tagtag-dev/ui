@@ -23,7 +23,7 @@ Nuxt 宿主只用模块：不要再注册 `@tagjs/ui/vite` 或手写主题插件
 
 - 以 `colorMode: false` 安装 `@nuxt/ui`（含 `@nuxt/icon`、`@nuxt/fonts` 等依赖）。
 - 注册 `Tag*` 组件自动导入。
-- 自动导入 `@tagjs/core` 的 `useTagTag`、`useTagTagConfig`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore` 等。
+- 自动导入 `@tagjs/core` 的 `useTagTag`、`useThemeStore`、`useAuthStore`、`useMenuStore`、`useTagTabsStore` 等。
 - 生成运行时插件：`createTagTag({ config, affix, pinia })`、绑定 Pinia、注册 `v-permission`、初始化主题 Store。
 - 按 `tagtag.storagePrefix` 注入首屏主题脚本。
 

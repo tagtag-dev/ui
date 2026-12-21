@@ -16,6 +16,9 @@ const toneClass: Record<string, string> = {
   error: "text-error",
 };
 
+const resolvedToneClass = (tone?: string): string =>
+  toneClass[tone ?? "default"] ?? toneClass.default;
+
 const resolvedUi = computed(() => resolveUi({ body: "p-0 sm:p-0" }, props.ui, props.class));
 </script>
 
@@ -34,13 +37,15 @@ const resolvedUi = computed(() => resolveUi({ body: "p-0 sm:p-0" }, props.ui, pr
           v-if="item.icon"
           :name="item.icon"
           class="size-4 shrink-0"
-          :class="item.tone && item.tone !== 'default' ? toneClass[item.tone] : 'text-dimmed'"
+          :class="
+            item.tone && item.tone !== 'default' ? resolvedToneClass(item.tone) : 'text-dimmed'
+          "
         />
         <div class="min-w-0">
           <p class="truncate text-xs text-muted">{{ item.label }}</p>
           <p
             class="mt-0.5 truncate text-lg font-semibold leading-tight tabular-nums"
-            :class="toneClass[item.tone ?? 'default']"
+            :class="resolvedToneClass(item.tone)"
           >
             <USkeleton v-if="loading" class="h-5 w-12" />
             <template v-else>{{ item.value }}</template>

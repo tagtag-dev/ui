@@ -7,7 +7,7 @@ import {
   shouldRetryError,
   statusOf,
   withRetry,
-} from "../http";
+} from "../http-client";
 
 const noSleep = async (): Promise<void> => {};
 
@@ -21,6 +21,15 @@ describe("重试策略纯函数", () => {
     expect(backoffDelay(2, 300, 3000)).toBe(600);
     expect(backoffDelay(3, 300, 3000)).toBe(1200);
     expect(backoffDelay(10, 300, 3000)).toBe(3000);
+  });
+
+  it("backoffDelay 对非有限输入归一化为安全值", () => {
+    expect(backoffDelay(Number.NaN, 300, 3000)).toBe(300);
+    expect(backoffDelay(2, Number.NaN, 3000)).toBe(600);
+    expect(backoffDelay(2, 300, Number.NaN)).toBe(600);
+    expect(backoffDelay(Number.POSITIVE_INFINITY, 300, 3000)).toBe(300);
+    expect(backoffDelay(10, 0, 3000)).toBe(0);
+    expect(Number.isFinite(backoffDelay(1e9, 300, 3000))).toBe(true);
   });
 
   it("isRetryableMethod 默认 GET，POST 不重试", () => {
@@ -106,6 +115,31 @@ describe("withRetry", () => {
         { sleep: noSleep, signal: controller.signal },
       ),
     ).rejects.toThrow("x");
+    expect(calls).toBe(1);
+  });
+
+  it("退避等待期间取消会立即终止且不再重试", async () => {
+    const controller = new AbortController();
+    let calls = 0;
+    let resolveSleep: (() => void) | undefined;
+    const pendingSleep = () =>
+      new Promise<void>((resolve) => {
+        resolveSleep = resolve;
+      });
+    const run = withRetry(
+      async () => {
+        calls += 1;
+        throw new Error("net");
+      },
+      { ...DEFAULT_RETRY, retries: 3 },
+      { sleep: pendingSleep, signal: controller.signal },
+    );
+    // 等第一次失败进入退避等待后再取消。
+    await Promise.resolve();
+    await Promise.resolve();
+    controller.abort();
+    resolveSleep?.();
+    await expect(run).rejects.toBe(controller.signal.reason);
     expect(calls).toBe(1);
   });
 

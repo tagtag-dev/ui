@@ -174,6 +174,11 @@ useTablePersistence({
 });
 
 const hasError = computed(() => Boolean(props.error));
+const loadingRows = computed(() => {
+  const size = Math.trunc(pageSize.value);
+  const safeSize = Number.isFinite(pageSize.value) && size >= 1 ? size : 10;
+  return Math.min(safeSize, 8);
+});
 const errorTitleText = computed(() => props.errorTitle ?? uiConfig.dataTable.errorTitle);
 const errorMessage = computed(() => {
   if (typeof props.error === "string") return props.error;
@@ -305,7 +310,12 @@ function toggleRowExpanded(row: unknown): void {
 }
 
 function rowDepth(row: unknown): number {
-  return Number((row as { depth?: number } | undefined)?.depth ?? 0);
+  const depth = Number((row as { depth?: number } | undefined)?.depth ?? 0);
+  return Number.isFinite(depth) && depth > 0 ? depth : 0;
+}
+
+function rowIndentPx(): number {
+  return Number.isFinite(props.rowIndent) ? Math.max(0, props.rowIndent) : 20;
 }
 
 const densityOptions = computed<{ value: DataTableDensity; label: string }[]>(() => [
@@ -535,7 +545,7 @@ const rootClass = computed(
             :class="isEditableColumn(column) ? 'cursor-text' : ''"
             :style="
               expanderEnabled && column.key === firstColumnKey
-                ? { paddingLeft: `${rowDepth(cell.row) * rowIndent}px` }
+                ? { paddingLeft: `${rowDepth(cell.row) * rowIndentPx()}px` }
                 : undefined
             "
             @click="editTrigger === 'click' ? beginEdit(cell) : undefined"
@@ -633,7 +643,7 @@ const rootClass = computed(
 
         <template #loading>
           <slot name="loading">
-            <LoadingSkeleton variant="list" :rows="Math.min(pageSize, 8)" />
+            <LoadingSkeleton variant="list" :rows="loadingRows" />
           </slot>
         </template>
       </UTable>

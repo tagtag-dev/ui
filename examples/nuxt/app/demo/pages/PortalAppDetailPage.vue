@@ -2,11 +2,13 @@
 /** 应用详情 —— 独立路由页面，展示资产统计并支持常用切换与进入。 */
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { hueFromString, message } from "@tagjs/core";
+import { hueFromString, useTagTag } from "@tagjs/core";
 import { DataPanel, EmptyState, PageShell, StatStrip } from "@tagjs/ui";
 import type { StatItem } from "@tagjs/ui";
 import DetailHero from "../components/DetailHero.vue";
 import { usePortalStore } from "../stores/portal";
+
+const message = useTagTag().messages;
 
 const route = useRoute();
 const router = useRouter();

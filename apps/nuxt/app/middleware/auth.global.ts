@@ -1,4 +1,4 @@
-import { getToken, useAuthStore } from "@tagjs/core";
+import { useAuthStore, useTagTag } from "@tagjs/core";
 
 /**
  * 登录守卫：与 `createTagTagRouter` 的后台守卫保持同一语义。
@@ -10,9 +10,10 @@ import { getToken, useAuthStore } from "@tagjs/core";
  */
 export default defineNuxtRouteMiddleware(async (to) => {
   const auth = useAuthStore();
+  const tagtag = useTagTag(useNuxtApp().$pinia);
 
   if (to.path === "/login") {
-    if (!getToken()) return;
+    if (!tagtag.getToken()) return;
     await auth.ensureUser();
     if (auth.isAuthenticated) {
       return navigateTo(auth.canAccessAdmin ? "/admin/dashboard" : "/portal");
