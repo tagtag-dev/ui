@@ -10,9 +10,10 @@
  *
  * <p>各视觉区块拆到 `shell/` 子组件，本文件只保留布局状态与组合。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, useSlots, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { routeLoading, useShellSidebar, useTagTabsStore } from "@tagjs/core";
+import { useShellScroll } from "../composables/useShellScroll";
 import type {
   LauncherConfig,
   ShellSearchConfig,
@@ -181,89 +182,17 @@ watch(routeFlush, (value) => {
 
 const glowVisible = computed(() => props.glow === "always" || !flush.value);
 
-const sectionEl = ref<HTMLElement | null>(null);
+const sectionEl = useTemplateRef<HTMLElement>("sectionEl");
 
-/** 缓存页的滚动位置记忆：路径 -> scrollTop。标签关闭时清理。 */
-const scrollMemory = new Map<string, number>();
-
-function scrollSection(): HTMLElement | null {
-  return sectionEl.value;
-}
-
-function readScrollTop(): number {
-  if (props.scroll === "document") return window.scrollY;
-  return scrollSection()?.scrollTop ?? 0;
-}
-
-function writeScrollTop(top: number): void {
-  if (props.scroll === "document") {
-    if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
-      window.scrollTo(0, top);
-    }
-    return;
-  }
-  const section = scrollSection();
-  if (section) section.scrollTop = top;
-  else if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
-    window.scrollTo(0, top);
-  }
-}
-
-function scrollToTop(): void {
-  nextTick(() => writeScrollTop(0));
-}
-
-function keepAliveOf(path: string): boolean {
-  return router.resolve(path).meta.keepAlive === true;
-}
-
-// 离开缓存页时记住滚动位置（此刻 DOM 仍停留在旧页面）。
-watch(
-  () => route.path,
-  (to, from) => {
-    if (from && from !== to && keepAliveOf(from)) {
-      scrollMemory.set(from, readScrollTop());
-    }
-  },
-);
-
-// 关闭标签后丢弃其滚动记忆，重开时从头开始。
-watch(
-  () => tabs.tabsOf(props.tabsScope).map((tab) => tab.path),
-  (paths) => {
-    const alive = new Set(paths);
-    for (const path of scrollMemory.keys()) {
-      if (!alive.has(path)) scrollMemory.delete(path);
-    }
-  },
-);
-
-/** 入场结束后：缓存页恢复滚动位置，其余页面回到顶部。 */
-function handleAfterEnter(): void {
-  if (keepAliveOf(route.path)) {
-    const saved = scrollMemory.get(route.path);
-    if (saved !== undefined) {
-      writeScrollTop(saved);
-      return;
-    }
-  }
-  scrollToTop();
-}
-
-const pageReloadKey = ref(0);
-function refreshCurrentPage(): void {
-  scrollMemory.delete(route.path);
-  pageReloadKey.value++;
-  scrollToTop();
-}
-
-// 外部注入页面内容时，内置 `RouteTransition` 的入场钩子不生效，这里补上切页回到顶部。
-watch(
-  () => route.path,
-  () => {
-    if (hasPageSlot.value) scrollToTop();
-  },
-);
+const { pageReloadKey, handleAfterEnter, refreshCurrentPage, atTop } = useShellScroll({
+  scroll: () => props.scroll,
+  route,
+  router,
+  tabs,
+  tabsScope: () => props.tabsScope,
+  hasPageSlot,
+  sectionEl,
+});
 
 function onGlobalShortcut(event: KeyboardEvent): void {
   if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -272,37 +201,11 @@ function onGlobalShortcut(event: KeyboardEvent): void {
   }
 }
 
-/** 文档流外壳（门户）是否已离开顶部：决定顶栏要不要浮起分隔。 */
-const atTop = ref(true);
-function syncScrollState(): void {
-  atTop.value = window.scrollY <= 4;
-}
-
-let scrollListening = false;
-function setScrollListening(enabled: boolean): void {
-  if (enabled === scrollListening) return;
-  scrollListening = enabled;
-  if (enabled) {
-    window.addEventListener("scroll", syncScrollState, { passive: true });
-    syncScrollState();
-  } else {
-    window.removeEventListener("scroll", syncScrollState);
-    atTop.value = true;
-  }
-}
-
 onMounted(() => {
   window.addEventListener("keydown", onGlobalShortcut);
-  // 只有文档流外壳（门户）依赖 window 滚动判断顶栏贴合；独立滚动外壳恒为贴合态。
-  setScrollListening(props.scroll === "document");
 });
-watch(
-  () => props.scroll,
-  (mode) => setScrollListening(mode === "document"),
-);
 onBeforeUnmount(() => {
   window.removeEventListener("keydown", onGlobalShortcut);
-  setScrollListening(false);
 });
 
 /**

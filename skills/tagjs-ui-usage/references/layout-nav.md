@@ -14,6 +14,26 @@
 </Grid>
 ```
 
+## Center
+
+`axis`（both / horizontal / vertical）、`inline`、`minHeight`、`as`（div）。
+
+```vue
+<Center min-height="12rem">
+  <UButton label="居中内容" />
+</Center>
+```
+
+## AspectRatio
+
+`ratio`（16 / 9）、`as`（div）；非法比例回退到 16:9。
+
+```vue
+<AspectRatio :ratio="4 / 3" class="overflow-hidden rounded-lg">
+  <img src="/cover.png" alt="封面" class="size-full object-cover" />
+</AspectRatio>
+```
+
 ## SplitPane
 
 | 属性                                        | 默认                | 说明                  |

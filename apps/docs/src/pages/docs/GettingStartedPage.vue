@@ -60,7 +60,7 @@ const vueSteps = [
   {
     title: "自定义根组件（可选）",
     description:
-      "默认根组件 TagTagRoot 已内聚 UApp（含语言包）、RouterView 与 MessageProvider，无需自己写 App.vue；需要额外的全局布局或 Provider 时，传 root 覆盖。",
+      "默认根组件 TagTagRoot 已内聚 UApp（含语言包）、RouterView、MessageProvider 与 Notification 宿主，无需自己写 App.vue；需要额外的全局布局或 Provider 时，传 root 覆盖。",
     code: vueAppCode,
     lang: "vue",
     filename: "src/App.vue",
@@ -103,7 +103,7 @@ const nuxtSteps = [
   {
     title: "应用入口",
     description:
-      "app/app.vue 用 UApp（注入中文语言包）包裹 NuxtLayout 与 NuxtPage，并挂载一次 MessageProvider 让 message 命令可用；首屏主题脚本由模块自动注入，无需 useHead。",
+      "app/app.vue 用 UApp（注入中文语言包）包裹 NuxtLayout 与 NuxtPage，并挂载一次 MessageProvider 与 Notification 让全局消息与编程式通知可用；首屏主题脚本由模块自动注入，无需 useHead。",
     code: nuxtAppCode,
     lang: "vue",
     filename: "app/app.vue",

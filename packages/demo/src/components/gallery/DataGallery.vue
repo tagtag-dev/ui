@@ -1,16 +1,28 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { ref, shallowRef } from "vue";
 import {
+  AvatarGroup,
+  Calendar,
+  CalendarDate,
   CountTo,
   Descriptions,
+  DiffViewer,
+  Image,
+  ImagePreview,
   JsonViewer,
+  Kanban,
+  List,
   Progress,
   QrCode,
   Statistic,
   Steps,
   Timeline,
   Tree,
+  VirtualList,
+  type AvatarGroupItem,
   type DescriptionsItem,
+  type KanbanColumn,
+  type KanbanMoveEvent,
   type StepItem,
   type TimelineItem,
   type TreeNode,
@@ -33,6 +45,7 @@ echarts.use([
 ]);
 
 const treeSelected = ref<unknown>("b-1");
+const treeChecked = ref<unknown[]>(["b-1"]);
 const treeItems: TreeNode[] = [
   {
     label: "研发中心",
@@ -117,6 +130,47 @@ const chartOption: EChartsOption = {
 const qrValue = "https://tagtag.cn/portal/apps/wf-2026-0481";
 const qrExpired = ref(false);
 
+const kanbanColumns = ref<KanbanColumn[]>([
+  {
+    id: "backlog",
+    title: "待处理",
+    color: "#64748b",
+    items: [
+      {
+        id: "task-1",
+        title: "接入结算审批流",
+        description: "补充财务复核节点与预算校验",
+        tags: ["流程"],
+      },
+      { id: "task-2", title: "优化批量导入模板", tags: ["体验"] },
+    ],
+  },
+  {
+    id: "doing",
+    title: "进行中",
+    color: "#f59e0b",
+    limit: 2,
+    items: [
+      {
+        id: "task-3",
+        title: "消息聚合灰度",
+        description: "先向 10% 租户开放",
+        tags: ["消息", "灰度"],
+      },
+    ],
+  },
+  {
+    id: "done",
+    title: "已完成",
+    items: [{ id: "task-4", title: "权限中心上线", tags: ["权限"] }],
+  },
+]);
+const kanbanLastMove = ref("拖动卡片试试列内排序与跨列流转");
+
+function onKanbanMove(event: KanbanMoveEvent): void {
+  kanbanLastMove.value = `卡片「${event.item.title}」：${event.from} → ${event.to}`;
+}
+
 const jsonSample = {
   instanceId: "WF-2026-0481",
   status: "running",
@@ -124,14 +178,112 @@ const jsonSample = {
   nodes: ["提交申请", "部门审批", "财务复核"],
   metrics: { duration: 1.8, approved: true },
 };
+
+const members: AvatarGroupItem[] = [
+  { id: "lin", name: "林可" },
+  { id: "zhou", name: "周然" },
+  { id: "chen", name: "陈默" },
+  { id: "han", name: "韩梅梅" },
+  { id: "wang", name: "王强" },
+  { id: "zhao", name: "赵敏" },
+];
+
+const calendarDate = shallowRef<CalendarDate | null>(new CalendarDate(2026, 12, 19));
+
+const demoImage = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="480" height="300" fill="url(#g)"/><text x="240" y="160" font-family="sans-serif" font-size="30" fill="#ffffff" text-anchor="middle">TAGTAG</text></svg>',
+)}`;
+const previewOpen = ref(false);
+
+const listSelected = ref<string | number>("req-0481");
+const listItems = [
+  { id: "req-0481", title: "季度采购预算审批", description: "研发中心 · 林可" },
+  { id: "req-0482", title: "账号权限变更", description: "安全中心 · 周然" },
+  { id: "req-0483", title: "数据导出申请", description: "运营中心 · 韩梅梅" },
+];
+const logSelected = ref<string | number>();
+const logs = Array.from({ length: 500 }, (_, index) => ({
+  id: index + 1,
+  name: `任务日志 #${index + 1}`,
+}));
+
+function asListRow(item: unknown): { title: string; description: string } {
+  return item as { title: string; description: string };
+}
+
+function asLogRow(item: unknown): { name: string } {
+  return item as { name: string };
+}
+
+const diffBefore = `port: 3000
+host: "localhost"
+logLevel: "info"`;
+const diffAfter = `port: 8080
+host: "0.0.0.0"
+logLevel: "debug"`;
 </script>
 
 <template>
   <div class="space-y-4">
-    <GallerySection title="Tree 树形选择" description="层级数据、选中与展开双向绑定。">
-      <div class="max-w-sm rounded-lg border border-default p-2">
-        <Tree v-model="treeSelected" :items="treeItems" />
+    <GallerySection
+      title="Tree 树形选择"
+      description="层级数据、选中与展开双向绑定；支持搜索过滤、勾选框多选与拖拽排序。"
+    >
+      <div class="grid gap-4 sm:grid-cols-2">
+        <div class="rounded-lg border border-default p-2">
+          <Tree v-model="treeSelected" :items="treeItems" />
+        </div>
+        <div class="rounded-lg border border-default p-2">
+          <Tree v-model="treeChecked" :items="treeItems" searchable checkable multiple />
+        </div>
       </div>
+    </GallerySection>
+
+    <GallerySection
+      title="Kanban 看板"
+      description="按列组织卡片，支持同列与跨列拖拽；列可设置 limit 限制卡片上限与标题色点。"
+    >
+      <Kanban v-model:columns="kanbanColumns" @move="onKanbanMove" />
+      <p class="mt-2 text-xs text-muted">{{ kanbanLastMove }}</p>
+    </GallerySection>
+
+    <GallerySection
+      title="AvatarGroup 头像组"
+      description="重叠展示成员，超出 max 折叠为 +N；每个头像可点击抛出条目与下标。"
+    >
+      <AvatarGroup :items="members" :max="4" />
+    </GallerySection>
+
+    <GallerySection
+      title="Calendar 日历"
+      description="月视图日期选择，绑定 CalendarDate；支持区间约束、自定义禁用与「回到今天」。"
+    >
+      <div class="max-w-xs rounded-lg border border-default p-3">
+        <Calendar v-model="calendarDate" />
+      </div>
+      <p class="mt-2 text-xs text-muted">
+        绑定值：{{ calendarDate ? calendarDate.toString() : "（未选择）" }}
+      </p>
+    </GallerySection>
+
+    <GallerySection
+      title="Image / ImagePreview 图片与灯箱"
+      description="统一加载 / 错误状态与 object-fit，开启 preview 后点击进入支持缩放、旋转与下载的灯箱。"
+    >
+      <div class="flex flex-wrap items-start gap-4">
+        <Image :src="demoImage" alt="示例图片" :width="240" :height="150" preview />
+        <div class="flex flex-col items-start gap-2">
+          <UButton
+            size="sm"
+            color="neutral"
+            variant="soft"
+            label="打开预览灯箱"
+            @click="previewOpen = true"
+          />
+          <span class="text-xs text-muted">也可直接点击左侧图片</span>
+        </div>
+      </div>
+      <ImagePreview v-model:open="previewOpen" :src="demoImage" alt="示例图片" />
     </GallerySection>
 
     <GallerySection title="Descriptions 描述列表" description="带标题与跨列的详情信息展示。">
@@ -144,12 +296,52 @@ const jsonSample = {
       />
     </GallerySection>
 
-    <GallerySection title="Timeline 时间线" description="垂直 / 水平，支持反向与值模型。">
-      <Timeline v-model="timelineValue" :items="timelineItems" />
+    <GallerySection
+      title="List / VirtualList 列表"
+      description="List 数据驱动 + 插槽自定义 + 三态 + 单选；VirtualList 固定行高，仅渲染视口附近条目，适合长清单。"
+    >
+      <div class="grid gap-4 lg:grid-cols-2">
+        <List v-model="listSelected" :items="listItems" item-key="id" selectable divided>
+          <template #default="{ item }">
+            <div class="flex flex-1 flex-col">
+              <span class="text-sm text-highlighted">{{ asListRow(item).title }}</span>
+              <span class="text-xs text-muted">{{ asListRow(item).description }}</span>
+            </div>
+          </template>
+        </List>
+        <VirtualList
+          v-model="logSelected"
+          :items="logs"
+          item-key="id"
+          selectable
+          :height="220"
+          class="rounded-lg border border-default"
+        >
+          <template #default="{ item }">
+            <span class="text-sm text-default">{{ asLogRow(item).name }}</span>
+          </template>
+        </VirtualList>
+      </div>
+      <p class="mt-2 text-xs text-muted">
+        已选：{{ listSelected || "（无）" }} / {{ logSelected || "（无）" }}
+      </p>
+    </GallerySection>
+
+    <GallerySection
+      title="Timeline 时间线"
+      description="垂直 / 水平，支持反向与值模型；水平态适合紧凑的阶段概览。"
+    >
+      <div class="space-y-6">
+        <Timeline v-model="timelineValue" :items="timelineItems" />
+        <Timeline :items="timelineItems" orientation="horizontal" reverse />
+      </div>
     </GallerySection>
 
     <GallerySection title="Steps 步骤条" description="水平 / 垂直，支持线性推进。">
-      <Steps v-model="stepValue" :items="stepItems" />
+      <div class="space-y-6">
+        <Steps v-model="stepValue" :items="stepItems" />
+        <Steps :model-value="2" :items="stepItems" orientation="vertical" />
+      </div>
     </GallerySection>
 
     <GallerySection
@@ -175,10 +367,17 @@ const jsonSample = {
     </GallerySection>
 
     <GallerySection title="Progress 进度条" description="水平 / 垂直，支持标题、百分比与语义色。">
-      <div class="max-w-xl space-y-4">
-        <Progress :model-value="68" label="季度目标完成度" color="primary" />
-        <Progress :model-value="92" label="审批通过率" color="success" />
-        <Progress :model-value="35" label="预算消耗" color="warning" :max="120" />
+      <div class="flex flex-wrap items-start gap-8">
+        <div class="max-w-xl flex-1 space-y-4">
+          <Progress :model-value="68" label="季度目标完成度" color="primary" />
+          <Progress :model-value="92" label="审批通过率" color="success" />
+          <Progress :model-value="35" label="预算消耗" color="warning" :max="120" />
+        </div>
+        <div class="flex h-40 items-end gap-6">
+          <Progress :model-value="68" orientation="vertical" label="季度目标" color="primary" />
+          <Progress :model-value="92" orientation="vertical" label="通过率" color="success" />
+          <Progress :model-value="35" orientation="vertical" label="预算" color="warning" />
+        </div>
       </div>
     </GallerySection>
 
@@ -222,6 +421,14 @@ const jsonSample = {
             @click="qrExpired = true"
           />
         </div>
+        <QrCode :value="qrValue" :size="160" loading />
+        <QrCode
+          :value="qrValue"
+          :size="160"
+          foreground="#1d4ed8"
+          background="#eff6ff"
+          alt="自定义配色二维码"
+        />
       </div>
     </GallerySection>
 
@@ -230,6 +437,27 @@ const jsonSample = {
       description="任意 JSON 值折叠展示，可复制、可限制高度。"
     >
       <JsonViewer :value="jsonSample" root-label="workflow" :default-expanded-depth="2" />
+    </GallerySection>
+
+    <GallerySection
+      title="DiffViewer 差异查看"
+      description="内置 LCS 行级对比，支持统一 / 并排视图、行号与统计，可限制最大高度。"
+    >
+      <div class="space-y-4">
+        <DiffViewer
+          title="config.yaml"
+          :before="diffBefore"
+          :after="diffAfter"
+          max-height="220px"
+        />
+        <DiffViewer
+          title="config.yaml"
+          mode="split"
+          :before="diffBefore"
+          :after="diffAfter"
+          max-height="220px"
+        />
+      </div>
     </GallerySection>
   </div>
 </template>

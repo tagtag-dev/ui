@@ -18,6 +18,10 @@ export interface UiConfig {
     density: string;
     columns: string;
     exportCsv: string;
+    exportXlsx: string;
+    summary: string;
+    dragRow: string;
+    resizeColumn: string;
     fullscreen: string;
     exitFullscreen: string;
     expand: string;
@@ -62,6 +66,60 @@ export interface UiConfig {
     selectPlaceholder: string;
     minPlaceholder: string;
     maxPlaceholder: string;
+    clearDate: string;
+    clearMonth: string;
+    clearYear: string;
+    clearTime: string;
+    clearDateTime: string;
+    startDate: string;
+    endDate: string;
+    startDateTime: string;
+    endDateTime: string;
+    startTime: string;
+    endTime: string;
+    selectMonth: string;
+    selectYear: string;
+    selectQuarter: string;
+    monthPlaceholder: string;
+    yearPlaceholder: string;
+    prevYear: string;
+    nextYear: string;
+    prevDecade: string;
+    nextDecade: string;
+    autoCompletePlaceholder: string;
+    colorPlaceholder: string;
+    colorPicker: string;
+    colorPreset: string;
+    passwordShow: string;
+    passwordHide: string;
+    passwordWeak: string;
+    passwordMedium: string;
+    passwordStrong: string;
+  };
+  cascader: {
+    empty: string;
+  };
+  autoComplete: {
+    empty: string;
+    loading: string;
+  };
+  countdown: {
+    send: string;
+    resend: string;
+  };
+  notification: {
+    close: string;
+  };
+  transfer: {
+    sourceTitle: string;
+    targetTitle: string;
+    searchPlaceholder: string;
+    empty: string;
+    moveRight: string;
+    moveLeft: string;
+  };
+  kanban: {
+    empty: string;
   };
   schema: {
     defaultGroup: string;
@@ -190,6 +248,8 @@ export interface UiConfig {
     perPageLabel: string;
     rangePrefix: string;
     rangeDash: string;
+    previous: string;
+    next: string;
   };
   skeleton: {
     loading: string;
@@ -200,6 +260,7 @@ export interface UiConfig {
     refreshList: string;
     confirm: string;
     cancel: string;
+    clear: string;
     user: string;
     listSeparator: string;
   };

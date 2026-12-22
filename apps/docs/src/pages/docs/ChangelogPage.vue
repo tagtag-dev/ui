@@ -20,9 +20,93 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: SITE.version,
-    date: "2026-12-21",
+    version: "0.1.0",
+    date: "2026-12-22",
     latest: true,
+    summary:
+      "通用组件补齐至 99 个：日期时间、树形 / 穿梭 / 级联 / 虚拟下拉、看板、通知与命令面板；DataTable 新增合计行、列宽拖拽、行排序与无依赖 xlsx 导出。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.0",
+    groups: [
+      {
+        title: "新增组件",
+        icon: "i-lucide-plus",
+        items: [
+          "表单：DateInput / DateRangeInput / DateTimeInput / DateTimeRangeInput / TimeInput / MonthPicker / YearPicker / FormDrawer / TreeSelect / TreeTransfer / Transfer / Cascader / AutoComplete / VirtualSelect / PinInput / PasswordInput / ColorInput / CountdownButton。",
+          "数据：Kanban 看板支撑列内与跨列拖拽排序；DataTable 列筛选新增 date / dateRange 类型。",
+          "设计与布局：Pagination、Segmented、Center、AspectRatio。",
+          "反馈与导航：Notification（notify / notifySuccess 等编程式通知队列，TagTagRoot 默认挂载宿主）、ContextMenu、CommandPalette。",
+        ],
+      },
+      {
+        title: "DataTable 增强",
+        icon: "i-lucide-table-2",
+        items: [
+          "合计行：列级 summary 支持 sum / avg / count / min / max 或自定义函数，summaryLabel 配置首列文案。",
+          "列宽拖拽：columnResize / 单列 resizable 开启，v-model:column-sizing 读写列宽。",
+          "行拖拽排序：rowDraggable 首列附加拖拽手柄，完成时抛出 row-reorder。",
+          'xlsx 导出：exportFormat="xlsx" 使用无依赖 SpreadsheetML + ZIP 生成工作簿。',
+        ],
+      },
+      {
+        title: "示例与文档",
+        icon: "i-lucide-book-open",
+        items: [
+          "demo：部门表单改用 TreeSelect（排除自身及后代），角色权限矩阵新增 Segmented 视图切换（分组矩阵 / 穿梭框），登录页改用 PasswordInput，系统设置品牌色改用 ColorInput 并在保存后触发 notifySuccess。",
+          "demo：用户筛选接入 DateInput，表格行操作接入 ContextMenu。",
+          "文档站补齐全部新组件演示与可复制代码，大页面拆分到 src/data/snippets；Skills 同步新增组件用法与模块索引。",
+        ],
+      },
+      {
+        title: "工程",
+        icon: "i-lucide-gauge",
+        items: [
+          "CLI 模板依赖升级：Vue 3.5.48、Vue Router 5.7.6、Pinia 4.1.1、@nuxt/ui 4.13.3、vue-tsc 3.4.3、Vite+ 1.11.1（内核 8.4.4001）。",
+          "组件内部逻辑抽离：useUploadTasks / useTreeData / dataTableModel / useShellScroll / useDesignerShortcuts；CLI 模板说明抽到 template-readmes.mjs。",
+          "体积预算上调至 192 KB（组件合计 156 chunk / 189.6 KB）。",
+        ],
+      },
+      {
+        title: "修复",
+        icon: "i-lucide-wrench",
+        items: [
+          'DateTimeInput 回传 CalendarDateTime 时被当作非法值输出空串，修复后正确输出 YYYY-MM-DDTHH:mm（含 format="space"）。',
+          "DateTimeInput / DateTimeRangeInput 弹层内提供日历选日期与时 / 分列选时间；日期时间统一为紧凑的 YYYY-MM-DD, HH:mm（24 小时制）展示，占位符改为英文 yyyy-mm-dd。",
+          "Tree / TreeSelect 的 v-model 统一按节点 key 双向回写，触发区正确回显标签；点击展开箭头不再误选中节点或关闭弹层。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.8",
+    date: "2026-12-21",
+    summary:
+      "完整示例去 demo 中间层：目录按业务域拍平、页面去 Page 后缀并按 auth / portal / admin 分组；同步加固测试稳定性与发布流程。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.8",
+    groups: [
+      {
+        title: "改进",
+        icon: "i-lucide-sliders-horizontal",
+        items: [
+          "tagtag example vue|nuxt 生成的完整示例不再保留 demo 中间层：按业务目录拍平到 src/{pages,layouts,stores,components,composables,data,config} 与 app/{views,layouts,shells,stores,components,composables,data,config}，app/pages 仅保留文件路由薄包装。",
+          "页面去掉冗余的 Page 后缀并按 auth / portal / admin 分域；本地导入改写为 @/ 与 ~/ 别名，生成期校验禁止残留 demo 路径并校验全部本地导入可解析。",
+          "init 轻量模板页面命名同步统一为 Home / Login / Dashboard / Users / Departments / Menus / Settings。",
+          "后台构建细分 vue / reka / nuxt / ui / vendor 分组，消除 >1000 kB 的 chunk 警告。",
+        ],
+      },
+      {
+        title: "工程",
+        icon: "i-lucide-gauge",
+        items: [
+          "新增 check:examples:build，在 CI 中用本地依赖实际构建 examples/vue 与 examples/nuxt，防止生成结果无法构建。",
+          "MessageProvider 测试改为轮询断言，消除 Node 22 慢 runner 下的时序抖动；重新生成 3 张过期的视觉回归基线。",
+          "Release 工作流支持按包重发与同步 npm dist-tag，补齐 Post-release 冒烟与版本一致性校验。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.0.7",
+    date: "2026-12-21",
     summary:
       "兼容层收口与健壮性加固：移除全局兼容门面与 Pro 许可证遗留，统一到运行时上下文；Core / UI / Pro 的边界输入与浏览器 API 全面加固。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.0.7",

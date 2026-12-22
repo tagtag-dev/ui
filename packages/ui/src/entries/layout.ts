@@ -8,6 +8,8 @@ export { default as ScrollArea } from "../components/layout/ScrollArea.vue";
 export { default as BackTop } from "../components/layout/BackTop.vue";
 export { default as Affix } from "../components/layout/Affix.vue";
 export { default as Watermark } from "../components/layout/Watermark.vue";
+export { default as Center } from "../components/layout/Center.vue";
+export { default as AspectRatio } from "../components/layout/AspectRatio.vue";
 
 export {
   buildWatermarkDataUrl,

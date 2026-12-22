@@ -6,23 +6,24 @@
  * `#<key>-cell="{ row, getValue }"` 插槽渲染；其余插槽原样转发给 `UTable`。
  * 不绑定任何业务字段或请求逻辑。
  */
-import { computed, h, ref, useSlots } from "vue";
-import UCheckbox from "@nuxt/ui/components/Checkbox.vue";
+import { computed, h, onBeforeUnmount, ref, useSlots } from "vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
 import USelect from "@nuxt/ui/components/Select.vue";
 import {
   resolveUi,
+  type DataTableColumn,
   type DataTableDensity,
   type DataTableExpanded,
   type DataTablePinning,
+  type DataTableRowReorderEvent,
   type DataTableSort,
 } from "../../ui";
 import type { DataTableProps } from "../../props";
 import { uiConfig } from "../../config";
 import { useFullscreen } from "../../composables/useFullscreen";
 import { useTablePersistence } from "../../composables/useTablePersistence";
-import { buildCsv, downloadCsv } from "../../composables/useTableExport";
+import { buildCsv, buildXlsx, downloadCsv, downloadXlsx } from "../../composables/useTableExport";
 import { useDataTableData } from "../../composables/useDataTableData";
 import { useDataTableEditing } from "../../composables/useDataTableEditing";
 import { useDataTableHeader } from "../../composables/useDataTableHeader";
@@ -32,6 +33,17 @@ import Result from "../feedback/Result.vue";
 import TablePagination from "./TablePagination.vue";
 import DataTableToolbar from "./DataTableToolbar.vue";
 import { buildFilterSummary } from "./tableFiltering";
+import {
+  computeColumnSummary,
+  reorderRows,
+  resolveRowIndent,
+  rowCanExpand,
+  rowDepth,
+  rowIsExpanded,
+  selectionColumn,
+  toggleRowExpanded,
+  widthToSize,
+} from "./dataTableModel";
 
 const page = defineModel<number>("page", { default: 1 });
 const pageSize = defineModel<number>("pageSize", { default: 10 });
@@ -46,6 +58,9 @@ const expanded = defineModel<DataTableExpanded>("expanded", { default: () => ({}
 const sorting = defineModel<DataTableSort[]>("sorting", { default: () => [] });
 const columnPinning = defineModel<DataTablePinning>("columnPinning", { default: () => ({}) });
 const columnFilters = defineModel<Record<string, string>>("columnFilters", {
+  default: () => ({}),
+});
+const columnSizing = defineModel<Record<string, number>>("columnSizing", {
   default: () => ({}),
 });
 const pinningTouched = ref(false);
@@ -85,7 +100,11 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   showSelectionBar: true,
   showSettings: false,
   showExport: false,
+  exportFormat: "csv",
   exportFileName: undefined,
+  summaryLabel: undefined,
+  columnResize: false,
+  rowDraggable: false,
   ui: undefined,
 });
 
@@ -94,6 +113,8 @@ const emit = defineEmits<{
   export: [];
   /** 单元格编辑提交（值有变化时触发），由调用方决定如何写回数据源。 */
   cellEdit: [{ row: unknown; key: string; value: string | number | boolean | null }];
+  /** 行拖拽排序完成，`rows` 为按当前页 / 筛选结果重排后的新数组。 */
+  rowReorder: [event: DataTableRowReorderEvent];
 }>();
 
 defineSlots<{
@@ -186,51 +207,6 @@ const errorMessage = computed(() => {
   return "";
 });
 
-function selectionColumn(): Record<string, unknown> {
-  return {
-    id: "__select",
-    header: ({ table }: { table: Record<string, (...args: never[]) => unknown> }) =>
-      h(UCheckbox, {
-        modelValue: table.getIsAllPageRowsSelected() as boolean,
-        indeterminate:
-          (table.getIsSomePageRowsSelected() as boolean) &&
-          !(table.getIsAllPageRowsSelected() as boolean),
-        "onUpdate:modelValue": (value: unknown) =>
-          (table.toggleAllPageRowsSelected as (value: boolean) => void)(Boolean(value)),
-        "aria-label": uiConfig.dataTable.selectAll,
-      }),
-    cell: ({ row }: { row: Record<string, (...args: never[]) => unknown> }) =>
-      h(UCheckbox, {
-        modelValue: row.getIsSelected() as boolean,
-        disabled: !(row.getCanSelect() as boolean),
-        "onUpdate:modelValue": (value: unknown) =>
-          (row.toggleSelected as (value: boolean) => void)(Boolean(value)),
-        "aria-label": uiConfig.dataTable.selectRow,
-      }),
-    enableSorting: false,
-    enableHiding: false,
-    /**
-     * 显式宽度必须与渲染宽度一致：`UTable` 用 TanStack 的 `column.getStart()`
-     * 计算固定列偏移，尺寸不一致会让后续固定列错位。这里固定为 3rem，并同步写入
-     * 表头 / 单元格的 `width`，三者对齐。
-     */
-    size: 48,
-    meta: {
-      class: { th: "px-3", td: "px-3" },
-      style: { th: { width: "3rem" }, td: { width: "3rem" } },
-    },
-  };
-}
-
-/** 把 CSS 宽度换算成 TanStack 的像素尺寸，保持固定列偏移与实际宽度一致。 */
-function widthToSize(width?: string): number | undefined {
-  if (!width) return undefined;
-  const match = /^(\d+(?:\.\d+)?)(px|rem|em)?$/.exec(width.trim());
-  if (!match) return undefined;
-  const value = Number(match[1]);
-  return Math.round((match[2] ?? "px") === "px" ? value : value * 16);
-}
-
 const visibleColumns = computed(() =>
   props.columns.filter((column) => columnVisibility.value[column.key] !== false),
 );
@@ -258,11 +234,12 @@ const {
   onCommit: (payload) => emit("cellEdit", payload),
 });
 
-/** 需要由本组件自定义渲染的单元格列（首列折叠箭头 + 可编辑列）。 */
+/** 需要由本组件自定义渲染的单元格列（首列折叠箭头 / 拖拽手柄 + 可编辑列）。 */
 const cellSlotColumns = computed(() =>
   visibleColumns.value.filter(
     (column) =>
       (expanderEnabled.value && column.key === firstColumnKey.value) ||
+      (props.rowDraggable && column.key === firstColumnKey.value) ||
       editableColumnKeys.value.has(column.key),
   ),
 );
@@ -290,34 +267,6 @@ const bodyStyle = computed(() =>
   props.virtualize && !isFullscreen.value ? { maxHeight: props.maxHeight } : undefined,
 );
 
-function rowCanExpand(row: unknown): boolean {
-  if (!row || typeof row !== "object") return false;
-  if (props.expandable) return true;
-  const fn = (row as { getCanExpand?: () => boolean }).getCanExpand;
-  return typeof fn === "function" ? Boolean(fn.call(row)) : false;
-}
-
-function rowIsExpanded(row: unknown): boolean {
-  if (!row || typeof row !== "object") return false;
-  const fn = (row as { getIsExpanded?: () => boolean }).getIsExpanded;
-  return typeof fn === "function" ? Boolean(fn.call(row)) : false;
-}
-
-function toggleRowExpanded(row: unknown): void {
-  if (!row || typeof row !== "object") return;
-  const fn = (row as { toggleExpanded?: () => void }).toggleExpanded;
-  if (typeof fn === "function") fn.call(row);
-}
-
-function rowDepth(row: unknown): number {
-  const depth = Number((row as { depth?: number } | undefined)?.depth ?? 0);
-  return Number.isFinite(depth) && depth > 0 ? depth : 0;
-}
-
-function rowIndentPx(): number {
-  return Number.isFinite(props.rowIndent) ? Math.max(0, props.rowIndent) : 20;
-}
-
 const densityOptions = computed<{ value: DataTableDensity; label: string }[]>(() => [
   { value: "default", label: uiConfig.dataTable.densityDefault },
   { value: "compact", label: uiConfig.dataTable.densityCompact },
@@ -328,10 +277,15 @@ function setColumnVisible(key: string, visible: boolean): void {
   columnVisibility.value = { ...columnVisibility.value, [key]: visible };
 }
 
-function exportCsv(): void {
+function exportData(): void {
   const columns = visibleColumns.value.filter((column) => column.exportable !== false);
-  const fileName = props.exportFileName ?? (props.title ? `${props.title}.csv` : "export.csv");
-  downloadCsv(buildCsv(columns, props.data), fileName);
+  if (props.exportFormat === "xlsx") {
+    const fileName = props.exportFileName ?? (props.title ? `${props.title}.xlsx` : "export.xlsx");
+    downloadXlsx(buildXlsx(columns, props.data, props.title || "Sheet1"), fileName);
+  } else {
+    const fileName = props.exportFileName ?? (props.title ? `${props.title}.csv` : "export.csv");
+    downloadCsv(buildCsv(columns, props.data), fileName);
+  }
   emit("export");
 }
 
@@ -361,26 +315,104 @@ const emptyIconText = computed(() =>
   hasActiveFilters.value ? (props.filteredEmptyIcon ?? "i-lucide-filter-x") : props.emptyIcon,
 );
 
+const hasSummary = computed(() =>
+  visibleColumns.value.some((column) => column.summary !== undefined),
+);
+
+function isColumnResizable(column: DataTableColumn): boolean {
+  if (column.resizable !== undefined) return column.resizable;
+  return props.columnResize;
+}
+
+interface HeaderRenderContext {
+  header?: { getResizeHandler?: () => ((event: Event) => void) | undefined };
+}
+
+/** 表头单元格：可拖拽列宽时在右侧附加 resizer 手柄。 */
+function renderHeader(column: DataTableColumn, ctx: HeaderRenderContext): unknown {
+  const header = columnHeader(column);
+  const content = typeof header === "function" ? header(ctx as never) : header;
+  if (!isColumnResizable(column)) return content;
+  const handler = ctx.header?.getResizeHandler?.();
+  return h("div", { class: "relative flex min-w-0 items-center pe-2" }, [
+    typeof content === "string" || typeof content === "number"
+      ? h("span", { class: "min-w-0 truncate" }, content)
+      : content,
+    h("div", {
+      role: "separator",
+      "aria-orientation": "vertical",
+      "aria-label": uiConfig.dataTable.resizeColumn,
+      title: uiConfig.dataTable.resizeColumn,
+      "data-slot": "column-resizer",
+      "data-column": column.key,
+      class:
+        "absolute end-0 top-0 z-10 h-full w-1.5 cursor-col-resize touch-none select-none bg-transparent hover:bg-primary/40",
+      onMousedown: (event: Event) => {
+        event.stopPropagation();
+        handler?.(event);
+      },
+      onTouchstart: (event: Event) => {
+        event.stopPropagation();
+        handler?.(event);
+      },
+      onClick: (event: Event) => event.stopPropagation(),
+    }),
+  ]);
+}
+
 const tableColumns = computed(() => {
-  const columns = visibleColumns.value.map((column) => {
+  const rows = (tableData.value ?? []) as Record<string, unknown>[];
+  const columns = visibleColumns.value.map((column, index) => {
+    const resizable = isColumnResizable(column);
+    const sized = columnSizing.value[column.key];
+    const effectiveWidth = sized !== undefined ? `${sized}px` : column.width;
     const styles: Record<string, string> = {};
-    if (column.width) styles.width = column.width;
+    if (effectiveWidth) styles.width = effectiveWidth;
     if (column.align) styles.textAlign = column.align;
     const style = Object.keys(styles).length ? styles : undefined;
-    const size = widthToSize(column.width);
+    const size = widthToSize(effectiveWidth) ?? (resizable ? 150 : undefined);
     return {
       id: column.key,
       accessorKey: column.key,
       ...(size !== undefined ? { size } : {}),
-      header: columnHeader(column),
+      header: resizable
+        ? (ctx: HeaderRenderContext) => renderHeader(column, ctx)
+        : columnHeader(column),
+      ...(hasSummary.value
+        ? {
+            footer: () => {
+              if (column.summary !== undefined) {
+                const value = computeColumnSummary(column, rows);
+                return h(
+                  "span",
+                  { class: "tabular-nums", "data-slot": "summary-cell" },
+                  value === null || value === undefined ? "" : String(value),
+                );
+              }
+              if (index === 0) {
+                return h(
+                  "span",
+                  { "data-slot": "summary-label" },
+                  props.summaryLabel ?? uiConfig.dataTable.summary,
+                );
+              }
+              return "";
+            },
+          }
+        : {}),
       enableSorting: column.sortable ?? false,
+      enableResizing: resizable,
       meta: {
         class: { th: column.headerClass, td: column.cellClass },
         ...(style ? { style: { th: style, td: style } } : {}),
       },
     };
   });
-  if (props.selectable) columns.unshift(selectionColumn() as never);
+  if (props.selectable) {
+    const selectColumn = selectionColumn() as Record<string, unknown>;
+    if (hasSummary.value) selectColumn.footer = () => "";
+    columns.unshift(selectColumn as never);
+  }
   return columns as never;
 });
 
@@ -402,6 +434,84 @@ const {
   visibleColumns,
 });
 
+/* ---------- 行拖拽排序 ---------- */
+
+const dragFrom = ref<number | null>(null);
+const dragOver = ref<number | null>(null);
+
+const tableMeta = computed(() => ({
+  class: {
+    tr: (row: { index: number }) => {
+      if (!props.rowDraggable) return "";
+      const parts = ["data-table-row"];
+      if (dragFrom.value === row.index) parts.push("opacity-40");
+      else if (dragFrom.value !== null && dragOver.value === row.index) parts.push("bg-primary/10");
+      return parts.join(" ");
+    },
+  },
+}));
+
+function rowElements(): HTMLElement[] {
+  const root = scrollEl.value;
+  if (!root) return [];
+  return Array.from(root.querySelectorAll<HTMLElement>("tbody tr.data-table-row"));
+}
+
+function onRowDragMove(event: PointerEvent): void {
+  if (dragFrom.value === null) return;
+  const rows = rowElements();
+  if (!rows.length) {
+    dragOver.value = dragFrom.value;
+    return;
+  }
+  let target = rows.length - 1;
+  for (let index = 0; index < rows.length; index += 1) {
+    const rect = rows[index].getBoundingClientRect();
+    if (event.clientY < rect.top + rect.height / 2) {
+      target = index;
+      break;
+    }
+  }
+  dragOver.value = target;
+}
+
+function stopRowDrag(): void {
+  if (typeof window !== "undefined") {
+    window.removeEventListener("pointermove", onRowDragMove);
+    window.removeEventListener("pointerup", finishRowDrag);
+    window.removeEventListener("pointercancel", stopRowDrag);
+  }
+  dragFrom.value = null;
+  dragOver.value = null;
+}
+
+function finishRowDrag(): void {
+  const from = dragFrom.value;
+  const to = dragOver.value;
+  if (from !== null && to !== null && from !== to) {
+    const current = (tableData.value ?? []) as unknown[];
+    const rows = reorderRows(current, from, to);
+    if (rows !== current) emit("rowReorder", { from, to, row: current[from], rows });
+  }
+  stopRowDrag();
+}
+
+function startRowDrag(event: PointerEvent, cellRow: { index?: number } | null | undefined): void {
+  if (!props.rowDraggable || typeof window === "undefined") return;
+  if (event.button !== 0 && event.pointerType === "mouse") return;
+  const from = typeof cellRow?.index === "number" ? cellRow.index : -1;
+  if (from < 0) return;
+  event.preventDefault();
+  event.stopPropagation();
+  dragFrom.value = from;
+  dragOver.value = from;
+  window.addEventListener("pointermove", onRowDragMove);
+  window.addEventListener("pointerup", finishRowDrag);
+  window.addEventListener("pointercancel", stopRowDrag);
+}
+
+onBeforeUnmount(stopRowDrag);
+
 const resolvedUi = computed(() =>
   resolveUi(
     {
@@ -415,6 +525,7 @@ const resolvedUi = computed(() =>
       separator: "hidden",
       empty: "p-0",
       loading: "p-0",
+      tfoot: "bg-elevated/40 text-highlighted",
     },
     props.ui,
   ),
@@ -454,6 +565,7 @@ const rootClass = computed(
       :description="description"
       :show-settings="showSettings"
       :show-export="showExport"
+      :export-format="exportFormat"
       :show-fullscreen="showFullscreen"
       :has-active-filters="hasActiveFilters"
       :active-filters-text="activeFiltersText"
@@ -467,7 +579,7 @@ const rootClass = computed(
       @update:density="density = $event"
       @clear-filters="clearColumnFilters"
       @clear-selection="clearSelection"
-      @export="exportCsv"
+      @export="exportData"
       @toggle-fullscreen="isFullscreen = !isFullscreen"
       @toggle-column="setColumnVisible"
     >
@@ -519,6 +631,7 @@ const rootClass = computed(
         v-model:row-selection="rowSelection"
         v-model:expanded="expanded"
         v-model:sorting="sorting"
+        v-model:column-sizing="columnSizing"
         :data="tableData"
         :columns="tableColumns"
         :get-row-id="getRowId"
@@ -527,6 +640,12 @@ const rootClass = computed(
         :sticky="sticky"
         :virtualize="virtualizeConfig"
         :column-pinning="effectivePinning"
+        :column-sizing-options="
+          columnResize
+            ? { enableColumnResizing: true, columnResizeMode: 'onChange' as const }
+            : undefined
+        "
+        :meta="tableMeta"
         :sorting-options="manualSorting ? { manualSorting: true } : undefined"
         :ui="resolvedUi"
         @update:column-pinning="(value: DataTablePinning) => (pinnedState = value)"
@@ -545,7 +664,7 @@ const rootClass = computed(
             :class="isEditableColumn(column) ? 'cursor-text' : ''"
             :style="
               expanderEnabled && column.key === firstColumnKey
-                ? { paddingLeft: `${rowDepth(cell.row) * rowIndentPx()}px` }
+                ? { paddingLeft: `${rowDepth(cell.row) * resolveRowIndent(rowIndent)}px` }
                 : undefined
             "
             @click="editTrigger === 'click' ? beginEdit(cell) : undefined"
@@ -553,7 +672,7 @@ const rootClass = computed(
           >
             <template v-if="expanderEnabled && column.key === firstColumnKey">
               <button
-                v-if="rowCanExpand(cell.row)"
+                v-if="rowCanExpand(cell.row, expandable)"
                 type="button"
                 class="grid size-5 shrink-0 place-items-center rounded text-muted transition hover:bg-elevated hover:text-default"
                 :aria-label="
@@ -570,6 +689,19 @@ const rootClass = computed(
               </button>
               <span v-else class="inline-block size-5 shrink-0" />
             </template>
+
+            <button
+              v-if="rowDraggable && column.key === firstColumnKey"
+              type="button"
+              data-slot="drag-handle"
+              class="grid size-5 shrink-0 cursor-grab touch-none place-items-center rounded text-muted transition hover:bg-elevated hover:text-default active:cursor-grabbing"
+              :aria-label="uiConfig.dataTable.dragRow"
+              :title="uiConfig.dataTable.dragRow"
+              @pointerdown="startRowDrag($event, cell.row)"
+              @click.stop
+            >
+              <UIcon name="i-lucide-grip-vertical" class="size-3.5" aria-hidden="true" />
+            </button>
 
             <UInput
               v-if="isEditingCell(cell) && editorKind(cell.column.id) === 'text'"

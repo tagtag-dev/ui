@@ -16,6 +16,7 @@ export { default as Image } from "../components/data/Image.vue";
 export { default as ImagePreview } from "../components/data/ImagePreview.vue";
 export { default as AvatarGroup } from "../components/data/AvatarGroup.vue";
 export { default as DiffViewer } from "../components/data/DiffViewer.vue";
+export { default as Kanban } from "../components/data/Kanban.vue";
 
 export { buildQrMatrix, buildQrPath, buildQrSvg, escapeQrXml } from "../components/data/qrcode";
 export type {
@@ -68,6 +69,9 @@ export type {
   ImageFit,
   StatisticTone,
   StatisticTrend,
+  KanbanItem,
+  KanbanColumn,
+  KanbanMoveEvent,
   DiffLineKind,
   DiffLine,
   DiffStats,

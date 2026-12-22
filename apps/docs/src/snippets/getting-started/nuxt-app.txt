@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { MessageProvider } from "@tagjs/ui";
+import { MessageProvider, Notification } from "@tagjs/ui";
 import { zh_cn } from "@tagjs/ui/locale";
 </script>
 
@@ -9,5 +9,6 @@ import { zh_cn } from "@tagjs/ui/locale";
       <NuxtPage />
     </NuxtLayout>
     <MessageProvider />
+    <Notification />
   </UApp>
 </template>

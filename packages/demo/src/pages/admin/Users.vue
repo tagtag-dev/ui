@@ -2,10 +2,12 @@
 /** 用户管理 —— 账号列表；新增、编辑与详情走独立路由页面。 */
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { hueFromString, useTagTag } from "@tagjs/core";
+import { hueFromString, usePermission, useTagTag } from "@tagjs/core";
 import {
   ConfirmDialog,
+  ContextMenu,
   DataTable,
+  DateInput,
   DictSelect,
   FormDialog,
   FormItem,
@@ -16,7 +18,7 @@ import {
   registerDict,
   useListPage,
 } from "@tagjs/ui";
-import type { DataTableColumn, DictOption } from "@tagjs/ui";
+import type { ContextMenuItem, DataTableColumn, DictOption } from "@tagjs/ui";
 import { ADMIN_DEPARTMENTS_OPTIONS, type AdminUser } from "../../data/admin";
 import { useAdminStore } from "../../stores/admin";
 
@@ -34,6 +36,9 @@ interface UserFilters {
 
 const admin = useAdminStore();
 const router = useRouter();
+
+const now = new Date();
+const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
 
 /** 模拟服务端：按筛选 / 排序 / 分页返回当前页；接入后端时替换为真实接口即可。 */
 async function fetchUsers(query: {
@@ -223,6 +228,32 @@ function roleTone(role: string): BadgeColor {
   return roleColor[role] ?? "neutral";
 }
 
+const { can } = usePermission();
+
+/** 行操作区的右键菜单：与操作列按钮能力保持一致，无删除权限时不展示删除项。 */
+function rowMenuItems(user: AdminUser): ContextMenuItem[] {
+  const items: ContextMenuItem[] = [
+    { label: "查看详情", icon: "i-lucide-eye", onSelect: () => openDetail(user) },
+    {
+      label: user.status === "active" ? "停用账号" : "启用账号",
+      icon: user.status === "active" ? "i-lucide-ban" : "i-lucide-check",
+      onSelect: () => toggleStatus(user),
+    },
+  ];
+  if (can("user:delete")) {
+    items.push(
+      { type: "separator" },
+      {
+        label: "删除用户",
+        icon: "i-lucide-trash-2",
+        color: "error",
+        onSelect: () => askDelete(user),
+      },
+    );
+  }
+  return items;
+}
+
 function statusTone(status: AdminUser["status"]): "run" | "ended" {
   return status === "active" ? "run" : "ended";
 }
@@ -300,11 +331,10 @@ function statusLabel(status: AdminUser["status"]): string {
               size="sm"
               aria-label="手机号"
             />
-            <UInput
+            <DateInput
               v-model="filterDraft.joinedAfter"
-              type="date"
               size="sm"
-              :max="new Date().toISOString().slice(0, 10)"
+              :max="today"
               aria-label="加入日期不早于"
             />
           </template>
@@ -383,36 +413,38 @@ function statusLabel(status: AdminUser["status"]): string {
       </template>
 
       <template #actions-cell="{ row }">
-        <div class="flex justify-end gap-1">
-          <UButton
-            icon="i-lucide-eye"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            aria-label="查看详情"
-            title="查看详情"
-            @click="openDetail(row.original)"
-          />
-          <UButton
-            :icon="row.original.status === 'active' ? 'i-lucide-ban' : 'i-lucide-check'"
-            size="xs"
-            color="neutral"
-            variant="ghost"
-            :aria-label="row.original.status === 'active' ? '停用' : '启用'"
-            :title="row.original.status === 'active' ? '停用' : '启用'"
-            @click="toggleStatus(row.original)"
-          />
-          <UButton
-            v-permission="'user:delete'"
-            icon="i-lucide-trash-2"
-            size="xs"
-            color="error"
-            variant="ghost"
-            aria-label="删除"
-            title="删除"
-            @click="askDelete(row.original)"
-          />
-        </div>
+        <ContextMenu :items="rowMenuItems(row.original)">
+          <div class="flex justify-end gap-1">
+            <UButton
+              icon="i-lucide-eye"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              aria-label="查看详情"
+              title="查看详情"
+              @click="openDetail(row.original)"
+            />
+            <UButton
+              :icon="row.original.status === 'active' ? 'i-lucide-ban' : 'i-lucide-check'"
+              size="xs"
+              color="neutral"
+              variant="ghost"
+              :aria-label="row.original.status === 'active' ? '停用' : '启用'"
+              :title="row.original.status === 'active' ? '停用' : '启用'"
+              @click="toggleStatus(row.original)"
+            />
+            <UButton
+              v-permission="'user:delete'"
+              icon="i-lucide-trash-2"
+              size="xs"
+              color="error"
+              variant="ghost"
+              aria-label="删除"
+              title="删除"
+              @click="askDelete(row.original)"
+            />
+          </div>
+        </ContextMenu>
       </template>
     </DataTable>
 

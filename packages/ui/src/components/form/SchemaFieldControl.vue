@@ -20,6 +20,12 @@ import FileUpload from "./FileUpload.vue";
 import PhoneInput from "./PhoneInput.vue";
 import RemoteSelect from "./RemoteSelect.vue";
 import SchemaTimeColumns from "./SchemaTimeColumns.vue";
+import {
+  DATE_INPUT_LOCALE,
+  DATE_SEGMENT_UI,
+  DATETIME_SEGMENT_UI,
+  TIME_SEGMENT_UI,
+} from "./temporal";
 
 const props = defineProps<{
   field: FormFieldSchema;
@@ -198,6 +204,9 @@ function temporalProps(
       v-bind="temporalProps(field, 'datetime')"
       class="w-full"
       granularity="minute"
+      :hour-cycle="24"
+      :locale="DATE_INPUT_LOCALE"
+      :ui="DATETIME_SEGMENT_UI"
       :model-value="dateTimeValue(field)"
       :disabled="disabled"
       @update:model-value="(v: unknown) => setDateTimeValue(v)"
@@ -242,6 +251,8 @@ function temporalProps(
       v-else-if="field.widget === 'date'"
       v-bind="temporalProps(field, 'date')"
       class="w-full"
+      :locale="DATE_INPUT_LOCALE"
+      :ui="DATE_SEGMENT_UI"
       :model-value="datePart(field)"
       :disabled="disabled"
       @update:model-value="(v: unknown) => setDatePart(field, v)"
@@ -276,6 +287,8 @@ function temporalProps(
       v-else
       v-bind="temporalProps(field, 'time')"
       class="w-full"
+      :hour-cycle="24"
+      :ui="TIME_SEGMENT_UI"
       :model-value="timePart(field)"
       :disabled="disabled"
       @update:model-value="(v: unknown) => setTimePart(field, v)"

@@ -10,19 +10,19 @@ catalog:
   "@arethetypeswrong/cli": ^0.18.6
   "@arethetypeswrong/core": ^0.18.5
   axe-core: ^4.14.1
-  "@iconify-json/lucide": ^1.2.166
+  "@iconify-json/lucide": ^1.2.168
   "@internationalized/date": ^3.12.4
   "@nuxt/kit": ^4.7.1
-  "@nuxt/ui": ^4.13.2
-  "@pinia/nuxt": ^1.0.3
-  "@vitejs/plugin-vue": ^6.1.1
+  "@nuxt/ui": ^4.13.3
+  "@pinia/nuxt": ^1.0.4
+  "@vitejs/plugin-vue": ^6.1.2
   "@vitest/coverage-v8": 5.1.2
   "@vue/test-utils": ^2.6.0
   echarts: ^6.1.0
   happy-dom: ^21.0.4
   nuxt: ^4.7.1
   ofetch: ^1.5.1
-  pinia: ^4.1.0
+  pinia: ^4.1.1
   publint: ^0.3.25
   shiki: ^4.6.1
   tailwindcss: ^4.3.5
@@ -30,12 +30,12 @@ catalog:
   uqr: ^0.1.3
   unplugin-vue: ^8.0.1
   unplugin-vue-components: ^32.1.0
-  vue-tsc: ^3.4.2
-  vite: npm:@voidzero-dev/vite-plus-core@8.4.2000
-  vite-plus: 1.10.0
-  vue: ^3.5.47
-  vue-router: ^5.7.1
-  "@playwright/test": 1.66.0
+  vue-tsc: ^3.4.3
+  vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+  vite-plus: 1.11.1
+  vue: ^3.5.48
+  vue-router: ^5.7.6
+  "@playwright/test": 1.66.1
   "@changesets/changelog-github": ^2.0.1
   "@changesets/cli": ^3.2.0
 
@@ -46,26 +46,25 @@ overrides:
   vite@*: "catalog:"
   "nuxt>vite": "8.4.2"
   "@nuxt/vite-builder>vite": "8.4.2"
-  "@nuxt/vite-server>vite": "8.4.2"
   # 安全修复：构建工具链传递依赖（node-pre-gyp / nft / js-beautify）的已知漏洞
   "tar@<8.0.2": "8.1.10"
   "glob@<14.0.6": "14.0.9"
   "minimatch@<11.0.8": "11.0.19"
 
 minimumReleaseAgeExclude:
-  - "@voidzero-dev/vite-plus-core@8.4.2000"
-  - "@voidzero-dev/vite-plus-darwin-arm64@1.10.0"
-  - "@voidzero-dev/vite-plus-darwin-x64@1.10.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.10.0"
-  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.10.0"
-  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.10.0"
-  - "@voidzero-dev/vite-plus-linux-x64-musl@1.10.0"
-  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.10.0"
-  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.10.0"
-  - vite-plus@1.10.0
-  - "@nuxt/ui@4.13.2"
-  - "@vue/language-core@3.4.2"
-  - vue-tsc@3.4.2
+  - "@voidzero-dev/vite-plus-core@8.4.4001"
+  - "@voidzero-dev/vite-plus-darwin-arm64@1.11.1"
+  - "@voidzero-dev/vite-plus-darwin-x64@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-arm64-gnu@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-arm64-musl@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-x64-gnu@1.11.1"
+  - "@voidzero-dev/vite-plus-linux-x64-musl@1.11.1"
+  - "@voidzero-dev/vite-plus-win32-arm64-msvc@1.11.1"
+  - "@voidzero-dev/vite-plus-win32-x64-msvc@1.11.1"
+  - vite-plus@1.11.1
+  - "@nuxt/ui@4.13.3"
+  - "@vue/language-core@3.4.3"
+  - vue-tsc@3.4.3
   - minimatch@11.0.19
   - tar@8.1.10
 

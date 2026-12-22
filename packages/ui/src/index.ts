@@ -19,6 +19,7 @@ export { default as BrandTile } from "./components/BrandTile.vue";
 export { default as NotificationBell } from "./components/NotificationBell.vue";
 export { default as ShellNavList } from "./components/ShellNavList.vue";
 export { default as ShellSearchPanel } from "./components/ShellSearchPanel.vue";
+export { default as CommandPalette } from "./components/CommandPalette.vue";
 export { default as ShellUserMenu } from "./components/ShellUserMenu.vue";
 export { default as TabsBar } from "./components/TabsBar.vue";
 export { default as ThemeSettingsButton } from "./components/ThemeSettingsButton.vue";
@@ -35,6 +36,8 @@ export { default as LoadingSkeleton } from "./components/ui/LoadingSkeleton.vue"
 export { default as KeyValueGrid } from "./components/ui/KeyValueGrid.vue";
 export { default as ConfirmDialog } from "./components/ui/ConfirmDialog.vue";
 export { default as TablePagination } from "./components/ui/TablePagination.vue";
+export { default as Pagination } from "./components/ui/Pagination.vue";
+export { default as Segmented } from "./components/ui/Segmented.vue";
 export { default as DataTable } from "./components/ui/DataTable.vue";
 export { default as Breadcrumb } from "./components/nav/Breadcrumb.vue";
 export { default as Anchor } from "./components/nav/Anchor.vue";
@@ -47,6 +50,8 @@ export { default as ScrollArea } from "./components/layout/ScrollArea.vue";
 export { default as BackTop } from "./components/layout/BackTop.vue";
 export { default as Affix } from "./components/layout/Affix.vue";
 export { default as Watermark } from "./components/layout/Watermark.vue";
+export { default as Center } from "./components/layout/Center.vue";
+export { default as AspectRatio } from "./components/layout/AspectRatio.vue";
 export { default as Alert } from "./components/feedback/Alert.vue";
 export { default as Dialog } from "./components/feedback/Dialog.vue";
 export { default as Drawer } from "./components/feedback/Drawer.vue";
@@ -55,12 +60,32 @@ export { default as LoadingOverlay } from "./components/feedback/LoadingOverlay.
 export { default as Popconfirm } from "./components/feedback/Popconfirm.vue";
 export { default as Result } from "./components/feedback/Result.vue";
 export { default as MessageProvider } from "./components/feedback/MessageProvider.vue";
+export { default as Notification } from "./components/feedback/Notification.vue";
+export { default as ContextMenu } from "./components/feedback/ContextMenu.vue";
 export { default as Tour } from "./components/feedback/Tour.vue";
 export { default as Form } from "./components/form/Form.vue";
 export { default as FormDialog } from "./components/form/FormDialog.vue";
+export { default as FormDrawer } from "./components/form/FormDrawer.vue";
 export { default as FormItem } from "./components/form/FormItem.vue";
 export { default as SearchForm } from "./components/form/SearchForm.vue";
 export { default as AmountInput } from "./components/form/AmountInput.vue";
+export { default as DateInput } from "./components/form/DateInput.vue";
+export { default as DateRangeInput } from "./components/form/DateRangeInput.vue";
+export { default as DateTimeRangeInput } from "./components/form/DateTimeRangeInput.vue";
+export { default as MonthPicker } from "./components/form/MonthPicker.vue";
+export { default as YearPicker } from "./components/form/YearPicker.vue";
+export { default as AutoComplete } from "./components/form/AutoComplete.vue";
+export { default as CountdownButton } from "./components/form/CountdownButton.vue";
+export { default as VirtualSelect } from "./components/form/VirtualSelect.vue";
+export { default as TimeInput } from "./components/form/TimeInput.vue";
+export { default as DateTimeInput } from "./components/form/DateTimeInput.vue";
+export { default as TreeSelect } from "./components/form/TreeSelect.vue";
+export { default as Transfer } from "./components/form/Transfer.vue";
+export { default as TreeTransfer } from "./components/form/TreeTransfer.vue";
+export { default as PinInput } from "./components/form/PinInput.vue";
+export { default as Cascader } from "./components/form/Cascader.vue";
+export { default as ColorInput } from "./components/form/ColorInput.vue";
+export { default as PasswordInput } from "./components/form/PasswordInput.vue";
 export { default as NumberRangeInput } from "./components/form/NumberRangeInput.vue";
 export { default as RemoteSelect } from "./components/form/RemoteSelect.vue";
 export { default as FileUpload } from "./components/form/FileUpload.vue";
@@ -84,6 +109,7 @@ export { default as Image } from "./components/data/Image.vue";
 export { default as ImagePreview } from "./components/data/ImagePreview.vue";
 export { default as AvatarGroup } from "./components/data/AvatarGroup.vue";
 export { default as DiffViewer } from "./components/data/DiffViewer.vue";
+export { default as Kanban } from "./components/data/Kanban.vue";
 export { default as Can } from "./components/permission/Can.vue";
 
 // 工具函数、组合式与公共类型
@@ -110,8 +136,13 @@ export {
   jsonPreview,
 } from "./components/data/json";
 export type { BuildJsonRowsOptions, JsonNodeKind, JsonRow } from "./components/data/json";
-export { containsTreeNode, findTreeNode, moveTreeNode } from "./components/data/tree";
-export type { TreeKeyGetter } from "./components/data/tree";
+export {
+  containsTreeNode,
+  findTreeNode,
+  flattenTreeNodes,
+  moveTreeNode,
+} from "./components/data/tree";
+export type { FlatTreeNode, TreeKeyGetter } from "./components/data/tree";
 export {
   createVirtualWindow,
   readListPath,
@@ -158,6 +189,20 @@ export {
   splitDiffLines,
 } from "./components/data/diff";
 export { resolveUi } from "./ui";
+export {
+  clearNotifications,
+  DEFAULT_NOTIFICATION_DURATION,
+  dismissNotification,
+  MAX_NOTIFICATIONS,
+  notifications,
+  notify,
+  notifyError,
+  notifyInfo,
+  notifySuccess,
+  notifyWarning,
+  useNotifications,
+} from "./components/feedback/notification";
+export type { NotificationExtra } from "./components/feedback/notification";
 export type { ClassValue, UIProp } from "./ui";
 export { useServerTable } from "./composables/useServerTable";
 export { useListPage } from "./composables/useListPage";
@@ -216,7 +261,13 @@ export {
 export type { UiConfig, UiConfigPatch, UiLocale } from "./config";
 export { createThemeBootScript } from "./theme-boot";
 export type { ThemeBootOptions } from "./theme-boot";
-export type { DataTableModels, DataTableProps, FormDialogProps, SearchFormProps } from "./props";
+export type {
+  DataTableModels,
+  DataTableProps,
+  FormDialogProps,
+  FormDrawerProps,
+  SearchFormProps,
+} from "./props";
 export type {
   CommandPaletteGroup,
   CommandPaletteItem,
@@ -247,6 +298,10 @@ export type {
   DataTableCellEditor,
   DataTableEditOption,
   DataTableFilterKind,
+  DataTableSummaryKind,
+  DataTableSummary,
+  DataTableExportFormat,
+  DataTableRowReorderEvent,
   BreadcrumbItem,
   DialogTone,
   DialogSize,
@@ -254,6 +309,21 @@ export type {
   ControlColor,
   InputVariant,
   NumberRange,
+  DateRange,
+  DateGranularity,
+  AutoCompleteItem,
+  DateRangePreset,
+  TransferItem,
+  TransferKey,
+  SegmentedItem,
+  CascaderValue,
+  CascaderOption,
+  ColorFormat,
+  PasswordStrength,
+  NotificationTone,
+  NotificationAction,
+  NotificationOptions,
+  NotificationRecord,
   FileRejectReason,
   TreeNode,
   TreeDropPosition,
@@ -269,6 +339,9 @@ export type {
   CropLayoutInput,
   StatisticTone,
   StatisticTrend,
+  KanbanItem,
+  KanbanColumn,
+  KanbanMoveEvent,
   FormFieldWidget,
   FormFieldOption,
   DictOption,

@@ -46,17 +46,18 @@ const shell = useShellLayout({
 
 ## 外壳组件
 
-| 组件                                     | 用途                                            |
-| ---------------------------------------- | ----------------------------------------------- |
-| `AppLauncher`                            | 应用启动器面板                                  |
-| `ShellUserMenu`                          | 用户菜单 / 账户面板，见下                       |
-| `NotificationBell`                       | 通知铃铛与未读数（配合 `useNotificationStore`） |
-| `ShellNavList` / `ShellNavItems`         | 侧栏导航                                        |
-| `ShellSearchButton` / `ShellSearchPanel` | 全局搜索入口与面板                              |
-| `TabsBar`                                | 标签页条                                        |
-| `BrandMark` / `BrandTile` / `UserAvatar` | 品牌与头像                                      |
-| `ThemeSettingsButton`                    | 主题面板入口                                    |
-| `RouteTransition`                        | 内置路由过渡（默认插槽注入页面时不渲染）        |
+| 组件                                     | 用途                                             |
+| ---------------------------------------- | ------------------------------------------------ |
+| `AppLauncher`                            | 应用启动器面板                                   |
+| `ShellUserMenu`                          | 用户菜单 / 账户面板，见下                        |
+| `NotificationBell`                       | 通知铃铛与未读数（配合 `useNotificationStore`）  |
+| `ShellNavList` / `ShellNavItems`         | 侧栏导航                                         |
+| `ShellSearchButton` / `ShellSearchPanel` | 全局搜索入口与面板                               |
+| `CommandPalette`                         | 独立命令面板（DashboardSearch 封装，不依赖外壳） |
+| `TabsBar`                                | 标签页条                                         |
+| `BrandMark` / `BrandTile` / `UserAvatar` | 品牌与头像                                       |
+| `ThemeSettingsButton`                    | 主题面板入口                                     |
+| `RouteTransition`                        | 内置路由过渡（默认插槽注入页面时不渲染）         |
 
 ## ShellUserMenu
 
@@ -82,6 +83,24 @@ interface ShellUserPanelItem {
 ```
 
 面板只负责呈现与关闭，主题切换、退出登录等动作由宿主通过 `onSelect` 注入。
+
+## CommandPalette
+
+与外壳解耦的通用命令面板，直接封装 `UDashboardSearch`：
+
+| 属性                    | 默认                     | 说明                                              |
+| ----------------------- | ------------------------ | ------------------------------------------------- |
+| `v-model:open`          | `false`                  | 面板开关                                          |
+| `v-model:search-term`   | `""`                     | 搜索词                                            |
+| `groups`                | —                        | 必填，`CommandPaletteGroup<CommandPaletteItem>[]` |
+| `title` / `description` | —                        | 面板标题与说明                                    |
+| `placeholder`           | `uiConfig.common.search` | 输入框占位                                        |
+| `shortcut`              | `"meta_k"`               | 打开面板快捷键                                    |
+| `size`                  | `"md"`                   | sm / md / lg                                      |
+| `loading`               | `false`                  | 加载态                                            |
+| `closeOnSelect`         | `true`                   | 选中末级项后自动关闭                              |
+
+事件 `select(item)`：选中末级项时抛出，宿主原有的 `item.onSelect` 仍会先执行。`CommandPaletteGroup` / `CommandPaletteItem` 类型可从 `@tagjs/ui` 或 `@tagjs/ui/shell` 导入。
 
 ## 参考实现
 

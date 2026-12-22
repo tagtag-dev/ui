@@ -4,7 +4,7 @@
  *
  * <p>仅承载展示与交互，状态仍由 `DataTable` 持有，变更通过事件回传。
  */
-import type { DataTableColumn, DataTableDensity } from "../../ui";
+import type { DataTableColumn, DataTableDensity, DataTableExportFormat } from "../../ui";
 import { uiConfig } from "../../config";
 
 withDefaults(
@@ -13,6 +13,7 @@ withDefaults(
     description?: string;
     showSettings?: boolean;
     showExport?: boolean;
+    exportFormat?: DataTableExportFormat;
     showFullscreen?: boolean;
     hasActiveFilters?: boolean;
     activeFiltersText?: string;
@@ -29,6 +30,7 @@ withDefaults(
     description: "",
     showSettings: false,
     showExport: false,
+    exportFormat: "csv",
     showFullscreen: false,
     hasActiveFilters: false,
     activeFiltersText: "",
@@ -155,7 +157,11 @@ defineSlots<{
               icon="i-lucide-download"
               @click="emit('export')"
             >
-              {{ uiConfig.dataTable.exportCsv }}
+              {{
+                exportFormat === "xlsx"
+                  ? uiConfig.dataTable.exportXlsx
+                  : uiConfig.dataTable.exportCsv
+              }}
             </UButton>
           </div>
         </template>
@@ -168,7 +174,12 @@ defineSlots<{
         variant="ghost"
         size="sm"
         square
-        :aria-label="uiConfig.dataTable.exportCsv"
+        :aria-label="
+          exportFormat === 'xlsx' ? uiConfig.dataTable.exportXlsx : uiConfig.dataTable.exportCsv
+        "
+        :title="
+          exportFormat === 'xlsx' ? uiConfig.dataTable.exportXlsx : uiConfig.dataTable.exportCsv
+        "
         @click="emit('export')"
       />
     </div>

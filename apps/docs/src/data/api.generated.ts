@@ -373,6 +373,89 @@ export const API_COMPONENTS: ApiComponent[] = [
     "slots": []
   },
   {
+    "name": "CommandPalette",
+    "source": "packages/ui/src/components/CommandPalette.vue",
+    "props": [
+      {
+        "name": "groups",
+        "type": "CommandPaletteGroup<CommandPaletteItem>[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "description",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "shortcut",
+        "type": "string",
+        "optional": true,
+        "description": "打开面板的快捷键，默认 `meta_k`。",
+        "default": "\"meta_k\""
+      },
+      {
+        "name": "size",
+        "type": "\"sm\" | \"md\" | \"lg\"",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "closeOnSelect",
+        "type": "boolean",
+        "optional": true,
+        "description": "选中命令后自动关闭，默认 true。",
+        "default": "true"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "select",
+        "type": "[item: CommandPaletteItem]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
     "name": "ShellUserMenu",
     "source": "packages/ui/src/components/ShellUserMenu.vue",
     "props": [
@@ -1202,6 +1285,130 @@ export const API_COMPONENTS: ApiComponent[] = [
     "slots": []
   },
   {
+    "name": "Pagination",
+    "source": "packages/ui/src/components/ui/Pagination.vue",
+    "props": [
+      {
+        "name": "total",
+        "type": "number",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "unitLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "pageSizes",
+        "type": "number[]",
+        "optional": true,
+        "description": "提供后显示每页条数选择器。",
+        "default": "undefined"
+      },
+      {
+        "name": "showTotal",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "showRange",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "simple",
+        "type": "boolean",
+        "optional": true,
+        "description": "简洁模式：只显示上一页 / 页码文本 / 下一页。",
+        "default": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "Segmented",
+    "source": "packages/ui/src/components/ui/Segmented.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "SegmentedItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "block",
+        "type": "boolean",
+        "optional": true,
+        "description": "撑满容器宽度，各段等分。",
+        "default": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[value: string | number]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
     "name": "DataTable",
     "source": "packages/ui/src/components/ui/DataTable.vue",
     "props": [
@@ -1463,8 +1670,15 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "showExport",
         "type": "boolean",
         "optional": true,
-        "description": "工具栏显示 CSV 导出入口。",
+        "description": "工具栏显示导出入口。",
         "default": "false"
+      },
+      {
+        "name": "exportFormat",
+        "type": "DataTableExportFormat",
+        "optional": true,
+        "description": "导出格式，默认 CSV；`xlsx` 使用内置的无依赖工作簿生成器。",
+        "default": "\"csv\""
       },
       {
         "name": "exportFileName",
@@ -1472,6 +1686,27 @@ export const API_COMPONENTS: ApiComponent[] = [
         "optional": true,
         "description": "导出文件名，默认取 `title`。",
         "default": "undefined"
+      },
+      {
+        "name": "summaryLabel",
+        "type": "string",
+        "optional": true,
+        "description": "合计行首列文案，默认读 `uiConfig.dataTable.summary`。",
+        "default": "undefined"
+      },
+      {
+        "name": "columnResize",
+        "type": "boolean",
+        "optional": true,
+        "description": "开启列宽拖拽调整（列上可用 `resizable` 单独覆盖）。",
+        "default": "false"
+      },
+      {
+        "name": "rowDraggable",
+        "type": "boolean",
+        "optional": true,
+        "description": "开启行拖拽排序，通过 `row-reorder` 事件回传新顺序。",
+        "default": "false"
       },
       {
         "name": "ui",
@@ -1505,6 +1740,12 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "[{ row: unknown; key: string; value: string | number | boolean | null }]",
         "optional": false,
         "description": "单元格编辑提交（值有变化时触发），由调用方决定如何写回数据源。"
+      },
+      {
+        "name": "rowReorder",
+        "type": "[event: DataTableRowReorderEvent]",
+        "optional": false,
+        "description": "行拖拽排序完成，`rows` 为按当前页 / 筛选结果重排后的新数组。"
       }
     ],
     "slots": [
@@ -2499,6 +2740,90 @@ export const API_COMPONENTS: ApiComponent[] = [
     "slots": []
   },
   {
+    "name": "Center",
+    "source": "packages/ui/src/components/layout/Center.vue",
+    "props": [
+      {
+        "name": "axis",
+        "type": "\"both\" | \"horizontal\" | \"vertical\"",
+        "optional": true,
+        "description": "居中轴向：both 水平+垂直，horizontal 仅水平，vertical 仅垂直。",
+        "default": "\"both\""
+      },
+      {
+        "name": "inline",
+        "type": "boolean",
+        "optional": true,
+        "description": "渲染为 `inline-flex`。",
+        "default": "false"
+      },
+      {
+        "name": "minHeight",
+        "type": "string",
+        "optional": true,
+        "description": "最小高度（CSS 值），例如 `16rem` 或 `100vh`。",
+        "default": "undefined"
+      },
+      {
+        "name": "as",
+        "type": "string",
+        "optional": true,
+        "description": "渲染标签。",
+        "default": "\"div\""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "AspectRatio",
+    "source": "packages/ui/src/components/layout/AspectRatio.vue",
+    "props": [
+      {
+        "name": "ratio",
+        "type": "number",
+        "optional": true,
+        "description": "宽高比，例如 `16 / 9`、`1`、`4 / 3`。",
+        "default": "16 / 9"
+      },
+      {
+        "name": "as",
+        "type": "string",
+        "optional": true,
+        "description": "渲染标签。",
+        "default": "\"div\""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
     "name": "Alert",
     "source": "packages/ui/src/components/feedback/Alert.vue",
     "props": [
@@ -3209,6 +3534,82 @@ export const API_COMPONENTS: ApiComponent[] = [
     "slots": []
   },
   {
+    "name": "Notification",
+    "source": "packages/ui/src/components/feedback/Notification.vue",
+    "props": [
+      {
+        "name": "position",
+        "type": "NotificationPosition",
+        "optional": true,
+        "description": "通知堆叠方位，默认右上角。",
+        "default": "\"top-right\""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "ContextMenu",
+    "source": "packages/ui/src/components/feedback/ContextMenu.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "ContextMenuItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "select",
+        "type": "[item: ContextMenuItem]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
     "name": "Tour",
     "source": "packages/ui/src/components/feedback/Tour.vue",
     "props": [
@@ -3526,6 +3927,79 @@ export const API_COMPONENTS: ApiComponent[] = [
         "optional": true,
         "description": "透传给内部 `Form` 的 `ui`。",
         "default": "undefined"
+      }
+    ],
+    "emits": [
+      {
+        "name": "submit",
+        "type": "[event: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "success",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "[error: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cancel",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": [
+      {
+        "name": "default",
+        "type": "() => unknown",
+        "optional": true,
+        "description": "表单内容。"
+      },
+      {
+        "name": "actions",
+        "type": "() => unknown",
+        "optional": true,
+        "description": "标题栏右侧操作区。"
+      },
+      {
+        "name": "footer",
+        "type": "() => unknown",
+        "optional": true,
+        "description": "完全自定义页脚。"
+      }
+    ]
+  },
+  {
+    "name": "FormDrawer",
+    "source": "packages/ui/src/components/form/FormDrawer.vue",
+    "props": [
+      {
+        "name": "side",
+        "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
+        "optional": true,
+        "description": "滑出方向，默认右侧。",
+        "default": "\"right\""
+      },
+      {
+        "name": "beforeClose",
+        "type": "() => boolean | Promise<boolean>",
+        "optional": true,
+        "description": "关闭前守卫：返回 false 或抛错则取消关闭。",
+        "default": "undefined"
+      },
+      {
+        "name": "showFooter",
+        "type": "boolean",
+        "optional": true,
+        "description": "是否显示默认页脚，默认 true。",
+        "default": "true"
       }
     ],
     "emits": [
@@ -3934,6 +4408,1748 @@ export const API_COMPONENTS: ApiComponent[] = [
       }
     ],
     "emits": [],
+    "slots": []
+  },
+  {
+    "name": "DateInput",
+    "source": "packages/ui/src/components/form/DateInput.vue",
+    "props": [
+      {
+        "name": "granularity",
+        "type": "DateGranularity",
+        "optional": true,
+        "description": "日期粒度：日 / 月 / 季 / 年，默认日。",
+        "default": "\"day\""
+      },
+      {
+        "name": "min",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最早日期，接受对应粒度的字符串或 `Date`。",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最晚日期，接受对应粒度的字符串或 `Date`。",
+        "default": "undefined"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "面板触发区占位文案。",
+        "default": "undefined"
+      },
+      {
+        "name": "aria-label",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "有值时展示清空按钮，默认 true。",
+        "default": "true"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "DateRangeInput",
+    "source": "packages/ui/src/components/form/DateRangeInput.vue",
+    "props": [
+      {
+        "name": "granularity",
+        "type": "DateGranularity",
+        "optional": true,
+        "description": "日期粒度：日 / 月 / 季 / 年；两端共用。",
+        "default": "\"day\""
+      },
+      {
+        "name": "min",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最早日期（左端与右端共用）。",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最晚日期（左端与右端共用）。",
+        "default": "undefined"
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"~\""
+      },
+      {
+        "name": "presets",
+        "type": "DateRangePreset[]",
+        "optional": true,
+        "description": "快捷区间按钮。",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "DateTimeRangeInput",
+    "source": "packages/ui/src/components/form/DateTimeRangeInput.vue",
+    "props": [
+      {
+        "name": "min",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最早时刻（两端共用）。",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最晚时刻（两端共用）。",
+        "default": "undefined"
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"~\""
+      },
+      {
+        "name": "format",
+        "type": "\"iso\" | \"space\"",
+        "optional": true,
+        "description": "时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。",
+        "default": "\"iso\""
+      },
+      {
+        "name": "presets",
+        "type": "DateRangePreset[]",
+        "optional": true,
+        "description": "快捷区间按钮。",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "MonthPicker",
+    "source": "packages/ui/src/components/form/MonthPicker.vue",
+    "props": [
+      {
+        "name": "min",
+        "type": "string | Date",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string | Date",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "YearPicker",
+    "source": "packages/ui/src/components/form/YearPicker.vue",
+    "props": [
+      {
+        "name": "min",
+        "type": "string | Date",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string | Date",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "AutoComplete",
+    "source": "packages/ui/src/components/form/AutoComplete.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "AutoCompleteItem[]",
+        "optional": true,
+        "description": "本地建议列表。",
+        "default": "() => [], loader: undefined, debounce: 300, minChars: 0, immediate: false, labelKey: \"label\", valueKey: \"value\", by: undefined, placeholder: undefined, clearable: false, disabled: false, loading: false, size: \"md\", color: undefined, variant: undefined, ui: undefined,"
+      },
+      {
+        "name": "loader",
+        "type": "AutoCompleteLoader",
+        "optional": true,
+        "description": "远程加载器：入参为搜索词，返回建议数组。"
+      },
+      {
+        "name": "debounce",
+        "type": "number",
+        "optional": true,
+        "description": "防抖毫秒数，默认 300。"
+      },
+      {
+        "name": "minChars",
+        "type": "number",
+        "optional": true,
+        "description": "触发远程搜索的最少字符数，默认 0。"
+      },
+      {
+        "name": "immediate",
+        "type": "boolean",
+        "optional": true,
+        "description": "挂载时是否立即加载一次空查询，默认 false。"
+      },
+      {
+        "name": "labelKey",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "valueKey",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "by",
+        "type": "string | ((a: unknown, b: unknown) => boolean)",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "search",
+        "type": "[query: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "load",
+        "type": "[items: AutoCompleteItem[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "select",
+        "type": "[value: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "[error: unknown]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "CountdownButton",
+    "source": "packages/ui/src/components/form/CountdownButton.vue",
+    "props": [
+      {
+        "name": "seconds",
+        "type": "number",
+        "optional": true,
+        "description": "倒计时秒数，默认 60。",
+        "default": "60"
+      },
+      {
+        "name": "beforeSend",
+        "type": "() => boolean | Promise<boolean>",
+        "optional": true,
+        "description": "发送前钩子：返回 false 或抛错则取消发送与倒计时。",
+        "default": "undefined"
+      },
+      {
+        "name": "label",
+        "type": "string",
+        "optional": true,
+        "description": "空闲时按钮文案，默认读 `uiConfig.countdown.send`。",
+        "default": "undefined"
+      },
+      {
+        "name": "resendLabel",
+        "type": "string",
+        "optional": true,
+        "description": "倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。",
+        "default": "undefined"
+      },
+      {
+        "name": "icon",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "\"primary\""
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "\"soft\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "block",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "send",
+        "type": "[]",
+        "optional": false,
+        "description": "通过 beforeSend 校验并开始倒计时。"
+      },
+      {
+        "name": "finish",
+        "type": "[]",
+        "optional": false,
+        "description": "倒计时结束。"
+      },
+      {
+        "name": "error",
+        "type": "[error: unknown]",
+        "optional": false,
+        "description": "beforeSend 抛错。"
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "VirtualSelect",
+    "source": "packages/ui/src/components/form/VirtualSelect.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "unknown[]",
+        "optional": true,
+        "description": "静态选项。",
+        "default": "() => [], loader: undefined, labelKey: \"label\", valueKey: \"value\", by: undefined, multiple: false, placeholder: undefined, debounce: 300, minChars: 0, immediate: true, virtualize: true, disabled: false, loading: false, size: \"md\", color: undefined, variant: undefined, ui: undefined,"
+      },
+      {
+        "name": "loader",
+        "type": "VirtualSelectLoader",
+        "optional": true,
+        "description": "远程加载器：入参为搜索词，返回选项数组。"
+      },
+      {
+        "name": "labelKey",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "valueKey",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "by",
+        "type": "string | ((a: unknown, b: unknown) => boolean)",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "debounce",
+        "type": "number",
+        "optional": true,
+        "description": "防抖毫秒数，默认 300。"
+      },
+      {
+        "name": "minChars",
+        "type": "number",
+        "optional": true,
+        "description": "触发远程搜索的最少字符数，默认 0。"
+      },
+      {
+        "name": "immediate",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "virtualize",
+        "type": "boolean | Record<string, unknown>",
+        "optional": true,
+        "description": "虚拟滚动配置，默认开启。"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "search",
+        "type": "[query: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "load",
+        "type": "[items: unknown[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "error",
+        "type": "[error: unknown]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "TimeInput",
+    "source": "packages/ui/src/components/form/TimeInput.vue",
+    "props": [
+      {
+        "name": "min",
+        "type": "string",
+        "optional": true,
+        "description": "可选最早时间，`HH:mm`。",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string",
+        "optional": true,
+        "description": "可选最晚时间，`HH:mm`。",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "有值时展示清空按钮，默认 true。",
+        "default": "true"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "DateTimeInput",
+    "source": "packages/ui/src/components/form/DateTimeInput.vue",
+    "props": [
+      {
+        "name": "min",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。",
+        "default": "undefined"
+      },
+      {
+        "name": "max",
+        "type": "string | Date",
+        "optional": true,
+        "description": "可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。",
+        "default": "undefined"
+      },
+      {
+        "name": "format",
+        "type": "\"iso\" | \"space\"",
+        "optional": true,
+        "description": "输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。",
+        "default": "\"iso\""
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "有值时展示清空按钮，默认 true。",
+        "default": "true"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "TreeSelect",
+    "source": "packages/ui/src/components/form/TreeSelect.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "TreeNode[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "labelKey",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"label\""
+      },
+      {
+        "name": "getKey",
+        "type": "(item: TreeNode) => string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "multiple",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "checkable",
+        "type": "boolean",
+        "optional": true,
+        "description": "勾选框展示，并自动启用多选。",
+        "default": "false"
+      },
+      {
+        "name": "searchable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "\"primary\""
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[value: unknown]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clear",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "Transfer",
+    "source": "packages/ui/src/components/form/Transfer.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "TransferItem[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "titles",
+        "type": "[string, string]",
+        "optional": true,
+        "description": "左右两栏标题，缺省读取 uiConfig。",
+        "default": "undefined"
+      },
+      {
+        "name": "searchable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "height",
+        "type": "string",
+        "optional": true,
+        "description": "列表区域高度（CSS 值），默认 `16rem`。",
+        "default": "\"16rem\""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[value: TransferKey[]]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "TreeTransfer",
+    "source": "packages/ui/src/components/form/TreeTransfer.vue",
+    "props": [
+      {
+        "name": "items",
+        "type": "TreeNode[]",
+        "optional": false,
+        "description": "树形数据源。"
+      },
+      {
+        "name": "labelKey",
+        "type": "string",
+        "optional": true,
+        "description": "节点标签字段，默认 `label`。",
+        "default": "\"label\""
+      },
+      {
+        "name": "getKey",
+        "type": "(node: TreeNode) => TransferKey",
+        "optional": true,
+        "description": "自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。",
+        "default": "undefined"
+      },
+      {
+        "name": "titles",
+        "type": "[string, string]",
+        "optional": true,
+        "description": "左右两栏标题，缺省读取 uiConfig。",
+        "default": "undefined"
+      },
+      {
+        "name": "searchable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "height",
+        "type": "string",
+        "optional": true,
+        "description": "列表区域高度（CSS 值），默认 `16rem`。",
+        "default": "\"16rem\""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[value: TransferKey[]]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "PinInput",
+    "source": "packages/ui/src/components/form/PinInput.vue",
+    "props": [
+      {
+        "name": "length",
+        "type": "number",
+        "optional": true,
+        "description": "输入位数，默认 6。",
+        "default": "6"
+      },
+      {
+        "name": "type",
+        "type": "\"text\" | \"number\"",
+        "optional": true,
+        "description": "",
+        "default": "\"text\""
+      },
+      {
+        "name": "mask",
+        "type": "boolean",
+        "optional": true,
+        "description": "以圆点遮蔽输入内容（密码 / 敏感验证码）。",
+        "default": "false"
+      },
+      {
+        "name": "otp",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "autofocus",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "highlight",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "separator",
+        "type": "number | number[]",
+        "optional": true,
+        "description": "每 N 位插入分隔符，或指定位置数组。",
+        "default": "undefined"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "complete",
+        "type": "[value: string]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "Cascader",
+    "source": "packages/ui/src/components/form/Cascader.vue",
+    "props": [
+      {
+        "name": "options",
+        "type": "CascaderOption[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "separator",
+        "type": "string",
+        "optional": true,
+        "description": "已选路径的展示分隔符，默认 `\" / \"`。",
+        "default": "\" / \""
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "changeOnSelect",
+        "type": "boolean",
+        "optional": true,
+        "description": "任意一级都可选中并提交，默认 false（必须选到末级）。",
+        "default": "false"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "\"primary\""
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[value: CascaderValue[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clear",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "ColorInput",
+    "source": "packages/ui/src/components/form/ColorInput.vue",
+    "props": [
+      {
+        "name": "presets",
+        "type": "string[]",
+        "optional": true,
+        "description": "预设色板，传空数组隐藏；默认提供一组常用语义色。",
+        "default": "() => [ \"#2563eb\""
+      },
+      {
+        "name": "format",
+        "type": "ColorFormat",
+        "optional": true,
+        "description": "取色器输出格式，默认 hex。"
+      },
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "clearable",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "change",
+        "type": "[value: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "clear",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "PasswordInput",
+    "source": "packages/ui/src/components/form/PasswordInput.vue",
+    "props": [
+      {
+        "name": "placeholder",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "size",
+        "type": "ControlSize",
+        "optional": true,
+        "description": "",
+        "default": "\"md\""
+      },
+      {
+        "name": "color",
+        "type": "ControlColor",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "variant",
+        "type": "InputVariant",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "name",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "id",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "autocomplete",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "maxlength",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "showStrength",
+        "type": "boolean",
+        "optional": true,
+        "description": "显示密码强度条，默认 false。",
+        "default": "false"
+      },
+      {
+        "name": "hideToggle",
+        "type": "boolean",
+        "optional": true,
+        "description": "隐藏明文切换按钮。",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "toggle",
+        "type": "[visible: boolean]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "change",
+        "type": "[value: string]",
+        "optional": false,
+        "description": ""
+      }
+    ],
     "slots": []
   },
   {
@@ -6755,6 +8971,47 @@ export const API_COMPONENTS: ApiComponent[] = [
         "description": ""
       }
     ]
+  },
+  {
+    "name": "Kanban",
+    "source": "packages/ui/src/components/data/Kanban.vue",
+    "props": [
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "ui",
+        "type": "UIProp",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "class",
+        "type": "ClassValue",
+        "optional": true,
+        "description": ""
+      }
+    ],
+    "emits": [
+      {
+        "name": "move",
+        "type": "[event: KanbanMoveEvent]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "change",
+        "type": "[columns: KanbanColumn[]]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
   },
   {
     "name": "Can",

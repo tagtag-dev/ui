@@ -6,9 +6,12 @@ import {
   buildFilterSummary,
   hasColumnFilters,
   matchesColumnFilter,
+  matchesDateFilter,
+  matchesDateRangeFilter,
   matchesNumberFilter,
   matchesSelectFilter,
   matchesTextFilter,
+  normalizeDateValue,
   parseNumberRange,
   resolveFilterKind,
 } from "../components/ui/tableFiltering";
@@ -161,6 +164,55 @@ describe("tableFiltering · applyColumnFilters", () => {
   it("未配置 filter 的列不参与过滤", () => {
     const result = applyColumnFilters(rows, columns, { owner: "周然" });
     expect(result).toHaveLength(3);
+  });
+});
+
+describe("tableFiltering · 日期与日期区间", () => {
+  it("把日期单元格归一化成 YYYY-MM-DD", () => {
+    expect(normalizeDateValue("2026-12-22T09:30:00")).toBe("2026-12-22");
+    expect(normalizeDateValue("2026/1/5")).toBe("2026-01-05");
+    expect(normalizeDateValue(new Date(2026, 11, 22))).toBe("2026-12-22");
+    expect(normalizeDateValue({ year: 2026, month: 3, day: 8 })).toBe("2026-03-08");
+    expect(normalizeDateValue("")).toBe("");
+    expect(normalizeDateValue("not-a-date")).toBe("");
+  });
+
+  it("日期筛选按年月日精确匹配", () => {
+    expect(matchesDateFilter("2026-12-22T09:30:00", "2026-12-22")).toBe(true);
+    expect(matchesDateFilter("2026-12-23", "2026-12-22")).toBe(false);
+    expect(matchesDateFilter("2026-12-22", "")).toBe(true);
+  });
+
+  it("日期区间包含边界，任一端可留空", () => {
+    expect(matchesDateRangeFilter("2026-12-10", "2026-12-01~2026-12-31")).toBe(true);
+    expect(matchesDateRangeFilter("2026-12-01", "2026-12-01~2026-12-31")).toBe(true);
+    expect(matchesDateRangeFilter("2026-11-30", "2026-12-01~2026-12-31")).toBe(false);
+    expect(matchesDateRangeFilter("2026-12-10", "2026-12-05~")).toBe(true);
+    expect(matchesDateRangeFilter("2026-12-01", "~2026-12-05")).toBe(true);
+    expect(matchesDateRangeFilter("", "2026-12-01~")).toBe(false);
+    expect(matchesDateRangeFilter("bad", "~")).toBe(true);
+  });
+
+  it("date / dateRange 作为列筛选参与 applyColumnFilters", () => {
+    const joinedColumn: DataTableColumn = { key: "joined", label: "加入日期", filter: "date" };
+    const periodColumn: DataTableColumn = {
+      key: "joined",
+      label: "加入日期",
+      filter: "dateRange",
+    };
+    const data = [
+      { id: 1, joined: "2026-12-01" },
+      { id: 2, joined: "2026-12-15T10:00:00" },
+      { id: 3, joined: "2026-12-31" },
+    ];
+    expect(applyColumnFilters(data, [joinedColumn], { joined: "2026-12-15" })).toEqual([
+      { id: 2, joined: "2026-12-15T10:00:00" },
+    ]);
+    expect(
+      applyColumnFilters(data, [periodColumn], { joined: "2026-12-10~2026-12-31" }).map(
+        (row) => row.id,
+      ),
+    ).toEqual([2, 3]);
   });
 });
 

@@ -2,6 +2,8 @@ import { describe, expect, it } from "vite-plus/test";
 import { ref } from "vue";
 import USelect from "@nuxt/ui/components/Select.vue";
 import DataTableFilterControl from "../../components/ui/DataTableFilterControl.vue";
+import DateInput from "../../components/form/DateInput.vue";
+import DateRangeInput from "../../components/form/DateRangeInput.vue";
 import { uiConfig } from "../../config";
 import type { DataTableColumn } from "../../ui";
 import { mountComponent, settle } from "../helpers/mount";
@@ -17,6 +19,12 @@ const selectColumn: DataTableColumn = {
   ],
 };
 const numberColumn: DataTableColumn = { key: "age", label: "年龄", filter: "number" };
+const dateColumn: DataTableColumn = { key: "joined", label: "加入日期", filter: "date" };
+const dateRangeColumn: DataTableColumn = {
+  key: "joined",
+  label: "加入日期",
+  filter: "dateRange",
+};
 
 describe("DataTableFilterControl", () => {
   it("文本筛选渲染输入框并转发变更", async () => {
@@ -115,6 +123,37 @@ describe("DataTableFilterControl", () => {
       ["age", "~20"],
       ["age", ""],
     ]);
+  });
+
+  it("日期筛选渲染 DateInput 并转发字符串", async () => {
+    const filters = ref<Record<string, string>>({});
+    const wrapper = mountComponent(DataTableFilterControl, {
+      props: { column: dateColumn, filters },
+    });
+
+    const input = wrapper.findComponent(DateInput);
+    expect(input.exists()).toBe(true);
+    input.vm.$emit("update:modelValue", "2026-12-22");
+    await settle(1);
+
+    expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", "2026-12-22"]);
+  });
+
+  it("日期区间筛选拼成 start~end 字符串", async () => {
+    const filters = ref<Record<string, string>>({});
+    const wrapper = mountComponent(DataTableFilterControl, {
+      props: { column: dateRangeColumn, filters },
+    });
+
+    const range = wrapper.findComponent(DateRangeInput);
+    expect(range.exists()).toBe(true);
+    range.vm.$emit("update:modelValue", { start: "2026-12-01", end: "2026-12-31" });
+    await settle(1);
+    expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", "2026-12-01~2026-12-31"]);
+
+    range.vm.$emit("update:modelValue", { start: "", end: "" });
+    await settle(1);
+    expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", ""]);
   });
 
   it("键盘事件携带当前列 key 上抛", async () => {

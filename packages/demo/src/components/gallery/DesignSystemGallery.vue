@@ -10,29 +10,70 @@ import {
   PageHeader,
   PageShell,
   PageTabs,
+  Pagination,
+  Segmented,
   StatStrip,
   StatusDot,
   TablePagination,
   ToolbarBand,
   type DataTableColumn,
+  type DataTableRowReorderEvent,
+  type SegmentedItem,
 } from "@tagjs/ui";
 import GallerySection from "./GallerySection.vue";
 
 const tab = ref("overview");
 const tabs = [
-  { key: "overview", label: "概览", count: 12 },
-  { key: "members", label: "成员", count: 8 },
-  { key: "settings", label: "设置" },
+  { key: "overview", label: "概览", count: 12, icon: "i-lucide-layout-dashboard" },
+  { key: "members", label: "成员", count: 8, icon: "i-lucide-users" },
+  { key: "settings", label: "设置", icon: "i-lucide-settings" },
 ];
 
 const confirmOpen = ref(false);
+const confirmLoading = ref(false);
+const confirmAsyncOpen = ref(false);
+const toolbarLoading = ref(false);
+const toolbarRefreshed = ref(0);
+const statLoading = ref(false);
+const emptyActionCount = ref(0);
+const headerBackCount = ref(0);
+
+function runToolbarRefresh(): void {
+  toolbarLoading.value = true;
+  toolbarRefreshed.value += 1;
+  window.setTimeout(() => {
+    toolbarLoading.value = false;
+  }, 800);
+}
+
+function runAsyncConfirm(): void {
+  confirmLoading.value = true;
+  window.setTimeout(() => {
+    confirmLoading.value = false;
+    confirmAsyncOpen.value = false;
+  }, 900);
+}
+
+const viewMode = ref<string | number>("matrix");
+const viewModes: SegmentedItem[] = [
+  { label: "分组矩阵", value: "matrix", icon: "i-lucide-table-2" },
+  { label: "穿梭框", value: "transfer", icon: "i-lucide-arrow-left-right" },
+  { label: "只读", value: "readonly", icon: "i-lucide-eye", disabled: true },
+];
+const viewLabel = computed(
+  () => viewModes.find((item) => item.value === viewMode.value)?.label ?? "",
+);
+
+const pagerPage = ref(2);
+const pagerSize = ref(10);
+const simplePage = ref(3);
 
 const page = ref(1);
 const pageSize = ref(3);
 
 const columns: DataTableColumn[] = [
-  { key: "name", label: "名称", filter: true },
-  { key: "owner", label: "负责人", filter: true },
+  { key: "name", label: "名称", sortable: true, filter: true },
+  { key: "owner", label: "负责人", sortable: true, filter: true },
   {
     key: "status",
     label: "状态",
@@ -42,17 +83,65 @@ const columns: DataTableColumn[] = [
       { label: "已停用", value: "已停用" },
     ],
   },
+  { key: "updatedAt", label: "更新时间", sortable: true },
 ];
 const rows = [
-  { id: 1, name: "审批流分析", owner: "林可", status: "运行中" },
-  { id: 2, name: "报表中心", owner: "周然", status: "运行中" },
-  { id: 3, name: "消息聚合", owner: "陈默", status: "已停用" },
-  { id: 4, name: "权限中心", owner: "韩梅梅", status: "运行中" },
-  { id: 5, name: "流程编排", owner: "王强", status: "已停用" },
-  { id: 6, name: "数据集成", owner: "赵敏", status: "运行中" },
+  {
+    id: 1,
+    name: "审批流分析",
+    owner: "林可",
+    status: "运行中",
+    updatedAt: "2026-12-20 09:24",
+    note: "每日 08:00 增量同步",
+  },
+  {
+    id: 2,
+    name: "报表中心",
+    owner: "周然",
+    status: "运行中",
+    updatedAt: "2026-12-19 16:40",
+    note: "包含 12 张运营看板",
+  },
+  {
+    id: 3,
+    name: "消息聚合",
+    owner: "陈默",
+    status: "已停用",
+    updatedAt: "2026-12-18 11:02",
+    note: "灰度暂停，等待通知渠道审批",
+  },
+  {
+    id: 4,
+    name: "权限中心",
+    owner: "韩梅梅",
+    status: "运行中",
+    updatedAt: "2026-12-17 14:15",
+    note: "RBAC 与数据范围规则",
+  },
+  {
+    id: 5,
+    name: "流程编排",
+    owner: "王强",
+    status: "已停用",
+    updatedAt: "2026-12-16 10:30",
+    note: "旧版编排器，计划下线",
+  },
+  {
+    id: 6,
+    name: "数据集成",
+    owner: "赵敏",
+    status: "运行中",
+    updatedAt: "2026-12-15 08:50",
+    note: "MySQL / 飞书 / Webhook 连接器",
+  },
 ];
 const tablePage = ref(1);
 const tablePageSize = ref(3);
+
+function asTableRow(slotProps: Record<string, unknown>): (typeof rows)[number] {
+  const row = slotProps.row as { original?: (typeof rows)[number] } | undefined;
+  return (row?.original ?? row ?? {}) as (typeof rows)[number];
+}
 
 const editableColumns: DataTableColumn[] = [
   { key: "name", label: "名称" },
@@ -89,6 +178,45 @@ function onCellEdit(payload: {
   target[payload.key] = payload.value;
 }
 
+const advancedColumns: DataTableColumn[] = [
+  { key: "name", label: "名称", width: "180px" },
+  { key: "owner", label: "负责人", width: "120px" },
+  { key: "amount", label: "预算", align: "right", summary: "sum" },
+  { key: "updatedAt", label: "更新日期", filter: "date" },
+  { key: "createdAt", label: "创建日期", filter: "dateRange" },
+];
+const advancedRows = ref([
+  {
+    id: 1,
+    name: "审批流分析",
+    owner: "林可",
+    amount: 12800,
+    updatedAt: "2026-12-20",
+    createdAt: "2026-11-02",
+  },
+  {
+    id: 2,
+    name: "报表中心",
+    owner: "周然",
+    amount: 8600,
+    updatedAt: "2026-12-18",
+    createdAt: "2026-10-15",
+  },
+  {
+    id: 3,
+    name: "消息聚合",
+    owner: "陈默",
+    amount: 3200,
+    updatedAt: "2026-12-12",
+    createdAt: "2026-09-28",
+  },
+]);
+const advancedColumnSizing = ref<Record<string, number>>({});
+
+function onAdvancedReorder(event: DataTableRowReorderEvent): void {
+  advancedRows.value = event.rows as typeof advancedRows.value;
+}
+
 const paginationRows = [
   { name: "审批流分析", owner: "林可", status: "运行中", tone: "run" as const },
   { name: "报表中心", owner: "周然", status: "运行中", tone: "run" as const },
@@ -117,21 +245,51 @@ const fields = [
   { label: "所属部门", value: "研发中心" },
   { label: "创建时间", value: "2026-12-10 09:24" },
 ];
+const wideFields = [
+  ...fields,
+  { label: "流程说明", value: "跨部门采购审批，金额超过 5 万需财务复核", span: true },
+];
 </script>
 
 <template>
   <div class="space-y-4">
-    <GallerySection title="PageHeader 页面标题" description="全站唯一的一层大标题，右侧可放动作。">
-      <PageHeader title="成员管理" description="管理团队成员、角色与邀请状态。" size="sm">
-        <template #actions>
-          <UButton label="邀请成员" icon="i-lucide-user-plus" size="sm" />
-        </template>
-      </PageHeader>
+    <GallerySection
+      title="PageHeader 页面标题"
+      description="全站唯一的一层大标题，右侧可放动作；back 显示返回按钮，level 用于嵌套预览降级，meta 插槽补充附加信息。"
+    >
+      <div class="space-y-6">
+        <PageHeader title="成员管理" description="管理团队成员、角色与邀请状态。" size="sm">
+          <template #actions>
+            <UButton label="邀请成员" icon="i-lucide-user-plus" size="sm" />
+          </template>
+        </PageHeader>
+        <PageHeader title="审批流分析" level="h2" back size="sm" @back="headerBackCount += 1">
+          <template #description>
+            嵌套预览时用 <code class="text-highlighted">level="h2"</code> 降级，避免多个 h1。
+          </template>
+          <template #meta>
+            <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+              <StatusDot label="运行中" tone="run" />
+              <span>· 更新于 2026-12-20 09:24 · 返回已触发 {{ headerBackCount }} 次</span>
+            </div>
+          </template>
+          <template #actions>
+            <UButton label="运行" size="sm" variant="soft" icon="i-lucide-play" />
+            <UButton
+              label="更多"
+              size="sm"
+              color="neutral"
+              variant="ghost"
+              icon="i-lucide-ellipsis"
+            />
+          </template>
+        </PageHeader>
+      </div>
     </GallerySection>
 
     <GallerySection
       title="PageShell 页面骨架"
-      description="标题 + 可选页签 + 内容，页面统一从这里开始。"
+      description="标题 + 可选页签 + 内容，页面统一从这里开始；支持 back 返回、meta 附加信息与 actions 动作区。"
     >
       <PageShell
         title="订单详情"
@@ -139,8 +297,19 @@ const fields = [
         :tabs="tabs"
         :tab="tab"
         size="sm"
+        back
+        @back="headerBackCount += 1"
         @update:tab="tab = $event"
       >
+        <template #meta>
+          <p class="text-xs text-muted">
+            订单号 WF-2026-0481 · 返回已触发 {{ headerBackCount }} 次
+          </p>
+        </template>
+        <template #actions>
+          <UButton label="复制链接" size="sm" color="neutral" variant="soft" icon="i-lucide-link" />
+          <UButton label="保存" size="sm" icon="i-lucide-check" />
+        </template>
         <p
           class="rounded-lg border border-dashed border-default px-4 py-6 text-center text-sm text-muted"
         >
@@ -151,28 +320,44 @@ const fields = [
 
     <GallerySection
       title="PageTabs 页面页签"
-      description="分段式切换条，选中项为浮层上的白色卡片。"
+      description="分段式切换条，支持图标、计数与键盘方向键导航，选中项为浮层上的白色卡片。"
     >
       <PageTabs v-model="tab" :items="tabs" />
     </GallerySection>
 
     <GallerySection
       title="ToolbarBand 工具横带"
-      description="列表页顶部唯一的筛选容器，左侧筛选、右侧动作。"
+      description="列表页顶部唯一的筛选容器，左侧筛选、右侧动作；refresh 触发刷新，loading 显示按钮加载态。"
     >
-      <ToolbarBand :refresh="true">
-        <template #filters>
-          <UInput icon="i-lucide-search" placeholder="搜索名称" size="sm" class="w-48" />
-          <USelect :items="['全部状态', '运行中', '已停用']" size="sm" class="w-32" />
-        </template>
-        <template #actions>
-          <UButton label="新建" icon="i-lucide-plus" size="sm" />
-        </template>
-      </ToolbarBand>
+      <div class="space-y-2">
+        <ToolbarBand :loading="toolbarLoading" @refresh="runToolbarRefresh">
+          <template #filters>
+            <UInput icon="i-lucide-search" placeholder="搜索名称" size="sm" class="w-48" />
+            <USelect :items="['全部状态', '运行中', '已停用']" size="sm" class="w-32" />
+          </template>
+          <template #actions>
+            <UButton label="新建" icon="i-lucide-plus" size="sm" />
+          </template>
+        </ToolbarBand>
+        <p class="text-xs text-muted">刷新已触发 {{ toolbarRefreshed }} 次</p>
+      </div>
     </GallerySection>
 
-    <GallerySection title="StatStrip 指标条" description="一行数字、竖线分隔，不做成一排卡片。">
-      <StatStrip :items="stats" />
+    <GallerySection
+      title="StatStrip 指标条"
+      description="一行数字、竖线分隔，不做成一排卡片；loading 时数值位置显示骨架。"
+    >
+      <div class="space-y-3">
+        <StatStrip :items="stats" />
+        <StatStrip :items="stats" :loading="statLoading" />
+        <UButton
+          size="xs"
+          color="neutral"
+          variant="soft"
+          :label="statLoading ? '结束加载' : '模拟加载'"
+          @click="statLoading = !statLoading"
+        />
+      </div>
     </GallerySection>
 
     <GallerySection
@@ -186,19 +371,35 @@ const fields = [
         <StatusDot label="待处理" tone="warn" />
         <StatusDot label="异常" tone="error" />
         <StatusDot label="已暂停" tone="idle" variant="pill" />
+        <StatusDot label="运行中" tone="run" variant="pill" />
+        <StatusDot label="异常" tone="error" variant="pill" />
       </div>
     </GallerySection>
 
-    <GallerySection title="DataPanel 内容面板" description="表格、列表、时间线共用的唯一卡片材质。">
-      <DataPanel title="审批动态" description="最近 24 小时的流程事件" padding="md">
-        <template #actions>
-          <UButton label="查看全部" variant="link" size="sm" />
-        </template>
-        <p class="text-sm text-muted">面板正文内容，配合标题、说明与右侧动作使用。</p>
-      </DataPanel>
+    <GallerySection
+      title="DataPanel 内容面板"
+      description="表格、列表、时间线共用的唯一卡片材质；支持标题层级、内边距、动作与 footer 插槽。"
+    >
+      <div class="grid gap-4 lg:grid-cols-2">
+        <DataPanel title="审批动态" description="最近 24 小时的流程事件" padding="md">
+          <template #actions>
+            <UButton label="查看全部" variant="link" size="sm" />
+          </template>
+          <p class="text-sm text-muted">面板正文内容，配合标题、说明与右侧动作使用。</p>
+          <template #footer>
+            <p class="text-xs text-dimmed">共 18 条动态 · 最后同步 09:24</p>
+          </template>
+        </DataPanel>
+        <DataPanel title="无内边距面板" level="h3" padding="none">
+          <div class="px-4 py-3 text-sm text-muted">padding="none" 适合直接放列表或表格。</div>
+        </DataPanel>
+      </div>
     </GallerySection>
 
-    <GallerySection title="EmptyState 空状态" description="整页引导与内联占位两种形态。">
+    <GallerySection
+      title="EmptyState 空状态"
+      description="整页引导与内联占位两种形态，触发的 action 会回传宿主。"
+    >
       <div class="grid gap-4 lg:grid-cols-2">
         <div class="rounded-lg border border-default">
           <EmptyState
@@ -206,6 +407,7 @@ const fields = [
             description="创建你的第一个业务应用，或从行业模板开始。"
             action-label="创建应用"
             icon="i-lucide-package-plus"
+            @action="emptyActionCount += 1"
           />
         </div>
         <div class="rounded-lg border border-default p-4">
@@ -214,9 +416,11 @@ const fields = [
             description="所有任务都已完成"
             action-label="刷新列表"
             inline
+            @action="emptyActionCount += 1"
           />
         </div>
       </div>
+      <p class="mt-2 text-xs text-muted">action 已触发 {{ emptyActionCount }} 次</p>
     </GallerySection>
 
     <GallerySection
@@ -226,14 +430,20 @@ const fields = [
       <div class="grid gap-4 lg:grid-cols-2">
         <LoadingSkeleton variant="stats" :rows="2" />
         <LoadingSkeleton variant="table" :rows="3" />
+        <LoadingSkeleton variant="cards" :rows="2" />
+        <LoadingSkeleton variant="detail" :rows="2" />
+        <LoadingSkeleton variant="list" :rows="3" />
       </div>
     </GallerySection>
 
     <GallerySection
       title="KeyValueGrid 字段栅格"
-      description="Descriptions 的轻量预设，无标题 / 操作区，适合详情侧栏。"
+      description="Descriptions 的轻量预设，无标题 / 操作区，适合详情侧栏；支持 1~3 列与跨列项。"
     >
-      <KeyValueGrid :items="fields" :columns="2" />
+      <div class="space-y-3">
+        <KeyValueGrid :items="fields" :columns="2" />
+        <KeyValueGrid :items="wideFields" :columns="3" />
+      </div>
     </GallerySection>
 
     <GallerySection
@@ -272,8 +482,43 @@ const fields = [
     </GallerySection>
 
     <GallerySection
+      title="Segmented 分段控制"
+      description="在少量互斥视图间切换，支持图标、禁用项（单项或整体）、尺寸与撑满宽度。"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <Segmented v-model="viewMode" :items="viewModes" />
+        <span class="text-xs text-muted">当前视图：{{ viewLabel }}</span>
+        <Segmented v-model="viewMode" :items="viewModes.slice(0, 2)" disabled size="sm" />
+      </div>
+      <div class="mt-3 max-w-xs">
+        <Segmented v-model="viewMode" :items="viewModes.slice(0, 2)" block size="lg" />
+      </div>
+    </GallerySection>
+
+    <GallerySection
+      title="Pagination 分页器"
+      description="独立的页码器，展示总数与区间，可切换每页条数、隐藏统计/区间、禁用或使用简洁模式。"
+    >
+      <div class="space-y-4">
+        <Pagination
+          v-model:page="pagerPage"
+          v-model:page-size="pagerSize"
+          :total="84"
+          :page-sizes="[10, 20, 50]"
+          unit-label="条"
+        />
+        <Pagination v-model:page="simplePage" :total="84" simple />
+        <Pagination v-model:page="simplePage" :total="84" :show-total="false" :show-range="false" />
+        <Pagination v-model:page="pagerPage" :total="84" disabled />
+        <p class="text-xs text-muted">
+          当前第 {{ pagerPage }} 页，每页 {{ pagerSize }} 条；简洁模式第 {{ simplePage }} 页
+        </p>
+      </div>
+    </GallerySection>
+
+    <GallerySection
       title="DataTable 数据表"
-      description="列配置 + 行数据，支持排序、列筛选、选择、展开与本地分页；选中后出现批量操作条。"
+      description="列配置 + 行数据：表头排序（名称 / 负责人 / 更新时间）、列筛选（文本与状态下拉）、行选择与批量操作条、行展开详情、本地分页；工具栏支持密度与列显隐设置、CSV 导出与全屏。"
     >
       <DataTable
         v-model:page="tablePage"
@@ -281,8 +526,14 @@ const fields = [
         :columns="columns"
         :data="rows"
         row-id="id"
+        title="审批流列表"
+        description="点击表头排序、展开行查看备注，勾选后出现批量操作条"
         selectable
+        expandable
         paginate
+        show-settings
+        show-export
+        show-fullscreen
         storage-key="tagtag-gallery:data-table"
         :bordered="false"
       >
@@ -293,6 +544,30 @@ const fields = [
           <UButton size="xs" color="neutral" variant="ghost" icon="i-lucide-archive">
             归档
           </UButton>
+        </template>
+        <template #expanded="slotProps">
+          <dl class="grid gap-x-6 gap-y-2 text-sm sm:grid-cols-2">
+            <div class="flex gap-2">
+              <dt class="text-muted">名称</dt>
+              <dd class="text-highlighted">{{ asTableRow(slotProps).name }}</dd>
+            </div>
+            <div class="flex gap-2">
+              <dt class="text-muted">负责人</dt>
+              <dd class="text-highlighted">{{ asTableRow(slotProps).owner }}</dd>
+            </div>
+            <div class="flex gap-2">
+              <dt class="text-muted">状态</dt>
+              <dd class="text-highlighted">{{ asTableRow(slotProps).status }}</dd>
+            </div>
+            <div class="flex gap-2">
+              <dt class="text-muted">更新时间</dt>
+              <dd class="text-highlighted">{{ asTableRow(slotProps).updatedAt }}</dd>
+            </div>
+            <div class="flex gap-2 sm:col-span-2">
+              <dt class="text-muted">备注</dt>
+              <dd class="text-highlighted">{{ asTableRow(slotProps).note }}</dd>
+            </div>
+          </dl>
         </template>
       </DataTable>
     </GallerySection>
@@ -313,10 +588,38 @@ const fields = [
     </GallerySection>
 
     <GallerySection
-      title="ConfirmDialog 二次确认"
-      description="危险操作默认红色主按钮，复用通用弹窗。"
+      title="DataTable 合计 / 列宽 / 行拖拽 / xlsx"
+      description='列级 summary 自动生成合计行（sum / avg / count / min / max 或自定义函数）；column-resize 拖动表头右缘调整列宽并双向绑定 column-sizing；row-draggable 通过首列手柄重排并抛出 row-reorder；export-format="xlsx" 走内置无依赖工作簿导出。'
     >
-      <UButton label="删除记录" color="error" variant="soft" @click="confirmOpen = true" />
+      <DataTable
+        v-model:column-sizing="advancedColumnSizing"
+        :columns="advancedColumns"
+        :data="advancedRows"
+        row-id="id"
+        summary-label="合计"
+        column-resize
+        row-draggable
+        show-export
+        export-format="xlsx"
+        export-file-name="projects.xlsx"
+        :bordered="false"
+        @row-reorder="onAdvancedReorder"
+      />
+    </GallerySection>
+
+    <GallerySection
+      title="ConfirmDialog 二次确认"
+      description="危险操作默认红色主按钮，复用通用弹窗；支持 loading 与 close-on-confirm=false 的异步确认。"
+    >
+      <div class="flex flex-wrap items-center gap-2">
+        <UButton label="删除记录" color="error" variant="soft" @click="confirmOpen = true" />
+        <UButton
+          label="提交审批（异步）"
+          color="primary"
+          variant="soft"
+          @click="confirmAsyncOpen = true"
+        />
+      </div>
       <ConfirmDialog
         v-model:open="confirmOpen"
         title="删除该记录？"
@@ -325,6 +628,17 @@ const fields = [
         danger
         confirm-label="删除"
         @confirm="confirmOpen = false"
+      />
+      <ConfirmDialog
+        v-model:open="confirmAsyncOpen"
+        title="提交审批？"
+        subtitle="审批流分析"
+        description="提交后将进入部门负责人审批流程。"
+        confirm-label="提交"
+        :loading="confirmLoading"
+        :close-on-confirm="false"
+        @confirm="runAsyncConfirm"
+        @cancel="confirmAsyncOpen = false"
       />
     </GallerySection>
   </div>

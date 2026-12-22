@@ -10,10 +10,18 @@ import {
   EmptyState,
   KeyValueGrid,
   PageShell,
+  Segmented,
   Timeline,
+  Transfer,
   useSearchState,
 } from "@tagjs/ui";
-import type { KeyValueItem, TimelineItem } from "@tagjs/ui";
+import type {
+  KeyValueItem,
+  SegmentedItem,
+  TimelineItem,
+  TransferItem,
+  TransferKey,
+} from "@tagjs/ui";
 import {
   ALL_PERMISSIONS,
   PERMISSION_GROUPS,
@@ -89,6 +97,29 @@ watch(
   },
   { immediate: true },
 );
+
+const permissionView = ref<string>("group");
+const permissionViewItems: SegmentedItem[] = [
+  { label: "分组矩阵", value: "group", icon: "i-lucide-layout-grid" },
+  { label: "穿梭框", value: "transfer", icon: "i-lucide-arrow-left-right" },
+];
+
+const permissionTransferItems = computed<TransferItem[]>(() =>
+  PERMISSION_GROUPS.flatMap((group) =>
+    group.permissions.map((permission) => ({
+      label: permission.label,
+      value: permission.key,
+      description: `${group.label} · ${permission.description}`,
+    })),
+  ),
+);
+
+const transferGrants = computed<TransferKey[]>({
+  get: () => grants.value,
+  set: (value) => {
+    grants.value = value.map((key) => String(key));
+  },
+});
 
 const dirty = computed(() => {
   const role = activeRole.value;
@@ -406,7 +437,20 @@ function confirmDelete(): void {
             内置角色拥有全部权限，不可修改。
           </div>
 
-          <div class="divide-y divide-default">
+          <div
+            class="flex flex-wrap items-center justify-between gap-3 border-b border-default px-4 py-2.5"
+          >
+            <Segmented v-model="permissionView" :items="permissionViewItems" size="sm" />
+            <span class="text-11 text-dimmed">
+              {{
+                permissionView === "transfer"
+                  ? "左侧勾选后移入右侧，右侧勾选可移出"
+                  : "按模块勾选，支持分组全选"
+              }}
+            </span>
+          </div>
+
+          <div v-if="permissionView === 'group'" class="divide-y divide-default">
             <section v-for="group in PERMISSION_GROUPS" :key="group.key" class="px-4 py-4">
               <header class="flex items-center justify-between gap-3">
                 <div class="flex min-w-0 items-center gap-2">
@@ -456,6 +500,16 @@ function confirmDelete(): void {
                 </label>
               </div>
             </section>
+          </div>
+
+          <div v-else class="p-4">
+            <Transfer
+              v-model="transferGrants"
+              :items="permissionTransferItems"
+              :disabled="activeRole.builtin"
+              :titles="['可选权限', '已授权限']"
+              height="22rem"
+            />
           </div>
         </DataPanel>
       </div>

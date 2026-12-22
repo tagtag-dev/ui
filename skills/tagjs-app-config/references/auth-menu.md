@@ -79,6 +79,6 @@ const canEdit = can(["user:update", "user:create"], "all"); // any | all
 - HTTP 401 统一清空令牌并触发上下文的 `unauthorized` 订阅集合，清态回登录页。
 
 ```ts
-{ path: "/users", name: "users", component: () => import("./pages/UsersPage.vue"),
+{ path: "/users", name: "users", component: () => import("./pages/Users.vue"),
   meta: { title: "用户管理", permission: "user:read" } }
 ```

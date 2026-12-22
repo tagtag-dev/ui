@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { ref } from "vue";
+import { onBeforeUnmount, ref } from "vue";
 import { useTagTag } from "@tagjs/core";
 import {
   Alert,
+  ContextMenu,
   Dialog,
   Drawer,
   ErrorBoundary,
@@ -10,6 +11,11 @@ import {
   Popconfirm,
   Result,
   Tour,
+  clearNotifications,
+  notifyError,
+  notifyInfo,
+  notifySuccess,
+  notifyWarning,
 } from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
@@ -243,6 +249,74 @@ function runPromise(): void {
     error: "提交失败",
   });
 }
+
+const notificationCode = vueSfc(
+  `<UButton label="发起通知" @click="save" />`,
+  `import { onBeforeUnmount } from "vue";
+import {
+  clearNotifications,
+  notifySuccess,
+  notifyWarning,
+} from "@tagjs/ui";
+
+// TagTagRoot 已内置 <Notification />；自定义根组件时在 UApp 内挂载一次
+function save(): void {
+  notifySuccess("发布成功", {
+    description: "新版本已推送到全部节点。",
+    actions: [{ label: "查看详情", onClick: () => {} }],
+  });
+}
+
+function warn(): void {
+  notifyWarning("配额即将用尽", {
+    description: "本月剩余 3 次调用，可随时升级。",
+    duration: 6000,
+  });
+}
+
+// 离开页面时清空尚未关闭的通知
+onBeforeUnmount(clearNotifications);`,
+);
+
+onBeforeUnmount(clearNotifications);
+
+const contextAction = ref("（尚未选择）");
+const contextMenuItems = [
+  { label: "查看详情", icon: "i-lucide-eye" },
+  { label: "复制链接", icon: "i-lucide-link" },
+  { type: "separator" as const },
+  { label: "归档", icon: "i-lucide-archive" },
+  { label: "删除", icon: "i-lucide-trash-2", color: "error" as const },
+];
+
+function onContextSelect(item: { label?: string }): void {
+  contextAction.value = item.label ?? "（无标签）";
+}
+
+const contextMenuCode = vueSfc(
+  `<ContextMenu :items="items" @select="onSelect">
+  <div class="grid h-28 place-items-center rounded-lg border border-dashed border-default text-sm text-muted">
+    在此区域右键打开菜单
+  </div>
+</ContextMenu>
+<p class="mt-2 text-xs text-dimmed">最近操作：{{ action }}</p>`,
+  `import { ref } from "vue";
+import { ContextMenu } from "@tagjs/ui";
+import type { ContextMenuItem } from "@nuxt/ui";
+
+const action = ref("（尚未选择）");
+const items: ContextMenuItem[] = [
+  { label: "查看详情", icon: "i-lucide-eye" },
+  { label: "复制链接", icon: "i-lucide-link" },
+  { type: "separator" },
+  { label: "归档", icon: "i-lucide-archive" },
+  { label: "删除", icon: "i-lucide-trash-2", color: "error" },
+];
+
+function onSelect(item: ContextMenuItem): void {
+  action.value = item.label ?? "";
+}`,
+);
 
 const apiRows = [
   { prop: "title", type: "string", description: "弹层标题；Alert 中为提示标题。" },
@@ -552,6 +626,99 @@ const related = [
           />
           <UButton label="Promise 流程" size="sm" @click="runPromise" />
         </div>
+      </DemoCard>
+    </DocsSection>
+
+    <DocsSection
+      title="编程式通知"
+      description="Notification 是通知队列的渲染宿主；TagTagRoot 已内置（手动装配时在 UApp 内挂载一次）。业务代码通过 notify / notifySuccess 等函数入队，支持标题、描述、色调、操作按钮、停留时长与方位配置。"
+    >
+      <DocsCallout title="与消息的区别" tone="neutral">
+        全局消息（MessageProvider）适合轻量 toast；Notification
+        适合需要标题、操作按钮与更长停留时间的通知卡片，队列最多保留 5 条，超出时丢弃最早的一条。
+      </DocsCallout>
+      <DemoCard
+        title="Notification / notify"
+        description="notification.ts 的纯状态队列与 Notification 宿主解耦，可在路由守卫、拦截器或任意组件外调用。"
+        :code="notificationCode"
+        lang="vue"
+        filename="NotificationDemo.vue"
+      >
+        <div class="flex flex-wrap gap-2">
+          <UButton
+            label="成功通知"
+            color="success"
+            variant="soft"
+            size="sm"
+            @click="
+              notifySuccess('发布成功', {
+                description: '新版本已推送到全部节点。',
+                actions: [{ label: '查看详情', onClick: () => {} }],
+              })
+            "
+          />
+          <UButton
+            label="信息通知"
+            color="info"
+            variant="soft"
+            size="sm"
+            @click="notifyInfo('会话已刷新', { description: '新权限已生效。' })"
+          />
+          <UButton
+            label="警告通知"
+            color="warning"
+            variant="soft"
+            size="sm"
+            @click="
+              notifyWarning('配额即将用尽', {
+                description: '本月剩余 3 次调用，可随时升级。',
+                duration: 6000,
+              })
+            "
+          />
+          <UButton
+            label="错误通知"
+            color="error"
+            variant="soft"
+            size="sm"
+            @click="
+              notifyError('同步失败', {
+                description: '请检查网络后重试。',
+                duration: 0,
+                closable: true,
+              })
+            "
+          />
+          <UButton
+            label="清空通知"
+            color="neutral"
+            variant="soft"
+            size="sm"
+            @click="clearNotifications()"
+          />
+        </div>
+      </DemoCard>
+    </DocsSection>
+
+    <DocsSection
+      title="右键菜单"
+      description="ContextMenu 封装 UContextMenu：默认插槽为触发区域，items 可用分隔线、分组、禁用与嵌套 children；点击可操作项时抛出原始 item 的 select 事件，自定义 onSelect 仍会保留执行。"
+    >
+      <DemoCard
+        title="ContextMenu"
+        description="适用于卡片、列表行与画布节点的右键操作；菜单内容与键盘导航由 ReKa UI 提供。"
+        :code="contextMenuCode"
+        lang="vue"
+        filename="ContextMenu.vue"
+      >
+        <ContextMenu :items="contextMenuItems" @select="onContextSelect">
+          <div
+            class="grid h-28 cursor-context-menu place-items-center rounded-lg border border-dashed border-default text-sm text-muted"
+          >
+            在此区域右键打开菜单
+          </div>
+        </ContextMenu>
+        <p class="mt-2 text-xs text-dimmed">最近操作：{{ contextAction }}</p>
       </DemoCard>
     </DocsSection>
 

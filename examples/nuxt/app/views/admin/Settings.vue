@@ -17,7 +17,7 @@ import {
   useThemeStore,
   writeStorage,
 } from "@tagjs/core";
-import { Alert, DataPanel, PageShell } from "@tagjs/ui";
+import { Alert, ColorInput, DataPanel, PageShell, notifySuccess } from "@tagjs/ui";
 import type { PageTabItem } from "@tagjs/ui";
 import {
   applyBrandSettings,
@@ -46,11 +46,13 @@ watch(customColor, (value) => {
   hexDraft.value = value;
 });
 
-function onCustomColor(value: unknown): void {
-  const color = String(value).toLowerCase();
+watch(hexDraft, (value) => {
+  const color = value.trim().toLowerCase();
+  if (!/^#[0-9a-f]{6}$/.test(color)) return;
+  if (theme.settings.primary === color) return;
   theme.applyPrimary(color);
   hexDraft.value = color;
-}
+});
 
 function applyHexDraft(): void {
   const value = hexDraft.value.trim().toLowerCase();
@@ -82,6 +84,9 @@ function save(): void {
   saved.value = true;
   if (savedTimer) window.clearTimeout(savedTimer);
   savedTimer = window.setTimeout(() => (saved.value = false), 1800);
+  notifySuccess("设置已保存", {
+    description: "品牌、集成与安全配置已更新。",
+  });
 }
 
 onBeforeUnmount(() => {
@@ -336,32 +341,15 @@ const policyOptions = [
                 </button>
               </div>
 
-              <div class="flex flex-wrap items-center gap-3 pt-1">
-                <label class="flex items-center gap-2 text-11 font-medium text-muted">
-                  <UInput
-                    type="color"
-                    :model-value="customColor"
-                    aria-label="自定义品牌色"
-                    class="size-7"
-                    :ui="{
-                      root: 'cursor-pointer rounded-md border border-default bg-transparent p-0.5',
-                      base: 'size-full cursor-pointer border-0 bg-transparent p-0',
-                    }"
-                    @update:model-value="onCustomColor"
-                  />
-                  自定义品牌色
-                </label>
-                <span class="text-11 text-dimmed">自定义品牌色，自动生成 11 阶色板</span>
-              </div>
-              <div class="flex flex-wrap items-center gap-2">
-                <UInput
+              <div class="flex flex-wrap items-center gap-2 pt-1">
+                <ColorInput
                   v-model="hexDraft"
                   placeholder="#4f46e5"
-                  size="xs"
-                  class="w-28 font-mono"
-                  aria-label="品牌色十六进制值"
+                  size="sm"
+                  aria-label="自定义品牌色"
+                  class="w-44 font-mono"
                   @keydown.enter.prevent="applyHexDraft"
-                  @blur="applyHexDraft"
+                  @focusout="applyHexDraft"
                 />
                 <UButton
                   label="应用色值"
@@ -370,7 +358,7 @@ const policyOptions = [
                   variant="soft"
                   @click="applyHexDraft"
                 />
-                <span class="text-11 text-dimmed">支持输入 6 位十六进制色值</span>
+                <span class="text-11 text-dimmed">自定义品牌色，自动生成 11 阶色板</span>
               </div>
             </div>
 

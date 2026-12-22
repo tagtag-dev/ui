@@ -33,17 +33,17 @@
 
 ### tagjs-ui-usage —— 组件用法
 
-| 模块       | 文件                         | 内容                                                                                                                                                                                      |
-| ---------- | ---------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 端到端配方 | `references/recipes.md`      | 路由 → 取数 → 列表页 → 详情 / 新增 / 删除 → 权限 → 自检                                                                                                                                   |
-| 页面骨架   | `references/page-design.md`  | `PageShell`、`PageHeader`、`PageTabs`、`ToolbarBand`、`DataPanel`、`StatStrip`、`EmptyState`、`Descriptions`                                                                              |
-| 数据表格   | `references/data-table.md`   | `DataTable`、`TablePagination`、`useListPage`、`useServerTable`、`useSearchState`                                                                                                         |
-| 表单       | `references/form.md`         | `Form`、`FormItem`、`FormDialog`、`SearchForm`、`SchemaForm`、`Cropper`、专用输入                                                                                                         |
-| 反馈       | `references/feedback.md`     | `Alert`、`Dialog`、`Drawer`、`ConfirmDialog`、`Popconfirm`、`Result`、`message`                                                                                                           |
-| 数据展示   | `references/data-display.md` | `Tree`、`List`、`VirtualList`、`Calendar`、`Image`、`ImagePreview`、`AvatarGroup`、`DiffViewer`、`Timeline`、`Steps`、`Statistic`、`CountTo`、`Progress`、`JsonViewer`、`QrCode`、`Chart` |
-| 外壳导航   | `references/shell-layout.md` | `AppShell`、`AppLauncher`、`ShellUserMenu`、`NotificationBell`、`useShellLayout`                                                                                                          |
-| 布局基础块 | `references/layout-nav.md`   | `Stack`、`Grid`、`SplitPane`、`ScrollArea`、`Affix`、`Anchor`、`BackTop`、`Watermark`、`AuthLayout`、`Breadcrumb`、`NavMenu`                                                              |
-| 权限       | `references/permission.md`   | `Can`、`v-permission`、`usePermission`                                                                                                                                                    |
+| 模块       | 文件                         | 内容                                                                                                                                                                                                                                                          |
+| ---------- | ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 端到端配方 | `references/recipes.md`      | 路由 → 取数 → 列表页 → 详情 / 新增 / 删除 → 权限 → 自检                                                                                                                                                                                                       |
+| 页面骨架   | `references/page-design.md`  | `PageShell`、`PageHeader`、`PageTabs`、`ToolbarBand`、`DataPanel`、`StatStrip`、`EmptyState`、`Descriptions`                                                                                                                                                  |
+| 数据表格   | `references/data-table.md`   | `DataTable`（合计行 / 列宽 / 行排序 / xlsx 导出）、`TablePagination`、`Pagination`、`Segmented`、`useListPage`、`useServerTable`、`useSearchState`                                                                                                            |
+| 表单       | `references/form.md`         | `Form`、`FormItem`、`FormDialog`、`FormDrawer`、`SearchForm`、`SchemaForm`、`Cropper`、日期时间输入、`TreeSelect` / `TreeTransfer` / `Transfer` / `Cascader` / `AutoComplete` / `VirtualSelect`、`ColorInput`、`PasswordInput`、`PinInput`、`CountdownButton` |
+| 反馈       | `references/feedback.md`     | `Alert`、`Dialog`、`Drawer`、`ConfirmDialog`、`Popconfirm`、`Result`、`Notification`、`ContextMenu`、`message`                                                                                                                                                |
+| 数据展示   | `references/data-display.md` | `Tree`、`List`、`VirtualList`、`Kanban`、`Calendar`、`Image`、`ImagePreview`、`AvatarGroup`、`DiffViewer`、`Timeline`、`Steps`、`Statistic`、`CountTo`、`Progress`、`JsonViewer`、`QrCode`、`Chart`                                                           |
+| 外壳导航   | `references/shell-layout.md` | `AppShell`、`AppLauncher`、`ShellUserMenu`、`NotificationBell`、`CommandPalette`、`useShellLayout`                                                                                                                                                            |
+| 布局基础块 | `references/layout-nav.md`   | `Stack`、`Grid`、`Center`、`AspectRatio`、`SplitPane`、`ScrollArea`、`Affix`、`Anchor`、`BackTop`、`Watermark`、`AuthLayout`、`Breadcrumb`、`NavMenu`                                                                                                         |
+| 权限       | `references/permission.md`   | `Can`、`v-permission`、`usePermission`                                                                                                                                                                                                                        |
 
 ## 安装
 

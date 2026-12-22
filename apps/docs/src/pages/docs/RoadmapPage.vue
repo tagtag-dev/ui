@@ -46,10 +46,26 @@ const milestones: TimelineItem[] = [
   },
   {
     value: "0.6",
-    date: "当前版本",
-    title: `v${SITE.version} · P2 组件与完整示例`,
+    date: "已完成",
+    title: "v0.0.6 · P2 组件与完整示例",
     description:
       "公开组件补齐至 73 个（Pro 10 个），P2 收口 List / VirtualList / Calendar / Image / ImagePreview / AvatarGroup / Anchor / Affix / Tour / DiffViewer / Cropper；CLI 模板收敛为三个轻量模板，新增 tagtag example 按发布标签拉取仓库完整示例；admin 与 Nuxt 的新增、编辑与详情页独立化。",
+    icon: "i-lucide-circle-check",
+  },
+  {
+    value: "0.7",
+    date: "已完成",
+    title: "v0.0.7 / v0.0.8 · 兼容门面收口与示例拍平",
+    description:
+      "移除历史兼容门面与 Pro 许可证遗留，统一运行时上下文；Core / UI / Pro 边界输入与浏览器 API 加固。完整示例去 demo 中间层并按业务域分组，新增示例构建冒烟与发布流程校验。",
+    icon: "i-lucide-circle-check",
+  },
+  {
+    value: "0.8",
+    date: "当前版本",
+    title: `v${SITE.version} · 通用组件补齐`,
+    description:
+      "公开组件补齐至 99 个（Pro 10 个）：日期时间、树形 / 穿梭 / 级联 / 虚拟下拉、看板、通知、右键菜单与命令面板；DataTable 新增合计行、列宽拖拽、行拖拽排序与无依赖 xlsx 导出；CLI 依赖升级至最新稳定版。",
     icon: "i-lucide-circle-check",
   },
 ];
@@ -81,6 +97,8 @@ const columns = [
       "0.0.5 Pro 开源发布与体积预算收紧",
       "0.0.6 P2 组件收口与完整示例拉取",
       "0.0.7 兼容门面收口与运行时加固",
+      "0.0.8 示例目录拍平与发布流程",
+      "0.1.0 通用组件补齐与 DataTable 增强",
       "组件补齐（List / VirtualList / Calendar / Image / Anchor / Affix 等）",
       "P2 收口（Tour / DiffViewer / Cropper）",
       "CLI 模板收敛与 tagtag example",

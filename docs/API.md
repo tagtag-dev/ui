@@ -2,7 +2,7 @@
 
 # @tagjs/ui API 参考
 
-> 覆盖 `@tagjs/ui` 73 个公开组件。运行 `pnpm gen:api` 更新，`pnpm check:api` 校验漂移。
+> 覆盖 `@tagjs/ui` 99 个公开组件。运行 `pnpm gen:api` 更新，`pnpm check:api` 校验漂移。
 
 ## AppShell
 
@@ -129,6 +129,31 @@
 | --- | --- | --- | --- |
 | `groups` | `CommandPaletteGroup<CommandPaletteItem>[]` | — | — |
 | `placeholder` | `string` | — | — |
+
+## CommandPalette
+
+源码：`packages/ui/src/components/CommandPalette.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `groups` | `CommandPaletteGroup<CommandPaletteItem>[]` | — | — |
+| `placeholder` | `string` | `undefined` | — |
+| `title` | `string` | `undefined` | — |
+| `description` | `string` | `undefined` | — |
+| `shortcut` | `string` | `"meta_k"` | 打开面板的快捷键，默认 `meta_k`。 |
+| `size` | `"sm" \| "md" \| "lg"` | `"md"` | — |
+| `loading` | `boolean` | `false` | — |
+| `closeOnSelect` | `boolean` | `true` | 选中命令后自动关闭，默认 true。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `select` | `[item: CommandPaletteItem]` | — |
 
 ## ShellUserMenu
 
@@ -427,6 +452,45 @@
 | `ui` | `UIProp` | — | 逐槽位覆写：root / select / pagination。 |
 | `class` | `ClassValue` | — | — |
 
+## Pagination
+
+源码：`packages/ui/src/components/ui/Pagination.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `total` | `number` | — | — |
+| `unitLabel` | `string` | `undefined` | — |
+| `pageSizes` | `number[]` | `undefined` | 提供后显示每页条数选择器。 |
+| `showTotal` | `boolean` | `true` | — |
+| `showRange` | `boolean` | `true` | — |
+| `simple` | `boolean` | `false` | 简洁模式：只显示上一页 / 页码文本 / 下一页。 |
+| `disabled` | `boolean` | `false` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## Segmented
+
+源码：`packages/ui/src/components/ui/Segmented.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `SegmentedItem[]` | — | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `block` | `boolean` | `false` | 撑满容器宽度，各段等分。 |
+| `disabled` | `boolean` | `false` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[value: string \| number]` | — |
+
 ## DataTable
 
 源码：`packages/ui/src/components/ui/DataTable.vue`
@@ -472,8 +536,12 @@
 | `bordered` | `boolean` | `true` | 是否带容器边框与底色。 |
 | `showSelectionBar` | `boolean` | `true` | 选中行后显示批量操作条，默认 `true`。 |
 | `showSettings` | `boolean` | `false` | 工具栏显示列显隐 / 行高设置入口。 |
-| `showExport` | `boolean` | `false` | 工具栏显示 CSV 导出入口。 |
+| `showExport` | `boolean` | `false` | 工具栏显示导出入口。 |
+| `exportFormat` | `DataTableExportFormat` | `"csv"` | 导出格式，默认 CSV；`xlsx` 使用内置的无依赖工作簿生成器。 |
 | `exportFileName` | `string` | `undefined` | 导出文件名，默认取 `title`。 |
+| `summaryLabel` | `string` | `undefined` | 合计行首列文案，默认读 `uiConfig.dataTable.summary`。 |
+| `columnResize` | `boolean` | `false` | 开启列宽拖拽调整（列上可用 `resizable` 单独覆盖）。 |
+| `rowDraggable` | `boolean` | `false` | 开启行拖拽排序，通过 `row-reorder` 事件回传新顺序。 |
 | `ui` | `UIProp` | `undefined` | 逐槽位覆写 `UTable`。 |
 | `class` | `ClassValue` | — | 合并到外层容器。 |
 
@@ -484,6 +552,7 @@
 | `retry` | `[]` | — |
 | `export` | `[]` | — |
 | `cellEdit` | `[{ row: unknown; key: string; value: string \| number \| boolean \| null }]` | 单元格编辑提交（值有变化时触发），由调用方决定如何写回数据源。 |
+| `rowReorder` | `[event: DataTableRowReorderEvent]` | 行拖拽排序完成，`rows` 为按当前页 / 筛选结果重排后的新数组。 |
 
 ### Slots
 
@@ -756,6 +825,34 @@
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
+## Center
+
+源码：`packages/ui/src/components/layout/Center.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `axis` | `"both" \| "horizontal" \| "vertical"` | `"both"` | 居中轴向：both 水平+垂直，horizontal 仅水平，vertical 仅垂直。 |
+| `inline` | `boolean` | `false` | 渲染为 `inline-flex`。 |
+| `minHeight` | `string` | `undefined` | 最小高度（CSS 值），例如 `16rem` 或 `100vh`。 |
+| `as` | `string` | `"div"` | 渲染标签。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## AspectRatio
+
+源码：`packages/ui/src/components/layout/AspectRatio.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `ratio` | `number` | `16 / 9` | 宽高比，例如 `16 / 9`、`1`、`4 / 3`。 |
+| `as` | `string` | `"div"` | 渲染标签。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
 ## Alert
 
 源码：`packages/ui/src/components/feedback/Alert.vue`
@@ -950,6 +1047,38 @@
 
 无公开 props / emits / slots。
 
+## Notification
+
+源码：`packages/ui/src/components/feedback/Notification.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `position` | `NotificationPosition` | `"top-right"` | 通知堆叠方位，默认右上角。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## ContextMenu
+
+源码：`packages/ui/src/components/feedback/ContextMenu.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `ContextMenuItem[]` | — | — |
+| `disabled` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `select` | `[item: ContextMenuItem]` | — |
+
 ## Tour
 
 源码：`packages/ui/src/components/feedback/Tour.vue`
@@ -1054,6 +1183,35 @@
 | `actions` | 标题栏右侧操作区。 |
 | `footer` | 完全自定义页脚。 |
 
+## FormDrawer
+
+源码：`packages/ui/src/components/form/FormDrawer.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `side` | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | 滑出方向，默认右侧。 |
+| `beforeClose` | `() => boolean \| Promise<boolean>` | `undefined` | 关闭前守卫：返回 false 或抛错则取消关闭。 |
+| `showFooter` | `boolean` | `true` | 是否显示默认页脚，默认 true。 |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `submit` | `[event: unknown]` | — |
+| `success` | `[]` | — |
+| `error` | `[error: unknown]` | — |
+| `cancel` | `[]` | — |
+
+### Slots
+
+| 插槽 | 说明 |
+| --- | --- |
+| `default` | 表单内容。 |
+| `actions` | 标题栏右侧操作区。 |
+| `footer` | 完全自定义页脚。 |
+
 ## FormItem
 
 源码：`packages/ui/src/components/form/FormItem.vue`
@@ -1139,6 +1297,449 @@
 | `id` | `string` | `undefined` | — |
 | `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
+
+## DateInput
+
+源码：`packages/ui/src/components/form/DateInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `granularity` | `DateGranularity` | `"day"` | 日期粒度：日 / 月 / 季 / 年，默认日。 |
+| `min` | `string \| Date` | `undefined` | 可选最早日期，接受对应粒度的字符串或 `Date`。 |
+| `max` | `string \| Date` | `undefined` | 可选最晚日期，接受对应粒度的字符串或 `Date`。 |
+| `placeholder` | `string` | `undefined` | 面板触发区占位文案。 |
+| `aria-label` | `string` | — | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | 有值时展示清空按钮，默认 true。 |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## DateRangeInput
+
+源码：`packages/ui/src/components/form/DateRangeInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `granularity` | `DateGranularity` | `"day"` | 日期粒度：日 / 月 / 季 / 年；两端共用。 |
+| `min` | `string \| Date` | `undefined` | 可选最早日期（左端与右端共用）。 |
+| `max` | `string \| Date` | `undefined` | 可选最晚日期（左端与右端共用）。 |
+| `separator` | `string` | `"~"` | — |
+| `presets` | `DateRangePreset[]` | `undefined` | 快捷区间按钮。 |
+| `size` | `ControlSize` | `"md"` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## DateTimeRangeInput
+
+源码：`packages/ui/src/components/form/DateTimeRangeInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `min` | `string \| Date` | `undefined` | 可选最早时刻（两端共用）。 |
+| `max` | `string \| Date` | `undefined` | 可选最晚时刻（两端共用）。 |
+| `separator` | `string` | `"~"` | — |
+| `format` | `"iso" \| "space"` | `"iso"` | 时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 |
+| `presets` | `DateRangePreset[]` | `undefined` | 快捷区间按钮。 |
+| `size` | `ControlSize` | `"md"` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## MonthPicker
+
+源码：`packages/ui/src/components/form/MonthPicker.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `min` | `string \| Date` | `undefined` | — |
+| `max` | `string \| Date` | `undefined` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | — |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## YearPicker
+
+源码：`packages/ui/src/components/form/YearPicker.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `min` | `string \| Date` | `undefined` | — |
+| `max` | `string \| Date` | `undefined` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | — |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## AutoComplete
+
+源码：`packages/ui/src/components/form/AutoComplete.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `AutoCompleteItem[]` | `() => [], loader: undefined, debounce: 300, minChars: 0, immediate: false, labelKey: "label", valueKey: "value", by: undefined, placeholder: undefined, clearable: false, disabled: false, loading: false, size: "md", color: undefined, variant: undefined, ui: undefined,` | 本地建议列表。 |
+| `loader` | `AutoCompleteLoader` | — | 远程加载器：入参为搜索词，返回建议数组。 |
+| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | — | 触发远程搜索的最少字符数，默认 0。 |
+| `immediate` | `boolean` | — | 挂载时是否立即加载一次空查询，默认 false。 |
+| `labelKey` | `string` | — | — |
+| `valueKey` | `string` | — | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | — |
+| `placeholder` | `string` | — | — |
+| `clearable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `ui` | `UIProp` | — | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `search` | `[query: string]` | — |
+| `load` | `[items: AutoCompleteItem[]]` | — |
+| `select` | `[value: unknown]` | — |
+| `error` | `[error: unknown]` | — |
+
+## CountdownButton
+
+源码：`packages/ui/src/components/form/CountdownButton.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `seconds` | `number` | `60` | 倒计时秒数，默认 60。 |
+| `beforeSend` | `() => boolean \| Promise<boolean>` | `undefined` | 发送前钩子：返回 false 或抛错则取消发送与倒计时。 |
+| `label` | `string` | `undefined` | 空闲时按钮文案，默认读 `uiConfig.countdown.send`。 |
+| `resendLabel` | `string` | `undefined` | 倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。 |
+| `icon` | `string` | `undefined` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `"primary"` | — |
+| `variant` | `InputVariant` | `"soft"` | — |
+| `disabled` | `boolean` | `false` | — |
+| `loading` | `boolean` | `false` | — |
+| `block` | `boolean` | `false` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `send` | `[]` | 通过 beforeSend 校验并开始倒计时。 |
+| `finish` | `[]` | 倒计时结束。 |
+| `error` | `[error: unknown]` | beforeSend 抛错。 |
+
+## VirtualSelect
+
+源码：`packages/ui/src/components/form/VirtualSelect.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `unknown[]` | `() => [], loader: undefined, labelKey: "label", valueKey: "value", by: undefined, multiple: false, placeholder: undefined, debounce: 300, minChars: 0, immediate: true, virtualize: true, disabled: false, loading: false, size: "md", color: undefined, variant: undefined, ui: undefined,` | 静态选项。 |
+| `loader` | `VirtualSelectLoader` | — | 远程加载器：入参为搜索词，返回选项数组。 |
+| `labelKey` | `string` | — | — |
+| `valueKey` | `string` | — | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | — |
+| `multiple` | `boolean` | — | — |
+| `placeholder` | `string` | — | — |
+| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | — | 触发远程搜索的最少字符数，默认 0。 |
+| `immediate` | `boolean` | — | — |
+| `virtualize` | `boolean \| Record<string, unknown>` | — | 虚拟滚动配置，默认开启。 |
+| `disabled` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `ui` | `UIProp` | — | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `search` | `[query: string]` | — |
+| `load` | `[items: unknown[]]` | — |
+| `error` | `[error: unknown]` | — |
+
+## TimeInput
+
+源码：`packages/ui/src/components/form/TimeInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `min` | `string` | `undefined` | 可选最早时间，`HH:mm`。 |
+| `max` | `string` | `undefined` | 可选最晚时间，`HH:mm`。 |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | 有值时展示清空按钮，默认 true。 |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## DateTimeInput
+
+源码：`packages/ui/src/components/form/DateTimeInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `min` | `string \| Date` | `undefined` | 可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 |
+| `max` | `string \| Date` | `undefined` | 可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 |
+| `format` | `"iso" \| "space"` | `"iso"` | 输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `clearable` | `boolean` | `true` | 有值时展示清空按钮，默认 true。 |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+## TreeSelect
+
+源码：`packages/ui/src/components/form/TreeSelect.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `TreeNode[]` | — | — |
+| `labelKey` | `string` | `"label"` | — |
+| `getKey` | `(item: TreeNode) => string` | `undefined` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `multiple` | `boolean` | `false` | — |
+| `checkable` | `boolean` | `false` | 勾选框展示，并自动启用多选。 |
+| `searchable` | `boolean` | `true` | — |
+| `clearable` | `boolean` | `true` | — |
+| `disabled` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `"primary"` | — |
+| `emptyText` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[value: unknown]` | — |
+| `clear` | `[]` | — |
+
+## Transfer
+
+源码：`packages/ui/src/components/form/Transfer.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `TransferItem[]` | — | — |
+| `titles` | `[string, string]` | `undefined` | 左右两栏标题，缺省读取 uiConfig。 |
+| `searchable` | `boolean` | `true` | — |
+| `disabled` | `boolean` | `false` | — |
+| `height` | `string` | `"16rem"` | 列表区域高度（CSS 值），默认 `16rem`。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[value: TransferKey[]]` | — |
+
+## TreeTransfer
+
+源码：`packages/ui/src/components/form/TreeTransfer.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `items` | `TreeNode[]` | — | 树形数据源。 |
+| `labelKey` | `string` | `"label"` | 节点标签字段，默认 `label`。 |
+| `getKey` | `(node: TreeNode) => TransferKey` | `undefined` | 自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。 |
+| `titles` | `[string, string]` | `undefined` | 左右两栏标题，缺省读取 uiConfig。 |
+| `searchable` | `boolean` | `true` | — |
+| `disabled` | `boolean` | `false` | — |
+| `height` | `string` | `"16rem"` | 列表区域高度（CSS 值），默认 `16rem`。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[value: TransferKey[]]` | — |
+
+## PinInput
+
+源码：`packages/ui/src/components/form/PinInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `length` | `number` | `6` | 输入位数，默认 6。 |
+| `type` | `"text" \| "number"` | `"text"` | — |
+| `mask` | `boolean` | `false` | 以圆点遮蔽输入内容（密码 / 敏感验证码）。 |
+| `otp` | `boolean` | `false` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `autofocus` | `boolean` | `false` | — |
+| `highlight` | `boolean` | `false` | — |
+| `separator` | `number \| number[]` | `undefined` | 每 N 位插入分隔符，或指定位置数组。 |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `complete` | `[value: string]` | — |
+
+## Cascader
+
+源码：`packages/ui/src/components/form/Cascader.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `options` | `CascaderOption[]` | — | — |
+| `placeholder` | `string` | `undefined` | — |
+| `separator` | `string` | `" / "` | 已选路径的展示分隔符，默认 `" / "`。 |
+| `clearable` | `boolean` | `true` | — |
+| `changeOnSelect` | `boolean` | `false` | 任意一级都可选中并提交，默认 false（必须选到末级）。 |
+| `disabled` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `"primary"` | — |
+| `emptyText` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[value: CascaderValue[]]` | — |
+| `clear` | `[]` | — |
+
+## ColorInput
+
+源码：`packages/ui/src/components/form/ColorInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `presets` | `string[]` | `() => [ "#2563eb"` | 预设色板，传空数组隐藏；默认提供一组常用语义色。 |
+| `format` | `ColorFormat` | — | 取色器输出格式，默认 hex。 |
+| `placeholder` | `string` | — | — |
+| `clearable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `change` | `[value: string]` | — |
+| `clear` | `[]` | — |
+
+## PasswordInput
+
+源码：`packages/ui/src/components/form/PasswordInput.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `placeholder` | `string` | `undefined` | — |
+| `disabled` | `boolean` | `false` | — |
+| `readonly` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `autocomplete` | `string` | `undefined` | — |
+| `maxlength` | `number` | `undefined` | — |
+| `showStrength` | `boolean` | `false` | 显示密码强度条，默认 false。 |
+| `hideToggle` | `boolean` | `false` | 隐藏明文切换按钮。 |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `toggle` | `[visible: boolean]` | — |
+| `change` | `[value: string]` | — |
 
 ## NumberRangeInput
 
@@ -1843,6 +2444,25 @@
 | --- | --- |
 | `header` | — |
 | `empty` | — |
+
+## Kanban
+
+源码：`packages/ui/src/components/data/Kanban.vue`
+
+### Props
+
+| 属性 | 类型 | 默认值 | 说明 |
+| --- | --- | --- | --- |
+| `disabled` | `boolean` | `false` | — |
+| `ui` | `UIProp` | `undefined` | — |
+| `class` | `ClassValue` | — | — |
+
+### Emits
+
+| 事件 | 参数 | 说明 |
+| --- | --- | --- |
+| `move` | `[event: KanbanMoveEvent]` | — |
+| `change` | `[columns: KanbanColumn[]]` | — |
 
 ## Can
 

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { useAuthStore, useTagTag } from "@tagjs/core";
-import { MessageProvider } from "@tagjs/ui";
+import { MessageProvider, Notification } from "@tagjs/ui";
 import { zh_cn } from "@tagjs/ui/locale";
 import { createMockAuthAdapter } from "~/auth/mock";
 
@@ -25,5 +25,6 @@ if (tagtag.getToken()) {
       <NuxtPage />
     </NuxtLayout>
     <MessageProvider />
+    <Notification />
   </UApp>
 </template>

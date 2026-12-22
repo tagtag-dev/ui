@@ -1,15 +1,20 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
 import {
+  Affix,
+  Anchor,
+  AspectRatio,
   AuthLayout,
   BackTop,
   Breadcrumb,
+  Center,
   Grid,
   NavMenu,
   ScrollArea,
   SplitPane,
   Stack,
   Watermark,
+  type AnchorItem,
   type BreadcrumbItem,
   type NavMenuItem,
 } from "@tagjs/ui";
@@ -125,14 +130,116 @@ const authView = computed(() => {
 });
 
 const crumbs: BreadcrumbItem[] = [
-  { label: "管理后台", to: "/admin" },
-  { label: "组件", to: "/admin/components/layout" },
+  { label: "管理后台", to: "/admin", icon: "i-lucide-house" },
+  { label: "组件", to: "/admin/components/layout", icon: "i-lucide-blocks" },
+  { label: "帮助文档", href: "https://tagtag.cn", icon: "i-lucide-external-link" },
   { label: "布局与导航" },
 ];
+
+const anchorItems: AnchorItem[] = [
+  { title: "概述", href: "#gallery-anchor-overview" },
+  { title: "数据来源", href: "#gallery-anchor-source" },
+  { title: "权限设置", href: "#gallery-anchor-permission" },
+];
+const activeAnchor = ref("");
+const affixed = ref(false);
 </script>
 
 <template>
   <div class="space-y-4">
+    <GallerySection
+      title="Center 居中容器"
+      description="水平 / 垂直 / 双向居中，支持 min-height 撑开占位区域。"
+    >
+      <div class="grid gap-3 sm:grid-cols-3">
+        <Center
+          min-height="7rem"
+          class="rounded-lg border border-dashed border-default text-sm text-muted"
+        >
+          双向居中
+        </Center>
+        <Center
+          axis="horizontal"
+          min-height="7rem"
+          class="rounded-lg border border-dashed border-default text-sm text-muted"
+        >
+          仅水平居中
+        </Center>
+        <Center
+          axis="vertical"
+          min-height="7rem"
+          class="rounded-lg border border-dashed border-default text-sm text-muted"
+        >
+          仅垂直居中
+        </Center>
+      </div>
+    </GallerySection>
+
+    <GallerySection
+      title="AspectRatio 固定宽高比"
+      description="按比例约束内容区域，超出裁切；非法比例回退 16:9。"
+    >
+      <div class="grid max-w-2xl gap-3 sm:grid-cols-3">
+        <AspectRatio :ratio="16 / 9" class="rounded-lg border border-default bg-elevated">
+          <Center class="h-full text-sm text-muted">16 : 9</Center>
+        </AspectRatio>
+        <AspectRatio :ratio="4 / 3" class="rounded-lg border border-default bg-elevated">
+          <Center class="h-full text-sm text-muted">4 : 3</Center>
+        </AspectRatio>
+        <AspectRatio :ratio="0" class="rounded-lg border border-default bg-elevated">
+          <Center class="h-full text-sm text-muted">非法比例 → 16 : 9</Center>
+        </AspectRatio>
+      </div>
+    </GallerySection>
+
+    <GallerySection
+      title="Anchor 锚点导航"
+      description="根据滚动位置高亮当前区块，点击平滑定位；可指定滚动容器与偏移量。"
+    >
+      <div class="grid gap-4 sm:grid-cols-[9rem_1fr]">
+        <Anchor
+          :items="anchorItems"
+          target="#gallery-anchor-content"
+          :offset-top="8"
+          @change="activeAnchor = $event"
+        />
+        <div
+          id="gallery-anchor-content"
+          class="h-56 overflow-y-auto rounded-lg border border-default"
+        >
+          <section id="gallery-anchor-overview" class="h-40 border-b border-muted p-4 text-sm">
+            概述区块
+          </section>
+          <section id="gallery-anchor-source" class="h-40 border-b border-muted p-4 text-sm">
+            数据来源区块
+          </section>
+          <section id="gallery-anchor-permission" class="h-40 p-4 text-sm">权限设置区块</section>
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-muted">当前锚点：{{ activeAnchor || "（未定位）" }}</p>
+    </GallerySection>
+
+    <GallerySection
+      title="Affix 固钉"
+      description="滚动到阈值后固定在容器顶部，可用于批量操作栏；抛出 change 反映吸顶状态。"
+    >
+      <div id="gallery-affix-scroll" class="h-48 overflow-y-auto rounded-lg border border-default">
+        <div class="p-4 text-sm text-muted">向下滚动查看吸顶效果</div>
+        <Affix target="#gallery-affix-scroll" @change="affixed = $event">
+          <div
+            class="flex items-center justify-between gap-4 border-y border-default bg-default px-4 py-2 text-sm shadow-sm"
+          >
+            <span>批量操作栏 · 已选 3 项</span>
+            <UButton size="xs" label="执行操作" />
+          </div>
+        </Affix>
+        <div class="h-72 p-4 text-sm text-muted">
+          内容区。继续向下滚动，操作栏会吸附在容器顶部；回到顶部后恢复跟随。
+        </div>
+      </div>
+      <p class="mt-2 text-xs text-muted">吸顶状态：{{ affixed ? "已吸顶" : "跟随滚动" }}</p>
+    </GallerySection>
+
     <GallerySection title="Stack 堆叠容器" description="一维 flex 排布，统一方向、间距与对齐。">
       <Stack direction="horizontal" :gap="3" align="center" wrap>
         <UBadge v-for="n in 4" :key="n" :label="`标签 ${n}`" color="neutral" variant="soft" />
@@ -203,17 +310,31 @@ const crumbs: BreadcrumbItem[] = [
     </GallerySection>
 
     <GallerySection title="SplitPane 分栏容器" description="左右 / 上下两栏，中间分隔条可拖拽。">
-      <SplitPane
-        :default-size="180"
-        :min="120"
-        :min-second="120"
-        class="h-56 rounded-lg border border-default"
-      >
-        <div class="h-full p-4 text-sm text-muted">第一栏（默认插槽）</div>
-        <template #second>
-          <div class="h-full p-4 text-sm text-muted">第二栏（#second 插槽）</div>
-        </template>
-      </SplitPane>
+      <div class="space-y-4">
+        <SplitPane
+          :default-size="180"
+          :min="120"
+          :min-second="120"
+          class="h-56 rounded-lg border border-default"
+        >
+          <div class="h-full p-4 text-sm text-muted">第一栏（默认插槽）</div>
+          <template #second>
+            <div class="h-full p-4 text-sm text-muted">第二栏（#second 插槽）</div>
+          </template>
+        </SplitPane>
+        <SplitPane
+          direction="vertical"
+          :default-size="80"
+          :min="48"
+          :min-second="48"
+          class="h-48 rounded-lg border border-default"
+        >
+          <div class="h-full p-4 text-sm text-muted">上栏（direction=&quot;vertical&quot;）</div>
+          <template #second>
+            <div class="h-full p-4 text-sm text-muted">下栏（#second 插槽）</div>
+          </template>
+        </SplitPane>
+      </div>
     </GallerySection>
 
     <GallerySection title="Breadcrumb 面包屑" description="支持首页、图标、外链与自定义插槽。">

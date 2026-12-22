@@ -88,6 +88,39 @@ messages.promise(save(), { loading: "提交中", success: "已完成", error: "�
 
 事件：`change(index, step)`、`finish`、`skip`、`close(reason: "finish" | "skip" | "overlay" | "escape" | "action")`。插槽：`title`、`description`、`footer`。纯函数 `resolveTourPosition` 可用于自定义定位。
 
+## ContextMenu
+
+右键菜单：封装 `UContextMenu`，默认插槽为触发区域，`items` 支持分隔线（`type: "separator"`）、标签（`type: "label"`）、禁用与嵌套 `children`；`disabled`、`size`、`ui`、`class`，支持 `v-model:open`。
+
+事件：`select(item)`（点击可操作项时抛出原始 item，原有 `onSelect` 仍会执行）；非默认插槽透传给 `UContextMenu`。
+
+```vue
+<ContextMenu :items="items" @select="onSelect">
+  <div class="rounded border p-4">在此区域右键</div>
+</ContextMenu>
+```
+
+## 编程式通知
+
+`Notification` 是通知队列的渲染宿主（Teleport 到 body，默认右上角），支持 `position`：`top-right` / `top-left` / `bottom-right` / `bottom-left`。`TagTagRoot` 已内置，自定义根组件时在 `UApp` 内挂载一次即可。业务代码通过 `notification.ts` 的命令入队：
+
+```ts
+import { notifySuccess, notifyError, dismissNotification, clearNotifications } from "@tagjs/ui";
+
+const id = notifySuccess("发布成功", {
+  description: "新版本已推送到全部节点。",
+  duration: 4500, // 0 表示常驻
+  actions: [{ label: "查看详情", onClick: () => {} }],
+});
+notifyError("同步失败", { closable: false });
+dismissNotification(id);
+```
+
+- `notify(options)` / `notifySuccess` / `notifyError` / `notifyWarning` / `notifyInfo`；`notify` 返回 id。
+- `NotificationOptions`：`title`（必填）、`description`、`icon`、`tone`（primary / success / warning / error / info / neutral）、`duration`（默认 4500，0 常驻）、`closable`、`actions`（`{ label, onClick?, closeOnClick? }`）。
+- `notifications` 只读队列、`useNotifications()` 组合式入口；队列最多保留 `MAX_NOTIFICATIONS`（5）条，超出丢弃最早一条；`clearNotifications()` 清空并停止计时。
+- 与 `messages` / `MessageProvider` 的区别：消息适合轻量 toast，通知支持标题、操作按钮与更长停留。
+
 ## 其他
 
 - `LoadingOverlay`：局部遮罩加载。

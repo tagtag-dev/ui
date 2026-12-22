@@ -25,6 +25,7 @@ const stubs = {
   UApp: UAppStub,
   RouterView: { template: "<div data-router-view />" },
   MessageProvider: { template: "<div data-message-provider />" },
+  Notification: { template: "<div data-notification />" },
 };
 
 describe("TagTagRoot", () => {
@@ -32,16 +33,17 @@ describe("TagTagRoot", () => {
     setUiLocale("zh-CN");
   });
 
-  it("默认在 UApp 内渲染路由出口与消息桥", () => {
+  it("默认在 UApp 内渲染路由出口、消息桥与通知宿主", () => {
     const wrapper = mountComponent(TagTagRoot, { global: { stubs } });
 
     expect(wrapper.find("[data-u-app]").exists()).toBe(true);
     expect(wrapper.find("[data-router-view]").exists()).toBe(true);
     expect(wrapper.find("[data-message-provider]").exists()).toBe(true);
+    expect(wrapper.find("[data-notification]").exists()).toBe(true);
     expect(wrapper.attributes("data-locale")).toBe("zh");
   });
 
-  it("默认插槽可替换 RouterView，并保留消息桥", () => {
+  it("默认插槽可替换 RouterView，并保留消息桥与通知宿主", () => {
     const wrapper = mountComponent(TagTagRoot, {
       global: { stubs },
       slots: { default: "<main data-custom-layout>Nuxt 页面</main>" },
@@ -51,6 +53,7 @@ describe("TagTagRoot", () => {
     expect(wrapper.text()).toContain("Nuxt 页面");
     expect(wrapper.find("[data-router-view]").exists()).toBe(false);
     expect(wrapper.find("[data-message-provider]").exists()).toBe(true);
+    expect(wrapper.find("[data-notification]").exists()).toBe(true);
   });
 
   it("按当前 UI 语言为 UApp 注入对应语言包", () => {

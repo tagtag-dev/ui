@@ -1,8 +1,8 @@
 <script setup lang="ts">
 /**
- * Schema 时间选择器的时/分两列，供 `datetime` 与 `time` 控件共用。
+ * Schema 时间选择器的时/分两列，供 `datetime` / `time` 控件与 `DateTimeInput` 共用。
  *
- * <p>只负责展示与派发选择事件，值的读写由父级 `SchemaFieldControl` 完成。
+ * <p>只负责展示与派发选择事件，值的读写由父级完成。
  */
 import { uiConfig } from "../../config";
 

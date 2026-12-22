@@ -9,7 +9,7 @@
 {
   path: "users",
   name: "users",
-  component: () => import("./pages/UsersPage.vue"),
+  component: () => import("./pages/Users.vue"),
   meta: { title: "用户管理", permission: "user:read" },
 }
 ```

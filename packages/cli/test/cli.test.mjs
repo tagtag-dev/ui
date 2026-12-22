@@ -233,6 +233,7 @@ describe("init", () => {
     const app = readFileSync(join(dir, "app/app.vue"), "utf8");
     assert.match(app, /zh_cn/);
     assert.match(app, /MessageProvider/);
+    assert.match(app, /Notification/);
     assert.match(app, /createMockAuthAdapter/);
     assert.match(readFileSync(join(dir, "app/middleware/auth.global.ts"), "utf8"), /getToken/);
     const menus = readFileSync(join(dir, "app/pages/menus.vue"), "utf8");

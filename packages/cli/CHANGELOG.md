@@ -1,5 +1,11 @@
 # @tagjs/cli
 
+## 0.1.0
+
+### Patch Changes
+
+- 升级生成项目依赖到最新稳定版：Vue 3.5.48、Vue Router 5.7.6、Pinia 4.1.1、@pinia/nuxt 1.0.4、@nuxt/ui 4.13.3、@vitejs/plugin-vue 6.1.2、@iconify-json/lucide 1.2.168、vue-tsc 3.4.3、Vite+ 1.11.1（内核 8.4.4001）；CLI 模板与完整示例同步新版本，并移除无效的 `@nuxt/vite-server>vite` 覆盖配置。
+
 ## 0.0.8
 
 ### Patch Changes

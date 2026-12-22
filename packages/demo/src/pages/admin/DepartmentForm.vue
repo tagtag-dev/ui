@@ -3,7 +3,8 @@
 import { computed, reactive } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { hueFromString, useTagTag } from "@tagjs/core";
-import { EmptyState, Form, FormItem, PageShell } from "@tagjs/ui";
+import { EmptyState, Form, FormItem, PageShell, TreeSelect } from "@tagjs/ui";
+import type { TreeNode } from "@tagjs/ui";
 import FormSurface from "../../components/FormSurface.vue";
 import PreviewCard from "../../components/PreviewCard.vue";
 import { ROOT_PARENT, useAdminStore } from "../../stores/admin";
@@ -33,19 +34,25 @@ const draft = reactive({
   parentId: current.value?.parentId || parentFromQuery || ROOT_PARENT,
 });
 
-const parentOptions = computed(() => {
+const parentTree = computed<TreeNode[]>(() => {
   const excluded = editing.value
     ? admin.descendantDepartmentIds(departmentId.value)
     : new Set<string>();
-  return [
-    { label: "顶级部门", value: ROOT_PARENT },
-    ...admin.departments
-      .filter((item) => !excluded.has(item.id))
-      .map((item) => ({
-        label: `${"　".repeat(admin.departmentDepth(item.id))}${item.name}`,
-        value: item.id,
-      })),
-  ];
+  const nodes = new Map<string, TreeNode>();
+  for (const item of admin.departments) {
+    if (excluded.has(item.id)) continue;
+    nodes.set(item.id, { label: item.name, value: item.id });
+  }
+  const roots: TreeNode[] = [{ label: "顶级部门", value: ROOT_PARENT, icon: "i-lucide-building" }];
+  for (const item of admin.departments) {
+    if (excluded.has(item.id)) continue;
+    const node = nodes.get(item.id);
+    if (!node) continue;
+    const parent = item.parentId ? nodes.get(item.parentId) : undefined;
+    if (parent) (parent.children ??= []).push(node);
+    else roots.push(node);
+  }
+  return roots;
 });
 
 const previewName = computed(() => draft.name.trim() || "未命名部门");
@@ -177,7 +184,12 @@ function handleSubmit(): void {
             description="决定部门在组织树中的层级位置"
             span="full"
           >
-            <USelect v-model="draft.parentId" :items="parentOptions" class="w-full" />
+            <TreeSelect
+              v-model="draft.parentId"
+              :items="parentTree"
+              placeholder="选择上级部门"
+              class="w-full"
+            />
           </FormItem>
           <FormItem name="description" label="职责描述" span="full">
             <UTextarea

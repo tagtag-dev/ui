@@ -2,7 +2,7 @@
 import { computed, ref, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { MODE_OPTIONS, useAuthStore, useTagTag, useThemeStore } from "@tagjs/core";
-import { AuthLayout, BrandMark, type DropdownMenuItem } from "@tagjs/ui";
+import { AuthLayout, BrandMark, PasswordInput, type DropdownMenuItem } from "@tagjs/ui";
 import ProjectLinksButton from "../../components/ProjectLinksButton.vue";
 
 const auth = useAuthStore();
@@ -36,7 +36,6 @@ const remember = ref(Boolean(rememberedUser));
 const username = ref(config.demo ? rememberedUser || "admin" : rememberedUser);
 const password = ref(config.demo ? "admin123" : "");
 const error = ref("");
-const showPassword = ref(false);
 const demoLoading = ref(false);
 const capsLock = ref(false);
 
@@ -288,12 +287,11 @@ const features = [
 
           <div class="space-y-2">
             <label class="text-sm font-medium text-default" for="password">密码</label>
-            <UInput
+            <PasswordInput
               id="password"
               v-model="password"
-              :type="showPassword ? 'text' : 'password'"
               placeholder="请输入密码"
-              size="xl"
+              size="lg"
               variant="soft"
               class="w-full"
               autocomplete="current-password"
@@ -307,20 +305,7 @@ const features = [
               <template #leading>
                 <UIcon name="i-lucide-lock" class="size-4 text-dimmed" />
               </template>
-              <template #trailing>
-                <UButton
-                  type="button"
-                  color="neutral"
-                  variant="ghost"
-                  size="xs"
-                  square
-                  :disabled="auth.loading"
-                  :icon="showPassword ? 'i-lucide-eye-off' : 'i-lucide-eye'"
-                  :aria-label="showPassword ? '隐藏密码' : '显示密码'"
-                  @click="showPassword = !showPassword"
-                />
-              </template>
-            </UInput>
+            </PasswordInput>
           </div>
 
           <div class="flex min-h-5 items-center justify-between gap-3">

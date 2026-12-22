@@ -104,6 +104,46 @@ export function matchesNumberFilter(value: unknown, query: string): boolean {
   return true;
 }
 
+/** 把日期单元格归一化成 `YYYY-MM-DD`；无法识别时返回空串。 */
+export function normalizeDateValue(value: unknown): string {
+  if (value === null || value === undefined || value === "") return "";
+  const pad = (input: number | string) => String(input).padStart(2, "0");
+  if (value instanceof Date) {
+    if (Number.isNaN(value.getTime())) return "";
+    return `${value.getFullYear()}-${pad(value.getMonth() + 1)}-${pad(value.getDate())}`;
+  }
+  if (typeof value === "object" && value !== null && "year" in value) {
+    const date = value as { year: number; month: number; day: number };
+    return `${String(date.year).padStart(4, "0")}-${pad(date.month)}-${pad(date.day)}`;
+  }
+  if (typeof value !== "string") return "";
+  const text = value.trim();
+  const match = /^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/.exec(text);
+  if (match) return `${match[1]}-${pad(match[2])}-${pad(match[3])}`;
+  const plain = text.slice(0, 10);
+  return /^\d{4}-\d{2}-\d{2}$/.test(plain) ? plain : "";
+}
+
+/** 日期精确匹配（只比较年月日）；空查询放行。 */
+export function matchesDateFilter(value: unknown, query: string): boolean {
+  const target = normalizeDateValue(query);
+  if (!target) return true;
+  return normalizeDateValue(value) === target;
+}
+
+/** 日期区间：`start~end`，任一端可留空；按 `YYYY-MM-DD` 字典序比较。 */
+export function matchesDateRangeFilter(value: unknown, query: string): boolean {
+  const [startRaw = "", endRaw = ""] = query.split("~");
+  const start = normalizeDateValue(startRaw);
+  const end = normalizeDateValue(endRaw);
+  if (!start && !end) return true;
+  const current = normalizeDateValue(value);
+  if (!current) return false;
+  if (start && current < start) return false;
+  if (end && current > end) return false;
+  return true;
+}
+
 /** 判断单元格是否匹配单个列的筛选条件。 */
 export function matchesColumnFilter(
   column: DataTableColumn,
@@ -117,6 +157,10 @@ export function matchesColumnFilter(
       return matchesSelectFilter(value, query);
     case "number":
       return matchesNumberFilter(value, query);
+    case "date":
+      return matchesDateFilter(value, query);
+    case "dateRange":
+      return matchesDateRangeFilter(value, query);
     default:
       return matchesTextFilter(value, query);
   }

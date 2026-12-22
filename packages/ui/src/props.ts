@@ -4,6 +4,7 @@ import type {
   DataTableColumn,
   DataTableDensity,
   DataTableExpanded,
+  DataTableExportFormat,
   DataTablePinning,
   DataTableSort,
   DataTableSubRows,
@@ -75,10 +76,18 @@ export interface DataTableProps {
   showSelectionBar?: boolean;
   /** 工具栏显示列显隐 / 行高设置入口。 */
   showSettings?: boolean;
-  /** 工具栏显示 CSV 导出入口。 */
+  /** 工具栏显示导出入口。 */
   showExport?: boolean;
+  /** 导出格式，默认 CSV；`xlsx` 使用内置的无依赖工作簿生成器。 */
+  exportFormat?: DataTableExportFormat;
   /** 导出文件名，默认取 `title`。 */
   exportFileName?: string;
+  /** 合计行首列文案，默认读 `uiConfig.dataTable.summary`。 */
+  summaryLabel?: string;
+  /** 开启列宽拖拽调整（列上可用 `resizable` 单独覆盖）。 */
+  columnResize?: boolean;
+  /** 开启行拖拽排序，通过 `row-reorder` 事件回传新顺序。 */
+  rowDraggable?: boolean;
   /** 逐槽位覆写 `UTable`。 */
   ui?: UIProp;
   /** 合并到外层容器。 */
@@ -96,6 +105,7 @@ export interface DataTableModels {
   sorting?: DataTableSort[];
   columnPinning?: DataTablePinning;
   columnFilters?: Record<string, string>;
+  columnSizing?: Record<string, number>;
 }
 
 export interface SearchFormProps {
@@ -144,4 +154,13 @@ export interface FormDialogProps {
   class?: ClassValue;
   /** 透传给内部 `Form` 的 `ui`。 */
   formUi?: UIProp;
+}
+
+export interface FormDrawerProps extends FormDialogProps {
+  /** 滑出方向，默认右侧。 */
+  side?: "left" | "right" | "top" | "bottom";
+  /** 关闭前守卫：返回 false 或抛错则取消关闭。 */
+  beforeClose?: () => boolean | Promise<boolean>;
+  /** 是否显示默认页脚，默认 true。 */
+  showFooter?: boolean;
 }

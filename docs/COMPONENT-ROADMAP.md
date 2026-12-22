@@ -184,6 +184,10 @@
 >
 > 实施进度（2026-12-19）：`List` / `VirtualList`（视口窗口、`scrollToIndex` / `scrollToTop`、三态与受控选择）、`Calendar`（6×7 网格、禁用日期与范围）、`Image` / `ImagePreview`（加载 / 错误态、灯箱缩放旋转下载）、`AvatarGroup`、`Anchor`（滚动监听、自定义容器与吸顶）、`Tree` 拖拽排序（前/内/后落点、`canDrop` 守卫、拖拽属性同步）与 `FileUpload` 图片裁剪（Canvas 导出、取消恢复旧值）已落地；`Mock` 适配器与 `Affix` 已完成，路线图 P0/P1 项除已明确跳过的全量 a11y / 键盘 / RTL 外全部收尾，单测 132 文件 / 910 例、分支覆盖 82.0%。P2 已新增 `Tour`（目标高亮、自动翻转方位、遮罩、异步 `beforeNext`、键盘切换）、`DiffViewer`（LCS 逐行差异、统一 / 并排视图、行号与统计）与 `Cropper`（内联裁剪框、拖拽平移、缩放重置、Canvas 导出 data URL / Blob、`actions` 插槽与暴露方法），均带纯函数工具与组件单测。
 
+> 实施进度（2026-12-22）：补齐常用缺失组件 18 个——表单类新增 `DateInput` / `DateRangeInput` / `DateTimeInput` / `TimeInput` / `FormDrawer` / `TreeSelect` / `Transfer` / `PinInput` / `Cascader` / `ColorInput` / `PasswordInput`，数据类新增 `Kanban` 且 `DataTable` 筛选列支持 `date` / `dateRange`，设计系统新增 `Pagination` / `Segmented`，布局新增 `Center` / `AspectRatio`，反馈新增 `Notification`（`notification.ts` 编程式队列与宿主）与独立通用的 `CommandPalette`；`TagTagRoot` 现同时内置 `MessageProvider` 与 `Notification` 宿主，CLI Nuxt 模板与 Nuxt 示例同步挂载。`demo` 登录页改用 `PasswordInput`、系统设置颜色区改用 `ColorInput` 并通过 `notifySuccess` 反馈保存结果，`TreeSelect` / `Transfer` + `Segmented` 已接入部门表单与角色权限矩阵；四个组件画廊与文档站演示、snippets、技能文档均补齐。新增 18 个单测文件，`@tagjs/ui` 151 文件 / 1140 例全绿。
+>
+> 实施进度（2026-12-22 续）：`DateInput` / `DateRangeInput` 增加 `granularity`（day / month / quarter / year），新增 `MonthPicker`、`YearPicker`、`DateTimeRangeInput`、`AutoComplete`（本地 / 远程建议、防抖与过期响应丢弃）、`CountdownButton`（异步 `beforeSend`、倒计时与重置）、`ContextMenu`、`TreeTransfer`（树形穿梭、父子联动与搜索）与 `VirtualSelect`（虚拟滚动、远程搜索）；`DataTable` 补齐合计行（列级 `summary` / `summaryLabel`）、列宽拖拽（`columnResize` / `resizable` / `v-model:column-sizing`）、行拖拽排序（`rowDraggable` / `row-reorder`）与无依赖 xlsx 导出（`exportFormat="xlsx"`，纯前端 SpreadsheetML + ZIP store）。同步补齐类型、中英文 locale、manifest、子入口导出、API 文档、文档站演示与 snippets、技能文档、changeset 与单测；`@tagjs/ui` 160 文件 / 1210 例全绿。
+
 ## 6. 包结构建议
 
 保持在现有分层内，不新增无谓包：

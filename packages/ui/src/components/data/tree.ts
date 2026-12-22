@@ -2,6 +2,28 @@ import type { TreeDropPosition, TreeNode } from "../../ui";
 
 export type TreeKeyGetter = (item: TreeNode) => string;
 
+/** 扁平化后的树节点，保留原始节点、层级与父节点 key。 */
+export interface FlatTreeNode {
+  key: string;
+  node: TreeNode;
+  depth: number;
+  parentKey: string | null;
+}
+
+/** 按深度优先把树拍平成带层级的列表，供树形列表 / 树形穿梭渲染。 */
+export function flattenTreeNodes(items: readonly TreeNode[], keyOf: TreeKeyGetter): FlatTreeNode[] {
+  const result: FlatTreeNode[] = [];
+  function walk(list: readonly TreeNode[], depth: number, parentKey: string | null): void {
+    for (const node of list) {
+      const key = keyOf(node);
+      result.push({ key, node, depth, parentKey });
+      if (node.children?.length) walk(node.children, depth + 1, key);
+    }
+  }
+  walk(items, 0, null);
+  return result;
+}
+
 /** 在树中按 key 深度优先查找节点。 */
 export function findTreeNode(
   items: readonly TreeNode[],

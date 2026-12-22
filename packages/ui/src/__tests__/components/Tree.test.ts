@@ -31,10 +31,22 @@ describe("Tree", () => {
     await treeItems(wrapper)[0].trigger("click");
     await settle(2);
 
-    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual([items[0]]);
-    expect(wrapper.emitted("update:expanded")?.[0]).toEqual([["研发"]]);
+    expect(wrapper.emitted("update:modelValue")?.[0]).toEqual(["rd"]);
+    expect(wrapper.emitted("update:expanded")?.[0]).toEqual([["rd"]]);
     expect(wrapper.text()).toContain("前端");
     expect(treeItems(wrapper)[0].attributes("aria-expanded")).toBe("true");
+  });
+
+  it("点击尾部展开箭头只切换展开态，不触发选中", async () => {
+    const wrapper = mountComponent(Tree, { props: { items } });
+    await settle();
+
+    await treeItems(wrapper)[0].find('[data-slot="linkTrailing"]').trigger("click");
+    await settle(2);
+
+    expect(wrapper.emitted("update:modelValue")).toBeUndefined();
+    expect(wrapper.emitted("update:expanded")?.at(-1)).toEqual([["rd"]]);
+    expect(wrapper.text()).toContain("前端");
   });
 
   it("disabled 时点击不抛更新", async () => {
@@ -129,7 +141,7 @@ describe("Tree", () => {
 
     const selected = wrapper.emitted("update:modelValue")?.at(-1)?.[0];
     expect(Array.isArray(selected)).toBe(true);
-    expect((selected as unknown[]).length).toBe(1);
+    expect(selected).toEqual(["rd"]);
     expect(wrapper.findAll('[data-slot="checkbox"]')[0].classes()).toContain("bg-primary");
   });
 

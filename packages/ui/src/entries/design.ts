@@ -12,6 +12,8 @@ export { default as LoadingSkeleton } from "../components/ui/LoadingSkeleton.vue
 export { default as KeyValueGrid } from "../components/ui/KeyValueGrid.vue";
 export { default as ConfirmDialog } from "../components/ui/ConfirmDialog.vue";
 export { default as TablePagination } from "../components/ui/TablePagination.vue";
+export { default as Pagination } from "../components/ui/Pagination.vue";
+export { default as Segmented } from "../components/ui/Segmented.vue";
 export { default as DataTable } from "../components/ui/DataTable.vue";
 
 export { resolveUi } from "../ui";
@@ -31,5 +33,10 @@ export type {
   DataTableCellEditor,
   DataTableEditOption,
   DataTableFilterKind,
+  DataTableSummaryKind,
+  DataTableSummary,
+  DataTableExportFormat,
+  DataTableRowReorderEvent,
+  SegmentedItem,
 } from "../ui";
 export type { DataTableModels, DataTableProps } from "../props";

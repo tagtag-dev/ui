@@ -10,13 +10,17 @@ import {
   PageHeader,
   PageShell,
   PageTabs,
+  Pagination,
+  Segmented,
   StatStrip,
   StatusDot,
   TablePagination,
   ToolbarBand,
   type DataTableColumn,
+  type DataTableRowReorderEvent,
   type KeyValueItem,
   type PageTabItem,
+  type SegmentedItem,
   type StatItem,
 } from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
@@ -24,7 +28,19 @@ import DemoCard from "@/components/DemoCard.vue";
 import DocsCallout from "@/components/DocsCallout.vue";
 import DocsSection from "@/components/DocsSection.vue";
 import PageTitle from "@/components/PageTitle.vue";
-import { vueSfc } from "@/lib/snippet";
+import {
+  shellCode,
+  statCode,
+  panelCode,
+  kvCode,
+  paginationCode,
+  segmentedCode,
+  tableCode,
+  tableAdvancedCode,
+  editCode,
+  toolbarCode,
+  confirmCode,
+} from "@/data/snippets/design-system";
 
 const tab = ref("overview");
 const tabs: PageTabItem[] = [
@@ -62,17 +78,47 @@ const columns: DataTableColumn[] = [
     ],
   },
   { key: "amount", label: "预算", align: "right", sortable: true, filter: "number" },
+  { key: "joined", label: "加入日期", filter: "dateRange" },
 ];
 const rows = [
-  { id: 1, name: "审批流分析", owner: "林可", status: "运行中", amount: 12800 },
-  { id: 2, name: "报表中心", owner: "周然", status: "运行中", amount: 8600 },
-  { id: 3, name: "消息聚合", owner: "陈默", status: "已停用", amount: 3200 },
-  { id: 4, name: "权限中心", owner: "韩梅梅", status: "运行中", amount: 15400 },
-  { id: 5, name: "流程编排", owner: "王强", status: "已停用", amount: 6100 },
-  { id: 6, name: "数据集成", owner: "赵敏", status: "运行中", amount: 9800 },
+  {
+    id: 1,
+    name: "审批流分析",
+    owner: "林可",
+    status: "运行中",
+    amount: 12800,
+    joined: "2026-12-01",
+  },
+  { id: 2, name: "报表中心", owner: "周然", status: "运行中", amount: 8600, joined: "2026-12-05" },
+  { id: 3, name: "消息聚合", owner: "陈默", status: "已停用", amount: 3200, joined: "2026-12-09" },
+  {
+    id: 4,
+    name: "权限中心",
+    owner: "韩梅梅",
+    status: "运行中",
+    amount: 15400,
+    joined: "2026-12-12",
+  },
+  { id: 5, name: "流程编排", owner: "王强", status: "已停用", amount: 6100, joined: "2026-12-15" },
+  { id: 6, name: "数据集成", owner: "赵敏", status: "运行中", amount: 9800, joined: "2026-12-18" },
 ];
 const page = ref(1);
 const pageSize = ref(4);
+const listPage = ref(1);
+const listPageSize = ref(10);
+const simplePage = ref(2);
+const view = ref("board");
+const views: SegmentedItem[] = [
+  { label: "看板", value: "board", icon: "i-lucide-kanban" },
+  { label: "列表", value: "list", icon: "i-lucide-list" },
+  { label: "报表", value: "report", icon: "i-lucide-chart-column" },
+];
+const statusView = ref("all");
+const statusViews: SegmentedItem[] = [
+  { label: "全部", value: "all" },
+  { label: "运行中", value: "running" },
+  { label: "已停用", value: "stopped" },
+];
 
 const editableColumns: DataTableColumn[] = [
   { key: "name", label: "名称" },
@@ -106,200 +152,21 @@ const pagedRows = computed(() =>
   rows.slice((page.value - 1) * pageSize.value, page.value * pageSize.value),
 );
 
-const shellCode = vueSfc(
-  `<PageHeader title="成员管理" description="管理团队成员、角色与邀请状态。" size="sm" level="h3">
-  <template #actions>
-    <UButton label="邀请成员" icon="i-lucide-user-plus" size="sm" />
-  </template>
-</PageHeader>
-
-<PageShell
-  title="订单详情"
-  description="页面骨架把标题、页签与内容收拢为一层。"
-  :tabs="tabs"
-  v-model:tab="tab"
->
-  <DataPanel title="审批动态">
-    内容插槽 · 当前页签：{{ tab }}
-  </DataPanel>
-</PageShell>
-
-<PageTabs v-model="tab" :items="tabs" />`,
-  `import { ref } from "vue";
-import { DataPanel, PageHeader, PageShell, PageTabs, type PageTabItem } from "@tagjs/ui";
-
-const tab = ref("overview");
-const tabs: PageTabItem[] = [
-  { key: "overview", label: "概览", count: 12 },
-  { key: "members", label: "成员", count: 8 },
-  { key: "settings", label: "设置" },
-];`,
-);
-
-const statCode = vueSfc(
-  `<StatStrip :items="stats" />
-<StatusDot label="运行中" tone="run" />
-<StatusDot label="已完成" tone="done" variant="pill" />`,
-  `import { StatStrip, StatusDot, type StatItem } from "@tagjs/ui";
-
-const stats: StatItem[] = [
-  { label: "活跃用户", value: "1,284", tone: "primary", icon: "i-lucide-users" },
-  { label: "今日申请", value: 36, tone: "success", hint: "较昨日 +12%" },
-  { label: "待处理", value: 5, tone: "warning" },
-  { label: "异常", value: 0, tone: "error" },
-];`,
-);
-
-const panelCode = vueSfc(
-  `<DataPanel title="审批动态" description="最近 24 小时的流程事件" padding="md" level="h3">
-  <template #actions>
-    <UButton label="查看全部" variant="link" size="sm" />
-  </template>
-  <p>面板正文内容，配合标题、说明与右侧动作使用。</p>
-</DataPanel>
-
-<EmptyState
-  title="还没有任何应用"
-  description="创建你的第一个业务应用，或从行业模板开始。"
-  action-label="创建应用"
-  icon="i-lucide-package-plus"
-/>
-
-<LoadingSkeleton variant="stats" :rows="2" />
-<LoadingSkeleton variant="list" :rows="3" />`,
-  `import { DataPanel, EmptyState, LoadingSkeleton } from "@tagjs/ui";`,
-);
-
-const kvCode = vueSfc(
-  `<KeyValueGrid :items="fields" :columns="2" />
-<TablePagination
-  v-model:page="page"
-  v-model:page-size="pageSize"
-  :total="rows.length"
-  :size-options="[4, 6, 10]"
-/>`,
-  `import { ref } from "vue";
-import { KeyValueGrid, TablePagination, type KeyValueItem } from "@tagjs/ui";
-
-const fields: KeyValueItem[] = [
-  { label: "实例编号", value: "WF-2026-0481", mono: true },
-  { label: "发起人", value: "林可" },
-  { label: "所属部门", value: "研发中心" },
-  { label: "创建时间", value: "2026-12-10 09:24" },
+const advancedColumns: DataTableColumn[] = [
+  { key: "name", label: "名称", width: "200px" },
+  { key: "owner", label: "负责人", width: "140px" },
+  { key: "amount", label: "预算", align: "right", summary: "sum" },
 ];
-
-const rows = Array.from({ length: 12 }, (_, i) => ({ id: i + 1 }));
-const page = ref(1);
-const pageSize = ref(4);`,
-);
-
-const tableCode = vueSfc(
-  `<DataTable
-  v-model:page="page"
-  v-model:page-size="pageSize"
-  :columns="columns"
-  :data="rows"
-  row-id="id"
-  selectable
-  paginate
-  storage-key="tagtag-docs:design-table"
-  :bordered="false"
-/>`,
-  `import { ref } from "vue";
-import { DataTable, type DataTableColumn } from "@tagjs/ui";
-
-const columns: DataTableColumn[] = [
-  { key: "name", label: "名称", sortable: true, filter: true },
-  { key: "owner", label: "负责人", filter: true },
-  {
-    key: "status",
-    label: "状态",
-    filter: "select",
-    filterOptions: [
-      { label: "运行中", value: "运行中" },
-      { label: "已停用", value: "已停用" },
-    ],
-  },
-  { key: "amount", label: "预算", align: "right", sortable: true, filter: "number" },
-];
-
-const rows = [
-  { id: 1, name: "审批流分析", owner: "林可", status: "运行中", amount: 12800 },
-  { id: 2, name: "报表中心", owner: "周然", status: "运行中", amount: 8600 },
-  { id: 3, name: "消息聚合", owner: "陈默", status: "已停用", amount: 3200 },
-];
-
-const page = ref(1);
-const pageSize = ref(4);`,
-);
-
-const editCode = vueSfc(
-  `<DataTable
-  :columns="editableColumns"
-  :data="editableRows"
-  row-id="id"
-  editable
-  show-export
-  :bordered="false"
-  @cell-edit="onCellEdit"
-/>`,
-  `import { ref } from "vue";
-import { DataTable, type DataTableColumn } from "@tagjs/ui";
-
-const editableColumns: DataTableColumn[] = [
-  { key: "name", label: "名称" },
-  { key: "amount", label: "预算", align: "right", editable: "number", editProps: { step: 100 } },
-  {
-    key: "status",
-    label: "状态",
-    editable: "select",
-    editOptions: [
-      { label: "运行中", value: "运行中" },
-      { label: "已停用", value: "已停用" },
-    ],
-  },
-];
-
-const editableRows = ref([
-  { id: 1, name: "审批流分析", amount: 12800, status: "运行中" },
-  { id: 2, name: "报表中心", amount: 8600, status: "已停用" },
+const advancedRows = ref([
+  { id: 1, name: "审批流分析", owner: "林可", amount: 12800 },
+  { id: 2, name: "报表中心", owner: "周然", amount: 8600 },
+  { id: 3, name: "消息聚合", owner: "陈默", amount: 3200 },
 ]);
+const advancedColumnSizing = ref<Record<string, number>>({});
 
-function onCellEdit(payload: { row: unknown; key: string; value: unknown }): void {
-  const target = payload.row as Record<string, unknown>;
-  target[payload.key] = payload.value;
-}`,
-);
-
-const toolbarCode = vueSfc(
-  `<ToolbarBand :refresh="true">
-  <template #filters>
-    <UInput icon="i-lucide-search" placeholder="搜索名称" size="sm" class="w-48" />
-    <USelect :items="['全部状态', '运行中', '已停用']" size="sm" class="w-32" />
-  </template>
-  <template #actions>
-    <UButton label="新建" icon="i-lucide-plus" size="sm" />
-  </template>
-</ToolbarBand>`,
-  `import { ToolbarBand } from "@tagjs/ui";`,
-);
-
-const confirmCode = vueSfc(
-  `<UButton label="删除记录" color="error" variant="soft" @click="open = true" />
-<ConfirmDialog
-  v-model:open="open"
-  title="删除该记录？"
-  subtitle="审批流分析"
-  description="删除后不可恢复，请谨慎操作。"
-  danger
-  confirm-label="删除"
-  @confirm="open = false"
-/>`,
-  `import { ref } from "vue";
-import { ConfirmDialog } from "@tagjs/ui";
-
-const open = ref(false);`,
-);
+function onAdvancedReorder(event: DataTableRowReorderEvent): void {
+  advancedRows.value = event.rows as typeof advancedRows.value;
+}
 
 const pageShellApi = [
   { prop: "title", type: "string", description: "页面主标题，渲染为唯一的一层 h1。" },
@@ -570,6 +437,30 @@ const related = [
           </div>
         </div>
       </DemoCard>
+
+      <DemoCard
+        title="Pagination 通用分页"
+        description="不依赖表格的分页器，支持统计、区间、每页条数、页码跳转与简洁模式，适用于卡片列表与搜索结果。"
+        :code="paginationCode"
+        lang="vue"
+        filename="Pagination.vue"
+      >
+        <div class="space-y-4">
+          <Pagination
+            v-model:page="listPage"
+            v-model:page-size="listPageSize"
+            :total="126"
+            :page-sizes="[10, 20, 50]"
+          />
+          <Pagination
+            v-model:page="simplePage"
+            :total="126"
+            :page-size="10"
+            simple
+            :show-total="false"
+          />
+        </div>
+      </DemoCard>
     </DocsSection>
 
     <DocsSection
@@ -610,6 +501,29 @@ const related = [
       </DemoCard>
 
       <DemoCard
+        title="DataTable 合计行 / 拖拽 / 列宽 / xlsx"
+        description="列级 summary 自动生成合计行（sum / avg / count / min / max 或自定义函数）；column-resize 允许拖动表头右缘调整列宽并双向绑定 column-sizing；row-draggable 通过首列手柄重排行并抛出 row-reorder；export-format 设为 xlsx 时使用内置无依赖工作簿导出。"
+        :code="tableAdvancedCode"
+        lang="vue"
+        filename="DataTableAdvanced.vue"
+      >
+        <DataTable
+          v-model:column-sizing="advancedColumnSizing"
+          :columns="advancedColumns"
+          :data="advancedRows"
+          row-id="id"
+          summary-label="合计"
+          column-resize
+          row-draggable
+          show-export
+          export-format="xlsx"
+          export-file-name="projects.xlsx"
+          :bordered="false"
+          @row-reorder="onAdvancedReorder"
+        />
+      </DemoCard>
+
+      <DemoCard
         title="DataTable 内联编辑"
         description="按列声明 editable 类型，双击进入编辑；cell-edit 事件交给宿主写回数据源。"
         :code="editCode"
@@ -632,6 +546,20 @@ const related = [
       title="操作与工具栏"
       description="ToolbarBand 是列表页顶部唯一的筛选容器，ConfirmDialog 承载危险操作确认。两者配合可以覆盖大多数列表页的顶部操作区。"
     >
+      <DemoCard
+        title="Segmented 分段控制"
+        description="少量互斥选项的分段按钮，支持图标、禁用项与等宽铺满，用于视图切换与状态筛选。"
+        :code="segmentedCode"
+        lang="vue"
+        filename="Segmented.vue"
+      >
+        <div class="space-y-4">
+          <Segmented v-model="view" :items="views" />
+          <Segmented v-model="statusView" :items="statusViews" block size="sm" />
+          <p class="text-xs text-dimmed">当前视图：{{ view }} · 当前状态：{{ statusView }}</p>
+        </div>
+      </DemoCard>
+
       <DemoCard
         title="ToolbarBand"
         description="列表页顶部唯一的筛选容器：左侧筛选、右侧动作，可选刷新按钮。"

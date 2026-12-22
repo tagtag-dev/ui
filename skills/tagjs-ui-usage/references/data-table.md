@@ -40,7 +40,7 @@ const {
 
 ## DataTable
 
-**受控模型**：`v-model:page`、`page-size`、`sorting`、`row-selection`、`column-visibility`、`column-pinning`、`column-filters`、`density`、`expanded`。
+**受控模型**：`v-model:page`、`page-size`、`sorting`、`row-selection`、`column-visibility`、`column-pinning`、`column-sizing`、`column-filters`、`density`、`expanded`。
 
 **主要属性**
 
@@ -55,11 +55,17 @@ const {
 | `selectable` / `sticky` / `expandable` / `getSubRows`                     | 选择、粘性表头、树形           |
 | `editable` / `editTrigger` / `virtualize` / `maxHeight`                   | 内联编辑、虚拟滚动             |
 | `showFullscreen` / `showSettings` / `showExport` / `storageKey`           | 工具栏与持久化                 |
+| `exportFormat` / `exportFileName`                                         | 导出格式（csv / xlsx）与文件名 |
+| `summaryLabel`                                                            | 合计行首列文案                 |
+| `columnResize` / `rowDraggable`                                           | 列宽拖拽、行拖拽排序           |
 | `title` / `description` / `emptyTitle` / `emptyDescription` / `emptyIcon` | 标题与空态                     |
 | `bordered` / `showSelectionBar`                                           | 容器边框、批量操作条           |
 
-**事件**：`retry`、`export`、`cell-edit`
+**事件**：`retry`、`export`、`cell-edit`、`row-reorder`
+
 **插槽**：`toolbar`、`selection`、`error`、`footer`、`empty`、`loading`、`expanded`、`#<key>-cell`
+
+**表格增强**：列配置 `summary`（`sum` / `avg` / `count` / `min` / `max` 或 `(rows, column) => unknown`）渲染合计行；`columnResize` 或单列 `resizable` 开启列宽拖拽，`v-model:column-sizing` 读写宽度；`rowDraggable` 首列附加拖拽手柄，完成时抛出 `rowReorder`（`{ from, to, row, rows }`）；`exportFormat="xlsx"` 使用无依赖 SpreadsheetML + ZIP 生成工作簿。
 
 ```ts
 interface DataTableColumn {
@@ -72,8 +78,10 @@ interface DataTableColumn {
   hideable?: boolean;
   exportable?: boolean;
   editable?: boolean | "text" | "number" | "select";
-  filter?: boolean | "text" | "select" | "number";
+  filter?: boolean | "text" | "select" | "number" | "date" | "dateRange";
   filterOptions?: { label: string; value: string | number | boolean }[];
+  summary?: DataTableSummary;
+  resizable?: boolean;
 }
 ```
 
@@ -115,6 +123,14 @@ interface DataTableColumn {
 ## TablePagination
 
 独立分页条：`total`、`unitLabel`、`sizeOptions`、`v-model:page`、`v-model:page-size`；页大小变化自动回第一页。
+
+## Pagination
+
+通用分页器，不依赖表格：`total`、`v-model:page`、`v-model:page-size`、`pageSizes`、`simple`、`showTotal` / `showRange`、`unitLabel`；页大小变化回到第一页，总数收缩时自动收敛页码。
+
+## Segmented
+
+分段控制：`items`（`{ label, value, icon?, disabled? }[]`）、`v-model`、`size`、`block`、`disabled`；事件 `change(value)`。
 
 ## 注意
 

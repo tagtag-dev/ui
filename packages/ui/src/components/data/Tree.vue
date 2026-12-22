@@ -6,7 +6,7 @@
  * 传入 `searchable` 显示搜索框并自动展开命中分支；`checkable` 渲染勾选框并启用多选；
  * 传入 `loadData` 后，标记 `lazy: true`（或 `leaf: false`）的节点展开时按需加载子节点。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import {
   resolveUi,
   type ClassValue,
@@ -18,7 +18,8 @@ import {
   type UIProp,
 } from "../../ui";
 import { uiConfig } from "../../config";
-import { containsTreeNode, moveTreeNode } from "./tree";
+import { containsTreeNode, findTreeNode, moveTreeNode } from "./tree";
+import { useTreeData } from "./useTreeData";
 
 const model = defineModel<unknown>();
 const expanded = defineModel<unknown[]>("expanded", { default: () => [] });
@@ -93,152 +94,66 @@ watch(keyword, (value) => emit("search", value));
 
 const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
 
-const loadedChildren = reactive<Record<string, TreeNode[]>>({});
-const loadingKeys = reactive(new Set<string>());
+const {
+  baseItems,
+  filteredItems,
+  displayItems,
+  currentExpanded,
+  labelOf,
+  keyOf,
+  handleExpandedUpdate,
+} = useTreeData({
+  props,
+  keyword,
+  expanded,
+  onLoad: (item, children) => emit("load", item, children),
+  onLoadError: (item, error) => emit("load-error", item, error),
+});
 
-function labelOf(item: TreeNode): string {
-  const raw = props.labelKey.split(".").reduce<unknown>((current, part) => {
-    if (current && typeof current === "object") {
-      return (current as Record<string, unknown>)[part];
-    }
-    return undefined;
-  }, item);
-  return raw === undefined || raw === null ? "" : String(raw);
-}
+/** `UTree` 的 `v-model` 是节点对象，对外仍以 key 作为模型。 */
+const isMultiple = computed(() => props.multiple || props.checkable);
 
-function keyOf(item: TreeNode): string {
-  return props.getKey?.(item) || labelOf(item);
-}
-
-function isLazy(item: TreeNode): boolean {
-  if (!props.loadData) return false;
-  const key = keyOf(item);
-  if (loadedChildren[key] !== undefined) return false;
-  if (item.children?.length) return false;
-  return (
-    item.lazy === true || item.leaf === false || item.isLeaf === false || item.hasChildren === true
-  );
-}
-
-function mergeLoaded(nodes: TreeNode[]): TreeNode[] {
-  return nodes.map((item) => {
-    const key = keyOf(item);
-    const children = loadedChildren[key] ?? item.children;
-    return children ? { ...item, children: mergeLoaded(children) } : item;
-  });
-}
-
-function placeholderItem(): TreeNode {
-  const placeholder: TreeNode = { disabled: true };
-  const parts = props.labelKey.split(".");
-  let cursor = placeholder as Record<string, unknown>;
-  parts.forEach((part, index) => {
-    if (index === parts.length - 1) {
-      cursor[part] = uiConfig.tree.loading;
-      return;
-    }
-    const next: Record<string, unknown> = {};
-    cursor[part] = next;
-    cursor = next;
-  });
-  return placeholder;
-}
-
-function filterNodes(nodes: TreeNode[], needle: string): TreeNode[] {
-  const result: TreeNode[] = [];
-  for (const item of nodes) {
-    if (labelOf(item).toLowerCase().includes(needle)) {
-      result.push(item);
-      continue;
-    }
-    const children = item.children ? filterNodes(item.children, needle) : [];
-    if (children.length) result.push({ ...item, children });
+const treeModel = computed(() => {
+  const keys = Array.isArray(model.value)
+    ? model.value.map((value) => String(value))
+    : model.value === undefined || model.value === null || model.value === ""
+      ? []
+      : [String(model.value)];
+  if (isMultiple.value) {
+    return keys
+      .map((key) => findTreeNode(displayItems.value, key, keyOf))
+      .filter((node): node is TreeNode => Boolean(node));
   }
-  return result;
-}
+  const first = keys[0];
+  return first === undefined ? undefined : findTreeNode(displayItems.value, first, keyOf);
+});
 
-function renderNodes(nodes: TreeNode[]): TreeNode[] {
-  return nodes.map((item) => {
-    if (item.children?.length) return { ...item, children: renderNodes(item.children) };
-    if (isLazy(item)) return { ...item, children: [placeholderItem()] };
-    return item;
-  });
-}
-
-const baseItems = computed(() => mergeLoaded(props.items));
-const filteredItems = computed(() =>
-  keyword.value ? filterNodes(baseItems.value, keyword.value) : baseItems.value,
-);
-const displayItems = computed(() => renderNodes(filteredItems.value));
-
-function collectBranchKeys(nodes: TreeNode[]): string[] {
-  const keys: string[] = [];
-  for (const item of nodes) {
-    if (!item.children?.length) continue;
-    keys.push(keyOf(item));
-    keys.push(...collectBranchKeys(item.children));
+function handleTreeUpdate(value: unknown): void {
+  if (isMultiple.value) {
+    const next = Array.isArray(value) ? value.map((item) => keyOf(item as TreeNode)) : [];
+    model.value = next;
+    return;
   }
-  return keys;
+  model.value = value ? keyOf(value as TreeNode) : "";
 }
 
-const searchExpanded = computed(() => collectBranchKeys(filteredItems.value));
-const currentExpanded = computed(() => (keyword.value ? searchExpanded.value : expanded.value));
-
-function handleExpandedUpdate(value: unknown[]): void {
-  if (!keyword.value) expanded.value = value;
+/** 点击尾部展开箭头只切换展开态，不触发选中。 */
+function handleExpandClick(event: MouseEvent): void {
+  const target = event.target;
+  if (!(target instanceof Element)) return;
+  const trailing = target.closest('[data-slot="linkTrailing"]');
+  if (!trailing || !root.value?.contains(trailing)) return;
+  const treeitem = trailing.closest('[role="treeitem"]');
+  const key = treeitem?.querySelector<HTMLElement>("[data-tree-key]")?.dataset.treeKey;
+  if (key === undefined) return;
+  const node = findTreeNode(baseItems.value, key, keyOf);
+  if (!node?.children?.length) return;
+  event.preventDefault();
+  event.stopPropagation();
+  const list = currentExpanded.value ?? [];
+  const opened = list.some((entry) => String(entry) === key);
+  handleExpandedUpdate(opened ? list.filter((entry) => String(entry) !== key) : [...list, key]);
 }
-
-let loadEpoch = 0;
-let disposed = false;
-
-function loadExpandedLazy(): void {
-  if (disposed || !props.loadData || !currentExpanded.value?.length) return;
-  const openKeys = new Set<unknown>(currentExpanded.value);
-  for (const item of findLazyNodes(baseItems.value, openKeys)) {
-    void loadNode(item);
-  }
-}
-
-watch(
-  () => props.loadData,
-  () => {
-    loadEpoch += 1;
-    loadingKeys.clear();
-    for (const key of Object.keys(loadedChildren)) delete loadedChildren[key];
-    void nextTick(loadExpandedLazy);
-  },
-);
-
-async function loadNode(item: TreeNode): Promise<void> {
-  if (disposed || !props.loadData) return;
-  const key = keyOf(item);
-  if (loadingKeys.has(key) || loadedChildren[key] !== undefined) return;
-  const epoch = loadEpoch;
-  loadingKeys.add(key);
-  try {
-    const children = await props.loadData(item);
-    // 加载期间数据源已切换或组件已卸载：丢弃过期结果
-    if (disposed || epoch !== loadEpoch) return;
-    const list = Array.isArray(children) ? children : [];
-    loadedChildren[key] = list;
-    emit("load", item, list);
-  } catch (error) {
-    if (!disposed && epoch === loadEpoch) emit("load-error", item, error);
-  } finally {
-    if (epoch === loadEpoch) loadingKeys.delete(key);
-  }
-}
-
-function findLazyNodes(nodes: TreeNode[], openKeys: Set<unknown>): TreeNode[] {
-  const result: TreeNode[] = [];
-  for (const item of nodes) {
-    if (openKeys.has(keyOf(item)) && isLazy(item)) result.push(item);
-    if (item.children?.length) result.push(...findLazyNodes(item.children, openKeys));
-  }
-  return result;
-}
-
-watch(currentExpanded, loadExpandedLazy, { immediate: true });
 
 const root = ref<HTMLElement | null>(null);
 
@@ -490,8 +405,6 @@ function handleDragEnd(): void {
 
 onMounted(scheduleDraggableSync);
 onBeforeUnmount(() => {
-  disposed = true;
-  loadEpoch += 1;
   finishDrag(false);
 });
 watch(
@@ -511,6 +424,7 @@ watch(
     @dragleave="handleDragLeave"
     @drop="handleDrop"
     @dragend="handleDragEnd"
+    @click.capture="handleExpandClick"
     @click="scheduleDraggableSync"
     @keyup="scheduleDraggableSync"
   >
@@ -540,13 +454,13 @@ watch(
     <UTree
       v-else
       v-bind="$attrs"
-      v-model="model"
+      :model-value="treeModel"
       :expanded="currentExpanded"
       :items="displayItems"
-      :multiple="multiple || checkable"
+      :multiple="isMultiple"
       :nested="nested"
       :label-key="labelKey"
-      :get-key="getKey"
+      :get-key="keyOf"
       :size="size"
       :color="color"
       :disabled="disabled"
@@ -556,6 +470,7 @@ watch(
       :loop="loop"
       :virtualize="virtualize"
       :ui="resolvedUi"
+      @update:model-value="handleTreeUpdate"
       @update:expanded="handleExpandedUpdate"
     >
       <template v-if="$slots['item-wrapper']" #item-wrapper="slotProps">

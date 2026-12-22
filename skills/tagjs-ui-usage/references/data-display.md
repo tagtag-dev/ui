@@ -197,6 +197,20 @@
 
 插槽：`header`（`stats`）、`empty`。工具函数：`computeLineDiff(before, after)`、`diffStats(lines)`、`buildDiffSplitRows(lines)`、`splitDiffLines(text)`。
 
+## Kanban
+
+按列展示卡片，支持原生拖拽跨列移动与列内排序。
+
+| 属性              | 默认  | 说明                                                      |
+| ----------------- | ----- | --------------------------------------------------------- |
+| `v-model:columns` | `[]`  | `KanbanColumn[]`，列含 `id` / `title` / `items` / `limit` |
+| `disabled`        | false | 禁用拖拽                                                  |
+
+- `KanbanColumn`：`id`、`title`、`items: KanbanItem[]`、`limit?`、`color?`。
+- `KanbanItem`：`id`、`title`、`description?`、`tags?`，允许扩展字段。
+- 事件：`move({ item, from, to, index })`、`change(columns)`；插槽：`column-header`、`card`。
+- 目标列达到 `limit` 时拒绝拖入；同列拖拽按卡片下标插入。
+
 ## 图表
 
 `@tagjs/ui/chart` 提供 ECharts 适配器；`echarts` 是可选 peer，只在组件挂载时动态导入，主入口与首屏不受影响。

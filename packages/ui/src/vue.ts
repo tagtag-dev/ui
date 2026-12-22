@@ -76,7 +76,7 @@ export type TagTagAppOptions = DeepPartial<TagTagConfig> & {
   menus?: TagTagMenuAdapter;
   /** 各外壳的固定标签（不可关闭的锚点页）；应用层显式声明，核心不内置。 */
   affix?: Partial<Record<TagTabScope, TagTab>>;
-  /** 自定义根组件；默认 `TagTagRoot`（UApp > 页面 + MessageProvider）。 */
+  /** 自定义根组件；默认 `TagTagRoot`（UApp > 页面 + MessageProvider + Notification）。 */
   root?: Component;
 };
 

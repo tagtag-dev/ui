@@ -4,7 +4,9 @@ import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "
 import {
   AppLauncher,
   BrandMark,
+  BrandTile,
   Can,
+  CommandPalette,
   NotificationBell,
   ShellNavList,
   ShellSearchPanel,
@@ -36,6 +38,9 @@ const apps: TagTagModule[] = [
 ];
 const launcherOpen = ref(false);
 const searchOpen = ref(false);
+const commandOpen = ref(false);
+const commandTerm = ref("");
+const lastCommand = ref("");
 
 const notifItems: NotificationInput[] = [
   {
@@ -158,6 +163,17 @@ const navActive = (to: string): boolean => to === "/admin/users";
       </div>
     </GallerySection>
 
+    <GallerySection
+      title="BrandTile 品牌砖"
+      description="吉祥物直接铺满、不套底色，供外壳的移动顶栏 / 侧栏 / 抽屉复用；仅尺寸与轻投影两档差异。"
+    >
+      <div class="flex items-center gap-4">
+        <BrandTile size="sm" />
+        <BrandTile size="md" />
+        <BrandTile size="md" :lift="false" />
+      </div>
+    </GallerySection>
+
     <GallerySection title="NotificationBell 通知铃" description="未读角标、分类筛选与已读操作。">
       <NotificationBell :items="notifItems" />
     </GallerySection>
@@ -182,6 +198,30 @@ const navActive = (to: string): boolean => to === "/admin/users";
         @click="searchOpen = true"
       />
       <ShellSearchPanel v-model:open="searchOpen" :groups="searchGroups" />
+    </GallerySection>
+
+    <GallerySection
+      title="CommandPalette 命令面板"
+      description="UDashboardSearch 的独立封装，不依赖外壳；支持 v-model:open、v-model:search-term 与 select 事件。"
+    >
+      <div class="flex flex-wrap items-center gap-3">
+        <UButton
+          label="打开命令面板"
+          icon="i-lucide-terminal"
+          color="neutral"
+          variant="soft"
+          @click="commandOpen = true"
+        />
+        <span class="text-xs text-dimmed">最近选择：{{ lastCommand || "（未选择）" }}</span>
+      </div>
+      <CommandPalette
+        v-model:open="commandOpen"
+        v-model:search-term="commandTerm"
+        :groups="searchGroups"
+        title="命令面板"
+        description="搜索页面与操作"
+        @select="lastCommand = $event.label ?? ''"
+      />
     </GallerySection>
 
     <GallerySection title="ShellUserMenu 用户菜单" description="侧栏底部共用，折叠态只留头像。">
@@ -211,10 +251,15 @@ const navActive = (to: string): boolean => to === "/admin/users";
 
     <GallerySection
       title="ShellNavList 侧栏导航"
-      description="支持任意层级分组，展开态与折叠态共用。"
+      description="支持任意层级分组，展开态与折叠态（collapsed，仅图标）共用同一份 sections。"
     >
-      <div class="max-w-xs rounded-lg border border-default p-2">
-        <ShellNavList :sections="navSections" :active="navActive" />
+      <div class="flex flex-wrap items-start gap-4">
+        <div class="w-64 rounded-lg border border-default p-2">
+          <ShellNavList :sections="navSections" :active="navActive" />
+        </div>
+        <div class="w-16 rounded-lg border border-default p-2">
+          <ShellNavList :sections="navSections" :active="navActive" collapsed />
+        </div>
       </div>
     </GallerySection>
 

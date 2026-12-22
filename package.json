@@ -15,7 +15,7 @@
     "build:admin": "vp build",
     "build:docs": "pnpm --filter @tagjs/docs build",
     "build:nuxt": "pnpm --filter @tagjs/nuxt-example build",
-    "build:libs": "vp run --filter \"./packages/*\" build",
+    "build:libs": "vp run --filter \"./packages/*\" --filter \"!@tagjs/demo\" build",
     "preview": "vp preview",
     "check": "vp check && pnpm check:examples && pnpm check:versions && pnpm check:api && pnpm docs:check",
     "check:examples": "node packages/cli/scripts/sync-examples.mjs --check",
@@ -58,5 +58,5 @@
   "engines": {
     "node": ">=22.22.3"
   },
-  "packageManager": "pnpm@12.29.0"
+  "packageManager": "pnpm@12.30.1"
 }

@@ -126,7 +126,7 @@ export const routes: RouteRecordRaw[] = [
 - 路由相关字段：`routes`、`history`、`loginRouteName`、`homeRouteName`、`adminPrefix`；
 - 已有自定义路由时传 `router`，此时忽略上面的路由简写；
 - `permission: false` 可关闭 `v-permission`；
-- 默认根组件是 `TagTagRoot`（`UApp > RouterView + MessageProvider`，语言包自动注入），需要自定义时传 `root`；
+- 默认根组件是 `TagTagRoot`（`UApp > RouterView + MessageProvider + Notification`，语言包自动注入），需要自定义时传 `root`；
 - 返回标准 `VueApp`，并额外挂载 `pinia` 与 `router`（未传路由时为 `undefined`），可在挂载前做鉴权、错误处理与 `await app.router.isReady()`。
 
 `@tagjs/ui/vue` 同时 re-export `createTagTag`、`useTagTag`、`useThemeStore`、`createTagTagRouter` 与相关类型，页面只需从这一入口导入；`createTagTagApp` 返回值额外挂载 `pinia`、`router` 与 `tagtag` 上下文。

@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, reactive, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
 import UModal from "@nuxt/ui/components/Modal.vue";
 import UTextarea from "@nuxt/ui/components/Textarea.vue";
 import { useFormDesigner } from "../composables/useFormDesigner";
+import { useDesignerShortcuts } from "../composables/useDesignerShortcuts";
 import { findField, findParent } from "../operations";
 import {
   FORM_GRID_COLUMNS,
@@ -274,57 +275,13 @@ function handleImport(): void {
   }
 }
 
-function isEditable(target: EventTarget | null): boolean {
-  const element = target as HTMLElement | null;
-  if (!element) return false;
-  const tag = element.tagName?.toLowerCase();
-  return (
-    tag === "input" || tag === "textarea" || tag === "select" || element.isContentEditable === true
-  );
-}
+useDesignerShortcuts({
+  designer,
+  selectedKey,
+  blocked: () => importOpen.value || shortcutsOpen.value,
+});
 
-function onKeydown(event: KeyboardEvent): void {
-  if (event.defaultPrevented || importOpen.value || shortcutsOpen.value) return;
-  if (isEditable(event.target)) return;
-  const modifier = event.metaKey || event.ctrlKey;
-  const key = event.key.toLowerCase();
-
-  if (modifier && key === "z") {
-    event.preventDefault();
-    if (event.shiftKey) designer.redo();
-    else designer.undo();
-    return;
-  }
-  if (modifier && key === "y") {
-    event.preventDefault();
-    designer.redo();
-    return;
-  }
-  if (event.key === "Escape") {
-    designer.select(null);
-    return;
-  }
-  const active = selectedKey.value;
-  if (!active) return;
-  if (modifier && key === "d") {
-    event.preventDefault();
-    designer.duplicate(active);
-    return;
-  }
-  if (event.key === "Delete" || event.key === "Backspace") {
-    event.preventDefault();
-    designer.remove(active);
-    return;
-  }
-  if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
-    event.preventDefault();
-    designer.shift(active, event.key === "ArrowUp" ? -1 : 1);
-  }
-}
-
-onMounted(() => window.addEventListener("keydown", onKeydown));
 onBeforeUnmount(() => {
-  window.removeEventListener("keydown", onKeydown);
   if (exportTimer !== undefined) window.clearTimeout(exportTimer);
 });
 

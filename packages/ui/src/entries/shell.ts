@@ -7,11 +7,13 @@ export { default as BrandTile } from "../components/BrandTile.vue";
 export { default as NotificationBell } from "../components/NotificationBell.vue";
 export { default as ShellNavList } from "../components/ShellNavList.vue";
 export { default as ShellSearchPanel } from "../components/ShellSearchPanel.vue";
+export { default as CommandPalette } from "../components/CommandPalette.vue";
 export { default as ShellUserMenu } from "../components/ShellUserMenu.vue";
 export { default as TabsBar } from "../components/TabsBar.vue";
 export { default as ThemeSettingsButton } from "../components/ThemeSettingsButton.vue";
 export { default as UserAvatar } from "../components/UserAvatar.vue";
 
+export type { CommandPaletteGroup, CommandPaletteItem } from "@nuxt/ui";
 export type {
   ShellNavSection,
   ShellSidebarConfig,

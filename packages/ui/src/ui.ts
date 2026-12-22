@@ -90,14 +90,37 @@ export interface DescriptionsItem {
 /** 内联编辑控件类型：文本 / 数字 / 下拉。 */
 export type DataTableCellEditor = "text" | "number" | "select";
 
+/** 数据表列合计计算方式：求和 / 平均 / 计数 / 最小 / 最大，或自定义函数。 */
+export type DataTableSummaryKind = "sum" | "avg" | "count" | "min" | "max";
+
+/** 列合计配置：内置统计方式或自定义计算函数。 */
+export type DataTableSummary =
+  | DataTableSummaryKind
+  | ((rows: Record<string, unknown>[], column: DataTableColumn) => unknown);
+
+/** 数据表导出格式。 */
+export type DataTableExportFormat = "csv" | "xlsx";
+
+/** 行拖拽排序完成事件。 */
+export interface DataTableRowReorderEvent {
+  /** 拖拽前的行下标。 */
+  from: number;
+  /** 拖拽后的行下标。 */
+  to: number;
+  /** 被拖拽的行。 */
+  row: unknown;
+  /** 重排后的新行数组（未修改原数组）。 */
+  rows: unknown[];
+}
+
 /** 内联编辑下拉选项。 */
 export interface DataTableEditOption {
   label: string;
   value: string | number | boolean;
 }
 
-/** 列筛选控件类型：文本包含 / 下拉精确匹配 / 数字区间。 */
-export type DataTableFilterKind = "text" | "select" | "number";
+/** 列筛选控件类型：文本包含 / 下拉精确匹配 / 数字区间 / 日期 / 日期区间。 */
+export type DataTableFilterKind = "text" | "select" | "number" | "date" | "dateRange";
 
 /** 通用数据表列描述：只描述展示，不绑定请求与业务字段。 */
 export interface DataTableColumn {
@@ -135,6 +158,10 @@ export interface DataTableColumn {
   filterPlaceholder?: string;
   /** 自定义单元格匹配：返回 `true` 表示保留该行，优先于内置筛选类型。 */
   filterFn?: (value: unknown, query: string) => boolean;
+  /** 合计行：内置统计方式或自定义函数；配置后表格底部自动渲染合计行。 */
+  summary?: DataTableSummary;
+  /** 是否允许拖拽调整列宽；缺省跟随表格 `columnResize`。 */
+  resizable?: boolean;
   headerClass?: ClassValue;
   cellClass?: ClassValue;
 }
@@ -206,6 +233,134 @@ export type InputVariant = "outline" | "soft" | "subtle" | "ghost" | "none";
 export interface NumberRange {
   min: number | null;
   max: number | null;
+}
+
+/** 日期区间：起止均为 `YYYY-MM-DD` 字符串，用于 `DateRangeInput`。 */
+export interface DateRange {
+  start: string;
+  end: string;
+}
+
+/** 日期粒度：日 / 月 / 季 / 年。 */
+export type DateGranularity = "day" | "month" | "quarter" | "year";
+
+/** 自动补全选项：纯字符串或带标签 / 值的对象。 */
+export type AutoCompleteItem =
+  | string
+  | {
+      label: string;
+      value: string;
+      description?: string;
+      disabled?: boolean;
+      [key: string]: unknown;
+    };
+
+/** 日期区间快捷选项。 */
+export interface DateRangePreset extends DateRange {
+  label: string;
+}
+
+/** 穿梭框条目的值类型。 */
+export type TransferKey = string | number;
+
+/** 穿梭框条目：左侧待选、右侧已选共用同一结构。 */
+export interface TransferItem {
+  label: string;
+  value: TransferKey;
+  description?: string;
+  disabled?: boolean;
+}
+
+/** 分段控制项。 */
+export interface SegmentedItem {
+  label: string;
+  value: string | number;
+  icon?: string;
+  disabled?: boolean;
+}
+
+/** 级联选择每级的值类型。 */
+export type CascaderValue = string | number;
+
+/** 级联选择选项；没有 `children` 或为空即末级。 */
+export interface CascaderOption {
+  label: string;
+  value: CascaderValue;
+  children?: CascaderOption[];
+  disabled?: boolean;
+}
+
+/** 颜色输入支持的输出格式。 */
+export type ColorFormat = "hex" | "rgb" | "hsl";
+
+/** 密码强度等级。 */
+export type PasswordStrength = "weak" | "medium" | "strong";
+
+/** 编程式通知色调。 */
+export type NotificationTone = "primary" | "success" | "warning" | "error" | "info" | "neutral";
+
+/** 通知里的操作按钮。 */
+export interface NotificationAction {
+  label: string;
+  onClick?: () => void;
+  /** 点击后是否关闭该通知，默认 true。 */
+  closeOnClick?: boolean;
+}
+
+/** 创建编程式通知的入参。 */
+export interface NotificationOptions {
+  title: string;
+  description?: string;
+  icon?: string;
+  tone?: NotificationTone;
+  /** 自动关闭毫秒数，0 表示常驻；默认 4500。 */
+  duration?: number;
+  /** 是否显示关闭按钮，默认 true。 */
+  closable?: boolean;
+  actions?: NotificationAction[];
+}
+
+/** 通知队列中的一条记录。 */
+export interface NotificationRecord {
+  id: string;
+  title: string;
+  description?: string;
+  icon?: string;
+  tone: NotificationTone;
+  duration: number;
+  closable: boolean;
+  actions: NotificationAction[];
+  createdAt: number;
+}
+
+/** 看板卡片。 */
+export interface KanbanItem {
+  id: string;
+  title: string;
+  description?: string;
+  tags?: string[];
+  [key: string]: unknown;
+}
+
+/** 看板列。 */
+export interface KanbanColumn {
+  id: string;
+  title: string;
+  items: KanbanItem[];
+  /** 该列最大卡片数，超出时禁止拖入。 */
+  limit?: number;
+  /** 列标题左侧圆点颜色（CSS 颜色值）。 */
+  color?: string;
+  [key: string]: unknown;
+}
+
+/** 看板拖拽移动事件。 */
+export interface KanbanMoveEvent {
+  item: KanbanItem;
+  from: string;
+  to: string;
+  /** 放入目标列后的下标。 */
+  index: number;
 }
 
 /** 文件被拒绝的原因：类型不匹配 / 超出大小 / 超出数量。 */

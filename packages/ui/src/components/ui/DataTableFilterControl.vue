@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /**
- * 表头筛选控件：文本包含 / 下拉精确匹配 / 数字区间三种形态。
+ * 表头筛选控件：文本包含 / 下拉精确匹配 / 数字区间 / 日期 / 日期区间五种形态。
  *
  * <p>直接读取外部传入的筛选 Ref，而不是快照值，因此「清空全部筛选」等
  * 外部变更无需父级重渲染就能同步回控件。值变更与键盘事件交由
@@ -10,6 +10,8 @@ import { computed, type Ref } from "vue";
 import type { DataTableColumn } from "../../ui";
 import { uiConfig } from "../../config";
 import { toNullableNumber } from "../form/number";
+import DateInput from "../form/DateInput.vue";
+import DateRangeInput from "../form/DateRangeInput.vue";
 import { resolveFilterKind } from "./tableFiltering";
 
 /** Nuxt UI 的 Select 不接受空字符串 value，用哨兵值代表「全部」。 */
@@ -37,6 +39,17 @@ const minText = computed(() => value.value.split("~")[0] ?? "");
 const maxText = computed(() => value.value.split("~")[1] ?? "");
 const minValue = computed(() => toNullableNumber(minText.value));
 const maxValue = computed(() => toNullableNumber(maxText.value));
+
+const dateRange = computed(() => {
+  const [start = "", end = ""] = value.value.split("~");
+  return { start: start.trim(), end: end.trim() };
+});
+
+function setDateRange(next: { start: string; end: string }): void {
+  const start = next.start.trim();
+  const end = next.end.trim();
+  emit("change", key.value, start || end ? `${start}~${end}` : "");
+}
 
 const selectItems = computed(() => [
   { label: uiConfig.dataTable.filterAll, value: ALL_FILTER_VALUE },
@@ -94,6 +107,23 @@ function forwardKeydown(event: KeyboardEvent): void {
       @keydown="forwardKeydown"
     />
   </div>
+
+  <DateRangeInput
+    v-else-if="kind === 'dateRange'"
+    :model-value="dateRange"
+    size="sm"
+    class="min-w-64"
+    @update:model-value="setDateRange"
+  />
+
+  <DateInput
+    v-else-if="kind === 'date'"
+    :model-value="value"
+    size="sm"
+    class="w-full min-w-32"
+    :aria-label="label"
+    @update:model-value="setText"
+  />
 
   <USelect
     v-else-if="kind === 'select'"

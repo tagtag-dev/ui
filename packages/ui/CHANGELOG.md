@@ -1,5 +1,19 @@
 # @tagjs/ui
 
+## 0.1.0
+
+### Minor Changes
+
+- 补齐常用缺失组件：表单类新增 `DateInput`、`DateRangeInput`、`DateTimeInput`、`TimeInput`、`FormDrawer`、`TreeSelect`、`Transfer`、`PinInput`、`Cascader`、`ColorInput`、`PasswordInput`；数据类新增 `Kanban`，`DataTable` 筛选列支持 `date` / `dateRange`；设计系统新增 `Pagination`、`Segmented`；布局新增 `Center`、`AspectRatio`；反馈新增 `Notification`（`notify` / `notifySuccess` 等编程式通知，`TagTagRoot` 默认挂载宿主）与通用 `CommandPalette`。同步更新类型契约、中英文 locale、manifest 与子入口导出、API 文档、文档站演示、技能文档与单元测试，并将 `demo` 部门表单、角色权限矩阵、登录页与系统设置接入 `TreeSelect` / `Transfer` / `PasswordInput` / `ColorInput` / `Notification`。
+
+  日期筛选与表格增强：`DateInput` / `DateRangeInput` 支持 `granularity`（日 / 月 / 季 / 年），新增 `MonthPicker`、`YearPicker`、`DateTimeRangeInput`；新增 `AutoComplete`（本地 / 远程建议、防抖与竞态丢弃）、`CountdownButton`（异步 `beforeSend`、倒计时与重置）、`ContextMenu`、`TreeTransfer`（树形穿梭、父子联动与搜索）与 `VirtualSelect`（虚拟滚动大数据下拉）。`DataTable` 新增合计行（列级 `summary` / `summaryLabel`）、列宽拖拽（`columnResize` / `resizable` / `v-model:column-sizing`）、行拖拽排序（`rowDraggable` / `row-reorder`）与无依赖 xlsx 导出（`exportFormat="xlsx"`）。
+
+### Patch Changes
+
+- 修复 `Tree` / `TreeSelect` 选中值按节点 key 双向回写（触发区正确回显标签）、点击展开箭头不再误选中或关闭弹层；日期时间组件统一为紧凑的 `YYYY-MM-DD` / `YYYY-MM-DD, HH:mm`（24 小时制），`DateTimeInput` / `DateTimeRangeInput` 弹层支持日历选日期与时 / 分列选时间。
+- Updated dependencies []:
+  - @tagjs/core@0.1.0
+
 ## 0.0.8
 
 ### Patch Changes

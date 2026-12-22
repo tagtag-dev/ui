@@ -2,9 +2,27 @@
 // 此文件由 scripts/gen-entries.mjs 根据 components-manifest.ts 生成，请勿手改。
 export { default as Form } from "../components/form/Form.vue";
 export { default as FormDialog } from "../components/form/FormDialog.vue";
+export { default as FormDrawer } from "../components/form/FormDrawer.vue";
 export { default as FormItem } from "../components/form/FormItem.vue";
 export { default as SearchForm } from "../components/form/SearchForm.vue";
 export { default as AmountInput } from "../components/form/AmountInput.vue";
+export { default as DateInput } from "../components/form/DateInput.vue";
+export { default as DateRangeInput } from "../components/form/DateRangeInput.vue";
+export { default as DateTimeRangeInput } from "../components/form/DateTimeRangeInput.vue";
+export { default as MonthPicker } from "../components/form/MonthPicker.vue";
+export { default as YearPicker } from "../components/form/YearPicker.vue";
+export { default as AutoComplete } from "../components/form/AutoComplete.vue";
+export { default as CountdownButton } from "../components/form/CountdownButton.vue";
+export { default as VirtualSelect } from "../components/form/VirtualSelect.vue";
+export { default as TimeInput } from "../components/form/TimeInput.vue";
+export { default as DateTimeInput } from "../components/form/DateTimeInput.vue";
+export { default as TreeSelect } from "../components/form/TreeSelect.vue";
+export { default as Transfer } from "../components/form/Transfer.vue";
+export { default as TreeTransfer } from "../components/form/TreeTransfer.vue";
+export { default as PinInput } from "../components/form/PinInput.vue";
+export { default as Cascader } from "../components/form/Cascader.vue";
+export { default as ColorInput } from "../components/form/ColorInput.vue";
+export { default as PasswordInput } from "../components/form/PasswordInput.vue";
 export { default as NumberRangeInput } from "../components/form/NumberRangeInput.vue";
 export { default as RemoteSelect } from "../components/form/RemoteSelect.vue";
 export { default as FileUpload } from "../components/form/FileUpload.vue";
@@ -42,6 +60,21 @@ export type {
   ControlColor,
   InputVariant,
   NumberRange,
+  DateRange,
+  DateGranularity,
+  AutoCompleteItem,
+  DateRangePreset,
+  TransferItem,
+  TransferKey,
+  SegmentedItem,
+  CascaderValue,
+  CascaderOption,
+  ColorFormat,
+  PasswordStrength,
+  NotificationTone,
+  NotificationAction,
+  NotificationOptions,
+  NotificationRecord,
   FileRejectReason,
   FileCropOptions,
   FileUploadCrop,
@@ -70,4 +103,4 @@ export {
   resolveCropOptions,
 } from "../components/form/crop";
 export type { CropImageOutput, ResolvedCropOptions } from "../components/form/crop";
-export type { FormDialogProps, SearchFormProps } from "../props";
+export type { FormDialogProps, FormDrawerProps, SearchFormProps } from "../props";

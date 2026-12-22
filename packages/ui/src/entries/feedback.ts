@@ -8,6 +8,8 @@ export { default as LoadingOverlay } from "../components/feedback/LoadingOverlay
 export { default as Popconfirm } from "../components/feedback/Popconfirm.vue";
 export { default as Result } from "../components/feedback/Result.vue";
 export { default as MessageProvider } from "../components/feedback/MessageProvider.vue";
+export { default as Notification } from "../components/feedback/Notification.vue";
+export { default as ContextMenu } from "../components/feedback/ContextMenu.vue";
 export { default as Tour } from "../components/feedback/Tour.vue";
 
 export {
@@ -21,4 +23,28 @@ export type {
   TourRect,
   TourSize,
 } from "../components/feedback/tour";
-export type { DialogTone, DialogSize, TourPlacement, TourCloseReason, TourStep } from "../ui";
+export {
+  clearNotifications,
+  DEFAULT_NOTIFICATION_DURATION,
+  dismissNotification,
+  MAX_NOTIFICATIONS,
+  notifications,
+  notify,
+  notifyError,
+  notifyInfo,
+  notifySuccess,
+  notifyWarning,
+  useNotifications,
+} from "../components/feedback/notification";
+export type { NotificationExtra } from "../components/feedback/notification";
+export type {
+  DialogTone,
+  DialogSize,
+  TourPlacement,
+  TourCloseReason,
+  TourStep,
+  NotificationTone,
+  NotificationAction,
+  NotificationOptions,
+  NotificationRecord,
+} from "../ui";

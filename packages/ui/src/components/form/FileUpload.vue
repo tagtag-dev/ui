@@ -36,6 +36,7 @@ import {
   resolveCropOptions,
 } from "./crop";
 import { describeFileReject, validateFiles } from "./file";
+import { useUploadTasks, type UploadTask } from "./useUploadTasks";
 
 defineOptions({ inheritAttrs: false });
 
@@ -145,74 +146,23 @@ function commit(files: File[]): void {
   model.value = props.multiple ? files : (files[0] ?? null);
 }
 
-interface UploadTask {
-  id: number;
-  file: File;
-  status: "pending" | "uploading" | "success" | "error";
-  progress: number;
-  error?: string;
-}
-
-const tasks = ref<UploadTask[]>([]);
-const controllers = new Map<number, AbortController>();
-let nextTaskId = 1;
+const {
+  tasks,
+  syncTasks: syncUploadTasks,
+  retry,
+} = useUploadTasks({
+  upload: () => props.upload,
+  autoUpload: () => props.autoUpload,
+  events: {
+    start: (file) => emit("upload-start", file),
+    progress: (file, percent) => emit("upload-progress", file, percent),
+    success: (file, result) => emit("upload-success", file, result),
+    error: (file, error) => emit("upload-error", file, error),
+  },
+});
 
 function syncTasks(value: File | File[] | null | undefined): void {
-  const files = toFiles(value);
-  const current = new Set(files);
-  tasks.value = tasks.value.filter((task) => {
-    if (current.has(task.file)) return true;
-    controllers.get(task.id)?.abort();
-    controllers.delete(task.id);
-    return false;
-  });
-
-  if (!props.upload) return;
-  for (const file of files) {
-    if (tasks.value.some((task) => task.file === file)) continue;
-    const task: UploadTask = reactive({ id: nextTaskId++, file, status: "pending", progress: 0 });
-    tasks.value.push(task);
-    if (props.autoUpload) void startUpload(task);
-  }
-}
-
-async function startUpload(task: UploadTask): Promise<void> {
-  if (!props.upload) return;
-  const controller = new AbortController();
-  controllers.set(task.id, controller);
-  task.status = "uploading";
-  task.progress = 0;
-  task.error = undefined;
-  emit("upload-start", task.file);
-
-  try {
-    const result = await props.upload(task.file, {
-      signal: controller.signal,
-      onProgress: (percent) => {
-        if (controller.signal.aborted) return;
-        const safe = Number.isFinite(percent) ? percent : 0;
-        const next = Math.max(0, Math.min(100, Math.round(safe)));
-        task.progress = next;
-        emit("upload-progress", task.file, next);
-      },
-    });
-    if (controller.signal.aborted) return;
-    task.progress = 100;
-    task.status = "success";
-    emit("upload-success", task.file, result);
-  } catch (error) {
-    if (controller.signal.aborted) return;
-    task.status = "error";
-    task.error = error instanceof Error ? error.message : String(error);
-    emit("upload-error", task.file, error);
-  } finally {
-    if (controllers.get(task.id) === controller) controllers.delete(task.id);
-  }
-}
-
-function retry(task: UploadTask): void {
-  if (task.status !== "error" || !props.upload) return;
-  void startUpload(task);
+  syncUploadTasks(toFiles(value));
 }
 
 function statusLabel(task: UploadTask): string {
@@ -228,8 +178,6 @@ onBeforeUnmount(() => {
   const pending = cropPending;
   cropPending = null;
   pending?.resolve(null);
-  for (const controller of controllers.values()) controller.abort();
-  controllers.clear();
   handlePointerUp();
   revokeCropSrc();
 });
