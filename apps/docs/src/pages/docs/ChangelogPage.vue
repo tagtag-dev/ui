@@ -20,9 +20,40 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: "0.1.0",
+    version: "0.1.1",
     date: "2026-12-22",
     latest: true,
+    summary:
+      "组件与实例画廊细节修复：Calendar 宽度自适应、Breadcrumb 移动端不截断、DateInput / FileUpload 可访问名称补齐、紧凑图标按钮热区扩大，并统一打磨 6 个组件画廊。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.1",
+    groups: [
+      {
+        title: "修复与可访问性",
+        icon: "i-lucide-wrench",
+        items: [
+          "Calendar 根容器改为 w-full 自适应宽度，示例补齐区间约束、禁用日期与「回到今天」。",
+          "Breadcrumb 移动端标签改为 shrink-0 + 横向滚动，不再截断；链接点击高度提升至 24px。",
+          "DateInput / SchemaForm 日期时间控件补齐 aria-label；FileUpload 拖拽区支持 ariaLabel / label 与本地化回退名称。",
+          "DataTable 展开与拖拽手柄、JsonViewer 折叠箭头、ColorInput 取色触发、EmptyState 行内操作、TagTabItem 关闭、Alert 关闭按钮扩大点击热区而不改变视觉尺寸。",
+          "DateTime 分段输入隐藏逗号分隔符，统一展示为空格分隔；Kanban 拖拽高亮改为 ring-inset；AppLauncher / ShellDesktopTopNav 焦点环内嵌避免裁切。",
+        ],
+      },
+      {
+        title: "组件展示页",
+        icon: "i-lucide-layout-template",
+        items: [
+          "6 个实例画廊统一区块样式与间距：GallerySection 圆角卡片 + 主题色标题条，页面根间距统一为 space-y-5。",
+          "表单画廊：控件按需限宽、DateInput 补齐月 / 季 / 年粒度示例、各表单区块增加提交内联反馈。",
+          "反馈画廊：LoadingOverlay 增加开关与三形态 / 整屏演示，Result 补齐失败态。",
+          "数据画廊：QrCode 四例补齐说明标签，List 增加 bordered，垂直 Steps 改为独立可交互。",
+          "设计系统画廊：ToolbarBand 状态筛选补齐占位与可访问名称，StatStrip 增加加载态切换，LoadingSkeleton 五形态独立预览。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.0",
+    date: "2026-12-22",
     summary:
       "通用组件补齐至 99 个：日期时间、树形 / 穿梭 / 级联 / 虚拟下拉、看板、通知与命令面板；DataTable 新增合计行、列宽拖拽、行排序与无依赖 xlsx 导出。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.0",

@@ -252,7 +252,7 @@ const wideFields = [
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <GallerySection
       title="PageHeader 页面标题"
       description="全站唯一的一层大标题，右侧可放动作；back 显示返回按钮，level 用于嵌套预览降级，meta 插槽补充附加信息。"
@@ -333,7 +333,13 @@ const wideFields = [
         <ToolbarBand :loading="toolbarLoading" @refresh="runToolbarRefresh">
           <template #filters>
             <UInput icon="i-lucide-search" placeholder="搜索名称" size="sm" class="w-48" />
-            <USelect :items="['全部状态', '运行中', '已停用']" size="sm" class="w-32" />
+            <USelect
+              :items="['全部状态', '运行中', '已停用']"
+              placeholder="全部状态"
+              aria-label="状态筛选"
+              size="sm"
+              class="w-32"
+            />
           </template>
           <template #actions>
             <UButton label="新建" icon="i-lucide-plus" size="sm" />
@@ -347,16 +353,24 @@ const wideFields = [
       title="StatStrip 指标条"
       description="一行数字、竖线分隔，不做成一排卡片；loading 时数值位置显示骨架。"
     >
-      <div class="space-y-3">
-        <StatStrip :items="stats" />
-        <StatStrip :items="stats" :loading="statLoading" />
-        <UButton
-          size="xs"
-          color="neutral"
-          variant="soft"
-          :label="statLoading ? '结束加载' : '模拟加载'"
-          @click="statLoading = !statLoading"
-        />
+      <div class="space-y-4">
+        <div>
+          <p class="mb-2 text-11 font-medium tracking-wide text-dimmed uppercase">默认态</p>
+          <StatStrip :items="stats" />
+        </div>
+        <div class="border-t border-default/60 pt-4">
+          <div class="mb-2 flex items-center justify-between gap-2">
+            <p class="text-11 font-medium tracking-wide text-dimmed uppercase">加载态</p>
+            <UButton
+              size="xs"
+              color="neutral"
+              variant="soft"
+              :label="statLoading ? '结束加载' : '模拟加载'"
+              @click="statLoading = !statLoading"
+            />
+          </div>
+          <StatStrip :items="stats" :loading="statLoading" />
+        </div>
       </div>
     </GallerySection>
 
@@ -425,14 +439,83 @@ const wideFields = [
 
     <GallerySection
       title="LoadingSkeleton 加载骨架"
-      description="stats / table / cards / detail / list 五种形态。"
+      description="stats / table / cards / detail / list 五种形态，按各自适用的版式独立预览。"
     >
-      <div class="grid gap-4 lg:grid-cols-2">
-        <LoadingSkeleton variant="stats" :rows="2" />
-        <LoadingSkeleton variant="table" :rows="3" />
-        <LoadingSkeleton variant="cards" :rows="2" />
-        <LoadingSkeleton variant="detail" :rows="2" />
-        <LoadingSkeleton variant="list" :rows="3" />
+      <div class="grid gap-3 xl:grid-cols-12">
+        <article
+          class="flex flex-col overflow-hidden rounded-xl border border-default/70 bg-elevated/20 xl:col-span-12"
+        >
+          <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
+            <code
+              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              >stats</code
+            >
+            <span class="text-11 text-muted">指标卡 · 4 项</span>
+          </header>
+          <div class="p-3 sm:p-4">
+            <LoadingSkeleton variant="stats" :rows="4" />
+          </div>
+        </article>
+
+        <article
+          class="flex flex-col overflow-hidden rounded-xl border border-default/70 bg-elevated/20 xl:col-span-7"
+        >
+          <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
+            <code
+              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              >table</code
+            >
+            <span class="text-11 text-muted">表格 · 表头 + 4 行</span>
+          </header>
+          <div class="p-3 sm:p-4">
+            <LoadingSkeleton variant="table" :rows="4" />
+          </div>
+        </article>
+
+        <article
+          class="flex flex-col overflow-hidden rounded-xl border border-default/70 bg-elevated/20 xl:col-span-5"
+        >
+          <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
+            <code
+              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              >detail</code
+            >
+            <span class="text-11 text-muted">详情 · 概览 + 内容块</span>
+          </header>
+          <div class="p-3 sm:p-4">
+            <LoadingSkeleton variant="detail" :rows="1" />
+          </div>
+        </article>
+
+        <article
+          class="flex flex-col overflow-hidden rounded-xl border border-default/70 bg-elevated/20 xl:col-span-5"
+        >
+          <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
+            <code
+              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              >cards</code
+            >
+            <span class="text-11 text-muted">卡片 · 2 张</span>
+          </header>
+          <div class="p-3 sm:p-4">
+            <LoadingSkeleton variant="cards" :rows="2" />
+          </div>
+        </article>
+
+        <article
+          class="flex flex-col overflow-hidden rounded-xl border border-default/70 bg-elevated/20 xl:col-span-7"
+        >
+          <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
+            <code
+              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              >list</code
+            >
+            <span class="text-11 text-muted">列表 · 5 行</span>
+          </header>
+          <div class="p-3 sm:p-4">
+            <LoadingSkeleton variant="list" :rows="5" />
+          </div>
+        </article>
       </div>
     </GallerySection>
 

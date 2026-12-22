@@ -179,7 +179,7 @@ async function copy(): Promise<void> {
         <button
           v-if="row.expandable"
           type="button"
-          class="mt-0.5 inline-flex size-3.5 shrink-0 items-center justify-center rounded text-dimmed transition-colors hover:text-highlighted"
+          class="relative mt-0.5 inline-flex size-3.5 shrink-0 items-center justify-center rounded text-dimmed transition-colors after:absolute after:-inset-1 after:content-[''] hover:text-highlighted"
           :aria-label="row.expanded ? collapseText : expandText"
           :aria-expanded="row.expanded"
           @click="toggle(row.path)"

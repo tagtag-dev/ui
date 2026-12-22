@@ -96,6 +96,7 @@ const stepItems: StepItem[] = [
   { value: 3, title: "完成", description: "流程归档" },
 ];
 const stepValue = ref<string | number>(2);
+const stepVerticalValue = ref<string | number>(2);
 
 const chartLoading = ref(false);
 const chartEmpty = ref(false);
@@ -189,6 +190,12 @@ const members: AvatarGroupItem[] = [
 ];
 
 const calendarDate = shallowRef<CalendarDate | null>(new CalendarDate(2026, 12, 19));
+const calendarMin = new CalendarDate(2026, 12, 1);
+const calendarMax = new CalendarDate(2027, 1, 31);
+
+function isCalendarDisabled(date: CalendarDate): boolean {
+  return date.month === 12 && (date.day === 24 || date.day === 25);
+}
 
 const demoImage = `data:image/svg+xml;utf8,${encodeURIComponent(
   '<svg xmlns="http://www.w3.org/2000/svg" width="480" height="300"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2563eb"/><stop offset="1" stop-color="#7c3aed"/></linearGradient></defs><rect width="480" height="300" fill="url(#g)"/><text x="240" y="160" font-family="sans-serif" font-size="30" fill="#ffffff" text-anchor="middle">TAGTAG</text></svg>',
@@ -224,7 +231,7 @@ logLevel: "debug"`;
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <GallerySection
       title="Tree 树形选择"
       description="层级数据、选中与展开双向绑定；支持搜索过滤、勾选框多选与拖拽排序。"
@@ -258,11 +265,17 @@ logLevel: "debug"`;
       title="Calendar 日历"
       description="月视图日期选择，绑定 CalendarDate；支持区间约束、自定义禁用与「回到今天」。"
     >
-      <div class="max-w-xs rounded-lg border border-default p-3">
-        <Calendar v-model="calendarDate" />
+      <div class="max-w-xs">
+        <Calendar
+          v-model="calendarDate"
+          :min="calendarMin"
+          :max="calendarMax"
+          :disabled-date="isCalendarDisabled"
+        />
       </div>
       <p class="mt-2 text-xs text-muted">
-        绑定值：{{ calendarDate ? calendarDate.toString() : "（未选择）" }}
+        绑定值：{{ calendarDate ? calendarDate.toString() : "（未选择）" }} · 可选区间 2026-12-01 ~
+        2027-01-31，12 月 24 / 25 日禁用
       </p>
     </GallerySection>
 
@@ -301,7 +314,7 @@ logLevel: "debug"`;
       description="List 数据驱动 + 插槽自定义 + 三态 + 单选；VirtualList 固定行高，仅渲染视口附近条目，适合长清单。"
     >
       <div class="grid gap-4 lg:grid-cols-2">
-        <List v-model="listSelected" :items="listItems" item-key="id" selectable divided>
+        <List v-model="listSelected" :items="listItems" item-key="id" selectable bordered>
           <template #default="{ item }">
             <div class="flex flex-1 flex-col">
               <span class="text-sm text-highlighted">{{ asListRow(item).title }}</span>
@@ -340,7 +353,7 @@ logLevel: "debug"`;
     <GallerySection title="Steps 步骤条" description="水平 / 垂直，支持线性推进。">
       <div class="space-y-6">
         <Steps v-model="stepValue" :items="stepItems" />
-        <Steps :model-value="2" :items="stepItems" orientation="vertical" />
+        <Steps v-model="stepVerticalValue" :items="stepItems" orientation="vertical" />
       </div>
     </GallerySection>
 
@@ -410,8 +423,11 @@ logLevel: "debug"`;
       description="uqr 编码 + 自绘 SVG，支持加载 / 过期 / 下载与自定义配色。"
     >
       <div class="flex flex-wrap items-start gap-6">
-        <QrCode :value="qrValue" :size="160" downloadable />
-        <div class="flex flex-col items-start gap-3">
+        <div class="flex flex-col items-center gap-2">
+          <QrCode :value="qrValue" :size="160" downloadable />
+          <span class="text-xs text-muted">可下载</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
           <QrCode :value="qrValue" :size="160" :expired="qrExpired" @refresh="qrExpired = false" />
           <UButton
             size="xs"
@@ -420,15 +436,22 @@ logLevel: "debug"`;
             label="模拟过期"
             @click="qrExpired = true"
           />
+          <span class="text-xs text-muted">过期后点击刷新</span>
         </div>
-        <QrCode :value="qrValue" :size="160" loading />
-        <QrCode
-          :value="qrValue"
-          :size="160"
-          foreground="#1d4ed8"
-          background="#eff6ff"
-          alt="自定义配色二维码"
-        />
+        <div class="flex flex-col items-center gap-2">
+          <QrCode :value="qrValue" :size="160" loading />
+          <span class="text-xs text-muted">加载中</span>
+        </div>
+        <div class="flex flex-col items-center gap-2">
+          <QrCode
+            :value="qrValue"
+            :size="160"
+            foreground="#1d4ed8"
+            background="#eff6ff"
+            alt="自定义配色二维码"
+          />
+          <span class="text-xs text-muted">自定义配色</span>
+        </div>
       </div>
     </GallerySection>
 

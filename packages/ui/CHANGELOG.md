@@ -1,5 +1,13 @@
 # @tagjs/ui
 
+## 0.1.1
+
+### Patch Changes
+
+- 修复组件与实例画廊细节：Calendar 宽度自适应、Breadcrumb 移动端不截断、DateInput / FileUpload 可访问名称补齐，扩大紧凑图标按钮点击热区，并同步打磨 6 个组件画廊与示例。
+- Updated dependencies []:
+  - @tagjs/core@0.1.1
+
 ## 0.1.0
 
 ### Minor Changes

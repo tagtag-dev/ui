@@ -171,7 +171,7 @@ function columnCount(column: KanbanColumn): string {
       :data-column="column.id"
       :class="[
         resolvedUi.column,
-        overColumn === column.id && dragging ? 'ring-2 ring-primary/30' : undefined,
+        overColumn === column.id && dragging ? 'ring-2 ring-primary/40 ring-inset' : undefined,
       ]"
     >
       <header data-slot="header" :class="resolvedUi.header">

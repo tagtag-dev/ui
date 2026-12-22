@@ -130,6 +130,7 @@ const enUS: UiConfig = {
     done: "Done",
   },
   fileUpload: {
+    uploadLabel: "Upload file",
     sizeLimit: "File size exceeds the limit (max {max} each): {names}",
     countLimit: "Too many files (max {max}): {names}",
     unsupportedType: "Unsupported file type: {names}",

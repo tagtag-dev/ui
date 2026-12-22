@@ -54,7 +54,7 @@ function onKeydown(event: KeyboardEvent): void {
               : 'border-transparent text-muted hover:bg-elevated hover:text-default',
           ],
       dragging ? 'opacity-40' : '',
-      dropTarget ? 'ring-2 ring-primary/50' : '',
+      dropTarget ? 'ring-2 ring-primary/50 ring-inset' : '',
     ]"
     :draggable="!affix"
     :title="tab.title"
@@ -87,7 +87,7 @@ function onKeydown(event: KeyboardEvent): void {
         <button
           v-if="!affix"
           type="button"
-          class="me-1 ms-0.5 grid size-4 shrink-0 place-items-center rounded-full transition-[background-color,color,opacity] duration-150 hover:bg-accented hover:text-error focus-visible:opacity-100 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-primary"
+          class="relative me-1 ms-0.5 grid size-4 shrink-0 place-items-center rounded-full transition-[background-color,color,opacity] duration-150 after:absolute after:-inset-1 after:content-[''] hover:bg-accented hover:text-error focus-visible:opacity-100 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-primary"
           :class="active ? 'opacity-90 hover:opacity-100' : 'opacity-0 group-hover:opacity-70'"
           :aria-label="closeLabel"
           @click.stop="emit('close')"

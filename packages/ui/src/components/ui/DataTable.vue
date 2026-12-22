@@ -674,7 +674,7 @@ const rootClass = computed(
               <button
                 v-if="rowCanExpand(cell.row, expandable)"
                 type="button"
-                class="grid size-5 shrink-0 place-items-center rounded text-muted transition hover:bg-elevated hover:text-default"
+                class="relative grid size-5 shrink-0 place-items-center rounded text-muted transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated hover:text-default"
                 :aria-label="
                   rowIsExpanded(cell.row) ? uiConfig.dataTable.collapse : uiConfig.dataTable.expand
                 "
@@ -694,7 +694,7 @@ const rootClass = computed(
               v-if="rowDraggable && column.key === firstColumnKey"
               type="button"
               data-slot="drag-handle"
-              class="grid size-5 shrink-0 cursor-grab touch-none place-items-center rounded text-muted transition hover:bg-elevated hover:text-default active:cursor-grabbing"
+              class="relative grid size-5 shrink-0 cursor-grab touch-none place-items-center rounded text-muted transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated hover:text-default active:cursor-grabbing"
               :aria-label="uiConfig.dataTable.dragRow"
               :title="uiConfig.dataTable.dragRow"
               @pointerdown="startRowDrag($event, cell.row)"

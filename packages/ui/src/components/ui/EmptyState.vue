@@ -50,7 +50,7 @@ const resolvedUi = computed(() =>
       color="primary"
       size="sm"
       :label="actionLabel"
-      class="p-0"
+      class="relative p-0 after:absolute after:-inset-1 after:content-['']"
       @click="emit('action')"
     />
   </div>

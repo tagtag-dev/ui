@@ -45,14 +45,14 @@ export const TIME_SEGMENT_UI = {
 } as const;
 
 /**
- * 日期时间分段的紧凑外观：日期部分贴合内容；日期与时间之间的字面量分隔符
- * （`en-CA` 为 `", "`）会被模板 `trim()` 掉尾部空格，因此给小时段补 `ms-1`
- * 还原逗号后的间距，得到 `2026-12-22, 10:15`。
+ * 日期时间分段的紧凑外观：日期部分贴合内容；`en-CA` 的日期与时间之间是
+ * `", "` 字面量，模板 `trim()` 会去掉空格。这里隐藏该逗号并给小时段补
+ * `ms-1`，得到空格分隔的 `2026-12-22 10:15`。
  */
 export const DATETIME_SEGMENT_UI = {
   base: "gap-0",
   segment:
-    "data-[segment=year]:w-auto data-[segment=month]:w-auto data-[segment=day]:w-auto data-[segment=hour]:ms-1",
+    "data-[segment=year]:w-auto data-[segment=month]:w-auto data-[segment=day]:w-auto data-[segment=hour]:ms-1 [&:has(+[data-segment=hour])]:hidden",
 } as const;
 
 function dateFromLocal(value: Date): string {

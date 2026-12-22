@@ -138,6 +138,7 @@ export interface UiConfig {
     done: string;
   };
   fileUpload: {
+    uploadLabel: string;
     sizeLimit: string;
     countLimit: string;
     unsupportedType: string;

@@ -138,7 +138,7 @@ const navActive = (to: string): boolean => to === "/admin/users";
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <GallerySection
       title="UserAvatar 用户头像"
       description="按身份键派生色相 + 首字，支持图片并在加载失败时回退，三种尺寸。"

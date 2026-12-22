@@ -81,7 +81,7 @@ const disabledOptions = computed(() => ({
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: "w-fit select-none rounded-lg border border-default bg-default p-3",
+      root: "w-full select-none rounded-lg border border-default bg-default p-3",
       header: "mb-2 flex items-center justify-between gap-2",
       title: "text-sm font-medium text-highlighted",
       nav: "flex items-center gap-1",

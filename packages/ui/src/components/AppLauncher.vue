@@ -128,7 +128,7 @@ watch(open, async (visible) => {
                 v-for="app in recentApps"
                 :key="app.key"
                 type="button"
-                class="inline-flex items-center gap-1 rounded-full border border-default bg-elevated/40 py-1 pe-2.5 ps-1 text-11 text-default transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+                class="inline-flex items-center gap-1 rounded-full border border-default bg-elevated/40 py-1 pe-2.5 ps-1 text-11 text-default transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
                 @click="openApp(app.key)"
               >
                 <span
@@ -150,7 +150,7 @@ watch(open, async (visible) => {
               v-for="app in visibleApps"
               :key="app.key"
               type="button"
-              class="group relative flex w-full flex-col items-center gap-2 rounded-xl px-1.5 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+              class="group relative flex w-full flex-col items-center gap-2 rounded-xl px-1.5 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
               :class="
                 app.key === activeKey
                   ? 'bg-primary/[0.07] hover:bg-primary/[0.1]'

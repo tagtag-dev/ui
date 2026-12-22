@@ -13,8 +13,8 @@
   "dependencies": {
     "@nuxt/ui": "^4.13.3",
     "@pinia/nuxt": "^1.0.4",
-    "@tagjs/core": "^0.1.0",
-    "@tagjs/ui": "^0.1.0",
+    "@tagjs/core": "^0.1.1",
+    "@tagjs/ui": "^0.1.1",
     "echarts": "^6.1.0",
     "nuxt": "^4.7.1",
     "ofetch": "^1.5.1",

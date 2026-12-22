@@ -130,6 +130,7 @@ const zhCN: UiConfig = {
     done: "完成",
   },
   fileUpload: {
+    uploadLabel: "上传文件",
     sizeLimit: "文件大小超出限制（单个不超过 {max}）：{names}",
     countLimit: "文件数量超出限制（最多 {max} 个）：{names}",
     unsupportedType: "文件类型不支持：{names}",

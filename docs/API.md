@@ -1310,7 +1310,7 @@
 | `min` | `string \| Date` | `undefined` | 可选最早日期，接受对应粒度的字符串或 `Date`。 |
 | `max` | `string \| Date` | `undefined` | 可选最晚日期，接受对应粒度的字符串或 `Date`。 |
 | `placeholder` | `string` | `undefined` | 面板触发区占位文案。 |
-| `aria-label` | `string` | — | — |
+| `ariaLabel` | `string` | `undefined` | 可访问名称；传入时覆盖面板默认文案。 |
 | `size` | `ControlSize` | `"md"` | — |
 | `color` | `ControlColor` | `undefined` | — |
 | `variant` | `InputVariant` | `undefined` | — |
@@ -1815,6 +1815,7 @@
 | `disabled` | `boolean` | `false` | — |
 | `label` | `string` | `undefined` | — |
 | `description` | `string` | `undefined` | — |
+| `ariaLabel` | `string` | `undefined` | 拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。 |
 | `icon` | `string \| boolean` | `undefined` | — |
 | `size` | `ControlSize` | `"md"` | — |
 | `color` | `ControlColor` | `undefined` | — |

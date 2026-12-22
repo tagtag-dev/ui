@@ -4443,10 +4443,11 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "undefined"
       },
       {
-        "name": "aria-label",
+        "name": "ariaLabel",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "可访问名称；传入时覆盖面板默认文案。",
+        "default": "undefined"
       },
       {
         "name": "size",
@@ -6453,6 +6454,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "string",
         "optional": true,
         "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "ariaLabel",
+        "type": "string",
+        "optional": true,
+        "description": "拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。",
         "default": "undefined"
       },
       {

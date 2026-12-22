@@ -146,7 +146,7 @@ const affixed = ref(false);
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <GallerySection
       title="Center 居中容器"
       description="水平 / 垂直 / 双向居中，支持 min-height 撑开占位区域。"

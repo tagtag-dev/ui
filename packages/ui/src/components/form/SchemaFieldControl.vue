@@ -181,6 +181,7 @@ function temporalProps(
   const maxValue = edge(max);
   if (minValue) rest.minValue = minValue;
   if (maxValue) rest.maxValue = maxValue;
+  if (field.label && !rest["aria-label"]) rest["aria-label"] = field.label;
   return rest;
 }
 </script>

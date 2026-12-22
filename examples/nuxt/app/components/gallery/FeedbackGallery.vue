@@ -25,6 +25,16 @@ const dialogAsyncOpen = ref(false);
 const dialogBusy = ref(false);
 const drawerOpen = ref(false);
 const drawerBottomOpen = ref(false);
+const overlayLoading = ref(true);
+const overlayFullscreen = ref(false);
+let overlayTimer: ReturnType<typeof setTimeout> | undefined;
+function showFullscreenOverlay(): void {
+  overlayFullscreen.value = true;
+  clearTimeout(overlayTimer);
+  overlayTimer = setTimeout(() => {
+    overlayFullscreen.value = false;
+  }, 1500);
+}
 const popOpen = ref(false);
 
 async function confirmAsync(): Promise<void> {
@@ -59,7 +69,10 @@ function pushError(): void {
   });
 }
 
-onBeforeUnmount(clearNotifications);
+onBeforeUnmount(() => {
+  clearNotifications();
+  clearTimeout(overlayTimer);
+});
 
 const contextAction = ref("（尚未选择）");
 const contextItems: ContextMenuItem[] = [
@@ -129,7 +142,7 @@ const BrokenChild = defineComponent({
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <GallerySection title="Alert 内联提示" description="统一语义色与图标，可关闭。">
       <div class="space-y-3">
         <Alert title="信息" description="这是一条普通提示。" tone="info" />
@@ -235,23 +248,53 @@ const BrokenChild = defineComponent({
 
     <GallerySection
       title="LoadingOverlay 加载遮罩"
-      description="在父容器上覆盖遮罩，支持磨砂模糊、透明透出与整屏模式。"
+      description="在父容器上覆盖遮罩，支持普通半透明、磨砂模糊与透明透出三种形态；fullscreen 可切换为整屏覆盖。"
     >
-      <div class="grid gap-4 sm:grid-cols-2">
+      <div class="mb-3 flex flex-wrap items-center gap-3">
+        <UButton
+          size="xs"
+          color="neutral"
+          variant="soft"
+          :label="overlayLoading ? '结束加载' : '重新加载'"
+          @click="overlayLoading = !overlayLoading"
+        />
+        <UButton
+          size="xs"
+          color="neutral"
+          variant="soft"
+          label="整屏加载（1.5s）"
+          @click="showFullscreenOverlay"
+        />
+        <span class="text-xs text-muted">
+          当前状态：{{ overlayLoading ? "加载中，遮罩覆盖在内容之上" : "加载结束，可见底层内容" }}
+        </span>
+      </div>
+      <LoadingOverlay :loading="overlayFullscreen" fullscreen label="正在整屏加载">
+        <span class="hidden" />
+      </LoadingOverlay>
+      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <LoadingOverlay
-          :loading="true"
+          :loading="overlayLoading"
           label="正在同步数据"
           class="rounded-lg border border-default"
         >
-          <div class="grid h-32 place-items-center text-sm text-muted">底层内容</div>
+          <div class="grid h-32 place-items-center text-sm text-muted">默认半透明遮罩</div>
         </LoadingOverlay>
         <LoadingOverlay
-          :loading="true"
+          :loading="overlayLoading"
           label="磨砂遮罩"
           blur
           class="rounded-lg border border-default"
         >
-          <div class="grid h-32 place-items-center text-sm text-muted">底层内容（blur）</div>
+          <div class="grid h-32 place-items-center text-sm text-muted">磨砂遮罩（blur）</div>
+        </LoadingOverlay>
+        <LoadingOverlay
+          :loading="overlayLoading"
+          label="透明透出"
+          transparent
+          class="rounded-lg border border-default"
+        >
+          <div class="grid h-32 place-items-center text-sm text-muted">透明遮罩（transparent）</div>
         </LoadingOverlay>
       </div>
     </GallerySection>
@@ -266,6 +309,9 @@ const BrokenChild = defineComponent({
         </div>
         <div class="rounded-lg border border-default">
           <Result status="warning" description="配额即将用尽，请及时处理。" />
+        </div>
+        <div class="rounded-lg border border-default">
+          <Result status="error" description="提交失败，请检查后重试。" />
         </div>
         <div class="rounded-lg border border-default">
           <Result status="403" description="请联系管理员开通权限。" />

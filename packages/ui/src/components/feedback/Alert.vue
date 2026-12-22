@@ -53,7 +53,16 @@ const dismissed = ref(false);
 const resolvedIcon = computed(() =>
   props.showIcon ? (props.icon ?? TONE_ICON[props.tone] ?? TONE_ICON.info) : undefined,
 );
-const resolvedUi = computed(() => resolveUi({ description: "opacity-100" }, props.ui, props.class));
+const resolvedUi = computed(() =>
+  resolveUi(
+    {
+      description: "opacity-100",
+      close: "relative after:absolute after:-inset-1 after:content-['']",
+    },
+    props.ui,
+    props.class,
+  ),
+);
 
 watch(
   () => [props.title, props.description],

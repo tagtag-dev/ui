@@ -48,6 +48,7 @@ describe("Kanban", () => {
 
     await card.trigger("dragstart");
     await targetColumn.trigger("dragover");
+    expect(wrapper.find('[data-column="done"]').classes()).toContain("ring-inset");
     await targetColumn.trigger("drop");
     await nextTick();
 

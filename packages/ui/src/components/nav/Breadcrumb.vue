@@ -78,7 +78,27 @@ const SIZE_UI: Record<"sm" | "md" | "lg", Record<string, ClassValue>> = {
   },
 };
 
-const resolvedUi = computed(() => resolveUi({ ...SIZE_UI[props.size] }, props.ui, props.class));
+const BASE_UI: Record<string, ClassValue> = {
+  root: "overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden",
+  list: "w-fit",
+  item: "shrink-0",
+  link: "shrink-0 py-1",
+};
+
+const resolvedUi = computed(() => {
+  const size = SIZE_UI[props.size];
+  return resolveUi(
+    {
+      ...size,
+      root: [BASE_UI.root, size.root],
+      list: [BASE_UI.list, size.list],
+      item: BASE_UI.item,
+      link: [BASE_UI.link, size.link],
+    },
+    props.ui,
+    props.class,
+  );
+});
 </script>
 
 <template>

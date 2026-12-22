@@ -11,6 +11,7 @@ import {
   nextTick,
   onBeforeUnmount,
   onMounted,
+  onUpdated,
   reactive,
   ref,
   shallowRef,
@@ -56,6 +57,8 @@ const props = withDefaults(
     disabled?: boolean;
     label?: string;
     description?: string;
+    /** 拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。 */
+    ariaLabel?: string;
     icon?: string | boolean;
     size?: ControlSize;
     color?: ControlColor;
@@ -87,6 +90,7 @@ const props = withDefaults(
     disabled: false,
     label: undefined,
     description: undefined,
+    ariaLabel: undefined,
     icon: undefined,
     size: "md",
     color: undefined,
@@ -136,6 +140,19 @@ defineSlots<{
 }>();
 
 const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+
+const rootRef = ref<HTMLElement | null>(null);
+const dropzoneLabel = computed(
+  () => props.ariaLabel || props.label || uiConfig.fileUpload.uploadLabel,
+);
+
+function syncDropzoneLabel(): void {
+  const dropzone = rootRef.value?.querySelector<HTMLElement>('[data-slot="base"]');
+  dropzone?.setAttribute("aria-label", dropzoneLabel.value);
+}
+
+onMounted(syncDropzoneLabel);
+onUpdated(syncDropzoneLabel);
 
 function toFiles(value: File | File[] | null | undefined): File[] {
   if (!value) return [];
@@ -446,6 +463,7 @@ async function handleNativeUpdate(value: File | File[] | null | undefined): Prom
 
 <template>
   <div
+    ref="rootRef"
     data-slot="upload-root"
     :class="
       paste && !disabled

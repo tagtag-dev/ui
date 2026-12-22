@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import UFileUpload from "@nuxt/ui/components/FileUpload.vue";
 import FileUpload from "../../components/form/FileUpload.vue";
+import { uiConfig } from "../../config";
 import { mountComponent, settle } from "../helpers/mount";
 
 function makeFile(name: string, bytes: number, type = "text/plain"): File {
@@ -38,6 +39,26 @@ describe("FileUpload", () => {
       size: "sm",
       layout: "list",
     });
+  });
+
+  it("拖拽区始终带可访问名称：取 label，缺省回退本地化文案", async () => {
+    const labeled = mountComponent(FileUpload, {
+      props: { modelValue: null, label: "上传附件" },
+    });
+    await settle(1);
+    expect(labeled.find('[data-slot="base"]').attributes("aria-label")).toBe("上传附件");
+
+    const fallback = mountComponent(FileUpload, { props: { modelValue: null } });
+    await settle(1);
+    expect(fallback.find('[data-slot="base"]').attributes("aria-label")).toBe(
+      uiConfig.fileUpload.uploadLabel,
+    );
+
+    const custom = mountComponent(FileUpload, {
+      props: { modelValue: null, label: "上传附件", ariaLabel: "证明材料" },
+    });
+    await settle(1);
+    expect(custom.find('[data-slot="base"]').attributes("aria-label")).toBe("证明材料");
   });
 
   it("拒绝超出大小上限的文件并回退到空值", async () => {

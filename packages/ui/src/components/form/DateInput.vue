@@ -39,7 +39,8 @@ const props = withDefaults(
     max?: string | Date;
     /** 面板触发区占位文案。 */
     placeholder?: string;
-    "aria-label"?: string;
+    /** 可访问名称；传入时覆盖面板默认文案。 */
+    ariaLabel?: string;
     size?: ControlSize;
     color?: ControlColor;
     variant?: InputVariant;
@@ -57,7 +58,7 @@ const props = withDefaults(
     min: undefined,
     max: undefined,
     placeholder: undefined,
-    "aria-label": undefined,
+    ariaLabel: undefined,
     size: "md",
     color: undefined,
     variant: undefined,
@@ -199,7 +200,7 @@ const clearLabel = computed(() => {
 });
 
 const panelAriaLabel = computed(() => {
-  if (props["aria-label"]) return props["aria-label"];
+  if (props.ariaLabel) return props.ariaLabel;
   if (props.granularity === "month") return uiConfig.form.selectMonth;
   if (props.granularity === "quarter") return uiConfig.form.selectQuarter;
   return uiConfig.form.selectYear;
@@ -347,7 +348,7 @@ function clearValue(): void {
     :max-value="maxDate"
     :name="name"
     :locale="DATE_INPUT_LOCALE"
-    :aria-label="props['aria-label']"
+    :aria-label="ariaLabel"
     :size="size"
     :color="color"
     :variant="variant"

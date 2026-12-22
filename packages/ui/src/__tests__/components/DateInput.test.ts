@@ -251,6 +251,18 @@ describe("DateInput", () => {
     expect(notClearable.find('[data-slot="clear"]').exists()).toBe(false);
   });
 
+  it("aria-label 透传到日粒度输入与月粒度触发器", () => {
+    const day = mountComponent(DateInput, {
+      props: { modelValue: "2026-12-22", ariaLabel: "开始日期" },
+    });
+    expect(day.find("[data-input-date]").attributes("aria-label")).toBe("开始日期");
+
+    const month = mountComponent(DateInput, {
+      props: { modelValue: "2026-12", granularity: "month", ariaLabel: "归档月份" },
+    });
+    expect(month.find('[data-slot="trigger"]').attributes("aria-label")).toBe("归档月份");
+  });
+
   it("日历弹层选择日期后回传字符串并关闭", async () => {
     const wrapper = mountComponent(DateInput, {
       props: { modelValue: "2026-12-22", max: "2026-12-31" },

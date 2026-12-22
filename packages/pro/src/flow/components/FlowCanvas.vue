@@ -291,7 +291,7 @@ onBeforeUnmount(() => {
 
 <template>
   <div
-    class="relative overflow-auto rounded-2xl border border-default bg-default"
+    class="relative overflow-auto rounded-2xl border border-default bg-default p-2"
     style="max-height: 640px"
   >
     <div

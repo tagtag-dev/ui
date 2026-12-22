@@ -97,7 +97,7 @@ function branchItems(item: TagTagNavItem): DropdownMenuItem[][] {
           >
             <button
               type="button"
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset"
               :class="
                 isItemActive(item)
                   ? 'bg-primary/10 text-primary'
@@ -112,7 +112,7 @@ function branchItems(item: TagTagNavItem): DropdownMenuItem[][] {
           <RouterLink
             v-else
             :to="item.to"
-            class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset"
             :class="
               isItemActive(item)
                 ? 'bg-primary/10 text-primary'

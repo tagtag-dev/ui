@@ -46,11 +46,17 @@ import GallerySection from "./GallerySection.vue";
 
 const basic = reactive({ name: "林可", email: "linke@tagtag.cn", role: "admin", notify: true });
 const basicSubmitting = ref(false);
+const basicSaved = ref("");
+
+function nowLabel(): string {
+  return new Date().toLocaleTimeString("zh-CN", { hour12: false });
+}
 
 async function submitBasic(): Promise<void> {
   basicSubmitting.value = true;
   await new Promise((resolve) => setTimeout(resolve, 300));
   basicSubmitting.value = false;
+  basicSaved.value = nowLabel();
 }
 
 const {
@@ -78,6 +84,7 @@ const searchExpanded = ref(false);
 const amount = ref<number | null>(1280);
 const range = ref<NumberRange>({ min: 100, max: 800 });
 const joinedAfter = ref("2026-12-01");
+const joinedMonth = ref("2026-12");
 const joinedQuarter = ref("2026-Q4");
 const joinedYear = ref("2026");
 const region = ref<CascaderValue[]>(["zhejiang", "hangzhou", "xihu"]);
@@ -222,9 +229,11 @@ async function sendCode(): Promise<boolean> {
 
 const drawerFormOpen = ref(false);
 const drawerState = reactive({ name: "林可", dept: "fe" });
+const drawerSaved = ref("");
 
 async function submitDrawerForm(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 200));
+  drawerSaved.value = nowLabel();
 }
 
 const schemaState = reactive({
@@ -318,9 +327,11 @@ const schemaFields: FormFieldSchema[] = [
 
 const dialogOpen = ref(false);
 const dialogState = reactive({ name: "", remark: "" });
+const dialogInvited = ref("");
 
 async function submitInvite(): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 300));
+  dialogInvited.value = dialogState.name.trim();
 }
 
 function validateName(state: Record<string, unknown>): { name: string; message: string }[] {
@@ -328,13 +339,15 @@ function validateName(state: Record<string, unknown>): { name: string; message: 
   return name ? [] : [{ name: "name", message: "请输入姓名" }];
 }
 
+const schemaResult = ref("");
+
 function onSchemaSubmit(): void {
-  void 0;
+  schemaResult.value = `已提交 · 标题「${schemaState.title.trim() || "（空）"}」 · ${nowLabel()}`;
 }
 </script>
 
 <template>
-  <div class="space-y-4">
+  <div class="space-y-5">
     <GallerySection
       title="Form 表单容器"
       description="统一栅格、校验、提交 loading 与底部操作；示例通过 validate 在提交时校验姓名必填，提交期间按钮展示 loading。"
@@ -365,6 +378,7 @@ function onSchemaSubmit(): void {
           <USwitch v-model="basic.notify" />
         </FormItem>
       </Form>
+      <p v-if="basicSaved" class="mt-2 text-xs text-success">已保存 · {{ basicSaved }}</p>
     </GallerySection>
 
     <GallerySection
@@ -418,31 +432,45 @@ function onSchemaSubmit(): void {
     </GallerySection>
 
     <GallerySection title="AmountInput 金额输入" description="千分位展示、币种前缀与数值收敛。">
-      <AmountInput v-model="amount" :precision="2" currency="¥" class="w-full" />
+      <AmountInput v-model="amount" :precision="2" currency="¥" class="w-full max-w-sm" />
     </GallerySection>
 
     <GallerySection
       title="NumberRangeInput 数值区间"
       description="两个输入框 + 分隔符，绑定 { min, max }。"
     >
-      <NumberRangeInput v-model="range" class="w-full" />
+      <NumberRangeInput v-model="range" class="w-full max-w-md" />
     </GallerySection>
 
     <GallerySection
       title="DateInput 日期输入"
       description="对外绑定字符串，支持 min / max 约束与一键清空；granularity 切换日 / 月 / 季 / 年粒度（输出 YYYY-MM-DD、YYYY-MM、YYYY-Qn、YYYY）。"
     >
-      <div class="grid gap-3 sm:grid-cols-3">
+      <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <div>
-          <DateInput v-model="joinedAfter" max="2026-12-31" class="w-full" />
+          <DateInput v-model="joinedAfter" max="2026-12-31" aria-label="入职日期" class="w-full" />
           <p class="mt-1.5 text-xs text-muted">日：{{ joinedAfter || "（未选择）" }}</p>
         </div>
         <div>
-          <DateInput v-model="joinedQuarter" granularity="quarter" class="w-full" />
+          <DateInput
+            v-model="joinedMonth"
+            granularity="month"
+            aria-label="入职月份"
+            class="w-full"
+          />
+          <p class="mt-1.5 text-xs text-muted">月：{{ joinedMonth || "（未选择）" }}</p>
+        </div>
+        <div>
+          <DateInput
+            v-model="joinedQuarter"
+            granularity="quarter"
+            aria-label="入职季度"
+            class="w-full"
+          />
           <p class="mt-1.5 text-xs text-muted">季：{{ joinedQuarter || "（未选择）" }}</p>
         </div>
         <div>
-          <DateInput v-model="joinedYear" granularity="year" class="w-full" />
+          <DateInput v-model="joinedYear" granularity="year" aria-label="入职年份" class="w-full" />
           <p class="mt-1.5 text-xs text-muted">年：{{ joinedYear || "（未选择）" }}</p>
         </div>
       </div>
@@ -452,7 +480,7 @@ function onSchemaSubmit(): void {
       title="DateRangeInput 日期区间"
       description="绑定 { start, end }，可传 presets 快捷区间；起止日期互相约束。"
     >
-      <DateRangeInput v-model="joinedRange" :presets="joinedPresets" class="w-full" />
+      <DateRangeInput v-model="joinedRange" :presets="joinedPresets" class="w-full max-w-lg" />
       <p class="mt-2 text-xs text-muted">
         绑定值：{{ joinedRange.start || "（未选择）" }} ~ {{ joinedRange.end || "（未选择）" }}
       </p>
@@ -480,7 +508,7 @@ function onSchemaSubmit(): void {
       title="DateTimeRangeInput 日期时间区间"
       description="精确到分钟的起止时刻，适合日志审计等时间窗筛选。"
     >
-      <DateTimeRangeInput v-model="auditRange" class="w-full" />
+      <DateTimeRangeInput v-model="auditRange" class="w-full max-w-lg" />
       <p class="mt-2 text-xs text-muted">
         绑定值：{{ auditRange.start || "（未选择）" }} ~ {{ auditRange.end || "（未选择）" }}
       </p>
@@ -490,7 +518,7 @@ function onSchemaSubmit(): void {
       title="TimeInput 时间输入"
       description="绑定 HH:mm 字符串，支持 min / max 与清空。"
     >
-      <TimeInput v-model="reminderTime" class="w-full" />
+      <TimeInput v-model="reminderTime" class="w-full max-w-xs" />
       <p class="mt-2 text-xs text-muted">绑定值：{{ reminderTime || "（未选择）" }}</p>
     </GallerySection>
 
@@ -550,7 +578,7 @@ function onSchemaSubmit(): void {
       title="PasswordInput 密码输入"
       description="明文切换按钮不触发表单提交，可选强度条按长度、大小写、数字与符号评定。"
     >
-      <PasswordInput v-model="secret" show-strength class="w-full" />
+      <PasswordInput v-model="secret" show-strength class="w-full max-w-md" />
     </GallerySection>
 
     <GallerySection
@@ -572,7 +600,7 @@ function onSchemaSubmit(): void {
         :loader="loadAssignee"
         placeholder="输入姓名搜索负责人"
         clearable
-        class="w-full"
+        class="w-full max-w-md"
       />
       <p class="mt-2 text-xs text-muted">绑定值：{{ assignee || "（未输入）" }}</p>
     </GallerySection>
@@ -761,6 +789,7 @@ function onSchemaSubmit(): void {
         submit-label="提交"
         @submit="onSchemaSubmit"
       />
+      <p v-if="schemaResult" class="mt-2 text-xs text-success">{{ schemaResult }}</p>
     </GallerySection>
 
     <GallerySection
@@ -797,6 +826,7 @@ function onSchemaSubmit(): void {
           />
         </FormItem>
       </FormDrawer>
+      <p v-if="drawerSaved" class="mt-2 text-xs text-success">已保存 · {{ drawerSaved }}</p>
     </GallerySection>
 
     <GallerySection title="FormDialog 表单弹窗" description="弹窗 + 表单 + 异步提交生命周期。">
@@ -817,6 +847,9 @@ function onSchemaSubmit(): void {
           <UInput v-model="dialogState.remark" placeholder="可选" class="w-full" />
         </FormItem>
       </FormDialog>
+      <p v-if="dialogInvited" class="mt-2 text-xs text-success">
+        已向「{{ dialogInvited }}」发送邀请
+      </p>
     </GallerySection>
   </div>
 </template>
