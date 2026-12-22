@@ -4,8 +4,8 @@
 
 ## 1. 当前状态
 
-- **最新发布版本：`0.0.8`**（2026-12-21 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升版至 `0.0.8`；发布后 dist-tag `latest = 0.0.8`，并创建 `v0.0.8` tag 与 GitHub Release。
-- **当前候选版本：`0.1.0`（已升版并通过全部门禁，待发布）**。`main` 上已积累 99 个公开组件与 `DataTable` 统计 / 列宽 / 行排序 / xlsx 导出等能力；已执行 `pnpm version:packages` 将四包升至 `0.1.0` 并同步 CLI `FRAMEWORK_VERSION` 与示例，补齐 `docs/release-notes/0.1.0/`、Changelog / Roadmap、Skills 索引与 demo 示例；`@tagjs/pro` 仅内部重构（抽出 `useDesignerShortcuts`），公开 API 不变。
+- **最新发布版本：`0.1.0`**（2026-12-22 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.0`；发布后 dist-tag `latest = 0.1.0`，并创建 `v0.1.0` tag 与 GitHub Release；Post-release 冒烟校验通过。
+- **本次发布内容**：公开组件扩至 99 个，新增日期时间 / 树形 / 穿梭 / 级联 / 虚拟下拉 / 看板 / 通知 / 命令面板等组件，`DataTable` 新增统计 / 列宽 / 行排序 / xlsx 导出；`@tagjs/pro` 仅内部重构（抽出 `useDesignerShortcuts`），公开 API 不变。
 - 发布门禁已全部落地：格式与 lint/类型检查、单测与覆盖率、多应用构建、发布产物校验（publint / arethetypeswrong / tarball）、体积预算、文档覆盖、API 参考与示例快照一致性、E2E 与视觉回归。
 - 版本管理已接入 Changesets：四包固定同版本，`pnpm changeset` 记录变更、`pnpm version:packages` 升版并自动同步 CLI 的 `FRAMEWORK_VERSION` 与示例依赖。
 - 仓库地址：`https://github.com/tagtag-dev/ui`；npm scope `@tagjs` 与 Secret `NPM_TOKEN` 均已配置。
@@ -20,7 +20,7 @@
 | 体积预算   | 124 个 chunk / 148.8 KB（预算 160 KB），最大 chunk 5.2 KB（预算 7 KB）                            |
 | 构建与校验 | `pnpm check` / `pnpm test` / `pnpm build:libs` / `pnpm verify:pack` / `pnpm verify:size` 全部通过 |
 
-0.1.0 的本地门禁实测（2026-12-22，工作区未提交）：
+0.1.0 的本地门禁实测（2026-12-22）：
 
 | 项目       | 结果                                                                                                                                |
 | ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
