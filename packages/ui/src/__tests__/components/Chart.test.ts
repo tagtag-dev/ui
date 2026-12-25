@@ -197,3 +197,222 @@ describe("Chart 交互与状态", () => {
     fallback.unmount();
   });
 });
+
+describe("Chart 生命周期扩展", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 320,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get: () => 200,
+    });
+  });
+
+  afterEach(() => {
+    delete (HTMLElement.prototype as { clientWidth?: number }).clientWidth;
+    delete (HTMLElement.prototype as { clientHeight?: number }).clientHeight;
+    vi.unstubAllGlobals();
+    vi.clearAllMocks();
+  });
+
+  async function mountChart(props: Record<string, unknown> = {}) {
+    const wrapper = mountComponent(Chart, {
+      props: { option: { series: [] }, height: 200, ...props },
+    });
+    await settle(4);
+    return wrapper;
+  }
+
+  it("初始化时透传 renderer、locale 与 devicePixelRatio", async () => {
+    const wrapper = await mountChart({
+      renderer: "svg",
+      locale: "ZH",
+      devicePixelRatio: 2,
+    });
+
+    expect(mocks.init).toHaveBeenCalledWith(expect.anything(), expect.any(String), {
+      renderer: "svg",
+      locale: "ZH",
+      devicePixelRatio: 2,
+    });
+    expect(mocks.registerTheme).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("ready")).toHaveLength(1);
+    wrapper.unmount();
+  });
+
+  it("初始化失败展示错误浮层与重试按钮，重试成功后恢复", async () => {
+    mocks.init.mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
+    const wrapper = await mountChart({ errorText: "加载失败", retryText: "再试一次" });
+
+    expect(wrapper.emitted("error")?.[0]?.[0]).toBeInstanceOf(Error);
+    expect(wrapper.text()).toContain("加载失败");
+    const retry = wrapper.findAll("button").find((button) => button.text() === "再试一次");
+    expect(retry).toBeTruthy();
+
+    await retry?.trigger("click");
+    await settle(4);
+    expect(mocks.init).toHaveBeenCalledTimes(2);
+    expect(wrapper.emitted("ready")).toHaveLength(1);
+    expect(wrapper.text()).not.toContain("加载失败");
+    wrapper.unmount();
+  });
+
+  it("错误浮层可使用自定义 error 插槽并调用 retry", async () => {
+    mocks.init.mockImplementationOnce(() => {
+      throw new Error("boom");
+    });
+    const wrapper = mountComponent(Chart, {
+      props: { option: { series: [] }, height: 200 },
+      slots: {
+        error: ({ retry }: { retry: () => void }) =>
+          h("button", { "data-test": "custom-retry", onClick: retry }, "重试"),
+      },
+    });
+    await settle(4);
+
+    await wrapper.find('[data-test="custom-retry"]').trigger("click");
+    await settle(4);
+    expect(mocks.init).toHaveBeenCalledTimes(2);
+    wrapper.unmount();
+  });
+
+  it("lazy 模式等待进入可视区后再初始化", async () => {
+    let callback: ((entries: { isIntersecting: boolean }[]) => void) | undefined;
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    class FakeIntersectionObserver {
+      constructor(cb: (entries: { isIntersecting: boolean }[]) => void) {
+        callback = cb;
+      }
+      observe = observe;
+      disconnect = disconnect;
+    }
+    vi.stubGlobal("IntersectionObserver", FakeIntersectionObserver);
+
+    const wrapper = await mountChart({ lazy: true });
+    expect(mocks.init).not.toHaveBeenCalled();
+    expect(observe).toHaveBeenCalledTimes(1);
+
+    callback?.([{ isIntersecting: false }]);
+    await settle(1);
+    expect(mocks.init).not.toHaveBeenCalled();
+
+    callback?.([{ isIntersecting: true }]);
+    await settle(4);
+    expect(disconnect).toHaveBeenCalled();
+    expect(mocks.init).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it("缺少 IntersectionObserver 时 lazy 直接初始化", async () => {
+    vi.stubGlobal("IntersectionObserver", undefined);
+    const wrapper = await mountChart({ lazy: true });
+    expect(mocks.init).toHaveBeenCalledTimes(1);
+    wrapper.unmount();
+  });
+
+  it("容器为 0×0 时等待 ResizeObserver 报告尺寸后再初始化", async () => {
+    const callbacks: (() => void)[] = [];
+    const observe = vi.fn();
+    class FakeResizeObserver {
+      constructor(cb: () => void) {
+        callbacks.push(cb);
+      }
+      observe = observe;
+      disconnect = vi.fn();
+    }
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 0,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get: () => 0,
+    });
+
+    const wrapper = mountComponent(Chart, {
+      props: { option: { series: [] }, height: 200 },
+    });
+    await settle(4);
+    expect(mocks.init).not.toHaveBeenCalled();
+
+    Object.defineProperty(HTMLElement.prototype, "clientWidth", {
+      configurable: true,
+      get: () => 320,
+    });
+    Object.defineProperty(HTMLElement.prototype, "clientHeight", {
+      configurable: true,
+      get: () => 200,
+    });
+    callbacks.forEach((cb) => cb());
+    await settle(4);
+
+    expect(mocks.init).toHaveBeenCalledTimes(1);
+    expect(observe).toHaveBeenCalled();
+    wrapper.unmount();
+  });
+
+  it("autoresize 监听容器尺寸并在关闭后解绑", async () => {
+    const callbacks: (() => void)[] = [];
+    const observe = vi.fn();
+    const disconnect = vi.fn();
+    class FakeResizeObserver {
+      constructor(cb: () => void) {
+        callbacks.push(cb);
+      }
+      observe = observe;
+      disconnect = disconnect;
+    }
+    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
+
+    const wrapper = await mountChart();
+    expect(observe).toHaveBeenCalled();
+
+    callbacks.forEach((cb) => cb());
+    await new Promise((resolve) => setTimeout(resolve, 40));
+    expect(mocks.chart.resize).toHaveBeenCalled();
+
+    await wrapper.setProps({ autoresize: false });
+    await nextTick();
+    expect(disconnect).toHaveBeenCalledTimes(1);
+
+    await wrapper.setProps({ autoresize: true });
+    await nextTick();
+    expect(observe.mock.calls.length).toBeGreaterThanOrEqual(2);
+    wrapper.unmount();
+  });
+
+  it("主题令牌变化时销毁并重建实例", async () => {
+    const wrapper = await mountChart({ themeTokens: { primary: "#ff0000" } });
+    expect(mocks.init).toHaveBeenCalledTimes(1);
+
+    await wrapper.setProps({ themeTokens: { primary: "#00ff00" } });
+    await settle(4);
+    expect(mocks.chart.dispose).toHaveBeenCalled();
+    expect(mocks.init).toHaveBeenCalledTimes(2);
+    wrapper.unmount();
+  });
+
+  it("加载态按主题明暗选择遮罩颜色", async () => {
+    const light = await mountChart({ loading: true });
+    expect(mocks.chart.showLoading).toHaveBeenCalledWith(
+      "default",
+      expect.objectContaining({ maskColor: "rgba(255, 255, 255, 0.7)" }),
+    );
+    light.unmount();
+    vi.clearAllMocks();
+
+    const dark = await mountChart({ loading: true, dark: true });
+    expect(mocks.chart.showLoading).toHaveBeenCalledWith(
+      "default",
+      expect.objectContaining({ maskColor: "rgba(15, 23, 42, 0.6)" }),
+    );
+    dark.unmount();
+  });
+});

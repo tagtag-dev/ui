@@ -93,6 +93,18 @@ describe("DataTableToolbar", () => {
     expect(toolbar.emitted("clear-filters")).toEqual([[]]);
   });
 
+  it("刷新按钮按配置显示并在点击后抛出 refresh", async () => {
+    const hidden = mountToolbar();
+    expect(hidden.wrapper.find('[data-slot="refresh"]').exists()).toBe(false);
+
+    const { wrapper, toolbar } = mountToolbar({ showRefresh: true });
+    const button = wrapper.find(`button[aria-label="${uiConfig.dataTable.refresh}"]`);
+    expect(button.exists()).toBe(true);
+    await button.trigger("click");
+
+    expect(toolbar.emitted("refresh")).toEqual([[]]);
+  });
+
   it("全屏按钮按状态切换图标与名称并抛出事件", async () => {
     const { wrapper, toolbar } = mountToolbar({ showFullscreen: true });
 
@@ -151,6 +163,51 @@ describe("DataTableToolbar", () => {
     expect(wrapper.find(`button[aria-label="${uiConfig.dataTable.exportCsv}"]`).exists()).toBe(
       false,
     );
+  });
+
+  it("设置面板支持拖拽列排序、固定列与恢复默认", async () => {
+    const { wrapper, toolbar } = mountToolbar({ showSettings: true });
+    await openSettings(wrapper);
+
+    const items = Array.from(
+      document.body.querySelectorAll<HTMLElement>('[data-slot="column-order-item"]'),
+    );
+    expect(items).toHaveLength(2);
+    items[0]!.dispatchEvent(new Event("dragstart", { bubbles: true }));
+    items[1]!.dispatchEvent(new Event("dragover", { bubbles: true, cancelable: true }));
+    items[1]!.dispatchEvent(new Event("drop", { bubbles: true, cancelable: true }));
+    await settle(1);
+    expect(toolbar.emitted("reorder-columns")?.at(-1)).toEqual([["age", "name"]]);
+
+    const pinRight = document.body.querySelector<HTMLButtonElement>(
+      `button[aria-label="${uiConfig.dataTable.pinRight}"]`,
+    );
+    expect(pinRight).not.toBeNull();
+    pinRight!.click();
+    await settle(1);
+    expect(toolbar.emitted("pin-column")?.at(-1)).toEqual(["name", "right"]);
+
+    const reset = document.body.querySelector<HTMLButtonElement>('[data-slot="reset-settings"]');
+    expect(reset?.textContent).toContain(uiConfig.dataTable.resetSettings);
+    reset!.click();
+    await settle(1);
+    expect(toolbar.emitted("reset")).toEqual([[]]);
+  });
+
+  it("已固定列显示取消固定按钮并抛出取消事件", async () => {
+    const { wrapper, toolbar } = mountToolbar({
+      showSettings: true,
+      columnPinning: { left: ["name"] },
+    });
+    await openSettings(wrapper);
+
+    const unpin = document.body.querySelector<HTMLButtonElement>(
+      `button[aria-label="${uiConfig.dataTable.unpinColumn}"]`,
+    );
+    expect(unpin).not.toBeNull();
+    unpin!.click();
+    await settle(1);
+    expect(toolbar.emitted("pin-column")?.at(-1)).toEqual(["name", undefined]);
   });
 
   it("无任何操作时隐藏右侧区域", () => {

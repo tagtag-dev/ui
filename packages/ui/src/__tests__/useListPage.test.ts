@@ -26,7 +26,7 @@ function recordCalls() {
     calls,
     fetcher: async (query: ServerTableQuery<Filters>) => {
       calls.push(query);
-      return { rows: [{ id: 1, name: "a" }], total: 1 };
+      return { rows: [{ id: 1, name: "a" }], total: 100 };
     },
   };
 }

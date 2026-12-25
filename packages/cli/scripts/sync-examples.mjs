@@ -35,6 +35,9 @@ const read = (file) => readFileSync(file, "utf8").replace(/\r\n/g, "\n");
 /** 系统缩略图缓存等文件不属于示例内容，读取源应用与比对快照时都跳过。 */
 const IGNORED_FILES = new Set([".DS_Store", "Thumbs.db", "desktop.ini"]);
 
+/** 依赖与构建产物目录不参与示例快照遍历，避免递归 pnpm 符号链接与清理生成物。 */
+const IGNORED_DIRS = new Set(["node_modules", ".nuxt", ".output", ".vite", "dist", ".git"]);
+
 /** 共享演示层在生成项目里的落位：去掉 demo 中间层，直接并入业务目录。 */
 const VUE_DEMO_DIRS = {
   pages: "src/pages",
@@ -106,8 +109,10 @@ function walk(dir, base = dir) {
   for (const entry of readdirSync(dir).sort()) {
     if (IGNORED_FILES.has(entry)) continue;
     const full = join(dir, entry);
-    if (statSync(full).isDirectory()) out.push(...walk(full, base));
-    else out.push(relative(base, full).split("\\").join("/"));
+    if (statSync(full).isDirectory()) {
+      if (IGNORED_DIRS.has(entry)) continue;
+      out.push(...walk(full, base));
+    } else out.push(relative(base, full).split("\\").join("/"));
   }
   return out;
 }
@@ -367,6 +372,7 @@ function pruneEmptyDirs(dir) {
   for (const entry of readdirSync(dir)) {
     const full = join(dir, entry);
     if (statSync(full).isDirectory()) {
+      if (IGNORED_DIRS.has(entry)) continue;
       pruneEmptyDirs(full);
       if (readdirSync(full).length === 0) rmSync(full, { recursive: true, force: true });
     }

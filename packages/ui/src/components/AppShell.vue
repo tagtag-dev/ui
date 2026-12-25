@@ -12,7 +12,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, ref, useSlots, useTemplateRef, watch } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { routeLoading, useShellSidebar, useTagTabsStore } from "@tagjs/core";
+import { routeLoading, useMenuStore, useShellSidebar, useTagTabsStore } from "@tagjs/core";
 import { useShellScroll } from "../composables/useShellScroll";
 import type {
   LauncherConfig,
@@ -89,8 +89,19 @@ const slots = useSlots();
 const hasPageSlot = computed(() => Boolean(slots.default));
 
 const tabs = useTagTabsStore();
+const menu = useMenuStore();
 const route = useRoute();
 const router = useRouter();
+
+/** 优先按菜单里的页面缓存配置判定；未配置时沿用路由 meta.keepAlive。 */
+function pageKeepAlive(path: string): boolean {
+  const resolved = router.resolve(path);
+  const configured = (
+    props.tabsScope === "portal" ? menu.portalKeepAlive : menu.adminKeepAlive
+  ).get(resolved.path);
+  if (configured !== undefined) return configured;
+  return resolved.meta.keepAlive === true;
+}
 
 const fallbackSidebar: ShellSidebarConfig = {
   widthKey: "tagtag-shell-noop-width",
@@ -192,6 +203,7 @@ const { pageReloadKey, handleAfterEnter, refreshCurrentPage, atTop } = useShellS
   tabsScope: () => props.tabsScope,
   hasPageSlot,
   sectionEl,
+  keepAliveOf: pageKeepAlive,
 });
 
 function onGlobalShortcut(event: KeyboardEvent): void {

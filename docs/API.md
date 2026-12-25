@@ -52,10 +52,10 @@
 | --- | --- | --- | --- |
 | `apps` | `TagTagModule[]` | — | — |
 | `activeKey` | `string` | — | — |
-| `recentApps` | `TagTagModule[]` | `() => [], switchTo: undefined, browseApps: undefined, loading: false,` | — |
-| `switchTo` | `{ label: string; icon: string; to: string }` | — | — |
-| `browseApps` | `{ label: string; to: string }` | — | — |
-| `loading` | `boolean` | — | — |
+| `recentApps` | `TagTagModule[]` | `() => []` | — |
+| `switchTo` | `{ label: string; icon: string; to: string }` | `undefined` | — |
+| `browseApps` | `{ label: string; to: string }` | `undefined` | — |
+| `loading` | `boolean` | `false` | — |
 
 ### Emits
 
@@ -171,11 +171,11 @@
 | `collapsed` | `boolean` | `false` | — |
 | `ariaLabel` | `string` | `undefined` | — |
 | `variant` | `"menu" \| "panel"` | `"menu"` | 菜单 / 账户面板。 |
-| `panelItems` | `ShellUserPanelItem[]` | `() => [], logout: undefined, footer: "", compact: false, side: "top",` | 面板模式快捷入口。 |
-| `logout` | `ShellUserPanelItem` | — | 面板模式底部退出项。 |
-| `footer` | `string` | — | 面板模式底部品牌文案。 |
-| `compact` | `boolean` | — | 紧凑触发：只显示头像与姓名，适合顶栏。 |
-| `side` | `"top" \| "bottom"` | — | 面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。 |
+| `panelItems` | `ShellUserPanelItem[]` | `() => []` | 面板模式快捷入口。 |
+| `logout` | `ShellUserPanelItem` | `undefined` | 面板模式底部退出项。 |
+| `footer` | `string` | `""` | 面板模式底部品牌文案。 |
+| `compact` | `boolean` | `false` | 紧凑触发：只显示头像与姓名，适合顶栏。 |
+| `side` | `"top" \| "bottom"` | `"top"` | 面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。 |
 
 ## TabsBar
 
@@ -499,16 +499,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `columns` | `DataTableColumn[]` | — | — |
+| `columns` | `DataTableColumnTree[]` | — | — |
 | `data` | `unknown[]` | — | — |
 | `rowId` | `string` | `undefined` | 行主键字段，用于稳定选中态，默认按索引。 |
 | `loading` | `boolean` | `false` | — |
+| `loadingMode` | `DataTableLoadingMode` | `"skeleton"` | 加载态展示方式：`skeleton` 用骨架屏替换内容（默认）；`overlay` 在已有数据时保留旧数据并叠加遮罩， 刷新时不整块跳动。 |
+| `loadingOverlayInteractive` | `boolean` | `true` | `overlay` 模式下旧数据默认可交互；设为 `false` 时遮罩拦截交互。 |
 | `error` | `string \| Error \| boolean \| null` | `null` | 错误信息；设置后以结果页替代表格。 |
 | `errorTitle` | `string` | `undefined` | — |
 | `retryable` | `boolean` | `false` | — |
 | `total` | `number` | `undefined` | 数据总条数；传入后显示分页。 |
 | `unitLabel` | `string` | `undefined` | — |
-| `pageSizeOptions` | `number[]` | `undefined` | — |
+| `pageSizeOptions` | `number[]` | `() => [...DEFAULT_PAGE_SIZE_OPTIONS]` | 每页条数选项，默认 `[10, 20, 50, 100]`。 |
 | `paginate` | `boolean` | `false` | 本地分页：按 `page` / `pageSize` 切片 `data`；服务端分页保持 `false`。 |
 | `title` | `string` | `""` | 表格上方标题。 |
 | `description` | `string` | `""` | — |
@@ -519,9 +521,15 @@
 | `filteredEmptyDescription` | `string` | — | 存在列筛选且无结果时的描述，默认读 `uiConfig.dataTable.filteredEmptyDescription`。 |
 | `filteredEmptyIcon` | `string` | — | 存在列筛选且无结果时的图标，默认 `i-lucide-filter-x`。 |
 | `selectable` | `boolean` | `false` | 首列显示复选框，配合 `v-model:row-selection`。 |
+| `rowSelectable` | `boolean \| ((row: unknown) => boolean)` | `undefined` | 行级勾选控制：传函数按原始行决定是否可选，默认全部可选。 |
 | `sticky` | `boolean` | `false` | — |
 | `expandable` | `boolean` | `false` | 每行都显示展开按钮，配合 `v-model:expanded` 与 `#expanded` 渲染详情行。 |
+| `rowExpandable` | `boolean \| ((row: unknown) => boolean)` | `undefined` | 行级展开控制：传函数按原始行决定是否可展开；默认 `expandable` 或存在子行。 |
+| `selectAllFiltered` | `( context: DataTableSelectAllContext, ) => DataTableRowSelectionResult \| Promise<DataTableRowSelectionResult>` | `undefined` | 选择全部筛选结果（含跨页）：本地模式自动选中全部筛选结果； 服务端模式可据此返回选中行 id 列表或选择状态。 |
 | `getSubRows` | `DataTableSubRows` | `undefined` | 树形数据访问器：返回某行的子行；提供后按层级缩进并可展开。 |
+| `loadChildren` | `DataTableLoadChildren` | `undefined` | 树形子行异步加载器：展开未加载子行的节点时调用，带行级加载态与失败重试。 |
+| `expandStrategy` | `DataTableExpandStrategy` | `"default"` | 展开策略：`default` 独立展开；`all` 默认展开全部已加载节点；`accordion` 同时只展开一行。 |
+| `showExpandControls` | `boolean` | `undefined` | 工具栏显示“全部展开 / 全部收起”；树形表默认显示。 |
 | `rowIndent` | `number` | `20` | 树形每层缩进像素。 |
 | `rotateExpandedIcon` | `boolean` | `true` | 首列展开图标是否旋转 90 度表示展开，默认 `true`。 |
 | `editable` | `boolean` | `false` | 开启单元格内联编辑（双击进入，回车保存，Esc 取消）。 |
@@ -531,17 +539,29 @@
 | `virtualRowHeight` | `number` | `undefined` | 虚拟滚动行高估算（px）；不传时按密度取 40 / 52。 |
 | `manualSorting` | `boolean` | `false` | 服务端排序：仅同步排序状态，不在本地重排。 |
 | `manualFiltering` | `boolean` | `false` | 服务端筛选：仅同步列筛选状态（`v-model:column-filters`），不在本地过滤。 |
+| `applyFilters` | `(filters: DataTableFilterState) => void \| Promise<void>` | `undefined` | 服务端筛选桥接：表头筛选变化后调用（通常直接传 `useServerTable` 的 `applyFilters`）。 传入后由该回调原子地更新筛选条件、重置页码并取数，避免旧条件先发一次请求。 |
+| `filterDebounce` | `number` | `300` | 服务端筛选桥接的输入防抖毫秒数，默认 `300`；`0` 关闭防抖。 |
+| `showRefresh` | `boolean` | `false` | 工具栏显示刷新入口，点击后触发 `refresh` 事件（可对接 `useServerTable` 的 `reload`）。 |
 | `showFullscreen` | `boolean` | `false` | 工具栏显示全屏切换。 |
-| `storageKey` | `string` | `undefined` | 本地持久化密度 / 列显隐 / 固定列 / 列筛选的键。 |
+| `storageKey` | `string` | `undefined` | 本地持久化密度 / 列显隐 / 固定列 / 列顺序 / 列宽 / 列筛选的键。 |
 | `bordered` | `boolean` | `true` | 是否带容器边框与底色。 |
 | `showSelectionBar` | `boolean` | `true` | 选中行后显示批量操作条，默认 `true`。 |
 | `showSettings` | `boolean` | `false` | 工具栏显示列显隐 / 行高设置入口。 |
 | `showExport` | `boolean` | `false` | 工具栏显示导出入口。 |
 | `exportFormat` | `DataTableExportFormat` | `"csv"` | 导出格式，默认 CSV；`xlsx` 使用内置的无依赖工作簿生成器。 |
+| `exportScope` | `DataTableExportScope` | `"page"` | 导出范围，默认当前页；也可选全部筛选结果或选中行。 |
 | `exportFileName` | `string` | `undefined` | 导出文件名，默认取 `title`。 |
+| `exportFn` | `(context: DataTableExportContext) => void \| Promise<void>` | `undefined` | 自定义 / 服务端导出钩子；提供后跳过内置下载，由钩子负责生成或请求文件。 |
+| `exporting` | `boolean` | `false` | 外部可控的导出加载态（与内部异步导出态叠加）。 |
 | `summaryLabel` | `string` | `undefined` | 合计行首列文案，默认读 `uiConfig.dataTable.summary`。 |
+| `summaryScope` | `DataTableSummaryScope` | `"page"` | 合计范围：`page` 仅汇总当前页（默认）；`all` 汇总全部筛选结果。 |
 | `columnResize` | `boolean` | `false` | 开启列宽拖拽调整（列上可用 `resizable` 单独覆盖）。 |
-| `rowDraggable` | `boolean` | `false` | 开启行拖拽排序，通过 `row-reorder` 事件回传新顺序。 |
+| `rowDraggable` | `boolean` | `false` | 开启行拖拽排序，通过 `row-reorder` 事件回传新顺序（以 `rowId` 语义描述落点）。 |
+| `canDrop` | `DataTableCanDrop` | `undefined` | 行拖拽落点守卫：返回 `false` 或异步 resolve `false` 时禁止落位； 校验中目标行展示等待态，禁止目标展示禁用态且不触发 `rowReorder`。 |
+| `stripe` | `boolean` | `false` | 斑马纹：奇数行使用浅底色区分。 |
+| `hover` | `boolean` | `true` | 悬停高亮行，默认 `true`。 |
+| `highlightCurrentRow` | `boolean` | `false` | 高亮当前行（点击行切换，配合 `v-model:current-row-key`），默认 `false`。 |
+| `spanMethod` | `DataTableSpanMethod` | `undefined` | 表格级单元格合并方法；列级 `spanMethod` 优先。 |
 | `ui` | `UIProp` | `undefined` | 逐槽位覆写 `UTable`。 |
 | `class` | `ClassValue` | — | 合并到外层容器。 |
 
@@ -550,9 +570,12 @@
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `retry` | `[]` | — |
-| `export` | `[]` | — |
+| `refresh` | `[]` | 点击工具栏刷新入口（或调用 `refresh()`）时触发，可直接绑定 `useServerTable` 的 `reload`。 |
+| `export` | `[event: DataTableExportContext]` | 导出完成（内置下载或 `exportFn` 成功返回后触发），携带导出上下文。 |
 | `cellEdit` | `[{ row: unknown; key: string; value: string \| number \| boolean \| null }]` | 单元格编辑提交（值有变化时触发），由调用方决定如何写回数据源。 |
 | `rowReorder` | `[event: DataTableRowReorderEvent]` | 行拖拽排序完成，`rows` 为按当前页 / 筛选结果重排后的新数组。 |
+| `filterChange` | `[event: DataTableFilterChangeEvent]` | 表头筛选变更（结构化值）；`key` 为 `null` 表示清空全部筛选。 |
+| `rowClick` | `[event: DataTableRowClickEvent]` | 行点击（交互控件内部的点击不触发）。 |
 
 ### Slots
 
@@ -564,8 +587,8 @@
 | `footer` | 分页区。 |
 | `empty` | 空数据态。 |
 | `loading` | 加载态。 |
-| `expanded` | 展开行内容，透传 `UTable` 的 `expanded` 插槽参数。 |
-| `key` | 单元格插槽：`#<列 key>-cell`，参数为表格单元格上下文。 |
+| `summary` | 合计行单元格插槽：按单元格调用，可完全自定义汇总内容。 |
+| `key` | 指定列的合计单元格插槽：`#<列 key>-summary`。 |
 
 ## Breadcrumb
 
@@ -1414,22 +1437,22 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `AutoCompleteItem[]` | `() => [], loader: undefined, debounce: 300, minChars: 0, immediate: false, labelKey: "label", valueKey: "value", by: undefined, placeholder: undefined, clearable: false, disabled: false, loading: false, size: "md", color: undefined, variant: undefined, ui: undefined,` | 本地建议列表。 |
-| `loader` | `AutoCompleteLoader` | — | 远程加载器：入参为搜索词，返回建议数组。 |
-| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
-| `minChars` | `number` | — | 触发远程搜索的最少字符数，默认 0。 |
-| `immediate` | `boolean` | — | 挂载时是否立即加载一次空查询，默认 false。 |
-| `labelKey` | `string` | — | — |
-| `valueKey` | `string` | — | — |
-| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | — |
-| `placeholder` | `string` | — | — |
-| `clearable` | `boolean` | — | — |
-| `disabled` | `boolean` | — | — |
-| `loading` | `boolean` | — | — |
-| `size` | `ControlSize` | — | — |
-| `color` | `ControlColor` | — | — |
-| `variant` | `InputVariant` | — | — |
-| `ui` | `UIProp` | — | — |
+| `items` | `AutoCompleteItem[]` | `() => []` | 本地建议列表。 |
+| `loader` | `AutoCompleteLoader` | `undefined` | 远程加载器：入参为搜索词，返回建议数组。 |
+| `debounce` | `number` | `300` | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | `0` | 触发远程搜索的最少字符数，默认 0。 |
+| `immediate` | `boolean` | `false` | 挂载时是否立即加载一次空查询，默认 false。 |
+| `labelKey` | `string` | `"label"` | — |
+| `valueKey` | `string` | `"value"` | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | `undefined` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `clearable` | `boolean` | `false` | — |
+| `disabled` | `boolean` | `false` | — |
+| `loading` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1479,23 +1502,23 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `unknown[]` | `() => [], loader: undefined, labelKey: "label", valueKey: "value", by: undefined, multiple: false, placeholder: undefined, debounce: 300, minChars: 0, immediate: true, virtualize: true, disabled: false, loading: false, size: "md", color: undefined, variant: undefined, ui: undefined,` | 静态选项。 |
-| `loader` | `VirtualSelectLoader` | — | 远程加载器：入参为搜索词，返回选项数组。 |
-| `labelKey` | `string` | — | — |
-| `valueKey` | `string` | — | — |
-| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | — |
-| `multiple` | `boolean` | — | — |
-| `placeholder` | `string` | — | — |
-| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
-| `minChars` | `number` | — | 触发远程搜索的最少字符数，默认 0。 |
-| `immediate` | `boolean` | — | — |
-| `virtualize` | `boolean \| Record<string, unknown>` | — | 虚拟滚动配置，默认开启。 |
-| `disabled` | `boolean` | — | — |
-| `loading` | `boolean` | — | — |
-| `size` | `ControlSize` | — | — |
-| `color` | `ControlColor` | — | — |
-| `variant` | `InputVariant` | — | — |
-| `ui` | `UIProp` | — | — |
+| `items` | `unknown[]` | `() => []` | 静态选项。 |
+| `loader` | `VirtualSelectLoader` | `undefined` | 远程加载器：入参为搜索词，返回选项数组。 |
+| `labelKey` | `string` | `"label"` | — |
+| `valueKey` | `string` | `"value"` | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | `undefined` | — |
+| `multiple` | `boolean` | `false` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `debounce` | `number` | `300` | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | `0` | 触发远程搜索的最少字符数，默认 0。 |
+| `immediate` | `boolean` | `true` | — |
+| `virtualize` | `boolean \| Record<string, unknown>` | `true` | 虚拟滚动配置，默认开启。 |
+| `disabled` | `boolean` | `false` | — |
+| `loading` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1691,17 +1714,17 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `presets` | `string[]` | `() => [ "#2563eb"` | 预设色板，传空数组隐藏；默认提供一组常用语义色。 |
-| `format` | `ColorFormat` | — | 取色器输出格式，默认 hex。 |
-| `placeholder` | `string` | — | — |
-| `clearable` | `boolean` | — | — |
-| `disabled` | `boolean` | — | — |
-| `size` | `ControlSize` | — | — |
-| `color` | `ControlColor` | — | — |
-| `variant` | `InputVariant` | — | — |
-| `name` | `string` | — | — |
-| `id` | `string` | — | — |
-| `ui` | `UIProp` | — | — |
+| `presets` | `string[]` | `() => [ "#2563eb", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#0d9488", "#0284c7", "#475569", ]` | 预设色板，传空数组隐藏；默认提供一组常用语义色。 |
+| `format` | `ColorFormat` | `"hex"` | 取色器输出格式，默认 hex。 |
+| `placeholder` | `string` | `undefined` | — |
+| `clearable` | `boolean` | `true` | — |
+| `disabled` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `name` | `string` | `undefined` | — |
+| `id` | `string` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1772,21 +1795,21 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `loader` | `RemoteLoader` | `undefined` | 异步加载器：入参为搜索词，返回选项数组。 |
-| `items` | `unknown[]` | `() => [], multiple: false, placeholder: undefined, debounce: 300, minChars: 0, immediate: true, labelKey: "label", valueKey: undefined, by: undefined, loading: false, disabled: false, size: "md", color: undefined, variant: undefined, ui: undefined,` | 静态选项；不传 `loader` 时使用。 |
-| `multiple` | `boolean` | — | — |
-| `placeholder` | `string` | — | — |
-| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
-| `minChars` | `number` | — | 触发搜索所需的最少字符数，默认 0。 |
-| `immediate` | `boolean` | — | 挂载时是否立即加载一次空查询，默认 true。 |
-| `labelKey` | `string` | — | — |
-| `valueKey` | `string` | — | — |
-| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | 选中值比较字段或函数。 |
-| `loading` | `boolean` | — | 外部叠加的 loading。 |
-| `disabled` | `boolean` | — | — |
-| `size` | `ControlSize` | — | — |
-| `color` | `ControlColor` | — | — |
-| `variant` | `InputVariant` | — | — |
-| `ui` | `UIProp` | — | — |
+| `items` | `unknown[]` | `() => []` | 静态选项；不传 `loader` 时使用。 |
+| `multiple` | `boolean` | `false` | — |
+| `placeholder` | `string` | `undefined` | — |
+| `debounce` | `number` | `300` | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | `0` | 触发搜索所需的最少字符数，默认 0。 |
+| `immediate` | `boolean` | `true` | 挂载时是否立即加载一次空查询，默认 true。 |
+| `labelKey` | `string` | `"label"` | — |
+| `valueKey` | `string` | `undefined` | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | `undefined` | 选中值比较字段或函数。 |
+| `loading` | `boolean` | `false` | 外部叠加的 loading。 |
+| `disabled` | `boolean` | `false` | — |
+| `size` | `ControlSize` | `"md"` | — |
+| `color` | `ControlColor` | `undefined` | — |
+| `variant` | `InputVariant` | `undefined` | — |
+| `ui` | `UIProp` | `undefined` | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits

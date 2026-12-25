@@ -55,9 +55,9 @@ const resolvedUi = computed(() =>
   resolveUi(
     {
       root: "space-y-2",
-      row: "flex items-center gap-2",
-      field: "min-w-0 flex-1",
-      separator: "shrink-0 text-muted",
+      row: "flex flex-col gap-2 sm:flex-row sm:items-center",
+      field: "min-w-0 sm:flex-1",
+      separator: "hidden shrink-0 text-muted sm:inline",
       presets: "flex flex-wrap items-center gap-1.5",
     },
     props.ui,

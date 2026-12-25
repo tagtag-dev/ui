@@ -4,8 +4,8 @@
 
 ## 1. 当前状态
 
-- **最新发布版本：`0.1.1`**（2026-12-22 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.1`；发布后 dist-tag `latest = 0.1.1`，并创建 `v0.1.1` tag 与 GitHub Release；Post-release 冒烟校验通过。
-- **本次发布内容**：组件与实例画廊细节修复——Calendar 宽度自适应、Breadcrumb 移动端不截断、DateInput / FileUpload 可访问名称补齐、紧凑图标按钮点击热区扩大；6 个组件画廊统一视觉与交互细节，公开 API 不变。
+- **最新发布版本：`0.1.2`**（2026-12-25 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.2`；发布后 dist-tag `latest = 0.1.2`，并创建 `v0.1.2` tag 与 GitHub Release；Post-release 冒烟校验通过。
+- **本次发布内容**：`DataTable` 系统性增强（多级表头与列树、单元格合并、树形异步加载与展开策略、结构化筛选、选择全部筛选结果、列顺序 / 列宽持久化、导出与合计范围、行拖拽守卫）；`@tagjs/core` 菜单支持页面级 `keepAlive` 缓存；`DateRangeInput` / `DateTimeRangeInput` 窄屏宽度自适应；补充文档片段编译与宿主应用体积门禁，组件体积预算上调至 204 KB（单 chunk 13 KB）。
 - 发布门禁已全部落地：格式与 lint/类型检查、单测与覆盖率、多应用构建、发布产物校验（publint / arethetypeswrong / tarball）、体积预算、文档覆盖、API 参考与示例快照一致性、E2E 与视觉回归。
 - 版本管理已接入 Changesets：四包固定同版本，`pnpm changeset` 记录变更、`pnpm version:packages` 升版并自动同步 CLI 的 `FRAMEWORK_VERSION` 与示例依赖。
 - 仓库地址：`https://github.com/tagtag-dev/ui`；npm scope `@tagjs` 与 Secret `NPM_TOKEN` 均已配置。
@@ -39,6 +39,16 @@
 | 体积预算   | 156 个 chunk / 190.1 KB（预算 192 KB），最大 chunk 6.1 KB（预算 7 KB）                                                              |
 | 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.1）、`pnpm verify:size`、`pnpm publish:libs:dry` 通过 |
 | 构建与校验 | `pnpm check` / `pnpm test` / `pnpm check:examples:build` 全部通过                                                                   |
+
+0.1.2 的本地门禁实测（2026-12-25）：
+
+| 项目       | 结果                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 公开组件   | 99 个（`@tagjs/ui` 99 / `@tagjs/pro` 10），`docs:check` 分类 / API / 演示 / 发版文档覆盖通过，文档代码片段编译 5 文件 / 75 片段通过 |
+| 单测       | `pnpm test` 4/4 包全部通过（UI / Core / Pro / CLI）                                                                                 |
+| 体积预算   | 156 个 chunk / 199.1 KB（预算 204 KB），最大 chunk 12.1 KB（`DataTable.vue.js`，预算 13 KB）                                        |
+| 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.2）、`pnpm verify:size`、`pnpm publish:libs:dry` 通过 |
+| 构建与校验 | `pnpm check`（含 `check:snippets`）通过                                                                                             |
 
 ## 2. 发布门禁设计（P0 / P1 完成明细）
 
@@ -89,9 +99,9 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 - `pnpm release` 只推送当前版本、不自动改号；版本号与 npm 上已有版本相同时 `pnpm publish` 返回 `no new packages`。升版统一走 Changesets。
 - 发布后自动校验见 §6。
 
-## 5. 验收快照（0.1.1 发布产物）
+## 5. 验收快照（0.1.2 发布产物）
 
-- `@tagjs/ui` tarball：`peerDependencies` = `@nuxt/ui ^4.13.3`、`@tagjs/core ^0.1.1`、`echarts ^6.1.0`、`nuxt ^4.1.0`、`pinia ^4.1.1`、`tailwindcss ^4.3.5`、`vue ^3.5.48`、`vue-router ^5.7.6`；可选 peer 为 `nuxt`、`@nuxt/kit ^4.7.1`、`tailwindcss`、`echarts`。
+- `@tagjs/ui` tarball：`peerDependencies` = `@nuxt/ui ^4.13.3`、`@tagjs/core ^0.1.2`、`echarts ^6.1.0`、`nuxt ^4.1.0`、`pinia ^4.1.1`、`tailwindcss ^4.3.5`、`vue ^3.5.48`、`vue-router ^5.7.6`；可选 peer 为 `nuxt`、`@nuxt/kit ^4.7.1`、`tailwindcss`、`echarts`。
 - `@tagjs/ui` dependencies：`@internationalized/date ^3.12.4`、`uqr ^0.1.3`。
 - `@tagjs/core` tarball：`peerDependencies` = `ofetch ^1.5.1`、`pinia ^4.1.1`、`vue ^3.5.48`、`vue-router ^5.7.6`；保留 `./demo` 子入口。
 - `@tagjs/pro` tarball：仅暴露 `./designer`、`./flow` 子入口，不再包含根入口与历史许可证工具。
@@ -107,18 +117,19 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 
 完整变更说明见各版本归档；下表仅列关键节点。
 
-| 版本  | 日期       | 关键变更                                                                                                                                           | 归档                                                   |
-| ----- | ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| 0.1.1 | 2026-12-22 | 组件与实例画廊细节修复：Calendar 宽度自适应、Breadcrumb 移动端不截断、DateInput / FileUpload 可访问名称、紧凑按钮热区；6 个画廊统一打磨            | [release-notes/0.1.1](./release-notes/0.1.1/README.md) |
-| 0.1.0 | 2026-12-22 | 通用组件补齐至 99 个（日期时间 / 树形 / 穿梭 / 级联 / 虚拟下拉 / 看板 / 通知 / 命令面板等）；DataTable 合计行、列宽拖拽、行拖拽排序与 xlsx 导出    | [release-notes/0.1.0](./release-notes/0.1.0/README.md) |
-| 0.0.8 | 2026-12-21 | 完整示例去 demo 中间层并按业务域分组；CLI 模板命名统一；示例构建冒烟、视觉基线刷新与发布流程增强                                                   | [release-notes/0.0.8](./release-notes/0.0.8/README.md) |
-| 0.0.7 | 2026-12-21 | 移除全局兼容门面与 Pro 许可证遗留，统一运行时上下文；Core / UI / Pro 边界输入与浏览器 API 加固；依赖安全、Node 22 矩阵与发布校验                   | [release-notes/0.0.7](./release-notes/0.0.7/README.md) |
-| 0.0.6 | 2026-12-19 | P2 组件收口（`Tour` / `DiffViewer` / `Cropper` 等）；CLI 收敛为三轻量模板并新增 `tagtag example` 拉完整示例；后台 / 门户新增编辑详情改为独立路由页 | [release-notes/0.0.6](./release-notes/0.0.6/README.md) |
-| 0.0.5 | —          | 四包发布，`@tagjs/pro` 首次公开；`version:packages` 自动同步 `FRAMEWORK_VERSION`                                                                   | [release-notes/0.0.5](./release-notes/0.0.5/README.md) |
-| 0.0.4 | —          | 工程优化：Pro 开源、Changesets 接入、API 表自动生成、大组件拆分、体积与门禁加固                                                                    | [release-notes/0.0.4](./release-notes/0.0.4/README.md) |
-| 0.0.3 | —          | CLI 五模板与跨平台修复                                                                                                                             | [release-notes/0.0.3](./release-notes/0.0.3/README.md) |
-| 0.0.2 | —          | 公开 API 破坏性调整（BREAKING）                                                                                                                    | [release-notes/0.0.2](./release-notes/0.0.2/README.md) |
-| 0.0.1 | —          | 首发（beta 标签验收后提升为 latest）                                                                                                               | [release-notes/0.0.1](./release-notes/0.0.1/README.md) |
+| 版本  | 日期       | 关键变更                                                                                                                                                                                            | 归档                                                   |
+| ----- | ---------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 0.1.2 | 2026-12-25 | DataTable 系统性增强（多级表头、单元格合并、树形异步加载与重试、结构化筛选、选择全部筛选结果、持久化与导出范围、拖拽守卫）；Core 菜单页面级缓存；日期区间窄屏宽度自适应；文档片段与宿主应用体积门禁 | [release-notes/0.1.2](./release-notes/0.1.2/README.md) |
+| 0.1.1 | 2026-12-22 | 组件与实例画廊细节修复：Calendar 宽度自适应、Breadcrumb 移动端不截断、DateInput / FileUpload 可访问名称、紧凑按钮热区；6 个画廊统一打磨                                                             | [release-notes/0.1.1](./release-notes/0.1.1/README.md) |
+| 0.1.0 | 2026-12-22 | 通用组件补齐至 99 个（日期时间 / 树形 / 穿梭 / 级联 / 虚拟下拉 / 看板 / 通知 / 命令面板等）；DataTable 合计行、列宽拖拽、行拖拽排序与 xlsx 导出                                                     | [release-notes/0.1.0](./release-notes/0.1.0/README.md) |
+| 0.0.8 | 2026-12-21 | 完整示例去 demo 中间层并按业务域分组；CLI 模板命名统一；示例构建冒烟、视觉基线刷新与发布流程增强                                                                                                    | [release-notes/0.0.8](./release-notes/0.0.8/README.md) |
+| 0.0.7 | 2026-12-21 | 移除全局兼容门面与 Pro 许可证遗留，统一运行时上下文；Core / UI / Pro 边界输入与浏览器 API 加固；依赖安全、Node 22 矩阵与发布校验                                                                    | [release-notes/0.0.7](./release-notes/0.0.7/README.md) |
+| 0.0.6 | 2026-12-19 | P2 组件收口（`Tour` / `DiffViewer` / `Cropper` 等）；CLI 收敛为三轻量模板并新增 `tagtag example` 拉完整示例；后台 / 门户新增编辑详情改为独立路由页                                                  | [release-notes/0.0.6](./release-notes/0.0.6/README.md) |
+| 0.0.5 | —          | 四包发布，`@tagjs/pro` 首次公开；`version:packages` 自动同步 `FRAMEWORK_VERSION`                                                                                                                    | [release-notes/0.0.5](./release-notes/0.0.5/README.md) |
+| 0.0.4 | —          | 工程优化：Pro 开源、Changesets 接入、API 表自动生成、大组件拆分、体积与门禁加固                                                                                                                     | [release-notes/0.0.4](./release-notes/0.0.4/README.md) |
+| 0.0.3 | —          | CLI 五模板与跨平台修复                                                                                                                                                                              | [release-notes/0.0.3](./release-notes/0.0.3/README.md) |
+| 0.0.2 | —          | 公开 API 破坏性调整（BREAKING）                                                                                                                                                                     | [release-notes/0.0.2](./release-notes/0.0.2/README.md) |
+| 0.0.1 | —          | 首发（beta 标签验收后提升为 latest）                                                                                                                                                                | [release-notes/0.0.1](./release-notes/0.0.1/README.md) |
 
 补充：`0.0.7` 收口了 `0.0.6` 之后在 `main` 上的缺陷修复（会话并发与登出竞态、消息总线异常逃逸、请求缓存生命周期、部门成环与数据一致性、CI dry-run 误触发等），并移除历史兼容门面与 Pro 许可证遗留。
 

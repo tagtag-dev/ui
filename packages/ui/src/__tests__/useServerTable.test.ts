@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import { nextTick } from "vue";
 import { useServerTable, type ServerTableQuery } from "../composables/useServerTable";
+import { uiConfig } from "../config";
 
 async function flush(): Promise<void> {
   await nextTick();
@@ -156,7 +157,7 @@ describe("useServerTable · 筛选联动", () => {
     const table = useServerTable<Row, Filters>({
       fetcher: async (query) => {
         calls.push(query);
-        return { rows: [], total: 0 };
+        return { rows: [], total: 40 };
       },
       immediate: false,
       initialFilters: { keyword: "", status: "all" },
@@ -167,6 +168,39 @@ describe("useServerTable · 筛选联动", () => {
     await reloaded;
     expect(calls).toHaveLength(1);
     expect(calls[0]).toMatchObject({ page: 2 });
+  });
+
+  it("相同查询条件重复提交时不重复取数", async () => {
+    const { calls } = makeQuerySpy();
+    const table = useServerTable<Row, Filters>({
+      fetcher: async (query) => {
+        calls.push(query);
+        return { rows: [], total: 0 };
+      },
+      initialFilters: { keyword: "a", status: "all" },
+    });
+    await flush();
+    expect(calls).toHaveLength(1);
+    await table.applyFilters({ keyword: "a", status: "all" });
+    expect(calls).toHaveLength(1);
+  });
+
+  it("服务端总数收缩后把越界页码收敛到最后一页并重新取数", async () => {
+    const { calls } = makeQuerySpy();
+    const table = useServerTable<Row, Filters>({
+      fetcher: async (query) => {
+        calls.push(query);
+        return { rows: [], total: 25 };
+      },
+      initialPage: 5,
+      initialPageSize: 10,
+      immediate: false,
+      initialFilters: { keyword: "", status: "all" },
+    });
+    await table.reload();
+    await flush();
+    expect(table.page.value).toBe(3);
+    expect(calls.map((query) => query.page)).toEqual([5, 3]);
   });
 
   it("调度待执行时 reload 复用同一批次，只发起一次请求", async () => {
@@ -300,5 +334,65 @@ describe("useServerTable · 竞态与错误", () => {
     expect(table.pageSize.value).toBe(15);
     expect(table.sorting.value).toEqual([]);
     expect(table.filters.value).toEqual({ keyword: "init", status: "all" });
+  });
+});
+
+describe("useServerTable · 结果与异常归一化", () => {
+  it("非数组 rows 与非有限 total 归一化为空值与 0", async () => {
+    const table = useServerTable<Row, Filters>({
+      fetcher: async () => ({ rows: null as never, total: -3 }),
+      initialFilters: { keyword: "", status: "all" },
+    });
+    await flush();
+    expect(table.rows.value).toEqual([]);
+    expect(table.total.value).toBe(0);
+  });
+
+  it("非 Error 异常按字符串、原始值与 JSON 归一化", async () => {
+    const errors: unknown[] = ["字符串错误", 503, true, { code: 503, reason: "busy" }];
+    const table = useServerTable<Row, Filters>({
+      fetcher: async () => {
+        throw errors.shift();
+      },
+      immediate: false,
+      initialFilters: { keyword: "", status: "all" },
+    });
+
+    await table.reload();
+    expect(table.error.value).toBe("字符串错误");
+    await table.reload();
+    expect(table.error.value).toBe("503");
+    await table.reload();
+    expect(table.error.value).toBe("true");
+    await table.reload();
+    expect(table.error.value).toBe('{"code":503,"reason":"busy"}');
+  });
+
+  it("无法序列化的异常回退为默认请求失败文案", async () => {
+    const circular: Record<string, unknown> = {};
+    circular.self = circular;
+    const table = useServerTable<Row, Filters>({
+      fetcher: async () => {
+        throw circular;
+      },
+      initialFilters: { keyword: "", status: "all" },
+    });
+    await flush();
+    expect(table.error.value).toBe(uiConfig.request.failed);
+  });
+
+  it("reset 在状态已是初始值时仍会重新取数", async () => {
+    let calls = 0;
+    const table = useServerTable<Row, Filters>({
+      fetcher: async () => {
+        calls += 1;
+        return { rows: [], total: 0 };
+      },
+      initialFilters: { keyword: "", status: "all" },
+    });
+    await flush();
+    expect(calls).toBe(1);
+    await table.reset();
+    expect(calls).toBe(2);
   });
 });

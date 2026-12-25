@@ -140,6 +140,21 @@ defineSlots<{
 }>();
 
 const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const forwardedSlots = [
+  "default",
+  "leading",
+  "label",
+  "description",
+  "actions",
+  "files",
+  "files-top",
+  "files-bottom",
+  "file",
+  "file-leading",
+  "file-name",
+  "file-size",
+  "file-trailing",
+] as const;
 
 const rootRef = ref<HTMLElement | null>(null);
 const dropzoneLabel = computed(
@@ -495,44 +510,8 @@ async function handleNativeUpdate(value: File | File[] | null | undefined): Prom
       @change="handleChange"
       @reject="handleNativeReject"
     >
-      <template v-if="$slots.default" #default="slotProps">
-        <slot v-bind="slotProps" />
-      </template>
-      <template v-if="$slots.leading" #leading="slotProps">
-        <slot name="leading" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots.label" #label="slotProps">
-        <slot name="label" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots.description" #description="slotProps">
-        <slot name="description" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots.actions" #actions="slotProps">
-        <slot name="actions" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots.files" #files="slotProps">
-        <slot name="files" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['files-top']" #files-top="slotProps">
-        <slot name="files-top" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['files-bottom']" #files-bottom="slotProps">
-        <slot name="files-bottom" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots.file" #file="slotProps">
-        <slot name="file" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['file-leading']" #file-leading="slotProps">
-        <slot name="file-leading" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['file-name']" #file-name="slotProps">
-        <slot name="file-name" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['file-size']" #file-size="slotProps">
-        <slot name="file-size" v-bind="slotProps" />
-      </template>
-      <template v-if="$slots['file-trailing']" #file-trailing="slotProps">
-        <slot name="file-trailing" v-bind="slotProps" />
+      <template v-for="name in forwardedSlots" :key="name" #[name]="slotProps">
+        <slot :name="name" v-bind="slotProps ?? {}" />
       </template>
     </UFileUpload>
 

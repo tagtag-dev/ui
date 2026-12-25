@@ -68,7 +68,11 @@ function createTestRouter(): Router {
   });
 }
 
-async function mountShell(props: Record<string, unknown> = {}, path = "/admin/dashboard") {
+async function mountShell(
+  props: Record<string, unknown> = {},
+  path = "/admin/dashboard",
+  options: { stubs?: Record<string, unknown>; slots?: Record<string, () => unknown> } = {},
+) {
   const pinia = createPinia();
   setActivePinia(pinia);
   useTagTabsStore().reset();
@@ -81,11 +85,21 @@ async function mountShell(props: Record<string, unknown> = {}, path = "/admin/da
     render: () =>
       h(UApp, null, {
         default: () =>
-          h(AppShell, { ...baseProps, ...props }, { "header-actions": () => h("span", "操作") }),
+          h(
+            AppShell,
+            { ...baseProps, ...props },
+            {
+              "header-actions": () => h("span", "操作"),
+              "header-user": () => h("span", { "data-test": "header-user" }, "用户"),
+              ...options.slots,
+            },
+          ),
       }),
   });
 
-  const wrapper = mountComponent(Harness, { global: { plugins: [pinia, router], stubs } });
+  const wrapper = mountComponent(Harness, {
+    global: { plugins: [pinia, router], stubs: { ...stubs, ...options.stubs } },
+  });
   await settle(2);
   return { wrapper, router };
 }
@@ -189,5 +203,162 @@ describe("AppShell", () => {
     await settle(2);
     expect(count()).toBe(1);
     add.mockRestore();
+  });
+});
+
+describe("AppShell 顶栏、抽屉与侧栏事件", () => {
+  it("提供 topNav 时渲染桌面顶栏并转发插槽、跨壳链接、搜索与启动器事件", async () => {
+    const onSelect = vi.fn();
+    const TopNavStub = defineComponent({
+      props: { launcherOpen: Boolean },
+      emits: ["select-app", "cross-link", "search"],
+      template: `<div data-test="top-nav">
+        <slot name="header-actions" />
+        <slot name="header-user" />
+      </div>`,
+    });
+
+    const { wrapper, router } = await mountShell(
+      {
+        topNav: {
+          items: [{ label: "首页", to: "/", icon: "i-lucide-house" }],
+          active: () => true,
+        },
+        crossLink: { to: "/flush", label: "切到文档", icon: "i-lucide-book" },
+        launcher: { ...launcher, onSelect },
+      },
+      "/admin/dashboard",
+      { stubs: { ShellDesktopTopNav: TopNavStub } },
+    );
+
+    const nav = wrapper.findComponent(TopNavStub);
+    expect(nav.exists()).toBe(true);
+    expect(wrapper.find('[data-test="top-nav"]').text()).toContain("操作");
+    expect(wrapper.find('[data-test="header-user"]').text()).toBe("用户");
+
+    nav.vm.$emit("select-app", "docs");
+    expect(onSelect).toHaveBeenCalledWith("docs");
+
+    nav.vm.$emit("search");
+    await settle(1);
+    expect(wrapper.find('[data-test="search-panel"]').attributes("data-open")).toBe("true");
+
+    nav.vm.$emit("cross-link");
+    await settle(3);
+    expect(router.currentRoute.value.path).toBe("/flush");
+
+    const shell = wrapper.findComponent(AppShell);
+    (shell.vm as unknown as { openLauncher: () => void }).openLauncher();
+    await settle(1);
+    expect(nav.props("launcherOpen")).toBe(true);
+  });
+
+  it("移动端抽屉支持品牌插槽、打开搜索、切换应用与关闭", async () => {
+    const onSelect = vi.fn();
+    const MobileHeaderStub = defineComponent({
+      emits: ["search", "menu"],
+      template: `<header data-test="mobile-header"><slot name="mobile-brand" /></header>`,
+    });
+    const DrawerContentStub = defineComponent({
+      emits: ["close", "search", "select-app"],
+      template: `<div data-test="drawer-content">
+        <slot name="drawer-brand" />
+        <slot name="drawer-extras" />
+      </div>`,
+    });
+    const SlideoverStub = defineComponent({
+      props: { open: Boolean },
+      template: `<div data-test="slideover" :data-open="String(open)">
+        <slot name="content" />
+      </div>`,
+    });
+
+    const { wrapper } = await mountShell(
+      { launcher: { ...launcher, onSelect } },
+      "/admin/dashboard",
+      {
+        stubs: {
+          ShellMobileHeader: MobileHeaderStub,
+          ShellDrawerContent: DrawerContentStub,
+          Slideover: SlideoverStub,
+        },
+        slots: {
+          "mobile-brand": () => h("span", { "data-test": "mobile-brand" }, "移动品牌"),
+          "drawer-brand": () => h("span", { "data-test": "drawer-brand" }, "抽屉品牌"),
+          "drawer-extras": () => h("span", { "data-test": "drawer-extras" }, "抽屉扩展"),
+        },
+      },
+    );
+
+    expect(wrapper.find('[data-test="mobile-brand"]').text()).toBe("移动品牌");
+    expect(wrapper.find('[data-test="drawer-brand"]').text()).toBe("抽屉品牌");
+    expect(wrapper.find('[data-test="drawer-extras"]').text()).toBe("抽屉扩展");
+    expect(wrapper.find('[data-test="slideover"]').attributes("data-open")).toBe("false");
+
+    const header = wrapper.findComponent(MobileHeaderStub);
+    header.vm.$emit("menu");
+    await settle(1);
+    expect(wrapper.find('[data-test="slideover"]').attributes("data-open")).toBe("true");
+
+    const drawer = wrapper.findComponent(DrawerContentStub);
+    drawer.vm.$emit("select-app", "admin");
+    expect(onSelect).toHaveBeenCalledWith("admin");
+
+    drawer.vm.$emit("search");
+    await settle(1);
+    expect(wrapper.find('[data-test="search-panel"]').attributes("data-open")).toBe("true");
+    expect(wrapper.find('[data-test="slideover"]').attributes("data-open")).toBe("false");
+
+    header.vm.$emit("menu");
+    await settle(1);
+    drawer.vm.$emit("close");
+    await settle(1);
+    expect(wrapper.find('[data-test="slideover"]').attributes("data-open")).toBe("false");
+
+    header.vm.$emit("search");
+    await settle(1);
+    expect(wrapper.find('[data-test="search-panel"]').attributes("data-open")).toBe("true");
+  });
+
+  it("document 布局支持自定义页脚、限宽内容并转发侧栏尺寸事件", async () => {
+    const SidebarStub = defineComponent({
+      props: ["width", "collapsed", "fixed"],
+      emits: ["resize-start", "resize-key", "reset"],
+      template: `<aside data-test="sidebar" :data-width="width" />`,
+    });
+
+    const { wrapper } = await mountShell(
+      {
+        scroll: "document",
+        contentMaxWidth: true,
+        footer: { left: "左页脚", right: "右页脚" },
+        sidebar: {
+          widthKey: "appshell-test-actions-width",
+          collapsedKey: "appshell-test-actions-collapsed",
+          defaultWidth: 240,
+          minWidth: 200,
+          maxWidth: 320,
+        },
+      },
+      "/admin/dashboard",
+      { stubs: { ShellSidebar: SidebarStub } },
+    );
+
+    const mainInner = wrapper.find("main > div");
+    expect(mainInner.classes()).toContain("max-w-[1600px]");
+    expect(wrapper.text()).toContain("左页脚");
+    expect(wrapper.text()).toContain("右页脚");
+
+    const sidebar = wrapper.findComponent(SidebarStub);
+    const initialWidth = sidebar.props("width");
+    sidebar.vm.$emit("resize-key", new KeyboardEvent("keydown", { key: "ArrowRight" }));
+    await settle(1);
+    expect(sidebar.props("width")).not.toBe(initialWidth);
+    sidebar.vm.$emit("reset");
+    await settle(1);
+    expect(sidebar.props("width")).toBe(initialWidth);
+    sidebar.vm.$emit("resize-start", new PointerEvent("pointerdown", { button: 0, clientX: 300 }));
+    sidebar.vm.$emit("resize-key", new KeyboardEvent("keydown", { key: "ArrowLeft" }));
+    await settle(1);
   });
 });

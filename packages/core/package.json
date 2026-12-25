@@ -1,6 +1,6 @@
 {
   "name": "@tagjs/core",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "TagTag Core —— 框架运行时：配置、HTTP、鉴权、菜单、标签页、主题与路由",
   "keywords": [
     "admin",

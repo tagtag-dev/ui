@@ -48,16 +48,14 @@ describe("calendar helpers", () => {
     expect(formatCalendarMonth(new CalendarDate(2026, 12, 19), "zh-CN")).toContain("2026");
 
     expect(calendarWeekdays("invalid_locale", 1)).toEqual([
-      "周一",
-      "周二",
-      "周三",
-      "周四",
-      "周五",
-      "周六",
-      "周日",
+      "Mon",
+      "Tue",
+      "Wed",
+      "Thu",
+      "Fri",
+      "Sat",
+      "Sun",
     ]);
-    expect(formatCalendarMonth(new CalendarDate(2026, 12, 19), "invalid_locale")).toBe(
-      "2026年12月",
-    );
+    expect(formatCalendarMonth(new CalendarDate(2026, 12, 19), "invalid_locale")).toBe("2026-12");
   });
 });

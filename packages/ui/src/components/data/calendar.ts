@@ -16,7 +16,7 @@ export interface CalendarDisabledOptions {
   disabledDate?: (date: CalendarDate) => boolean;
 }
 
-const FALLBACK_WEEKDAYS = ["周日", "周一", "周二", "周三", "周四", "周五", "周六"];
+const FALLBACK_WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 /** 2024-01-07 是周日，便于按 weekday 偏移取样本。 */
 const WEEKDAY_SAMPLE = new CalendarDate(2024, 1, 7);
 
@@ -49,7 +49,7 @@ export function isDateDisabled(date: CalendarDate, options: CalendarDisabledOpti
   return Boolean(options.disabledDate?.(date));
 }
 
-/** 按 `firstDayOfWeek` 返回 7 个短星期名；locale 非法时回退到中文。 */
+/** 按 `firstDayOfWeek` 返回 7 个短星期名；locale 非法时回退到语言中性的英文缩写。 */
 export function calendarWeekdays(locale = "zh-CN", firstDayOfWeek = 1): string[] {
   const start = normalizeFirstDayOfWeek(firstDayOfWeek);
   let formatter: DateFormatter | undefined;
@@ -65,7 +65,7 @@ export function calendarWeekdays(locale = "zh-CN", firstDayOfWeek = 1): string[]
   });
 }
 
-/** 月份标题；locale 非法时回退到 `YYYY年M月`。 */
+/** 月份标题；locale 非法时回退到语言中性的 `YYYY-MM`。 */
 export function formatCalendarMonth(date: CalendarDate, locale = "zh-CN"): string {
   try {
     const formatter = new DateFormatter(locale, {
@@ -75,6 +75,6 @@ export function formatCalendarMonth(date: CalendarDate, locale = "zh-CN"): strin
     });
     return formatter.format(date.toDate("UTC"));
   } catch {
-    return `${date.year}年${date.month}月`;
+    return `${date.year}-${String(date.month).padStart(2, "0")}`;
   }
 }

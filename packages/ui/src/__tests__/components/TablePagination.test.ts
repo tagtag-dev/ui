@@ -4,19 +4,24 @@ import TablePagination from "../../components/ui/TablePagination.vue";
 import { mountComponent, settle } from "../helpers/mount";
 
 describe("TablePagination", () => {
-  it("切换每页条数时回到第一页", async () => {
+  it("切换每页条数只更新 pageSize，不自动改写页码", async () => {
     const wrapper = mountComponent(TablePagination, {
-      props: { page: 3, pageSize: 4, total: 40 },
+      props: { page: 3, pageSize: 4, total: 40, sizeOptions: [4, 10] },
     });
     await settle();
 
-    await wrapper.setProps({ pageSize: 10 });
+    const select = wrapper.findComponent(USelect);
+    (select.vm as unknown as { $emit: (event: string, value: unknown) => void }).$emit(
+      "update:modelValue",
+      "10",
+    );
     await settle();
 
-    expect(wrapper.emitted("update:page")?.at(-1)).toEqual([1]);
+    expect(wrapper.emitted("update:pageSize")?.at(-1)).toEqual([10]);
+    expect(wrapper.emitted("update:page")).toBeUndefined();
   });
 
-  it("总数收缩时把越界页码收敛到最后一页", async () => {
+  it("总数收缩时不主动改写父级页码", async () => {
     const wrapper = mountComponent(TablePagination, {
       props: { page: 5, pageSize: 4, total: 20 },
     });
@@ -25,7 +30,8 @@ describe("TablePagination", () => {
     await wrapper.setProps({ total: 8 });
     await settle();
 
-    expect(wrapper.emitted("update:page")?.at(-1)).toEqual([2]);
+    expect(wrapper.emitted("update:page")).toBeUndefined();
+    expect(wrapper.text()).toContain("共 8");
   });
 
   it("total 为 0 不渲染区间；翻页区间与单位可覆盖", async () => {
@@ -84,6 +90,7 @@ describe("TablePagination", () => {
 
     await wrapper.setProps({ total: 20 });
     await settle();
-    expect(wrapper.emitted("update:page")?.at(-1)).toEqual([2]);
+    expect(wrapper.find(".text-dimmed").exists()).toBe(false);
+    expect(wrapper.emitted("update:page")).toBeUndefined();
   });
 });

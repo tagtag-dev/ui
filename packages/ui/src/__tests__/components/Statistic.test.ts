@@ -57,3 +57,45 @@ describe("Statistic", () => {
     expect(wrapper.text()).not.toContain("默认标签");
   });
 });
+
+describe("Statistic 图标、语气与趋势档位", () => {
+  it("支持图标、自定义分隔符与页脚插槽", () => {
+    const wrapper = mountComponent(Statistic, {
+      props: {
+        value: 1234567,
+        icon: "i-lucide-wallet",
+        separator: ".",
+        animated: false,
+        tone: "primary",
+      },
+      slots: { footer: "<span data-test='stat-footer'>补充说明</span>" },
+    });
+
+    expect(wrapper.find('[data-slot="icon"]').exists()).toBe(true);
+    expect(wrapper.find('[data-slot="number"]').text()).toBe("1.234.567");
+    expect(wrapper.find('[data-slot="value"]').classes()).toContain("text-primary");
+    expect(wrapper.find('[data-test="stat-footer"]').exists()).toBe(true);
+  });
+
+  it.each([
+    ["success", "text-success"],
+    ["warning", "text-warning"],
+    ["default", "text-highlighted"],
+  ] as const)("tone=%s 映射到 %s", (tone, expected) => {
+    const wrapper = mountComponent(Statistic, {
+      props: { value: 1, tone, animated: false },
+    });
+    expect(wrapper.find('[data-slot="value"]').classes()).toContain(expected);
+  });
+
+  it.each([
+    ["up", "text-success"],
+    ["flat", "text-muted"],
+  ] as const)("trend=%s 渲染对应颜色", (trend, expectedClass) => {
+    const wrapper = mountComponent(Statistic, {
+      props: { value: 1, trend, animated: false },
+    });
+    const trendEl = wrapper.find('[data-slot="trend"]');
+    expect(trendEl.classes()).toContain(expectedClass);
+  });
+});

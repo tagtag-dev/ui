@@ -4,16 +4,24 @@ import {
   activeFilterCount,
   applyColumnFilters,
   buildFilterSummary,
+  deserializeColumnFilters,
+  filterStateToParams,
   hasColumnFilters,
+  isFilterValueEmpty,
   matchesColumnFilter,
   matchesDateFilter,
   matchesDateRangeFilter,
+  matchesMultiSelectFilter,
   matchesNumberFilter,
   matchesSelectFilter,
   matchesTextFilter,
   normalizeDateValue,
+  normalizeFilterState,
+  normalizeFilterValue,
   parseNumberRange,
   resolveFilterKind,
+  serializeColumnFilters,
+  serializeFilterValue,
 } from "../components/ui/tableFiltering";
 
 const columns: DataTableColumn[] = [
@@ -229,5 +237,112 @@ describe("tableFiltering · buildFilterSummary", () => {
 
   it("总数未知时只返回筛选数量", () => {
     expect(buildFilterSummary(1, undefined, labels)).toBe("已筛选 1 项");
+  });
+});
+
+describe("tableFiltering · 类型化筛选值与旧字符串适配", () => {
+  const typedColumns: DataTableColumn[] = [
+    { key: "name", label: "名称", filter: true },
+    { key: "age", label: "年龄", filter: "number" },
+    { key: "status", label: "状态", filter: "multiSelect" },
+    { key: "joined", label: "加入日期", filter: "dateRange" },
+  ];
+
+  it("按列声明归一化结构化值并兼容旧字符串 DSL", () => {
+    expect(isFilterValueEmpty({ min: null, max: null })).toBe(true);
+    expect(isFilterValueEmpty({ start: "", end: "" })).toBe(true);
+    expect(isFilterValueEmpty([])).toBe(true);
+    expect(isFilterValueEmpty(["active"])).toBe(false);
+
+    expect(normalizeFilterValue(typedColumns[1], 18)).toEqual({ min: 18, max: null });
+    expect(normalizeFilterValue(typedColumns[1], "10~20")).toEqual({ min: 10, max: 20 });
+    expect(normalizeFilterValue(typedColumns[2], ["active", "disabled", "active"])).toEqual([
+      "active",
+      "disabled",
+    ]);
+    expect(normalizeFilterValue(typedColumns[3], "2026-12-01~2026-12-31")).toEqual({
+      start: "2026-12-01",
+      end: "2026-12-31",
+    });
+    expect(normalizeFilterValue(typedColumns[0], "张")).toBe("张");
+    expect(normalizeFilterValue(typedColumns[0], { invalid: true })).toBeUndefined();
+  });
+
+  it("归一化整份状态时移除空值与非法值", () => {
+    expect(
+      normalizeFilterState(typedColumns, {
+        name: "张",
+        age: "10~20",
+        status: ["active", "active"],
+        joined: { start: "", end: "" },
+        unknown: "x",
+      }),
+    ).toEqual({
+      name: "张",
+      age: { min: 10, max: 20 },
+      status: ["active"],
+      unknown: "x",
+    });
+  });
+
+  it("多选筛选按任一命中匹配，结构化条件参与本地过滤", () => {
+    expect(matchesMultiSelectFilter(["a", "b"], ["b", "c"])).toBe(true);
+    expect(matchesMultiSelectFilter("a", ["b", "c"])).toBe(false);
+    expect(matchesMultiSelectFilter("a", [])).toBe(true);
+
+    const data = [
+      { id: 1, age: 18, status: ["active"], joined: "2026-12-01" },
+      { id: 2, age: 25, status: ["disabled"], joined: "2026-12-15" },
+      { id: 3, age: 30, status: ["active", "vip"], joined: "2026-12-31" },
+    ];
+    expect(
+      applyColumnFilters(data, typedColumns, {
+        age: { min: 20, max: 30 },
+        status: ["active"],
+        joined: { start: "2026-12-10", end: "2026-12-31" },
+      }),
+    ).toEqual([{ id: 3, age: 30, status: ["active", "vip"], joined: "2026-12-31" }]);
+  });
+
+  it("旧字符串序列化 / 反序列化可往返结构化值", () => {
+    const filters = {
+      name: "张",
+      age: { min: 10, max: 20 },
+      status: ["active", "disabled"],
+      joined: { start: "2026-12-01", end: "2026-12-31" },
+      empty: { min: null, max: null },
+    };
+    const serialized = serializeColumnFilters(filters);
+    expect(serialized).toEqual({
+      name: "张",
+      age: "10~20",
+      status: "active,disabled",
+      joined: "2026-12-01~2026-12-31",
+    });
+    expect(serializeFilterValue({ min: null, max: 5 })).toBe("~5");
+    expect(serializeFilterValue([1, 2, ""])).toBe("1,2");
+
+    expect(deserializeColumnFilters(typedColumns, serialized)).toEqual({
+      name: "张",
+      age: { min: 10, max: 20 },
+      status: ["active", "disabled"],
+      joined: { start: "2026-12-01", end: "2026-12-31" },
+    });
+  });
+
+  it("提交服务端参数时移除空值并拷贝可变结构", () => {
+    const params = filterStateToParams({
+      age: { min: 10, max: 20 },
+      status: ["active"],
+      joined: { start: "2026-12-01", end: "" },
+      name: "",
+      empty: { min: null, max: null },
+    });
+    expect(params).toEqual({
+      age: { min: 10, max: 20 },
+      status: ["active"],
+      joined: { start: "2026-12-01", end: "" },
+    });
+    expect(params.status).not.toBe(filterStateToParams({ status: ["active"] }).status as unknown[]);
   });
 });

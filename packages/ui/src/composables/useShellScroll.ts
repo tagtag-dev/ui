@@ -19,6 +19,8 @@ export function useShellScroll(options: {
   hasPageSlot: Ref<boolean>;
   /** 外部通过 `useTemplateRef` 提供的滚动容器，缺省内部自建。 */
   sectionEl?: Readonly<Ref<HTMLElement | null>>;
+  /** 页面是否启用缓存；缺省读取路由 meta.keepAlive。 */
+  keepAliveOf?: (path: string) => boolean;
 }) {
   const { route, router } = options;
   const sectionEl = options.sectionEl ?? ref<HTMLElement | null>(null);
@@ -54,12 +56,13 @@ export function useShellScroll(options: {
   }
 
   function keepAliveOf(path: string): boolean {
+    if (options.keepAliveOf) return options.keepAliveOf(path);
     return router.resolve(path).meta.keepAlive === true;
   }
 
   // 离开缓存页时记住滚动位置（此刻 DOM 仍停留在旧页面）。
   watch(
-    () => route.path,
+    () => route.fullPath,
     (to, from) => {
       if (from && from !== to && keepAliveOf(from)) {
         scrollMemory.set(from, readScrollTop());
@@ -80,8 +83,8 @@ export function useShellScroll(options: {
 
   /** 入场结束后：缓存页恢复滚动位置，其余页面回到顶部。 */
   function handleAfterEnter(): void {
-    if (keepAliveOf(route.path)) {
-      const saved = scrollMemory.get(route.path);
+    if (keepAliveOf(route.fullPath)) {
+      const saved = scrollMemory.get(route.fullPath);
       if (saved !== undefined) {
         writeScrollTop(saved);
         return;
@@ -92,14 +95,14 @@ export function useShellScroll(options: {
 
   const pageReloadKey = ref(0);
   function refreshCurrentPage(): void {
-    scrollMemory.delete(route.path);
+    scrollMemory.delete(route.fullPath);
     pageReloadKey.value++;
     scrollToTop();
   }
 
   // 外部注入页面内容时，内置 `RouteTransition` 的入场钩子不生效，这里补上切页回到顶部。
   watch(
-    () => route.path,
+    () => route.fullPath,
     () => {
       if (options.hasPageSlot.value) scrollToTop();
     },

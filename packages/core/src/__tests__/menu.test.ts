@@ -1,7 +1,11 @@
 import { createPinia, setActivePinia } from "pinia";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
+import { defineComponent, h } from "vue";
+import { createMemoryHistory, createRouter, type RouteRecordRaw } from "vue-router";
 import {
+  applyMenuKeepAlive,
   cloneMenuTree,
+  collectMenuKeepAlive,
   flattenNavItems,
   toNavSections,
   useMenuStore,
@@ -88,6 +92,62 @@ describe("菜单树转换", () => {
     expect(sections[2]?.items[0]?.icon).toBe("i-lucide-circle");
   });
 
+  it("collectMenuKeepAlive 仅收录菜单节点的显式配置", () => {
+    const configurable: MenuNode[] = [
+      {
+        id: "dir",
+        type: "DIRECTORY",
+        title: "目录",
+        keepAlive: true,
+        children: [
+          { id: "a", type: "MENU", title: "A", path: "/a", keepAlive: false },
+          { id: "b", type: "MENU", title: "B", path: "/b" },
+          { id: "c", type: "MENU", title: "C", path: "/c", keepAlive: true },
+        ],
+      },
+    ];
+
+    const map = collectMenuKeepAlive(configurable);
+    expect([...map.entries()]).toEqual([
+      ["/a", false],
+      ["/c", true],
+    ]);
+  });
+
+  it("applyMenuKeepAlive 同步 keepAlive 与 keepalive 到路由 meta 和当前路由", async () => {
+    const Blank = defineComponent({ render: () => h("div") });
+    const routes: RouteRecordRaw[] = [
+      { path: "/a", component: Blank, meta: { keepAlive: true } },
+      { path: "/b", component: Blank },
+    ];
+    const router = createRouter({ history: createMemoryHistory(), routes });
+    await router.push("/a?tab=1");
+    await router.isReady();
+
+    applyMenuKeepAlive(router, [
+      {
+        id: "dir",
+        type: "DIRECTORY",
+        title: "目录",
+        children: [
+          { id: "a", type: "MENU", title: "A", path: "/a", keepAlive: false },
+          { id: "b", type: "MENU", title: "B", path: "/b", keepAlive: true },
+          { id: "missing", type: "MENU", title: "不存在", path: "/missing", keepAlive: false },
+        ],
+      },
+    ]);
+
+    const resolvedA = router.resolve("/a");
+    expect(resolvedA.meta.keepAlive).toBe(false);
+    expect((resolvedA.meta as Record<string, unknown>).keepalive).toBe(false);
+    expect(router.currentRoute.value.meta.keepAlive).toBe(false);
+    expect((router.currentRoute.value.meta as Record<string, unknown>).keepalive).toBe(false);
+
+    const resolvedB = router.resolve("/b");
+    expect(resolvedB.meta.keepAlive).toBe(true);
+    expect((resolvedB.meta as Record<string, unknown>).keepalive).toBe(true);
+  });
+
   it("flattenNavItems 只保留可跳转叶子", () => {
     const sections = toNavSections(tree);
     const leaves = flattenNavItems(sections[0]?.items ?? []);
@@ -167,6 +227,12 @@ describe("useMenuStore", () => {
     expect(store.findByPath("/admin/role")?.title).toBe("角色");
     expect(store.findByPath("/portal-page")?.title).toBe("门户页");
     expect(store.findByPath("/missing")).toBeUndefined();
+    expect(store.adminKeepAlive.size).toBe(0);
+
+    store.setTrees([
+      { id: "cached", type: "MENU", title: "缓存页", path: "/admin/cached", keepAlive: true },
+    ]);
+    expect(store.adminKeepAlive.get("/admin/cached")).toBe(true);
 
     store.reset();
     expect(store.loaded).toBe(false);

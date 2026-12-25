@@ -11,6 +11,7 @@ import { computed, watch, type ComputedRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { CommandPaletteGroup, CommandPaletteItem, DropdownMenuItem } from "@nuxt/ui";
 import {
+  applyMenuKeepAlive,
   flattenNavItems,
   storageKey,
   useAuthStore,
@@ -96,6 +97,13 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
 
   const isPortal = options.scope === "portal";
 
+  // 菜单里的页面缓存配置同步到路由 meta：Vue 走 keepAlive，Nuxt 走 keepalive。
+  watch(
+    () => (isPortal ? menu.portalTree : menu.adminTree),
+    (tree) => applyMenuKeepAlive(router, tree),
+    { deep: true, immediate: true },
+  );
+
   /* ── 导航 ── */
   const baseSections = computed<TagTagNavSection[]>(() =>
     isPortal ? menu.portalSections : menu.adminSections,
@@ -144,11 +152,11 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
   });
 
   watch(
-    () => route.path,
+    () => route.fullPath,
     () => {
       if (route.meta.public || route.meta.hideTab) return;
       tabs.add(options.scope, {
-        path: route.path,
+        path: route.fullPath,
         title: pageTitle.value,
         icon: activeItem.value?.icon,
       });
@@ -161,7 +169,7 @@ export function useShellLayout(options: UseShellLayoutOptions): ShellLayout {
     () => pageTitle.value,
     (title) => {
       if (route.meta.public || route.meta.hideTab) return;
-      tabs.add(options.scope, { path: route.path, title, icon: activeItem.value?.icon });
+      tabs.add(options.scope, { path: route.fullPath, title, icon: activeItem.value?.icon });
     },
   );
 

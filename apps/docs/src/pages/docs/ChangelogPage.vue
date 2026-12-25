@@ -20,9 +20,58 @@ interface Release {
 
 const releases: Release[] = [
   {
+    version: "0.1.2",
+    date: "2026-12-25",
+    latest: true,
+    summary:
+      "DataTable 系统性增强：多级表头与列树、单元格合并、树形异步加载与展开策略、结构化筛选、选择全部筛选结果、列顺序 / 列宽持久化、导出与合计范围、行拖拽守卫；Core 菜单支持页面级缓存；日期区间组件窄屏宽度自适应。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.2",
+    groups: [
+      {
+        title: "DataTable 增强",
+        icon: "i-lucide-table-2",
+        items: [
+          "表头与列：支持多级表头 / 列树，工具栏拖动调整列顺序、固定 / 取消固定列、恢复默认设置，v-model:column-order 受控。",
+          "单元格合并：表格级 spanMethod 与列级 spanMethod（列级优先），返回 rowspan / colspan。",
+          "树形与展开：loadChildren 异步加载子行并支持失败重试，expandStrategy 支持 default / all / accordion，工具栏支持展开全部 / 收起全部。",
+          "加载与样式：loadingMode 支持 skeleton / overlay，loadingOverlayInteractive 控制遮罩交互；新增 stripe 斑马纹、hover 悬停高亮、highlightCurrentRow 与高亮行 key。",
+          "选择与筛选：rowSelectable / rowExpandable 行级控制，selectAllFiltered 选择全部筛选结果（含跨页与服务端回调）；表头筛选升级为文本 / 数字区间 / 日期区间 / 单选 / 多选，新增 filterChange 与 applyFilters 服务端桥接。",
+          "导出、合计与拖拽：exportScope 支持当前页 / 全部筛选结果 / 选中行，exportFn 自定义导出钩子，summaryScope 支持当前页 / 全部筛选结果，行拖拽新增 canDrop 守卫与 rowId 语义落点。",
+          "持久化：storageKey 扩展至密度、列显隐、固定列、列顺序、列宽与结构化列筛选，读取时逐项校验丢弃损坏数据。",
+        ],
+      },
+      {
+        title: "Core 与导航",
+        icon: "i-lucide-layers",
+        items: [
+          "菜单页面级缓存：MenuNode 新增 keepAlive，collectMenuKeepAlive / applyMenuKeepAlive 与 adminKeepAlive / portalKeepAlive 同步到外壳与路由 meta，未配置时回退 meta.keepAlive。",
+          "标签保留查询参数：AppShell / useShellLayout / TabsBar 按 route.fullPath 记录、匹配与回退标签，切换和关闭页面时不再丢失 query。",
+        ],
+      },
+      {
+        title: "组件修复",
+        icon: "i-lucide-wrench",
+        items: [
+          "DateRangeInput / DateTimeRangeInput 宽度自适应：窄屏纵向堆叠、sm 及以上横向排列，字段 min-w-0 sm:flex-1 可收缩，分隔符仅 sm+ 显示。",
+          "FileUpload 插槽统一通过 forwardedSlots 转发；useServerTable 查询去重、applyFilters(filters, force)、批量微任务合并与总数收缩后的越界页码收敛。",
+          "补齐 ThemeSettingsButton、useShellLayout、useShellScroll 测试，扩充 DataTable / AppShell / AuthLayout / Chart / SplitPane / Statistic / TabsBar / RouteTransition 等用例。",
+        ],
+      },
+      {
+        title: "文档与工程",
+        icon: "i-lucide-book-open",
+        items: [
+          "新增文档片段编译门禁 pnpm check:snippets（vue/compiler-sfc 完整编译 snippets/*.ts），并接入 pnpm check。",
+          "新增宿主应用体积门禁 pnpm verify:app-size，校验 admin / docs / pro 构建产物 JS gzip 预算。",
+          "重新生成 API 参考并同步类型契约、i18n 文案；新增单机报表平台设计与 SFC 代码模式 POC 设计文档。",
+          "CLI sync-examples 跳过 node_modules 等生成目录；FRAMEWORK_VERSION 与完整示例依赖同步至 ^0.1.2。",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.1.1",
     date: "2026-12-22",
-    latest: true,
     summary:
       "组件与实例画廊细节修复：Calendar 宽度自适应、Breadcrumb 移动端不截断、DateInput / FileUpload 可访问名称补齐、紧凑图标按钮热区扩大，并统一打磨 6 个组件画廊。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.1",

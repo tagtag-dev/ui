@@ -127,6 +127,18 @@ const detailItems = computed<DescriptionsItem[]>(() => {
     { key: "children", label: "直接子级", value: `${node.children?.length ?? 0} 个` },
     { key: "path", label: "路由地址", value: node.path || "—", mono: true },
     {
+      key: "keepAlive",
+      label: "页面缓存",
+      value:
+        node.type === "DIRECTORY"
+          ? "不适用"
+          : node.keepAlive === undefined
+            ? "跟随路由默认"
+            : node.keepAlive
+              ? "开启"
+              : "关闭",
+    },
+    {
       key: "permission",
       label: "权限标识",
       value: node.permission || "未设置",
@@ -211,7 +223,7 @@ function resetMenus(): void {
 <template>
   <PageShell
     title="菜单管理"
-    description="维护后台导航的目录、菜单与权限标识，保存后侧栏即时更新。"
+    description="维护后台导航的目录、菜单、权限标识与页面缓存，保存后侧栏与缓存策略即时更新。"
     size="sm"
   >
     <template #actions>

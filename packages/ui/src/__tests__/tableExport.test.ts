@@ -56,6 +56,26 @@ describe("buildCsv", () => {
     ];
     expect(buildCsv(columns, [null, undefined])).toBe('"姓名","年龄"\r\n"",""\r\n"",""');
   });
+
+  it("导出复用列 formatter 且异常时回退原值", () => {
+    const columns: DataTableColumn[] = [
+      {
+        key: "name",
+        label: "姓名",
+        formatter: (value, row) => `${String(value)}/${(row as { id: number }).id}`,
+      },
+      {
+        key: "age",
+        label: "年龄",
+        formatter: () => {
+          throw new Error("boom");
+        },
+      },
+    ];
+    expect(buildCsv(columns, [{ id: 7, name: "张三", age: 28 }])).toBe(
+      '"姓名","年龄"\r\n"张三/7","28"',
+    );
+  });
 });
 
 describe("zipStore", () => {

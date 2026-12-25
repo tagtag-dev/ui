@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import { computed, ref, type VNode } from "vue";
 import { useDataTableHeader } from "../composables/useDataTableHeader";
-import type { DataTableColumn } from "../ui";
+import type { DataTableColumn, DataTableFilterChangeEvent, DataTableFilterState } from "../ui";
 import { uiConfig } from "../config";
 
 const columns: DataTableColumn[] = [
@@ -11,11 +11,15 @@ const columns: DataTableColumn[] = [
 ];
 
 function setup(list: DataTableColumn[] = columns) {
-  const columnFilters = ref<Record<string, string>>({});
-  const page = ref(3);
+  const columnFilters = ref<DataTableFilterState>({});
   const visibleColumns = computed(() => list);
-  const api = useDataTableHeader({ visibleColumns, columnFilters, page });
-  return { api, columnFilters, page };
+  const changes: DataTableFilterChangeEvent[] = [];
+  const api = useDataTableHeader({
+    visibleColumns,
+    columnFilters,
+    onFilterChange: (event) => changes.push(event),
+  });
+  return { api, columnFilters, changes };
 }
 
 function keyEvent(key: string, target?: EventTarget) {
@@ -33,56 +37,59 @@ describe("useDataTableHeader", () => {
     expect(api.activeFilters.value).toBe(0);
     expect(api.hasActiveFilters.value).toBe(false);
 
-    columnFilters.value = { name: "张", age: "" };
+    columnFilters.value = { name: "张", age: { min: null, max: null } };
     expect(api.activeFilters.value).toBe(1);
     expect(api.hasActiveFilters.value).toBe(true);
   });
 
-  it("setColumnFilter 归一化取值、去重并重置页码", () => {
-    const { api, columnFilters, page } = setup();
+  it("setColumnFilter 归一化取值、去重并抛出结构化变更事件", () => {
+    const { api, columnFilters, changes } = setup();
 
     api.setColumnFilter("age", 18);
-    expect(columnFilters.value).toEqual({ age: "18" });
-    expect(page.value).toBe(1);
+    expect(columnFilters.value).toEqual({ age: { min: 18, max: null } });
+    expect(changes.at(-1)).toEqual({
+      key: "age",
+      value: { min: 18, max: null },
+      filters: { age: { min: 18, max: null } },
+    });
 
-    page.value = 4;
-    api.setColumnFilter("age", 18);
-    expect(page.value).toBe(4);
+    api.setColumnFilter("age", { min: "18", max: null });
+    expect(changes).toHaveLength(1);
+
+    api.setColumnFilter("age", "10~20");
+    expect(columnFilters.value).toEqual({ age: { min: 10, max: 20 } });
 
     api.setColumnFilter("age", { invalid: true });
     expect(columnFilters.value).toEqual({});
-    expect(page.value).toBe(1);
+    expect(changes.at(-1)).toEqual({ key: "age", value: null, filters: {} });
 
     api.setColumnFilter("age", null);
     expect(columnFilters.value).toEqual({});
+    expect(changes).toHaveLength(3);
   });
 
-  it("clearColumnFilters 清空非空条件并重置页码，空条件保持不动", () => {
-    const { api, columnFilters, page } = setup();
+  it("clearColumnFilters 清空非空条件并抛出清空事件，空条件保持不动", () => {
+    const { api, columnFilters, changes } = setup();
 
-    page.value = 5;
     api.clearColumnFilters();
-    expect(page.value).toBe(5);
+    expect(changes).toHaveLength(0);
 
     columnFilters.value = { name: "张" };
-    page.value = 2;
     api.clearColumnFilters();
     expect(columnFilters.value).toEqual({});
-    expect(page.value).toBe(1);
+    expect(changes.at(-1)).toEqual({ key: null, value: null, filters: {} });
   });
 
   it("Esc 清空当前列并阻止冒泡", () => {
-    const { api, columnFilters, page } = setup();
+    const { api, columnFilters, changes } = setup();
     columnFilters.value = { name: "张" };
-    page.value = 2;
-
     const { event, preventDefault, stopPropagation } = keyEvent("Escape");
     api.handleFilterKeydown(event, "name");
 
     expect(stopPropagation).toHaveBeenCalled();
     expect(preventDefault).not.toHaveBeenCalled();
     expect(columnFilters.value).toEqual({});
-    expect(page.value).toBe(1);
+    expect(changes.at(-1)).toEqual({ key: "name", value: null, filters: {} });
   });
 
   it("Enter 阻止默认并让输入框失焦", () => {

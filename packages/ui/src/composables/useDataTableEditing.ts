@@ -41,13 +41,20 @@ export function useDataTableEditing(options: {
 }) {
   const { props, visibleColumns, onCommit } = options;
 
-  const columnByKey = computed(() => new Map(props.columns.map((column) => [column.key, column])));
+  const columnByKey = computed(
+    () => new Map(visibleColumns.value.map((column) => [column.key, column])),
+  );
   const editableColumnKeys = computed(
     () =>
       new Set(
         props.editable
           ? visibleColumns.value
-              .filter((column) => column.editable !== false)
+              .filter(
+                (column) =>
+                  column.editable !== false &&
+                  column.type !== "selection" &&
+                  column.type !== "expand",
+              )
               .map((column) => column.key)
           : [],
       ),
@@ -58,7 +65,12 @@ export function useDataTableEditing(options: {
   const editNumber = ref<number | null>(null);
 
   function isEditableColumn(column: DataTableColumn): boolean {
-    return Boolean(props.editable) && column.editable !== false;
+    return (
+      Boolean(props.editable) &&
+      column.editable !== false &&
+      column.type !== "selection" &&
+      column.type !== "expand"
+    );
   }
 
   function isEditableColumnKey(key: string): boolean {

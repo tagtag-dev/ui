@@ -1,5 +1,11 @@
 # @tagjs/core
 
+## 0.1.2
+
+### Patch Changes
+
+- 菜单支持页面级缓存配置：`MenuNode` 新增 `keepAlive`，新增 `collectMenuKeepAlive` / `applyMenuKeepAlive` 与菜单 store 的 `adminKeepAlive` / `portalKeepAlive`，外壳与路由过渡优先读取菜单缓存配置并回退路由 `meta.keepAlive` / `keepalive`。
+
 ## 0.1.1
 
 No changes in this release.

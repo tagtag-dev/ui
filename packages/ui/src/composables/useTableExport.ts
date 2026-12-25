@@ -1,4 +1,5 @@
 import type { DataTableColumn } from "../ui";
+import { formatColumnValue } from "../components/ui/dataTableModel";
 
 /** CSV 单元格文本：对象转 JSON（循环引用 / 无法序列化时退化为空串）。 */
 function cellText(value: unknown): string {
@@ -23,7 +24,9 @@ export function buildCsv(columns: DataTableColumn[], rows: unknown[]): string {
   const header = columns.map((column) => toCsvCell(column.label ?? column.key)).join(",");
   const lines = rows.map((row) => {
     const record = (row ?? {}) as Record<string, unknown>;
-    return columns.map((column) => toCsvCell(record[column.key])).join(",");
+    return columns
+      .map((column) => toCsvCell(formatColumnValue(column, record[column.key], row)))
+      .join(",");
   });
   return [header, ...lines].join("\r\n");
 }
@@ -204,7 +207,10 @@ export function buildXlsx(
     const record = (row ?? {}) as Record<string, unknown>;
     const cells = columns
       .map((column, columnIndex) =>
-        inlineCellXml(`${columnLetter(columnIndex)}${rowIndex + 2}`, record[column.key]),
+        inlineCellXml(
+          `${columnLetter(columnIndex)}${rowIndex + 2}`,
+          formatColumnValue(column, record[column.key], row),
+        ),
       )
       .join("");
     rowXml.push(`<row r="${rowIndex + 2}">${cells}</row>`);

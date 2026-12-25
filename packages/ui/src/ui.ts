@@ -1,4 +1,5 @@
 /** Portal / 页面级共享的轻量 UI 类型。 */
+import type { VNodeChild } from "vue";
 
 /**
  * 与 Nuxt UI（tailwind-variants）一致的类名入参形态：
@@ -98,20 +99,122 @@ export type DataTableSummary =
   | DataTableSummaryKind
   | ((rows: Record<string, unknown>[], column: DataTableColumn) => unknown);
 
+/** 合计范围：当前页 / 全部筛选结果。 */
+export type DataTableSummaryScope = "page" | "all";
+
+/** 合计行单元格插槽上下文。 */
+export interface DataTableSummaryCellContext {
+  /** 当前单元格对应的列；选择 / 展开 / 拖拽等前置列无对应列。 */
+  column?: DataTableColumn;
+  /** 该列的汇总值；列未配置 `summary` 时为 `undefined`。 */
+  value: unknown;
+  /** 参与合计的行，由 `summaryScope` 决定当前页或全部筛选结果。 */
+  rows: Record<string, unknown>[];
+  /** 当前合计范围。 */
+  scope: DataTableSummaryScope;
+  /** 是否为首个数据列（默认在此列显示合计文案）。 */
+  isFirst: boolean;
+  /** 合计文案（`summaryLabel` 或默认文案）。 */
+  label: string;
+}
+
 /** 数据表导出格式。 */
 export type DataTableExportFormat = "csv" | "xlsx";
 
-/** 行拖拽排序完成事件。 */
-export interface DataTableRowReorderEvent {
-  /** 拖拽前的行下标。 */
-  from: number;
-  /** 拖拽后的行下标。 */
-  to: number;
+/** 数据表导出范围：当前页 / 全部筛选结果 / 选中行。 */
+export type DataTableExportScope = "page" | "filtered" | "selected";
+
+/** 导出上下文：自定义 / 服务端导出器据此生成文件或发起异步导出。 */
+export interface DataTableExportContext {
+  scope: DataTableExportScope;
+  format: DataTableExportFormat;
+  fileName: string;
+  /** 参与导出的列（已过滤掉不可导出列）。 */
+  columns: DataTableColumn[];
+  /** 参与导出的行；服务端「全部筛选结果」由 `exportFn` 结合 `filters` 取数。 */
+  rows: unknown[];
+  /** 当前归一化后的列筛选条件。 */
+  filters: DataTableFilterState;
+  /** 当前跨页选中行键。 */
+  selectedRowKeys: string[];
+}
+
+/** 行拖拽落点相对锚点行的位置：`before` 插入锚点之前，`after` 插入锚点之后。 */
+export type DataTableRowDropPosition = "before" | "after";
+
+/** 行拖拽落点校验上下文；`rowId` / `targetRowId` 不受分页、筛选与排序影响。 */
+export interface DataTableCanDropContext {
   /** 被拖拽的行。 */
   row: unknown;
-  /** 重排后的新行数组（未修改原数组）。 */
+  /** 被拖拽行的稳定 id。 */
+  rowId: string;
+  /** 落点锚点行（拖到末尾时为最后一行）。 */
+  targetRow: unknown;
+  /** 落点锚点行的稳定 id。 */
+  targetRowId: string;
+  /** 相对锚点行的落位。 */
+  position: DataTableRowDropPosition;
+  /** 按当前显示顺序重排后的当前页 / 当前筛选结果行数组。 */
   rows: unknown[];
+  /** 拖拽前在当前页 / 当前筛选结果中的下标。 */
+  from: number;
+  /** 落点在当前页 / 当前筛选结果中的下标。 */
+  to: number;
 }
+
+/** 行拖拽落点校验：同步返回或异步确认是否允许落位。 */
+export type DataTableCanDrop = (context: DataTableCanDropContext) => boolean | Promise<boolean>;
+
+/** 行拖拽排序完成事件；以 `rowId` 语义描述落点，兼容保留页内下标。 */
+export interface DataTableRowReorderEvent {
+  /** 被拖拽行的稳定 id（按 `rowId` 解析；未传时回退全局路径主键 / 索引）。 */
+  rowId: string;
+  /** 落点锚点行的稳定 id。 */
+  targetRowId: string;
+  /** 相对锚点行的落位：`before` 锚点之前，`after` 锚点之后。 */
+  position: DataTableRowDropPosition;
+  /** 被拖拽的行。 */
+  row: unknown;
+  /** 落点锚点行。 */
+  targetRow: unknown;
+  /** 重排后的当前页 / 当前筛选结果行数组（按显示顺序，未修改原数组）。 */
+  rows: unknown[];
+  /** @deprecated 当前页 / 筛选结果内的拖拽前下标；跨页场景请使用 `rowId`。 */
+  from: number;
+  /** @deprecated 当前页 / 筛选结果内的落点下标；跨页场景请使用 `targetRowId` + `position`。 */
+  to: number;
+}
+
+/** 行点击事件：`key` 为行 id（按 `rowId` 或索引），`row` 为原始行。 */
+export interface DataTableRowClickEvent {
+  row: unknown;
+  key: string;
+  index: number;
+}
+
+/** 单元格合并返回值：`[rowspan, colspan]` 或对象；任一边为 `0` 表示被合并覆盖、不渲染。 */
+export type DataTableSpanResult =
+  | { rowspan?: number; colspan?: number }
+  | readonly [number, number]
+  | null
+  | undefined
+  | void;
+
+/** 单元格合并方法上下文。 */
+export interface DataTableSpanContext<T = any> {
+  row: T;
+  rowIndex: number;
+  column: DataTableColumn<T>;
+  columnKey: string;
+  columnIndex: number;
+  value: unknown;
+  getValue: () => unknown;
+}
+
+/** 单元格合并方法：列级或表格级配置，返回跨度。 */
+export type DataTableSpanMethod<T = any> = (
+  context: DataTableSpanContext<T>,
+) => DataTableSpanResult;
 
 /** 内联编辑下拉选项。 */
 export interface DataTableEditOption {
@@ -119,24 +222,106 @@ export interface DataTableEditOption {
   value: string | number | boolean;
 }
 
-/** 列筛选控件类型：文本包含 / 下拉精确匹配 / 数字区间 / 日期 / 日期区间。 */
-export type DataTableFilterKind = "text" | "select" | "number" | "date" | "dateRange";
+/** 列筛选控件类型：文本包含 / 下拉单选 / 下拉多选 / 数字区间 / 日期 / 日期区间。 */
+export type DataTableFilterKind =
+  | "text"
+  | "select"
+  | "multiSelect"
+  | "number"
+  | "date"
+  | "dateRange";
+
+/** 列语义类型：序号列 / 勾选列 / 展开列 / 操作列（数据列缺省）。 */
+export type DataTableColumnType = "index" | "selection" | "expand" | "action";
+
+/** 数字区间筛选值；`null` 表示该端不限。 */
+export interface DataTableNumberRangeFilter {
+  min: number | null;
+  max: number | null;
+}
+
+/** 日期区间筛选值；`YYYY-MM-DD`，空串表示该端不限。 */
+export interface DataTableDateRangeFilter {
+  start: string;
+  end: string;
+}
+
+/** 筛选标量：文本 / 数字 / 布尔（下拉多选与旧字符串适配共用）。 */
+export type DataTableFilterScalar = string | number | boolean;
+
+/**
+ * 列筛选值：结构化区间 / 多选数组，兼容旧字符串 DSL。
+ *
+ * <p>文本与单选为字符串，数字区间为 {@link DataTableNumberRangeFilter}，
+ * 日期区间为 {@link DataTableDateRangeFilter}，下拉多选为标量数组；
+ * 旧版 `min~max`、`start~end` 字符串仍可作为输入并自动归一化。
+ */
+export type DataTableFilterValue =
+  | DataTableFilterScalar
+  | DataTableFilterScalar[]
+  | DataTableNumberRangeFilter
+  | DataTableDateRangeFilter
+  | null
+  | undefined;
+
+/** 表头列筛选状态：`列 key -> 归一化筛选值`（空值键不保留）。 */
+export type DataTableFilterState = Record<string, DataTableFilterValue>;
+
+/** 表头筛选变更事件：`key` / `value` 为 `null` 表示清空全部筛选。 */
+export interface DataTableFilterChangeEvent {
+  key: string | null;
+  value: DataTableFilterValue | null;
+  filters: DataTableFilterState;
+}
+
+/** 自定义单元格渲染上下文。 */
+export interface DataTableCellRenderContext<T = any> {
+  /** 原始行数据（`row.original`）。 */
+  row: T;
+  /** 当前单元格值（序号列传入续号）。 */
+  value: unknown;
+  /** 当前列配置。 */
+  column: DataTableColumn<T>;
+  /** 当前页内行下标（从 0 开始）。 */
+  rowIndex: number;
+  /** 读取当前单元格值。 */
+  getValue: () => unknown;
+}
+
+/** 自定义表头渲染上下文。 */
+export interface DataTableHeaderRenderContext<T = any> {
+  column: DataTableColumn<T>;
+  /** 列标题（`label` 缺省回退列 key）。 */
+  label: string;
+}
 
 /** 通用数据表列描述：只描述展示，不绑定请求与业务字段。 */
-export interface DataTableColumn {
-  /** 字段名，同时作为单元格插槽名 `<key>-cell`。 */
-  key: string;
+export interface DataTableColumn<T = any> {
+  /** 字段名，同时作为单元格插槽名 `<key>-cell`；`T` 为行类型时只允许行字段键。 */
+  key: keyof T & string;
   label?: string;
+  /** 列语义类型：`selection` / `expand` 由组件接管渲染；`index` 按分页续号；`action` 仅作语义标记。 */
+  type?: DataTableColumnType;
   align?: "left" | "center" | "right";
   /** 列宽（CSS 值，如 `12rem`）。 */
   width?: string;
+  /** 列最小宽度（像素数字或 CSS 长度，如 `6rem`）；拖拽 / 双击自适应时生效。 */
+  minWidth?: number | string;
+  /** 列最大宽度（像素数字或 CSS 长度，如 `20rem`）；拖拽 / 双击自适应时生效。 */
+  maxWidth?: number | string;
   sortable?: boolean;
   /** 固定列：左侧或右侧吸附，默认不固定。 */
   pinned?: "left" | "right";
   /** 是否允许在表格设置里隐藏，默认允许。 */
   hideable?: boolean;
-  /** 是否参与 CSV 导出，默认参与。 */
+  /** 是否参与导出，默认参与（语义列 `selection/expand/index/action` 不导出）。 */
   exportable?: boolean;
+  /** 单元格格式化：界面渲染与导出共用；`render` 与 `#<key>-cell` 插槽优先。 */
+  formatter?: (value: unknown, row: T) => unknown;
+  /** 自定义单元格渲染（优先于 `formatter`，低于 `#<key>-cell` 插槽）。 */
+  render?: (ctx: DataTableCellRenderContext<T>) => VNodeChild;
+  /** 自定义表头标题渲染；排序 / 筛选控件仍由组件按列配置包裹。 */
+  headerRender?: (ctx: DataTableHeaderRenderContext<T>) => VNodeChild;
   /**
    * 表格开启 `editable` 时，该列的内联编辑控件；`false` 表示禁用编辑。
    * 传 `true` 等价于 `text`。默认允许（`text`）。
@@ -148,23 +333,51 @@ export interface DataTableColumn {
   editProps?: Record<string, unknown>;
   /**
    * 是否启用列筛选：`true` 等价于文本筛选；`select` 需配合 `filterOptions`；
-   * `number` 为 `min~max` 区间（任一端可留空）。表头会渲染对应控件，本地过滤
-   * `data`；服务端筛选设 `manualFiltering`。
+   * `multiSelect` 或 `select` + `filterMultiple` 为多选；`number` 为 `min~max`
+   * 区间，`dateRange` 为起止区间（任一端可留空）。筛选值以结构化 `DataTableFilterValue`
+   * 保存在 `v-model:column-filters`，旧字符串 DSL 仍可作为输入并自动归一化。
    */
   filter?: boolean | DataTableFilterKind;
   /** `filter: "select"` 时的选项。 */
   filterOptions?: DataTableEditOption[];
+  /** `filter: "select"` 时改为多选下拉（等价于 `filter: "multiSelect"`）。 */
+  filterMultiple?: boolean;
   /** 文本筛选的占位符。 */
   filterPlaceholder?: string;
-  /** 自定义单元格匹配：返回 `true` 表示保留该行，优先于内置筛选类型。 */
+  /** 自定义单元格匹配：返回 `true` 表示保留该行，优先于内置筛选类型；`query` 为旧字符串适配值。 */
   filterFn?: (value: unknown, query: string) => boolean;
   /** 合计行：内置统计方式或自定义函数；配置后表格底部自动渲染合计行。 */
   summary?: DataTableSummary;
   /** 是否允许拖拽调整列宽；缺省跟随表格 `columnResize`。 */
   resizable?: boolean;
+  /** 单元格内容超出列宽时省略显示（单行截断）。 */
+  ellipsis?: boolean;
+  /** `ellipsis` 的别名：截断并在悬停时显示完整内容提示。 */
+  showOverflowTooltip?: boolean;
+  /** 单元格合并方法；列级配置优先于表格级 `spanMethod`。 */
+  spanMethod?: DataTableSpanMethod<T>;
   headerClass?: ClassValue;
   cellClass?: ClassValue;
 }
+
+/**
+ * 多级表头分组列：通过 `children` 组合叶列；分组自身不绑定字段。
+ * 支持嵌套分组，叶列仍按普通 {@link DataTableColumn} 配置。
+ */
+export type DataTableColumnGroup<T = any> = Omit<
+  DataTableColumn<T>,
+  "key" | "type" | "headerRender" | "spanMethod"
+> & {
+  /** 分组标识（可选）；配置同名 `columnVisibility` 可整组隐藏。 */
+  key?: string;
+  label?: string;
+  /** 自定义分组表头内容。 */
+  headerRender?: (ctx: { column: DataTableColumnGroup<T>; label: string }) => VNodeChild;
+  children: DataTableColumnTree<T>[];
+};
+
+/** 列配置树：普通叶列或多级表头分组列。 */
+export type DataTableColumnTree<T = any> = DataTableColumn<T> | DataTableColumnGroup<T>;
 
 /** 表格行高密度。 */
 export type DataTableDensity = "default" | "compact";
@@ -175,8 +388,36 @@ export type DataTableDensity = "default" | "compact";
  */
 export type DataTableExpanded = Record<string, boolean> | boolean;
 
+/** 表格行选择状态：行 id 数组或 `行 id -> 是否选中` 记录。 */
+export type DataTableRowSelectionResult = string[] | Record<string, boolean>;
+
+/** 「选择全部筛选结果」上下文：服务端模式可据此回传跨页选中态。 */
+export interface DataTableSelectAllContext {
+  /** 当前归一化后的列筛选条件。 */
+  filters: DataTableFilterState;
+  /** 当前筛选结果总条数（服务端取 `total`）。 */
+  total: number;
+}
+
 /** 树形子行访问器：返回某行的子行数组，未提供则按无子行处理。 */
 export type DataTableSubRows = (row: Record<string, unknown>) => unknown[] | undefined;
+
+/** 树形子行异步加载器：展开未加载子行的节点时调用；返回空数组或 `undefined` 表示叶子节点。 */
+export type DataTableLoadChildren = (
+  row: Record<string, unknown>,
+) => unknown[] | undefined | Promise<unknown[] | undefined>;
+
+/**
+ * 展开策略：`default` 独立展开；`all` 默认展开全部已加载节点；
+ * `accordion` 手风琴模式（用户展开新行时自动收起其他行）。
+ */
+export type DataTableExpandStrategy = "default" | "all" | "accordion";
+
+/**
+ * 加载态展示方式：`skeleton` 用骨架屏替换内容；`overlay` 在已有数据时保留旧数据并叠加遮罩，
+ * 刷新时不整块跳动（无数据时仍回退骨架屏）。
+ */
+export type DataTableLoadingMode = "skeleton" | "overlay";
 
 /** 表格排序状态（与 TanStack / UTable 的 sorting 兼容）。 */
 export interface DataTableSort {

@@ -274,7 +274,7 @@ function parseDefaults(source) {
   for (let index = 0; index < block.length; index += 1) {
     const char = block[index];
     if ("{[(<".includes(char)) depth += 1;
-    else if ("}])>".includes(char)) depth -= 1;
+    else if ("}])>".includes(char) && !(char === ">" && block[index - 1] === "=")) depth -= 1;
     else if (char === "," && depth === 0) {
       entries.push(block.slice(start, index));
       start = index + 1;

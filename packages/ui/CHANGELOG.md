@@ -1,5 +1,13 @@
 # @tagjs/ui
 
+## 0.1.2
+
+### Patch Changes
+
+- DataTable 全面增强：支持多级表头与列树、单元格合并、行点击/高亮/斑马纹、行级勾选与展开、选择全部筛选结果、树形子行异步加载、`expandStrategy` 展开策略、`overlay` 加载态、服务端筛选原子桥接、工具栏刷新与全部展开/收起、列顺序拖拽与重置、列宽/列顺序持久化、导出范围与自定义导出钩子、合计范围与自定义合计插槽、行拖拽 `canDrop` 守卫；表头筛选升级为结构化文本/数字区间/日期区间/单选/多选并支持 `filterChange` 事件。同步修复日期区间输入在窄屏下的自适应宽度（`DateRangeInput` / `DateTimeRangeInput`），补齐 `useServerTable` 查询去重与批量防抖、页面缓存菜单配置与标签查询参数保持、`FileUpload` 插槽转发、`Chart` / `SplitPane` / `AuthLayout` / `TabsBar` 等边界与测试、文档片段与应用体积门禁；更新 API 文档、类型契约、i18n 文案与示例。
+- Updated dependencies []:
+  - @tagjs/core@0.1.2
+
 ## 0.1.1
 
 ### Patch Changes
@@ -10,7 +18,7 @@
 
 ## 0.1.0
 
-### Minor Changes
+### Patch Changes
 
 - 补齐常用缺失组件：表单类新增 `DateInput`、`DateRangeInput`、`DateTimeInput`、`TimeInput`、`FormDrawer`、`TreeSelect`、`Transfer`、`PinInput`、`Cascader`、`ColorInput`、`PasswordInput`；数据类新增 `Kanban`，`DataTable` 筛选列支持 `date` / `dateRange`；设计系统新增 `Pagination`、`Segmented`；布局新增 `Center`、`AspectRatio`；反馈新增 `Notification`（`notify` / `notifySuccess` 等编程式通知，`TagTagRoot` 默认挂载宿主）与通用 `CommandPalette`。同步更新类型契约、中英文 locale、manifest 与子入口导出、API 文档、文档站演示、技能文档与单元测试，并将 `demo` 部门表单、角色权限矩阵、登录页与系统设置接入 `TreeSelect` / `Transfer` / `PasswordInput` / `ColorInput` / `Notification`。
 

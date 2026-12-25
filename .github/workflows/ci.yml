@@ -80,6 +80,7 @@ jobs:
       - run: pnpm --filter @tagjs/nuxt-example build
       - run: pnpm --filter @tagjs/pro-example exec vp build
       - run: pnpm check:examples:build
+      - run: pnpm verify:app-size
 
   pack:
     name: Pack

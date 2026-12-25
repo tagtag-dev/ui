@@ -1,9 +1,8 @@
 <script setup lang="ts">
 /** 表格分页行：左侧统计 + 区间 + 每页条数，右侧页码器。 */
-import { computed, watch } from "vue";
+import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
-import { clampPage, pageCount } from "./tablePaging";
 
 const page = defineModel<number>("page", { required: true });
 const pageSize = defineModel<number>("pageSize", { required: true });
@@ -42,22 +41,6 @@ const rangeText = computed(() => {
   const { rangePrefix, rangeDash } = uiConfig.pagination;
   const unit = props.unitLabel ?? uiConfig.pagination.unit;
   return `${rangePrefix} ${from}${rangeDash}${to} ${unit}`;
-});
-
-const totalPages = computed(() => Math.max(1, pageCount(safeTotal.value, safePageSize.value)));
-
-/** 每页条数变化时回到第一页，避免停留在新条数下不存在的页码。 */
-watch(
-  () => pageSize.value,
-  () => {
-    if (page.value !== 1) page.value = 1;
-  },
-);
-
-/** 总数收缩或页码越界时自动收敛到有效范围。 */
-watch(totalPages, () => {
-  const next = clampPage(page.value, safeTotal.value, safePageSize.value);
-  if (next !== page.value) page.value = next;
 });
 
 function setPageSize(value: number | string): void {

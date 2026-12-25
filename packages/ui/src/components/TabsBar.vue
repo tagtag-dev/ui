@@ -52,15 +52,29 @@ const { dragIndex, dropIndex, onDragStart, onDragOver, onDrop, onDragEnd } = use
   reorder: (from, to) => store.reorder(props.scope, from, to),
 });
 
+/** 去掉查询串与哈希后的路径名，用于前缀匹配。 */
+function pathnameOf(path: string): string {
+  const queryIndex = path.search(/[?#]/);
+  return queryIndex >= 0 ? path.slice(0, queryIndex) : path;
+}
+
 const activePath = computed<string | null>(() => {
-  const exact = tabs.value.find((tab) => tab.path === route.path);
+  const exact = tabs.value.find((tab) => tab.path === route.fullPath);
   if (exact) return exact.path;
+  const legacy = tabs.value.find((tab) => tab.path === route.path);
+  if (legacy) return legacy.path;
+  const currentName = pathnameOf(route.fullPath);
   let best: string | null = null;
+  let bestLength = -1;
   for (const tab of tabs.value) {
     if (tab.path === affixPath.value) continue;
-    const prefix = tab.path.endsWith("/") ? tab.path : `${tab.path}/`;
-    if (route.path !== tab.path && !route.path.startsWith(prefix)) continue;
-    if (!best || tab.path.length > best.length) best = tab.path;
+    const tabName = pathnameOf(tab.path);
+    const prefix = tabName.endsWith("/") ? tabName : `${tabName}/`;
+    if (currentName !== tabName && !currentName.startsWith(prefix)) continue;
+    if (tabName.length > bestLength) {
+      best = tab.path;
+      bestLength = tabName.length;
+    }
   }
   return best;
 });
@@ -70,19 +84,19 @@ function isActive(path: string): boolean {
 }
 
 function go(path: string): void {
-  if (path !== route.path) void router.push(path);
+  if (path !== route.fullPath) void router.push(path);
 }
 
 function applyFallback(target: string | null): void {
-  if (target && target !== route.path) void router.push(target);
+  if (target && target !== route.fullPath) void router.push(target);
 }
 
 function close(path: string): void {
-  applyFallback(store.remove(props.scope, path, route.path));
+  applyFallback(store.remove(props.scope, path, route.fullPath));
 }
 
 watch(
-  () => [route.path, tabs.value.length, props.scope] as const,
+  () => [route.fullPath, tabs.value.length, props.scope] as const,
   async () => {
     await nextTick();
     await settleEdgeMasks();
@@ -140,19 +154,19 @@ function ctxItems(tab: TagTab): ContextMenuItem[][] {
         label: uiConfig.tabs.closeOthers,
         icon: "i-lucide-square-x",
         disabled: tabs.value.length <= 2,
-        onSelect: () => applyFallback(store.closeOthers(props.scope, tab.path, route.path)),
+        onSelect: () => applyFallback(store.closeOthers(props.scope, tab.path, route.fullPath)),
       },
       {
         label: uiConfig.tabs.closeLeft,
         icon: "i-lucide-arrow-left-to-line",
         disabled: index <= 1,
-        onSelect: () => applyFallback(store.closeLeft(props.scope, tab.path, route.path)),
+        onSelect: () => applyFallback(store.closeLeft(props.scope, tab.path, route.fullPath)),
       },
       {
         label: uiConfig.tabs.closeRight,
         icon: "i-lucide-arrow-right-to-line",
         disabled: index >= tabs.value.length - 1,
-        onSelect: () => applyFallback(store.closeRight(props.scope, tab.path, route.path)),
+        onSelect: () => applyFallback(store.closeRight(props.scope, tab.path, route.fullPath)),
       },
     ],
   ];
@@ -198,7 +212,7 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
       label: uiConfig.tabs.closeOthers,
       icon: "i-lucide-square-x",
       disabled: tabs.value.length <= 2,
-      onSelect: () => applyFallback(store.closeOthers(props.scope, route.path, route.path)),
+      onSelect: () => applyFallback(store.closeOthers(props.scope, route.fullPath, route.fullPath)),
     },
     {
       label: uiConfig.tabs.closeAll,

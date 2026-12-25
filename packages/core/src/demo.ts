@@ -16,6 +16,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
       {
         id: "dashboard",
         type: "MENU",
+        keepAlive: true,
         title: "数据看板",
         icon: "layout-dashboard",
         path: "/admin/dashboard",
@@ -31,6 +32,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
       {
         id: "users",
         type: "MENU",
+        keepAlive: true,
         title: "用户管理",
         icon: "users",
         path: "/admin/users",
@@ -39,6 +41,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
       {
         id: "roles",
         type: "MENU",
+        keepAlive: true,
         title: "角色权限",
         icon: "shield",
         path: "/admin/roles",
@@ -47,6 +50,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
       {
         id: "departments",
         type: "MENU",
+        keepAlive: true,
         title: "组织架构",
         icon: "network",
         path: "/admin/departments",
@@ -68,6 +72,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
           {
             id: "components-design-page",
             type: "MENU",
+            keepAlive: true,
             title: "基础组件",
             icon: "layout-dashboard",
             path: "/admin/components/design-system",
@@ -84,6 +89,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
           {
             id: "components-form-page",
             type: "MENU",
+            keepAlive: true,
             title: "表单组件",
             icon: "code-2",
             path: "/admin/components/form",
@@ -100,6 +106,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
           {
             id: "components-data-page",
             type: "MENU",
+            keepAlive: true,
             title: "数据展示",
             icon: "database",
             path: "/admin/components/data",
@@ -116,6 +123,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
           {
             id: "components-feedback-page",
             type: "MENU",
+            keepAlive: true,
             title: "反馈组件",
             icon: "bell",
             path: "/admin/components/feedback",
@@ -132,6 +140,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
           {
             id: "components-layout-page",
             type: "MENU",
+            keepAlive: true,
             title: "布局导航",
             icon: "layout-grid",
             path: "/admin/components/layout",
@@ -148,6 +157,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
           {
             id: "components-shell-page",
             type: "MENU",
+            keepAlive: true,
             title: "外壳与权限",
             icon: "shield",
             path: "/admin/components/shell",
@@ -165,6 +175,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
       {
         id: "menus",
         type: "MENU",
+        keepAlive: true,
         title: "菜单管理",
         icon: "list-tree",
         path: "/admin/menus",
@@ -173,6 +184,7 @@ export const DEMO_ADMIN_MENU: MenuNode[] = [
       {
         id: "settings",
         type: "MENU",
+        keepAlive: true,
         title: "系统设置",
         icon: "settings-2",
         path: "/admin/settings",
@@ -192,6 +204,7 @@ export const DEMO_PORTAL_MENU: MenuNode[] = [
       {
         id: "portal-home",
         type: "MENU",
+        keepAlive: true,
         title: "工作台",
         icon: "layout-dashboard",
         path: "/portal",
@@ -207,6 +220,7 @@ export const DEMO_PORTAL_MENU: MenuNode[] = [
       {
         id: "portal-tasks",
         type: "MENU",
+        keepAlive: true,
         title: "任务中心",
         icon: "list-checks",
         path: "/portal/tasks",
@@ -215,6 +229,7 @@ export const DEMO_PORTAL_MENU: MenuNode[] = [
       {
         id: "portal-instances",
         type: "MENU",
+        keepAlive: true,
         title: "我的申请",
         icon: "file-text",
         path: "/portal/instances",
@@ -236,6 +251,7 @@ export const DEMO_PORTAL_MENU: MenuNode[] = [
           {
             id: "portal-apps",
             type: "MENU",
+            keepAlive: true,
             title: "应用中心",
             icon: "layout-grid",
             path: "/portal/apps",
@@ -244,6 +260,7 @@ export const DEMO_PORTAL_MENU: MenuNode[] = [
           {
             id: "portal-notices",
             type: "MENU",
+            keepAlive: true,
             title: "公告",
             icon: "megaphone",
             path: "/portal/announcements",

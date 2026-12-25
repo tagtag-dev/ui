@@ -1,24 +1,42 @@
 /** 公共组件 props 契约：供宿主透传、二次封装与类型约束复用。 */
 import type {
   ClassValue,
-  DataTableColumn,
+  DataTableCanDrop,
+  DataTableColumnTree,
+  DataTableSpanMethod,
   DataTableDensity,
   DataTableExpanded,
+  DataTableExpandStrategy,
+  DataTableExportContext,
   DataTableExportFormat,
+  DataTableExportScope,
+  DataTableFilterState,
+  DataTableLoadChildren,
+  DataTableLoadingMode,
   DataTablePinning,
+  DataTableRowSelectionResult,
+  DataTableSelectAllContext,
   DataTableSort,
   DataTableSubRows,
+  DataTableSummaryScope,
   DialogSize,
   DialogTone,
   UIProp,
 } from "./ui";
 
 export interface DataTableProps {
-  columns: DataTableColumn[];
+  columns: DataTableColumnTree[];
   data: unknown[];
   /** 行主键字段，用于稳定选中态，默认按索引。 */
   rowId?: string;
   loading?: boolean;
+  /**
+   * 加载态展示方式：`skeleton` 用骨架屏替换内容（默认）；`overlay` 在已有数据时保留旧数据并叠加遮罩，
+   * 刷新时不整块跳动。
+   */
+  loadingMode?: DataTableLoadingMode;
+  /** `overlay` 模式下旧数据默认可交互；设为 `false` 时遮罩拦截交互。 */
+  loadingOverlayInteractive?: boolean;
   /** 错误信息；设置后以结果页替代表格。 */
   error?: string | Error | boolean | null;
   errorTitle?: string;
@@ -26,6 +44,7 @@ export interface DataTableProps {
   /** 数据总条数；传入后显示分页。 */
   total?: number;
   unitLabel?: string;
+  /** 每页条数选项，默认 `[10, 20, 50, 100]`。 */
   pageSizeOptions?: number[];
   /** 本地分页：按 `page` / `pageSize` 切片 `data`；服务端分页保持 `false`。 */
   paginate?: boolean;
@@ -43,11 +62,28 @@ export interface DataTableProps {
   filteredEmptyIcon?: string;
   /** 首列显示复选框，配合 `v-model:row-selection`。 */
   selectable?: boolean;
+  /** 行级勾选控制：传函数按原始行决定是否可选，默认全部可选。 */
+  rowSelectable?: boolean | ((row: unknown) => boolean);
   sticky?: boolean;
   /** 每行都显示展开按钮，配合 `v-model:expanded` 与 `#expanded` 渲染详情行。 */
   expandable?: boolean;
+  /** 行级展开控制：传函数按原始行决定是否可展开；默认 `expandable` 或存在子行。 */
+  rowExpandable?: boolean | ((row: unknown) => boolean);
+  /**
+   * 选择全部筛选结果（含跨页）：本地模式自动选中全部筛选结果；
+   * 服务端模式可据此返回选中行 id 列表或选择状态。
+   */
+  selectAllFiltered?: (
+    context: DataTableSelectAllContext,
+  ) => DataTableRowSelectionResult | Promise<DataTableRowSelectionResult>;
   /** 树形数据访问器：返回某行的子行；提供后按层级缩进并可展开。 */
   getSubRows?: DataTableSubRows;
+  /** 树形子行异步加载器：展开未加载子行的节点时调用，带行级加载态与失败重试。 */
+  loadChildren?: DataTableLoadChildren;
+  /** 展开策略：`default` 独立展开；`all` 默认展开全部已加载节点；`accordion` 同时只展开一行。 */
+  expandStrategy?: DataTableExpandStrategy;
+  /** 工具栏显示“全部展开 / 全部收起”；树形表默认显示。 */
+  showExpandControls?: boolean;
   /** 树形每层缩进像素。 */
   rowIndent?: number;
   /** 首列展开图标是否旋转 90 度表示展开，默认 `true`。 */
@@ -66,9 +102,18 @@ export interface DataTableProps {
   manualSorting?: boolean;
   /** 服务端筛选：仅同步列筛选状态（`v-model:column-filters`），不在本地过滤。 */
   manualFiltering?: boolean;
+  /**
+   * 服务端筛选桥接：表头筛选变化后调用（通常直接传 `useServerTable` 的 `applyFilters`）。
+   * 传入后由该回调原子地更新筛选条件、重置页码并取数，避免旧条件先发一次请求。
+   */
+  applyFilters?: (filters: DataTableFilterState) => void | Promise<void>;
+  /** 服务端筛选桥接的输入防抖毫秒数，默认 `300`；`0` 关闭防抖。 */
+  filterDebounce?: number;
+  /** 工具栏显示刷新入口，点击后触发 `refresh` 事件（可对接 `useServerTable` 的 `reload`）。 */
+  showRefresh?: boolean;
   /** 工具栏显示全屏切换。 */
   showFullscreen?: boolean;
-  /** 本地持久化密度 / 列显隐 / 固定列 / 列筛选的键。 */
+  /** 本地持久化密度 / 列显隐 / 固定列 / 列顺序 / 列宽 / 列筛选的键。 */
   storageKey?: string;
   /** 是否带容器边框与底色。 */
   bordered?: boolean;
@@ -80,14 +125,35 @@ export interface DataTableProps {
   showExport?: boolean;
   /** 导出格式，默认 CSV；`xlsx` 使用内置的无依赖工作簿生成器。 */
   exportFormat?: DataTableExportFormat;
+  /** 导出范围，默认当前页；也可选全部筛选结果或选中行。 */
+  exportScope?: DataTableExportScope;
   /** 导出文件名，默认取 `title`。 */
   exportFileName?: string;
+  /** 自定义 / 服务端导出钩子；提供后跳过内置下载，由钩子负责生成或请求文件。 */
+  exportFn?: (context: DataTableExportContext) => void | Promise<void>;
+  /** 外部可控的导出加载态（与内部异步导出态叠加）。 */
+  exporting?: boolean;
   /** 合计行首列文案，默认读 `uiConfig.dataTable.summary`。 */
   summaryLabel?: string;
+  /** 合计范围：`page` 仅汇总当前页（默认）；`all` 汇总全部筛选结果。 */
+  summaryScope?: DataTableSummaryScope;
   /** 开启列宽拖拽调整（列上可用 `resizable` 单独覆盖）。 */
   columnResize?: boolean;
-  /** 开启行拖拽排序，通过 `row-reorder` 事件回传新顺序。 */
+  /** 开启行拖拽排序，通过 `row-reorder` 事件回传新顺序（以 `rowId` 语义描述落点）。 */
   rowDraggable?: boolean;
+  /**
+   * 行拖拽落点守卫：返回 `false` 或异步 resolve `false` 时禁止落位；
+   * 校验中目标行展示等待态，禁止目标展示禁用态且不触发 `rowReorder`。
+   */
+  canDrop?: DataTableCanDrop;
+  /** 斑马纹：奇数行使用浅底色区分。 */
+  stripe?: boolean;
+  /** 悬停高亮行，默认 `true`。 */
+  hover?: boolean;
+  /** 高亮当前行（点击行切换，配合 `v-model:current-row-key`），默认 `false`。 */
+  highlightCurrentRow?: boolean;
+  /** 表格级单元格合并方法；列级 `spanMethod` 优先。 */
+  spanMethod?: DataTableSpanMethod;
   /** 逐槽位覆写 `UTable`。 */
   ui?: UIProp;
   /** 合并到外层容器。 */
@@ -104,8 +170,10 @@ export interface DataTableModels {
   expanded?: DataTableExpanded;
   sorting?: DataTableSort[];
   columnPinning?: DataTablePinning;
-  columnFilters?: Record<string, string>;
+  columnFilters?: DataTableFilterState;
   columnSizing?: Record<string, number>;
+  columnOrder?: string[];
+  currentRowKey?: string | number | null;
 }
 
 export interface SearchFormProps {

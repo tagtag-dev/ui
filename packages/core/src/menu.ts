@@ -1,5 +1,6 @@
 import { computed, ref } from "vue";
 import { defineStore } from "pinia";
+import type { Router } from "vue-router";
 import { useTagTag } from "./runtime";
 import type { TagTagNavItem, TagTagNavSection } from "./types";
 
@@ -14,7 +15,65 @@ export interface MenuNode {
   path?: string | null;
   description?: string | null;
   permission?: string | null;
+  /** 页面级缓存：true 时切换标签再返回保留页面状态；未配置时沿用路由 meta。 */
+  keepAlive?: boolean;
   children?: MenuNode[];
+}
+
+/** 菜单路径 -> 页面缓存配置；仅收录显式配置了 keepAlive 的菜单节点。 */
+export function collectMenuKeepAlive(nodes: MenuNode[]): Map<string, boolean> {
+  const result = new Map<string, boolean>();
+  const walk = (list: MenuNode[]): void => {
+    for (const node of list) {
+      if (node.type === "MENU" && node.path && typeof node.keepAlive === "boolean") {
+        result.set(node.path, node.keepAlive);
+      }
+      if (node.children?.length) walk(node.children);
+    }
+  };
+  walk(nodes);
+  return result;
+}
+
+/** 去掉查询串与哈希，用于按菜单路径匹配当前路由。 */
+function menuPathOf(path: string): string {
+  const index = path.search(/[?#]/);
+  return index < 0 ? path : path.slice(0, index);
+}
+
+export type MenuKeepAliveMetaKey = "keepAlive" | "keepalive";
+
+export interface ApplyMenuKeepAliveOptions {
+  /** 写入路由 meta 的字段名；默认同时写入 TagTag 的 keepAlive 与 Nuxt 的 keepalive。 */
+  metaKeys?: MenuKeepAliveMetaKey[];
+}
+
+/**
+ * 把菜单里的页面缓存配置同步到路由 meta。
+ *
+ * <p>Vue 外壳的 KeepAlive 读取 `meta.keepAlive`，Nuxt 的 NuxtPage 读取
+ * `meta.keepalive`，因此默认两处一起写入；未配置 keepAlive 的菜单不覆盖路由默认值。
+ */
+export function applyMenuKeepAlive(
+  router: Router,
+  nodes: MenuNode[],
+  options: ApplyMenuKeepAliveOptions = {},
+): void {
+  const keys = options.metaKeys ?? ["keepAlive", "keepalive"];
+  const entries = collectMenuKeepAlive(nodes);
+  if (!entries.size) return;
+
+  for (const [path, keepAlive] of entries) {
+    const resolved = router.resolve(path);
+    const record = resolved.matched[resolved.matched.length - 1];
+    if (!record?.meta) continue;
+    for (const key of keys) (record.meta as Record<string, unknown>)[key] = keepAlive;
+  }
+
+  const current = router.currentRoute.value;
+  const configured = entries.get(menuPathOf(current.path));
+  if (configured === undefined || !current.meta) return;
+  for (const key of keys) (current.meta as Record<string, unknown>)[key] = configured;
 }
 
 /** 深拷贝菜单树，避免把内置演示数据直接放进可编辑的 store。 */
@@ -107,6 +166,8 @@ export const useMenuStore = defineStore("tagtag-menu", () => {
 
   const adminSections = computed(() => toNavSections(adminTree.value));
   const portalSections = computed(() => toNavSections(portalTree.value));
+  const adminKeepAlive = computed(() => collectMenuKeepAlive(adminTree.value));
+  const portalKeepAlive = computed(() => collectMenuKeepAlive(portalTree.value));
 
   /** 从上下文注册的菜单适配器加载菜单（演示模式下也可由应用直接 `setTrees`）。 */
   function ensureLoaded(): Promise<void> {
@@ -158,6 +219,8 @@ export const useMenuStore = defineStore("tagtag-menu", () => {
     loaded,
     adminSections,
     portalSections,
+    adminKeepAlive,
+    portalKeepAlive,
     setTrees,
     ensureLoaded,
     findByPath,

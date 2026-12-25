@@ -4,7 +4,7 @@ import {
   useTablePersistence,
   type TablePersistenceOptions,
 } from "../composables/useTablePersistence";
-import type { DataTableDensity, DataTablePinning } from "../ui";
+import type { DataTableDensity, DataTableFilterState, DataTablePinning } from "../ui";
 import { mountComponent } from "./helpers/mount";
 
 const KEY = "tagtag:table-test";
@@ -13,11 +13,13 @@ function setupWritable() {
   const density = ref<DataTableDensity>("default");
   const columnVisibility = ref<Record<string, boolean>>({ name: true });
   const columnPinning = ref<DataTablePinning>({ left: [] });
-  const columnFilters = ref<Record<string, string>>({});
-  return { density, columnVisibility, columnPinning, columnFilters };
+  const columnOrder = ref<string[]>([]);
+  const columnSizing = ref<Record<string, number>>({});
+  const columnFilters = ref<DataTableFilterState>({});
+  return { density, columnVisibility, columnPinning, columnOrder, columnSizing, columnFilters };
 }
 
-function makeHarness(includeFilters: boolean) {
+function makeHarness(includeFilters: boolean, includeLayout = false) {
   return defineComponent({
     props: { storageKey: { type: String, default: KEY } },
     setup(props) {
@@ -27,6 +29,8 @@ function makeHarness(includeFilters: boolean) {
         density: state.density,
         columnVisibility: state.columnVisibility,
         columnPinning: state.columnPinning,
+        columnOrder: includeLayout ? state.columnOrder : undefined,
+        columnSizing: includeLayout ? state.columnSizing : undefined,
         columnFilters: includeFilters ? state.columnFilters : undefined,
       };
       useTablePersistence(options);
@@ -40,7 +44,9 @@ interface HarnessVm {
   density: DataTableDensity;
   columnVisibility: Record<string, boolean>;
   columnPinning: DataTablePinning;
-  columnFilters: Record<string, string>;
+  columnOrder: string[];
+  columnSizing: Record<string, number>;
+  columnFilters: DataTableFilterState;
 }
 
 function vmOf(wrapper: ReturnType<typeof mountComponent>): HarnessVm {
@@ -143,7 +149,7 @@ describe("useTablePersistence", () => {
         density: "huge",
         columnVisibility: { name: "yes", age: true },
         columnPinning: { left: "name" },
-        columnFilters: { q: 42, s: "ok" },
+        columnFilters: { q: 42, bad: { foo: 1 }, s: "ok", range: { min: 1, max: 5 } },
       }),
     );
 
@@ -152,7 +158,7 @@ describe("useTablePersistence", () => {
     expect(vm.density).toBe("default");
     expect(vm.columnVisibility).toEqual({ name: true, age: true });
     expect(vm.columnPinning).toEqual({ left: [] });
-    expect(vm.columnFilters).toEqual({ s: "ok" });
+    expect(vm.columnFilters).toEqual({ q: 42, s: "ok", range: { min: 1, max: 5 } });
   });
 
   it("storageKey 动态切换时读取新键保存的状态", async () => {
@@ -185,5 +191,53 @@ describe("useTablePersistence", () => {
     await nextTick();
 
     expect(window.localStorage.getItem(KEY)).toBeNull();
+  });
+
+  it("挂载时恢复列顺序与列宽，并过滤损坏项", () => {
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify({
+        columnOrder: ["age", "name", "age", 42, ""],
+        columnSizing: { name: 220, age: 0, bad: -10, text: "80", nan: null },
+      }),
+    );
+
+    const vm = vmOf(mountComponent(makeHarness(true, true), { props: { storageKey: KEY } }));
+
+    expect(vm.columnOrder).toEqual(["age", "name"]);
+    expect(vm.columnSizing).toEqual({ name: 220 });
+  });
+
+  it("列顺序与列宽变化后回写 localStorage", async () => {
+    const vm = vmOf(mountComponent(makeHarness(true, true), { props: { storageKey: KEY } }));
+
+    vm.columnOrder = ["age", "name"];
+    vm.columnSizing = { name: 180 };
+    await nextTick();
+    await nextTick();
+
+    const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
+    expect(saved.columnOrder).toEqual(["age", "name"]);
+    expect(saved.columnSizing).toEqual({ name: 180 });
+  });
+
+  it("未启用列顺序与列宽选项时忽略持久化中的对应字段", async () => {
+    window.localStorage.setItem(
+      KEY,
+      JSON.stringify({ columnOrder: ["age", "name"], columnSizing: { name: 200 } }),
+    );
+    const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
+    await nextTick();
+    await nextTick();
+
+    vm.density = "compact";
+    await nextTick();
+    await nextTick();
+
+    expect(vm.columnOrder).toEqual([]);
+    expect(vm.columnSizing).toEqual({});
+    const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
+    expect(saved.columnOrder).toBeUndefined();
+    expect(saved.columnSizing).toBeUndefined();
   });
 });

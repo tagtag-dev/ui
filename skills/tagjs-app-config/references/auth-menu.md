@@ -54,17 +54,18 @@ const canEdit = can(["user:update", "user:create"], "all"); // any | all
 
 `useMenuStore()` 维护后台 / 门户两棵树：
 
-| 成员                               | 说明                                                                        |
-| ---------------------------------- | --------------------------------------------------------------------------- |
-| `adminTree` / `portalTree`         | 原始菜单树 `MenuNode[]`                                                     |
-| `adminSections` / `portalSections` | 转成外壳导航分组 `TagTagNavSection[]`                                       |
-| `setTrees(admin, portal)`          | 直接注入菜单树（演示或登录后接口），同时置 `loaded`                         |
-| `loaded`                           | 是否已加载；未注册 `menus` 适配器时 `ensureLoaded()` 直接返回且保持 `false` |
-| `ensureLoaded()`                   | 从上下文 `menus` 适配器加载，幂等（`loaded` / 进行中去重）                  |
-| `findByPath(path)`                 | 在后台 / 门户两棵树中查找节点                                               |
-| `reset()`                          | 清空两棵树与 `loaded`（登出时调用）                                         |
+| 成员                                 | 说明                                                                        |
+| ------------------------------------ | --------------------------------------------------------------------------- |
+| `adminTree` / `portalTree`           | 原始菜单树 `MenuNode[]`                                                     |
+| `adminSections` / `portalSections`   | 转成外壳导航分组 `TagTagNavSection[]`                                       |
+| `adminKeepAlive` / `portalKeepAlive` | 菜单路径 → 页面缓存配置 `Map<string, boolean>`                              |
+| `setTrees(admin, portal)`            | 直接注入菜单树（演示或登录后接口），同时置 `loaded`                         |
+| `loaded`                             | 是否已加载；未注册 `menus` 适配器时 `ensureLoaded()` 直接返回且保持 `false` |
+| `ensureLoaded()`                     | 从上下文 `menus` 适配器加载，幂等（`loaded` / 进行中去重）                  |
+| `findByPath(path)`                   | 在后台 / 门户两棵树中查找节点                                               |
+| `reset()`                            | 清空两棵树与 `loaded`（登出时调用）                                         |
 
-`MenuNode`：`{ id, type: "DIRECTORY" | "MENU", title, icon?, path?, description?, permission?, children? }`。`icon` 可省略 `i-lucide-` 前缀，导航分组会自动补齐；`permission` 有值时按当前权限过滤。工具函数 `toNavSections`、`flattenNavItems` 可用于自定义导航。
+`MenuNode`：`{ id, type: "DIRECTORY" | "MENU", title, icon?, path?, description?, permission?, keepAlive?, children? }`。`icon` 可省略 `i-lucide-` 前缀，导航分组会自动补齐；`permission` 有值时按当前权限过滤；`keepAlive` 控制菜单页面的多标签缓存（未配置时沿用路由 `meta.keepAlive`），`applyMenuKeepAlive(router, nodes)` 可把配置同步到 Vue 路由 `meta.keepAlive` 与 Nuxt 的 `meta.keepalive`。工具函数 `toNavSections`、`flattenNavItems` 可用于自定义导航。
 
 ## 路由守卫
 

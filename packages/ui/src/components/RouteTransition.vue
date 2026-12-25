@@ -8,12 +8,12 @@
  * - 仅缓存 `route.meta.keepAlive === true` 的页面；
  * - `include` 来自当前外壳已打开的标签（与 `useTagTabsStore` 打通），
  *   关闭标签后其组件名自动移出 `include`，KeepAlive 随即淘汰该页缓存；
- * - 缓存键用 `路由路径 + reloadKey`，保证「刷新当前页」重挂实例、
- *   同一页面不同参数各自独立缓存。
+ * - 缓存键用 `路由完整路径 + reloadKey`，保证「刷新当前页」重挂实例、
+ *   同一页面不同查询参数各自独立缓存。
  */
 import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
-import { useTagTabsStore, type TagTabScope } from "@tagjs/core";
+import { useMenuStore, useTagTabsStore, type TagTabScope } from "@tagjs/core";
 
 const props = withDefaults(
   defineProps<{
@@ -35,9 +35,15 @@ const emit = defineEmits<{
 const route = useRoute();
 const router = useRouter();
 const tabs = useTagTabsStore();
+const menu = useMenuStore();
 
 function keepAliveOf(path: string): boolean {
-  return router.resolve(path).meta.keepAlive === true;
+  const resolved = router.resolve(path);
+  const configured = (props.scope === "portal" ? menu.portalKeepAlive : menu.adminKeepAlive).get(
+    resolved.path,
+  );
+  if (configured !== undefined) return configured;
+  return resolved.meta.keepAlive === true;
 }
 
 /**
@@ -46,7 +52,7 @@ function keepAliveOf(path: string): boolean {
  */
 const include = computed<string[]>(() => {
   const names = new Set<string>();
-  const paths = props.scope ? tabs.tabsOf(props.scope).map((tab) => tab.path) : [route.path];
+  const paths = props.scope ? tabs.tabsOf(props.scope).map((tab) => tab.path) : [route.fullPath];
 
   for (const path of paths) {
     if (!keepAliveOf(path)) continue;
@@ -54,13 +60,13 @@ const include = computed<string[]>(() => {
     if (typeof name === "string") names.add(name);
   }
 
-  if (route.meta.keepAlive === true && typeof route.name === "string") {
+  if (keepAliveOf(route.fullPath) && typeof route.name === "string") {
     names.add(route.name);
   }
   return [...names];
 });
 
-const cacheKey = computed<string>(() => `${route.path}-${props.reloadKey}`);
+const cacheKey = computed<string>(() => `${route.fullPath}-${props.reloadKey}`);
 </script>
 
 <template>

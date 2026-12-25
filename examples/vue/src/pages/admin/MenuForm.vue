@@ -55,6 +55,7 @@ const draft = reactive<{
   permission: string;
   description: string;
   parentId: string;
+  keepAlive: boolean;
 }>({
   type: current.value?.type ?? queryType,
   title: current.value?.title ?? "",
@@ -63,6 +64,7 @@ const draft = reactive<{
   permission: current.value?.permission ?? "",
   description: current.value?.description ?? "",
   parentId: current.value ? (hit.value?.parent?.id ?? "") : queryParent,
+  keepAlive: current.value?.keepAlive ?? true,
 });
 
 function iconName(icon?: string | null, fallback = "i-lucide-circle"): string {
@@ -84,6 +86,10 @@ const previewPermission = computed(() => draft.permission.trim() || "未设置�
 const previewDescription = computed(
   () => draft.description.trim() || "暂无说明，保存后可在菜单管理中继续维护。",
 );
+const previewKeepAlive = computed(() => {
+  if (draft.type === "DIRECTORY") return "不适用";
+  return draft.keepAlive ? "开启" : "关闭";
+});
 const previewParent = computed(() => {
   if (editing.value) return hit.value?.parent?.title ?? "顶级（与目录平级）";
   if (!draft.parentId) return "顶级（与目录平级）";
@@ -141,11 +147,12 @@ function handleSubmit(): void {
   const permission = d.permission.trim() || null;
   const description = d.description.trim() || null;
   const path = d.type === "MENU" ? d.path.trim() || null : null;
+  const keepAlive = d.type === "MENU" ? d.keepAlive : undefined;
 
   if (editing.value) {
     const target = current.value;
     if (!target) return;
-    Object.assign(target, { title, icon, path, permission, description });
+    Object.assign(target, { title, icon, path, permission, description, keepAlive });
     message.success("菜单已更新", { description: title });
     void router.push({ path: "/admin/menus", query: { selected: target.id } });
     return;
@@ -159,6 +166,7 @@ function handleSubmit(): void {
     path,
     permission,
     description,
+    keepAlive,
     children: d.type === "DIRECTORY" ? [] : undefined,
   };
 
@@ -264,6 +272,18 @@ function handleSubmit(): void {
             <UInput v-model="draft.permission" placeholder="如：user:view" class="w-full" />
           </FormItem>
           <FormItem
+            v-if="draft.type === 'MENU'"
+            name="keepAlive"
+            label="页面缓存"
+            description="开启后切换标签再返回，保留筛选、滚动等页面状态"
+            span="full"
+          >
+            <div class="flex items-center gap-2">
+              <USwitch v-model="draft.keepAlive" aria-label="开启页面缓存" />
+              <span class="text-xs text-muted">{{ draft.keepAlive ? "已开启" : "已关闭" }}</span>
+            </div>
+          </FormItem>
+          <FormItem
             v-if="!editing"
             name="parentId"
             label="所属目录"
@@ -326,6 +346,10 @@ function handleSubmit(): void {
               <dt class="text-muted">权限标识</dt>
               <dd class="truncate font-mono text-11 text-default">{{ previewPermission }}</dd>
             </div>
+            <div class="flex items-center justify-between gap-3">
+              <dt class="text-muted">页面缓存</dt>
+              <dd class="text-11 text-default">{{ previewKeepAlive }}</dd>
+            </div>
             <div class="flex items-start justify-between gap-3">
               <dt class="shrink-0 text-muted">说明</dt>
               <dd class="line-clamp-2 text-right text-11 leading-relaxed text-default">
@@ -352,6 +376,10 @@ function handleSubmit(): void {
             <li class="flex gap-2">
               <span class="mt-1.5 size-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
               图标使用 Lucide 名称，可在菜单管理中随时调整。
+            </li>
+            <li class="flex gap-2">
+              <span class="mt-1.5 size-1 shrink-0 rounded-full bg-primary" aria-hidden="true" />
+              页面缓存仅对菜单项生效，开启后切换标签再返回保留页面状态。
             </li>
           </ul>
         </section>

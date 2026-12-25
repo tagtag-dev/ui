@@ -201,25 +201,28 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "TagTagModule[]",
         "optional": true,
         "description": "",
-        "default": "() => [], switchTo: undefined, browseApps: undefined, loading: false,"
+        "default": "() => []"
       },
       {
         "name": "switchTo",
         "type": "{ label: string; icon: string; to: string }",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "browseApps",
         "type": "{ label: string; to: string }",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       }
     ],
     "emits": [
@@ -517,31 +520,35 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "ShellUserPanelItem[]",
         "optional": true,
         "description": "面板模式快捷入口。",
-        "default": "() => [], logout: undefined, footer: \"\", compact: false, side: \"top\","
+        "default": "() => []"
       },
       {
         "name": "logout",
         "type": "ShellUserPanelItem",
         "optional": true,
-        "description": "面板模式底部退出项。"
+        "description": "面板模式底部退出项。",
+        "default": "undefined"
       },
       {
         "name": "footer",
         "type": "string",
         "optional": true,
-        "description": "面板模式底部品牌文案。"
+        "description": "面板模式底部品牌文案。",
+        "default": "\"\""
       },
       {
         "name": "compact",
         "type": "boolean",
         "optional": true,
-        "description": "紧凑触发：只显示头像与姓名，适合顶栏。"
+        "description": "紧凑触发：只显示头像与姓名，适合顶栏。",
+        "default": "false"
       },
       {
         "name": "side",
         "type": "\"top\" | \"bottom\"",
         "optional": true,
-        "description": "面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。"
+        "description": "面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。",
+        "default": "\"top\""
       }
     ],
     "emits": [],
@@ -1414,7 +1421,7 @@ export const API_COMPONENTS: ApiComponent[] = [
     "props": [
       {
         "name": "columns",
-        "type": "DataTableColumn[]",
+        "type": "DataTableColumnTree[]",
         "optional": false,
         "description": ""
       },
@@ -1437,6 +1444,20 @@ export const API_COMPONENTS: ApiComponent[] = [
         "optional": true,
         "description": "",
         "default": "false"
+      },
+      {
+        "name": "loadingMode",
+        "type": "DataTableLoadingMode",
+        "optional": true,
+        "description": "加载态展示方式：`skeleton` 用骨架屏替换内容（默认）；`overlay` 在已有数据时保留旧数据并叠加遮罩， 刷新时不整块跳动。",
+        "default": "\"skeleton\""
+      },
+      {
+        "name": "loadingOverlayInteractive",
+        "type": "boolean",
+        "optional": true,
+        "description": "`overlay` 模式下旧数据默认可交互；设为 `false` 时遮罩拦截交互。",
+        "default": "true"
       },
       {
         "name": "error",
@@ -1477,8 +1498,8 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "pageSizeOptions",
         "type": "number[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": "每页条数选项，默认 `[10, 20, 50, 100]`。",
+        "default": "() => [...DEFAULT_PAGE_SIZE_OPTIONS]"
       },
       {
         "name": "paginate",
@@ -1548,6 +1569,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "false"
       },
       {
+        "name": "rowSelectable",
+        "type": "boolean | ((row: unknown) => boolean)",
+        "optional": true,
+        "description": "行级勾选控制：传函数按原始行决定是否可选，默认全部可选。",
+        "default": "undefined"
+      },
+      {
         "name": "sticky",
         "type": "boolean",
         "optional": true,
@@ -1562,10 +1590,45 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "false"
       },
       {
+        "name": "rowExpandable",
+        "type": "boolean | ((row: unknown) => boolean)",
+        "optional": true,
+        "description": "行级展开控制：传函数按原始行决定是否可展开；默认 `expandable` 或存在子行。",
+        "default": "undefined"
+      },
+      {
+        "name": "selectAllFiltered",
+        "type": "( context: DataTableSelectAllContext, ) => DataTableRowSelectionResult | Promise<DataTableRowSelectionResult>",
+        "optional": true,
+        "description": "选择全部筛选结果（含跨页）：本地模式自动选中全部筛选结果； 服务端模式可据此返回选中行 id 列表或选择状态。",
+        "default": "undefined"
+      },
+      {
         "name": "getSubRows",
         "type": "DataTableSubRows",
         "optional": true,
         "description": "树形数据访问器：返回某行的子行；提供后按层级缩进并可展开。",
+        "default": "undefined"
+      },
+      {
+        "name": "loadChildren",
+        "type": "DataTableLoadChildren",
+        "optional": true,
+        "description": "树形子行异步加载器：展开未加载子行的节点时调用，带行级加载态与失败重试。",
+        "default": "undefined"
+      },
+      {
+        "name": "expandStrategy",
+        "type": "DataTableExpandStrategy",
+        "optional": true,
+        "description": "展开策略：`default` 独立展开；`all` 默认展开全部已加载节点；`accordion` 同时只展开一行。",
+        "default": "\"default\""
+      },
+      {
+        "name": "showExpandControls",
+        "type": "boolean",
+        "optional": true,
+        "description": "工具栏显示“全部展开 / 全部收起”；树形表默认显示。",
         "default": "undefined"
       },
       {
@@ -1632,6 +1695,27 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "false"
       },
       {
+        "name": "applyFilters",
+        "type": "(filters: DataTableFilterState) => void | Promise<void>",
+        "optional": true,
+        "description": "服务端筛选桥接：表头筛选变化后调用（通常直接传 `useServerTable` 的 `applyFilters`）。 传入后由该回调原子地更新筛选条件、重置页码并取数，避免旧条件先发一次请求。",
+        "default": "undefined"
+      },
+      {
+        "name": "filterDebounce",
+        "type": "number",
+        "optional": true,
+        "description": "服务端筛选桥接的输入防抖毫秒数，默认 `300`；`0` 关闭防抖。",
+        "default": "300"
+      },
+      {
+        "name": "showRefresh",
+        "type": "boolean",
+        "optional": true,
+        "description": "工具栏显示刷新入口，点击后触发 `refresh` 事件（可对接 `useServerTable` 的 `reload`）。",
+        "default": "false"
+      },
+      {
         "name": "showFullscreen",
         "type": "boolean",
         "optional": true,
@@ -1642,7 +1726,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "storageKey",
         "type": "string",
         "optional": true,
-        "description": "本地持久化密度 / 列显隐 / 固定列 / 列筛选的键。",
+        "description": "本地持久化密度 / 列显隐 / 固定列 / 列顺序 / 列宽 / 列筛选的键。",
         "default": "undefined"
       },
       {
@@ -1681,6 +1765,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "\"csv\""
       },
       {
+        "name": "exportScope",
+        "type": "DataTableExportScope",
+        "optional": true,
+        "description": "导出范围，默认当前页；也可选全部筛选结果或选中行。",
+        "default": "\"page\""
+      },
+      {
         "name": "exportFileName",
         "type": "string",
         "optional": true,
@@ -1688,11 +1779,32 @@ export const API_COMPONENTS: ApiComponent[] = [
         "default": "undefined"
       },
       {
+        "name": "exportFn",
+        "type": "(context: DataTableExportContext) => void | Promise<void>",
+        "optional": true,
+        "description": "自定义 / 服务端导出钩子；提供后跳过内置下载，由钩子负责生成或请求文件。",
+        "default": "undefined"
+      },
+      {
+        "name": "exporting",
+        "type": "boolean",
+        "optional": true,
+        "description": "外部可控的导出加载态（与内部异步导出态叠加）。",
+        "default": "false"
+      },
+      {
         "name": "summaryLabel",
         "type": "string",
         "optional": true,
         "description": "合计行首列文案，默认读 `uiConfig.dataTable.summary`。",
         "default": "undefined"
+      },
+      {
+        "name": "summaryScope",
+        "type": "DataTableSummaryScope",
+        "optional": true,
+        "description": "合计范围：`page` 仅汇总当前页（默认）；`all` 汇总全部筛选结果。",
+        "default": "\"page\""
       },
       {
         "name": "columnResize",
@@ -1705,8 +1817,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "rowDraggable",
         "type": "boolean",
         "optional": true,
-        "description": "开启行拖拽排序，通过 `row-reorder` 事件回传新顺序。",
+        "description": "开启行拖拽排序，通过 `row-reorder` 事件回传新顺序（以 `rowId` 语义描述落点）。",
         "default": "false"
+      },
+      {
+        "name": "canDrop",
+        "type": "DataTableCanDrop",
+        "optional": true,
+        "description": "行拖拽落点守卫：返回 `false` 或异步 resolve `false` 时禁止落位； 校验中目标行展示等待态，禁止目标展示禁用态且不触发 `rowReorder`。",
+        "default": "undefined"
+      },
+      {
+        "name": "stripe",
+        "type": "boolean",
+        "optional": true,
+        "description": "斑马纹：奇数行使用浅底色区分。",
+        "default": "false"
+      },
+      {
+        "name": "hover",
+        "type": "boolean",
+        "optional": true,
+        "description": "悬停高亮行，默认 `true`。",
+        "default": "true"
+      },
+      {
+        "name": "highlightCurrentRow",
+        "type": "boolean",
+        "optional": true,
+        "description": "高亮当前行（点击行切换，配合 `v-model:current-row-key`），默认 `false`。",
+        "default": "false"
+      },
+      {
+        "name": "spanMethod",
+        "type": "DataTableSpanMethod",
+        "optional": true,
+        "description": "表格级单元格合并方法；列级 `spanMethod` 优先。",
+        "default": "undefined"
       },
       {
         "name": "ui",
@@ -1730,10 +1877,16 @@ export const API_COMPONENTS: ApiComponent[] = [
         "description": ""
       },
       {
-        "name": "export",
+        "name": "refresh",
         "type": "[]",
         "optional": false,
-        "description": ""
+        "description": "点击工具栏刷新入口（或调用 `refresh()`）时触发，可直接绑定 `useServerTable` 的 `reload`。"
+      },
+      {
+        "name": "export",
+        "type": "[event: DataTableExportContext]",
+        "optional": false,
+        "description": "导出完成（内置下载或 `exportFn` 成功返回后触发），携带导出上下文。"
       },
       {
         "name": "cellEdit",
@@ -1746,18 +1899,30 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "[event: DataTableRowReorderEvent]",
         "optional": false,
         "description": "行拖拽排序完成，`rows` 为按当前页 / 筛选结果重排后的新数组。"
+      },
+      {
+        "name": "filterChange",
+        "type": "[event: DataTableFilterChangeEvent]",
+        "optional": false,
+        "description": "表头筛选变更（结构化值）；`key` 为 `null` 表示清空全部筛选。"
+      },
+      {
+        "name": "rowClick",
+        "type": "[event: DataTableRowClickEvent]",
+        "optional": false,
+        "description": "行点击（交互控件内部的点击不触发）。"
       }
     ],
     "slots": [
       {
         "name": "toolbar",
-        "type": "(props: { selectedRows: unknown[]; selectedCount: number; clearSelection: () => void; }) => unknown",
+        "type": "(props: { selectedRows: unknown[]; selectedRowKeys: string[]; selectedCount: number; clearSelection: () => void; }) => unknown",
         "optional": true,
         "description": "工具栏右侧自定义操作区。"
       },
       {
         "name": "selection",
-        "type": "(props: { selectedRows: unknown[]; clearSelection: () => void }) => unknown",
+        "type": "(props: { selectedRows: unknown[]; selectedRowKeys: string[]; selectedCount: number; clearSelection: () => void; }) => unknown",
         "optional": true,
         "description": "选中行后的批量操作区。"
       },
@@ -1786,16 +1951,16 @@ export const API_COMPONENTS: ApiComponent[] = [
         "description": "加载态。"
       },
       {
-        "name": "expanded",
-        "type": "(props: Record<string, unknown>) => unknown",
+        "name": "summary",
+        "type": "(props: DataTableSummaryCellContext) => unknown",
         "optional": true,
-        "description": "展开行内容，透传 `UTable` 的 `expanded` 插槽参数。"
+        "description": "合计行单元格插槽：按单元格调用，可完全自定义汇总内容。"
       },
       {
         "name": "key",
-        "type": "`${string}-cell`]: (props: Record<string, any>) => unknown; /** 其余插槽原样转发给 `UTable`（如 `#caption`）。 */ [key: string]: ((...args: never[]) => unknown) | undefined;",
+        "type": "`${string}-summary`]: ((props: DataTableSummaryCellContext) => unknown) | undefined; /** 展开行内容，透传 `UTable` 的 `expanded` 插槽参数。 */ expanded?: (props: Record<string, unknown>) => unknown; /** 单元格插槽：`#<列 key>-cell`，参数为表格单元格上下文。 */ [key: `${string}-cell`]: (props: Record<string, any>) => unknown; /** 其余插槽原样转发给 `UTable`（如 `#caption`）。 */ [key: string]: ((...args: never[]) => unknown) | undefined;",
         "optional": false,
-        "description": "单元格插槽：`#<列 key>-cell`，参数为表格单元格上下文。"
+        "description": "指定列的合计单元格插槽：`#<列 key>-summary`。"
       }
     ]
   },
@@ -4895,97 +5060,112 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "AutoCompleteItem[]",
         "optional": true,
         "description": "本地建议列表。",
-        "default": "() => [], loader: undefined, debounce: 300, minChars: 0, immediate: false, labelKey: \"label\", valueKey: \"value\", by: undefined, placeholder: undefined, clearable: false, disabled: false, loading: false, size: \"md\", color: undefined, variant: undefined, ui: undefined,"
+        "default": "() => []"
       },
       {
         "name": "loader",
         "type": "AutoCompleteLoader",
         "optional": true,
-        "description": "远程加载器：入参为搜索词，返回建议数组。"
+        "description": "远程加载器：入参为搜索词，返回建议数组。",
+        "default": "undefined"
       },
       {
         "name": "debounce",
         "type": "number",
         "optional": true,
-        "description": "防抖毫秒数，默认 300。"
+        "description": "防抖毫秒数，默认 300。",
+        "default": "300"
       },
       {
         "name": "minChars",
         "type": "number",
         "optional": true,
-        "description": "触发远程搜索的最少字符数，默认 0。"
+        "description": "触发远程搜索的最少字符数，默认 0。",
+        "default": "0"
       },
       {
         "name": "immediate",
         "type": "boolean",
         "optional": true,
-        "description": "挂载时是否立即加载一次空查询，默认 false。"
+        "description": "挂载时是否立即加载一次空查询，默认 false。",
+        "default": "false"
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"label\""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"value\""
       },
       {
         "name": "by",
         "type": "string | ((a: unknown, b: unknown) => boolean)",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"md\""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "class",
@@ -5148,103 +5328,119 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "unknown[]",
         "optional": true,
         "description": "静态选项。",
-        "default": "() => [], loader: undefined, labelKey: \"label\", valueKey: \"value\", by: undefined, multiple: false, placeholder: undefined, debounce: 300, minChars: 0, immediate: true, virtualize: true, disabled: false, loading: false, size: \"md\", color: undefined, variant: undefined, ui: undefined,"
+        "default": "() => []"
       },
       {
         "name": "loader",
         "type": "VirtualSelectLoader",
         "optional": true,
-        "description": "远程加载器：入参为搜索词，返回选项数组。"
+        "description": "远程加载器：入参为搜索词，返回选项数组。",
+        "default": "undefined"
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"label\""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"value\""
       },
       {
         "name": "by",
         "type": "string | ((a: unknown, b: unknown) => boolean)",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "debounce",
         "type": "number",
         "optional": true,
-        "description": "防抖毫秒数，默认 300。"
+        "description": "防抖毫秒数，默认 300。",
+        "default": "300"
       },
       {
         "name": "minChars",
         "type": "number",
         "optional": true,
-        "description": "触发远程搜索的最少字符数，默认 0。"
+        "description": "触发远程搜索的最少字符数，默认 0。",
+        "default": "0"
       },
       {
         "name": "immediate",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "true"
       },
       {
         "name": "virtualize",
         "type": "boolean | Record<string, unknown>",
         "optional": true,
-        "description": "虚拟滚动配置，默认开启。"
+        "description": "虚拟滚动配置，默认开启。",
+        "default": "true"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"md\""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "class",
@@ -5950,67 +6146,77 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "string[]",
         "optional": true,
         "description": "预设色板，传空数组隐藏；默认提供一组常用语义色。",
-        "default": "() => [ \"#2563eb\""
+        "default": "() => [ \"#2563eb\", \"#7c3aed\", \"#db2777\", \"#dc2626\", \"#ea580c\", \"#ca8a04\", \"#16a34a\", \"#0d9488\", \"#0284c7\", \"#475569\", ]"
       },
       {
         "name": "format",
         "type": "ColorFormat",
         "optional": true,
-        "description": "取色器输出格式，默认 hex。"
+        "description": "取色器输出格式，默认 hex。",
+        "default": "\"hex\""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "true"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"md\""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "class",
@@ -6267,91 +6473,105 @@ export const API_COMPONENTS: ApiComponent[] = [
         "type": "unknown[]",
         "optional": true,
         "description": "静态选项；不传 `loader` 时使用。",
-        "default": "() => [], multiple: false, placeholder: undefined, debounce: 300, minChars: 0, immediate: true, labelKey: \"label\", valueKey: undefined, by: undefined, loading: false, disabled: false, size: \"md\", color: undefined, variant: undefined, ui: undefined,"
+        "default": "() => []"
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "debounce",
         "type": "number",
         "optional": true,
-        "description": "防抖毫秒数，默认 300。"
+        "description": "防抖毫秒数，默认 300。",
+        "default": "300"
       },
       {
         "name": "minChars",
         "type": "number",
         "optional": true,
-        "description": "触发搜索所需的最少字符数，默认 0。"
+        "description": "触发搜索所需的最少字符数，默认 0。",
+        "default": "0"
       },
       {
         "name": "immediate",
         "type": "boolean",
         "optional": true,
-        "description": "挂载时是否立即加载一次空查询，默认 true。"
+        "description": "挂载时是否立即加载一次空查询，默认 true。",
+        "default": "true"
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"label\""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "by",
         "type": "string | ((a: unknown, b: unknown) => boolean)",
         "optional": true,
-        "description": "选中值比较字段或函数。"
+        "description": "选中值比较字段或函数。",
+        "default": "undefined"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "外部叠加的 loading。"
+        "description": "外部叠加的 loading。",
+        "default": "false"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "false"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "\"md\""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
       },
       {
         "name": "class",

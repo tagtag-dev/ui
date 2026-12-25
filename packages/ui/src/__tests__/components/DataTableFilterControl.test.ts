@@ -66,10 +66,10 @@ describe("DataTableFilterControl", () => {
     expect(clear.exists()).toBe(true);
     await clear.trigger("click");
 
-    expect(wrapper.emitted("change")?.at(-1)).toEqual(["name", ""]);
+    expect(wrapper.emitted("change")?.at(-1)).toEqual(["name", null]);
   });
 
-  it("下拉筛选把「全部」哨兵转换为空串", async () => {
+  it("下拉筛选把「全部」哨兵转换为 null", async () => {
     const filters = ref<Record<string, string>>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: selectColumn, filters },
@@ -88,11 +88,11 @@ describe("DataTableFilterControl", () => {
 
     expect(wrapper.emitted("change")).toEqual([
       ["status", "active"],
-      ["status", ""],
+      ["status", null],
     ]);
   });
 
-  it("数字区间分别更新两端并在清空时归零", async () => {
+  it("数字区间分别更新两端并输出结构化区间", async () => {
     const filters = ref<Record<string, string>>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: numberColumn, filters },
@@ -118,10 +118,26 @@ describe("DataTableFilterControl", () => {
     await inputs()[1].trigger("blur");
 
     expect(wrapper.emitted("change")).toEqual([
-      ["age", "10~"],
-      ["age", "10~20"],
-      ["age", "~20"],
-      ["age", ""],
+      ["age", { min: 10, max: null }],
+      ["age", { min: 10, max: 20 }],
+      ["age", { min: null, max: 20 }],
+      ["age", null],
+    ]);
+  });
+
+  it("下拉多选输出去重后的结构化数组并在清空时抛出 null", async () => {
+    const filters = ref<Record<string, string>>({});
+    const wrapper = mountComponent(DataTableFilterControl, {
+      props: { column: { ...selectColumn, filter: "multiSelect" }, filters },
+    });
+
+    const select = wrapper.findComponent(USelect);
+    select.vm.$emit("update:modelValue", ["active", "disabled", "active"]);
+    select.vm.$emit("update:modelValue", []);
+
+    expect(wrapper.emitted("change")).toEqual([
+      ["status", ["active", "disabled"]],
+      ["status", null],
     ]);
   });
 
@@ -139,7 +155,7 @@ describe("DataTableFilterControl", () => {
     expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", "2026-12-22"]);
   });
 
-  it("日期区间筛选拼成 start~end 字符串", async () => {
+  it("日期区间筛选输出结构化起止值并在清空时抛出 null", async () => {
     const filters = ref<Record<string, string>>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: dateRangeColumn, filters },
@@ -149,11 +165,14 @@ describe("DataTableFilterControl", () => {
     expect(range.exists()).toBe(true);
     range.vm.$emit("update:modelValue", { start: "2026-12-01", end: "2026-12-31" });
     await settle(1);
-    expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", "2026-12-01~2026-12-31"]);
+    expect(wrapper.emitted("change")?.at(-1)).toEqual([
+      "joined",
+      { start: "2026-12-01", end: "2026-12-31" },
+    ]);
 
     range.vm.$emit("update:modelValue", { start: "", end: "" });
     await settle(1);
-    expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", ""]);
+    expect(wrapper.emitted("change")?.at(-1)).toEqual(["joined", null]);
   });
 
   it("键盘事件携带当前列 key 上抛", async () => {

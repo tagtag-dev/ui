@@ -50,6 +50,11 @@ export default defineConfig({
         "src/entries/**",
         "src/**/*.d.ts",
         "src/locales/**",
+        // 仅 Node 侧使用的入口，happy-dom 单测不覆盖，由示例构建与发布包校验把关。
+        "src/nuxt.ts",
+        "src/vite.ts",
+        "src/vue-fs.ts",
+        "src/node-runtime.ts",
       ],
       thresholds: {
         statements: 85,
