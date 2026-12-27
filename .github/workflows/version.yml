@@ -25,7 +25,7 @@ jobs:
           cache: pnpm
       - run: pnpm install --frozen-lockfile
       # 只负责聚合并开版本 PR；真正 npm 发布仍由 Release 工作流（workflow_dispatch）控制。
-      - uses: changesets/action@v1
+      - uses: changesets/action@v2
         with:
           version: pnpm version:packages
           commit: "chore: version packages"
