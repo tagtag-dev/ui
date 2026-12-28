@@ -60,50 +60,52 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-sticky px-3 pt-3 sm:px-4">
-    <div
-      class="mx-auto flex h-16 w-full max-w-375 items-center gap-2 rounded-2xl px-3 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-slow sm:px-4"
-      :class="
-        scrolled
-          ? 'border border-default/70 bg-default/80 shadow-pop backdrop-blur-xl supports-[backdrop-filter]:bg-default/70'
-          : 'border border-transparent bg-transparent'
-      "
-    >
-      <RouterLink
-        to="/"
-        class="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg"
-      >
+  <header
+    class="sticky top-0 z-sticky border-b transition-colors duration-slow"
+    :class="
+      scrolled
+        ? 'border-default bg-default/85 backdrop-blur-xl'
+        : 'border-transparent bg-default/60 backdrop-blur-sm'
+    "
+  >
+    <div class="mx-auto flex h-16 w-full max-w-375 items-center gap-3 px-4 sm:px-6 lg:px-8">
+      <RouterLink to="/" class="group flex shrink-0 items-center gap-2.5 rounded-lg">
         <span class="sr-only">TAGTAG UI 首页</span>
         <BrandTile />
         <span class="hidden items-baseline gap-1.5 sm:flex">
-          <span class="text-sm font-semibold tracking-tight text-highlighted">TAGTAG</span>
+          <span class="text-base font-bold tracking-[-0.03em] text-highlighted">TAGTAG</span>
           <span class="text-sm font-medium text-muted">UI</span>
         </span>
-        <UBadge color="primary" variant="subtle" size="xs" class="hidden lg:inline-flex">
+        <UBadge color="neutral" variant="subtle" size="xs" class="hidden lg:inline-flex">
           {{ SITE.version }}
         </UBadge>
       </RouterLink>
 
-      <nav class="ml-4 hidden items-center gap-0.5 whitespace-nowrap lg:flex" aria-label="主导航">
+      <nav class="ml-5 hidden items-center gap-1 whitespace-nowrap lg:flex" aria-label="主导航">
         <RouterLink
           v-for="link in HEADER_LINKS"
           :key="link.to"
           :to="link.to"
           :aria-current="isActive(link.to) ? 'page' : undefined"
-          class="rounded-lg px-2.5 py-1.5 text-sm transition-colors"
+          class="relative rounded-lg px-3 py-1.5 text-sm transition-colors"
           :class="
             isActive(link.to)
-              ? 'bg-primary/10 font-medium text-primary'
-              : 'text-muted hover:bg-elevated hover:text-default'
+              ? 'font-semibold text-highlighted'
+              : 'text-muted hover:text-highlighted'
           "
         >
           {{ link.label }}
+          <span
+            v-if="isActive(link.to)"
+            aria-hidden="true"
+            class="absolute inset-x-3 -bottom-[13px] h-0.5 rounded-full bg-primary"
+          />
         </RouterLink>
 
-        <UPopover :content="{ align: 'start', side: 'bottom', sideOffset: 8 }">
+        <UPopover :content="{ align: 'start', side: 'bottom', sideOffset: 10 }">
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-default"
+            class="inline-flex items-center gap-1 rounded-lg px-3 py-1.5 text-sm text-muted transition-colors hover:text-highlighted"
             aria-label="在线示例"
           >
             示例
@@ -126,7 +128,7 @@ onBeforeUnmount(() => {
                 class="group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-elevated/70"
               >
                 <span
-                  class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"
+                  class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
                 >
                   <UIcon :name="site.icon" class="size-4" />
                 </span>
@@ -147,14 +149,16 @@ onBeforeUnmount(() => {
       <div class="ml-auto flex items-center gap-1.5">
         <button
           type="button"
-          class="hidden items-center gap-2 rounded-lg border border-default bg-elevated/40 py-1 ps-2.5 pe-1 text-xs text-dimmed transition-colors hover:border-primary/40 hover:text-default lg:flex"
+          class="hidden items-center gap-2 rounded-full border border-default bg-elevated/30 py-1.5 ps-3 pe-1.5 text-xs text-dimmed transition-colors hover:border-primary/30 hover:text-default lg:flex"
           :aria-label="`搜索文档 ${shortcutKey} K`"
           @click="searchOpen = true"
         >
           <UIcon name="i-lucide-search" class="size-3.5" />
-          <span class="pe-4">搜索文档</span>
-          <UKbd>{{ shortcutKey }}</UKbd>
-          <UKbd>K</UKbd>
+          <span class="pe-3">搜索文档</span>
+          <span class="flex items-center gap-1">
+            <UKbd>{{ shortcutKey }}</UKbd>
+            <UKbd>K</UKbd>
+          </span>
         </button>
 
         <UButton
@@ -169,7 +173,7 @@ onBeforeUnmount(() => {
         />
 
         <div
-          class="flex items-center gap-0.5 rounded-lg border border-default bg-elevated/40 p-0.5"
+          class="flex items-center gap-0.5 rounded-full border border-default bg-elevated/30 p-0.5"
           role="group"
           aria-label="文档模式"
         >
@@ -177,18 +181,18 @@ onBeforeUnmount(() => {
             v-for="mode in DOCS_MODES"
             :key="mode.value"
             type="button"
-            class="flex items-center gap-1.5 rounded-md px-2 py-1 text-12 font-semibold transition sm:px-2.5"
+            class="flex items-center gap-1.5 rounded-full px-2 py-1 text-12 font-medium transition sm:px-2.5"
             :class="
               docsMode === mode.value
-                ? 'bg-primary text-inverted shadow-sm shadow-primary/30'
-                : 'text-dimmed hover:bg-elevated hover:text-default'
+                ? 'bg-primary text-inverted'
+                : 'text-dimmed hover:text-default'
             "
             :aria-pressed="docsMode === mode.value"
             :title="`${mode.label} 模式`"
             @click="setDocsMode(mode.value)"
           >
             <FrameworkMark :mode="mode.value" />
-            <span class="hidden sm:inline">{{ mode.label }}</span>
+            <span>{{ mode.label }}</span>
           </button>
         </div>
 
@@ -221,9 +225,10 @@ onBeforeUnmount(() => {
         <UButton
           to="/docs/getting-started"
           label="开始使用"
-          icon="i-lucide-rocket"
+          icon="i-lucide-arrow-right"
+          trailing
           size="sm"
-          class="hidden xl:inline-flex"
+          class="hidden rounded-full bg-inverted px-4 text-inverted hover:opacity-85 xl:inline-flex"
         />
 
         <UButton

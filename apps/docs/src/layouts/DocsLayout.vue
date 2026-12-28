@@ -8,7 +8,7 @@ import DocsToc from "@/components/DocsToc.vue";
 import SiteFooter from "@/components/SiteFooter.vue";
 import SiteHeader from "@/components/SiteHeader.vue";
 import { DOCS_NAV, PAGE_TITLES } from "@/config/nav";
-import { EXAMPLE_SITES, TOTAL_COMPONENTS } from "@/config/site";
+import { EXAMPLE_SITES, SITE, TOTAL_COMPONENTS } from "@/config/site";
 
 const route = useRoute();
 
@@ -34,10 +34,12 @@ function isActive(to: string): boolean {
 
     <SiteHeader />
 
-    <div class="mx-auto flex w-full max-w-375 gap-8 px-4 sm:px-6 lg:gap-12 lg:px-8">
+    <div class="mx-auto flex w-full max-w-375 px-4 sm:px-6 lg:gap-12 lg:px-8">
       <aside class="hidden w-60 shrink-0 lg:block">
-        <div class="sticky top-22 flex h-[calc(100vh-6.5rem)] flex-col pt-8">
-          <p class="px-2.5 pb-2 text-11 font-semibold tracking-[0.18em] text-dimmed uppercase">
+        <div
+          class="sticky top-16 flex h-[calc(100vh-4rem)] flex-col border-r border-default/60 py-8 pe-4"
+        >
+          <p class="px-2.5 pb-3 text-11 font-bold tracking-[0.2em] text-dimmed uppercase">
             Documentation
           </p>
           <div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-2">
@@ -46,32 +48,19 @@ function isActive(to: string): boolean {
 
           <RouterLink
             to="/docs/components"
-            class="group relative mb-4 mt-3 block overflow-hidden rounded-xl border border-default bg-default p-3.5 transition-colors hover:border-primary/30"
+            class="group relative mt-4 block overflow-hidden rounded-2xl border border-default bm-soft-blue p-4 transition-colors hover:border-primary/30"
           >
-            <div class="relative flex items-center gap-2.5">
-              <span
-                class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-inverted shadow-sm shadow-primary/30"
-              >
-                <UIcon name="i-lucide-sparkles" class="size-4" />
-              </span>
-              <span class="min-w-0">
-                <span class="block text-xs font-semibold tracking-tight text-highlighted">
-                  TAGTAG UI
-                </span>
-                <span class="block text-11 text-dimmed">企业级 Vue 3 组件库</span>
-              </span>
+            <div class="relative flex items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-highlighted">TAGTAG UI</span>
+              <span class="font-mono text-11 text-dimmed">{{ SITE.version }}</span>
             </div>
-            <p class="relative mt-2.5 text-12 leading-relaxed text-muted">
-              导航、表格、表单与主题切换都由
-              <code class="rounded-sm bg-default/80 px-1 py-0.5 font-mono text-11 text-highlighted"
-                >@tagjs/ui</code
-              >
-              渲染。
+            <p class="relative mt-1.5 text-12 leading-relaxed text-muted">
+              浏览 {{ TOTAL_COMPONENTS }} 个组件与完整 API 参考
             </p>
             <span
-              class="relative mt-2.5 inline-flex items-center gap-1 text-12 font-medium text-primary"
+              class="relative mt-3 inline-flex items-center gap-1 text-12 font-medium text-primary"
             >
-              浏览 {{ TOTAL_COMPONENTS }} 个组件
+              进入组件目录
               <UIcon
                 name="i-lucide-arrow-right"
                 class="size-3 transition-transform duration-normal group-hover:translate-x-0.5"
@@ -93,15 +82,13 @@ function isActive(to: string): boolean {
       </main>
 
       <aside class="hidden w-56 shrink-0 xl:block">
-        <div class="sticky top-23 flex max-h-[calc(100vh-7rem)] flex-col gap-4 py-8">
+        <div class="sticky top-16 flex max-h-[calc(100vh-4rem)] flex-col gap-4 py-8 ps-2">
           <div class="min-h-0 flex-1 overflow-y-auto pr-1 empty:hidden [scrollbar-width:thin]">
             <DocsToc />
           </div>
 
           <div class="shrink-0 rounded-xl border border-default bg-elevated/30 p-1.5">
-            <p
-              class="px-1.5 pt-0.5 pb-1 text-11 font-semibold tracking-[0.18em] text-dimmed uppercase"
-            >
+            <p class="px-1.5 pt-0.5 pb-1 text-11 font-bold tracking-[0.18em] text-dimmed uppercase">
               在线示例
             </p>
             <a

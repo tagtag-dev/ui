@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import { Alert, Grid, PageShell } from "@tagjs/ui";
 import { COMPONENT_CATEGORIES, SITE, TOTAL_COMPONENTS } from "@/config/site";
 
 const entries = [
@@ -58,61 +57,113 @@ const structure = `TagTag-Framework/
 </script>
 
 <template>
-  <PageShell
-    title="TAGTAG UI 文档"
-    description="一套建立在 Nuxt UI 之上、同时支持 Vite+ / Vue 3 与 Nuxt 4 的企业级组件库。文档本身也完全由 @tagjs/ui 构建。"
-    size="md"
-    :ui="{
-      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
-      description: 'mt-4 max-w-3xl text-base leading-[1.75]',
-      wrapper: 'gap-5',
-    }"
-  >
-    <template #actions>
-      <UButton to="/docs/cli" icon="i-lucide-terminal" label="用 CLI 创建项目" />
-      <UButton
-        to="/docs/getting-started"
-        color="neutral"
-        variant="soft"
-        icon="i-lucide-rocket"
-        label="快速开始"
+  <div class="space-y-12">
+    <section
+      class="relative overflow-hidden rounded-3xl border border-default bm-soft-blue px-6 py-10 sm:px-10 sm:py-12"
+    >
+      <div
+        class="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-primary/10 blur-3xl"
+        aria-hidden="true"
       />
-    </template>
-
-    <Alert
-      tone="primary"
-      title="文档站即示例"
-      description="左侧导航、面包屑、搜索面板、主题切换、表格与表单，全部由 @tagjs/ui 的组件和语义令牌渲染，没有额外的设计体系。"
-    />
-
-    <Grid :columns="1" :sm="2" :gap="4" class="mt-5">
-      <RouterLink
-        v-for="entry in entries"
-        :key="entry.to"
-        :to="entry.to"
-        class="group rounded-xl border border-default bg-default p-5 transition hover:border-primary/40 hover:shadow-pop"
-      >
-        <span class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
-          <UIcon :name="entry.icon" class="size-4.5" />
-        </span>
-        <h2 class="mt-4 flex items-center gap-1 text-sm font-semibold text-highlighted">
-          {{ entry.title }}
-          <UIcon
-            name="i-lucide-arrow-right"
-            class="size-3.5 text-primary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+      <div class="relative">
+        <p class="text-13 font-bold tracking-[0.18em] text-primary uppercase">Documentation</p>
+        <h1
+          class="mt-4 text-3xl font-bold tracking-[-0.04em] text-balance text-highlighted sm:text-4xl lg:text-display-lg"
+        >
+          TAGTAG UI 文档
+        </h1>
+        <p class="mt-4 max-w-3xl text-base leading-[1.85] text-pretty text-muted sm:text-lg">
+          一套建立在 Nuxt UI 之上、同时支持 Vite+ / Vue 3 与 Nuxt 4
+          的企业级组件库。文档站本身也完全由
+          <code class="rounded-sm bg-default/70 px-1.5 py-0.5 font-mono text-sm">@tagjs/ui</code>
+          构建。
+        </p>
+        <div class="mt-8 flex flex-wrap gap-2.5">
+          <UButton
+            to="/docs/getting-started"
+            label="快速开始"
+            icon="i-lucide-arrow-right"
+            trailing
+            class="rounded-full bg-inverted px-5 text-inverted hover:opacity-85"
           />
-        </h2>
-        <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ entry.description }}</p>
-      </RouterLink>
-    </Grid>
+          <UButton
+            to="/docs/cli"
+            color="neutral"
+            variant="outline"
+            label="用 CLI 创建项目"
+            icon="i-lucide-terminal"
+            class="rounded-full"
+          />
+        </div>
+      </div>
+    </section>
 
-    <div class="mt-8 grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-      <section class="min-w-0 rounded-xl border border-default bg-default p-5">
-        <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+    <section aria-labelledby="docs-start-title">
+      <h2
+        id="docs-start-title"
+        class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl"
+      >
+        从哪里开始
+      </h2>
+      <p class="mt-2 text-15 leading-[1.8] text-muted">
+        按目标挑一条路径：先跑起来，再逐步深入组件、令牌与工程约定。
+      </p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">
+        <RouterLink
+          v-for="(entry, index) in entries.slice(0, 2)"
+          :key="entry.to"
+          :to="entry.to"
+          class="group relative flex min-h-44 flex-col overflow-hidden rounded-2xl border border-default p-6 transition-transform duration-slow hover:-translate-y-0.5 sm:p-7"
+          :class="index === 0 ? 'bm-soft-blue' : 'bm-soft-primary'"
+        >
+          <span
+            class="grid size-10 place-items-center rounded-xl bg-default/80 text-primary shadow-card"
+          >
+            <UIcon :name="entry.icon" class="size-5" />
+          </span>
+          <h3 class="mt-7 text-lg font-semibold tracking-[-0.02em] text-highlighted">
+            {{ entry.title }}
+          </h3>
+          <p class="mt-1.5 flex-1 text-15 leading-[1.8] text-muted">{{ entry.description }}</p>
+          <span class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-primary">
+            阅读文档
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="size-3.5 transition-transform duration-normal group-hover:translate-x-0.5"
+            />
+          </span>
+        </RouterLink>
+      </div>
+
+      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <RouterLink
+          v-for="entry in entries.slice(2)"
+          :key="entry.to"
+          :to="entry.to"
+          class="group flex flex-col rounded-2xl border border-default bg-default p-5 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-pop motion-safe:hover:-translate-y-0.5"
+        >
+          <span class="grid size-9 place-items-center rounded-xl bg-elevated text-primary">
+            <UIcon :name="entry.icon" class="size-4.5" />
+          </span>
+          <h3 class="mt-5 flex items-center gap-1 text-sm font-semibold text-highlighted">
+            {{ entry.title }}
+            <UIcon
+              name="i-lucide-arrow-right"
+              class="size-3.5 text-primary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+            />
+          </h3>
+          <p class="mt-1.5 flex-1 text-13 leading-[1.75] text-muted">{{ entry.description }}</p>
+        </RouterLink>
+      </div>
+    </section>
+
+    <div class="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
+      <section class="min-w-0 rounded-2xl border border-default bg-default p-6">
+        <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
           <UIcon name="i-lucide-folder-tree" class="size-4 text-primary" />
           仓库结构
         </h2>
-        <p class="mt-1.5 text-sm text-muted">
+        <p class="mt-2 text-sm text-muted">
           文档站位于 <code class="font-mono text-xs">apps/docs</code>，与
           <code class="font-mono text-xs">admin</code>、
           <code class="font-mono text-xs">nuxt</code> 同级，共享工作区版本目录。
@@ -133,10 +184,10 @@ const structure = `TagTag-Framework/
           >{{ structure }}</pre>
       </section>
 
-      <section class="min-w-0 rounded-xl border border-default bg-default p-5">
-        <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+      <section class="min-w-0 rounded-2xl border border-default bg-default p-6">
+        <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
           <UIcon name="i-lucide-compass" class="size-4 text-primary" />
-          从哪里开始
+          阅读建议
         </h2>
         <ul class="mt-3 space-y-3">
           <li
@@ -162,8 +213,8 @@ const structure = `TagTag-Framework/
       </section>
     </div>
 
-    <section class="mt-8">
-      <h2 class="text-sm font-semibold text-highlighted">组件域</h2>
+    <section aria-labelledby="docs-domains-title">
+      <h2 id="docs-domains-title" class="text-base font-semibold text-highlighted">组件域</h2>
       <div class="mt-3 flex flex-wrap gap-2">
         <RouterLink
           v-for="category in COMPONENT_CATEGORIES"
@@ -177,5 +228,5 @@ const structure = `TagTag-Framework/
         </RouterLink>
       </div>
     </section>
-  </PageShell>
+  </div>
 </template>

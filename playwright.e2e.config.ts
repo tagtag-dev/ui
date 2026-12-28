@@ -17,7 +17,8 @@ export default defineConfig({
     locale: "zh-CN",
     timezoneId: "Asia/Shanghai",
     colorScheme: "light",
-    trace: "retain-on-failure",
+    // 本地不落 trace 产物，避免大量临时文件；CI 失败时仍保留用于排查。
+    trace: process.env.CI ? "retain-on-failure" : "off",
   },
   projects: [
     { name: "chromium", use: { ...devices["Desktop Chrome"] } },

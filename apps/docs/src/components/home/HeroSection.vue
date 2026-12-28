@@ -1,8 +1,5 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, ref } from "vue";
-import { useThemeStore } from "@tagjs/core";
-import AdminPreview from "@/components/AdminPreview.vue";
-import Mascot from "@/components/Mascot.vue";
 import { SITE } from "@/config/site";
 import { isNuxtMode } from "@/composables/useDocsMode";
 import { copyText } from "@/lib/clipboard";
@@ -12,23 +9,50 @@ const installCommand = computed(() =>
     ? "pnpm add @tagjs/ui @nuxt/ui @pinia/nuxt pinia tailwindcss ofetch @tagjs/core"
     : "pnpm add @tagjs/ui @nuxt/ui tailwindcss vue vue-router pinia ofetch @tagjs/core",
 );
-const installOptional = `# 可选：需要图表时再安装
-pnpm add echarts
 
-# 可选：离线图标包，避免运行时从 Iconify 拉取
-pnpm add -D @iconify-json/lucide`;
+const heroCards = [
+  {
+    title: "企业级外壳",
+    description: "AppShell 统一门户与后台：多级导航、页签、启动器、全局搜索与主题设置开箱即用。",
+    icon: "i-lucide-layout-template",
+    to: "/docs/components/shell",
+    action: "立即查看",
+    tone: "bm-tile-blue",
+  },
+  {
+    title: `${SITE.version} · 全量组件`,
+    description: "从设计系统、声明式表单到生产级数据表与主题化图表，业务页高频组合一次到位。",
+    icon: "i-lucide-blocks",
+    to: "/docs/components",
+    action: "浏览组件",
+    tone: "bm-tile-purple",
+  },
+  {
+    title: "语义令牌与主题引擎",
+    description: "主色、中性色、圆角、字号与明暗模式全部落到 --ui-* 令牌，切换即时生效。",
+    icon: "i-lucide-palette",
+    to: "/docs/theming",
+    action: "阅读文档",
+    tone: "bm-tile-cyan",
+  },
+] as const;
 
 const copyState = ref<"idle" | "copied" | "failed">("idle");
+let copyTimer: number | undefined;
 
 async function copyInstall(): Promise<void> {
   copyState.value = (await copyText(installCommand.value)) ? "copied" : "failed";
   if (copyState.value === "copied") {
-    pokeMascot();
-    window.setTimeout(() => {
+    window.clearTimeout(copyTimer);
+    copyTimer = window.setTimeout(() => {
       copyState.value = "idle";
     }, 1600);
   }
 }
+
+onBeforeUnmount(() => {
+  window.clearTimeout(copyTimer);
+});
 
 const copyIcon = computed(
   () =>
@@ -39,9 +63,6 @@ const copyIcon = computed(
 const copyLabel = computed(
   () => ({ copied: "已复制", failed: "重试", idle: "复制" })[copyState.value],
 );
-const copyTone = computed(
-  () => ({ copied: "text-success", failed: "text-error", idle: "text-dimmed" })[copyState.value],
-);
 const copyMessage = computed(
   () =>
     ({
@@ -50,134 +71,87 @@ const copyMessage = computed(
       idle: "",
     })[copyState.value],
 );
-
-const mascotCheering = ref(false);
-const mascotPose = computed<"perch" | "cheer">(() => (mascotCheering.value ? "cheer" : "perch"));
-const theme = useThemeStore();
-let cheerTimer: number | undefined;
-
-function pokeMascot(): void {
-  window.clearTimeout(cheerTimer);
-  mascotCheering.value = false;
-  window.requestAnimationFrame(() => {
-    mascotCheering.value = true;
-    cheerTimer = window.setTimeout(() => {
-      mascotCheering.value = false;
-    }, 1500);
-  });
-}
-
-onBeforeUnmount(() => {
-  window.clearTimeout(cheerTimer);
-});
 </script>
 
 <template>
-  <section
-    class="relative -mt-19 overflow-hidden border-b border-default pt-19"
-    aria-labelledby="hero-title"
-  >
-    <div class="pointer-events-none absolute inset-0 docs-glow" aria-hidden="true" />
-    <div class="pointer-events-none absolute inset-0 docs-grid" aria-hidden="true" />
+  <section class="relative overflow-hidden" aria-labelledby="hero-title">
+    <div class="pointer-events-none absolute inset-0 bm-aura" aria-hidden="true" />
+    <div class="pointer-events-none absolute inset-0 docs-grid opacity-60" aria-hidden="true" />
+
     <div
-      class="relative mx-auto grid w-full max-w-375 items-center gap-12 px-4 pt-12 pb-16 sm:gap-16 sm:px-6 sm:pt-16 sm:pb-20 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pt-20 lg:pb-24"
+      class="relative mx-auto w-full max-w-375 px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-24 lg:px-8 lg:pt-28"
     >
-      <div class="min-w-0">
-        <UBadge color="primary" variant="subtle" size="sm" class="rounded-full">
-          <span aria-hidden="true" class="mr-1.5 inline-block size-1.5 rounded-full bg-primary" />
+      <div class="mx-auto max-w-4xl text-center">
+        <p
+          class="inline-flex items-center gap-2 rounded-full border border-default bg-default/70 px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur"
+        >
+          <span aria-hidden="true" class="size-1.5 rounded-full bg-primary" />
           {{ SITE.tagline }}
-        </UBadge>
+        </p>
 
         <h1
           id="hero-title"
-          class="mt-6 text-display font-semibold tracking-[-0.035em] text-balance text-highlighted sm:text-5xl lg:text-display-xl xl:text-6xl 2xl:text-display-2xl"
+          class="mt-7 text-display font-bold tracking-[-0.045em] text-balance text-highlighted sm:text-5xl lg:text-display-xl xl:text-6xl 2xl:text-display-2xl"
         >
-          <span class="lg:whitespace-nowrap">企业后台的每一块拼图</span><br />
-          <span class="text-primary">都在 TAGTAG UI</span>
+          <span class="whitespace-nowrap">不止组件，</span
+          ><span class="whitespace-nowrap">构建<span class="text-primary">可信界面</span></span>
         </h1>
 
-        <p class="mt-6 max-w-2xl text-base leading-[1.8] text-pretty text-muted sm:text-lg">
-          从外壳、设计系统到表单、表格与主题令牌，一套建立在 Nuxt UI 语义令牌之上、可以直接落地的
-          Vue 3 组件库。网站本身也完全由它构建。
+        <p
+          class="mx-auto mt-6 max-w-2xl text-base leading-[1.85] text-pretty text-muted sm:text-lg"
+        >
+          从外壳、设计系统到表单、表格与主题令牌，一套建立在 Nuxt UI 语义令牌之上、可直接落地的 Vue
+          3 组件库。网站本身也完全由它构建。
         </p>
 
-        <div class="mt-9 flex flex-wrap items-center gap-3">
-          <UButton
-            to="/docs/getting-started"
-            size="lg"
-            icon="i-lucide-rocket"
-            label="开始使用"
-            class="min-h-12 px-6"
+        <!--  BIGMODEL 风格命令条：渐变光晕 + 胶囊输入框  -->
+        <div class="relative mx-auto mt-10 max-w-4xl">
+          <div
+            class="pointer-events-none absolute -inset-x-6 -bottom-4 top-4 rounded-full bm-command-glow"
+            aria-hidden="true"
           />
-          <UButton
-            to="/docs/components"
-            size="lg"
-            color="neutral"
-            variant="soft"
-            icon="i-lucide-layout-grid"
-            label="浏览组件"
-            class="min-h-12 px-6"
-          />
-          <UButton
-            :to="SITE.repoUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            size="lg"
-            color="neutral"
-            variant="ghost"
-            icon="i-lucide-github"
-            label="GitHub"
-            aria-label="在 GitHub 上查看源码"
-          />
+          <div class="relative rounded-full bm-command-ring p-px shadow-pop">
+            <div class="flex items-center gap-2 rounded-full bg-default py-2 ps-5 pe-2 text-start">
+              <UIcon name="i-lucide-terminal" class="size-4 shrink-0 text-primary" />
+              <span class="min-w-0 flex-1 truncate font-mono text-11 text-muted sm:text-13">{{
+                installCommand
+              }}</span>
+              <button
+                type="button"
+                :title="installCommand"
+                :aria-label="copyState === 'copied' ? '安装命令已复制' : '复制安装命令'"
+                class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-12 text-dimmed transition-colors hover:bg-elevated hover:text-default active:scale-95"
+                :class="copyState === 'copied' ? 'text-success' : ''"
+                @click="copyInstall"
+              >
+                <UIcon :name="copyIcon" class="size-3.5" />
+                <span class="hidden sm:inline">{{ copyLabel }}</span>
+              </button>
+              <UButton
+                to="/docs/getting-started"
+                label="快速开始"
+                icon="i-lucide-arrow-right"
+                trailing
+                size="sm"
+                class="shrink-0 rounded-full bg-inverted px-4 text-inverted hover:opacity-85"
+              />
+            </div>
+          </div>
+          <span class="sr-only" aria-live="polite">{{ copyMessage }}</span>
         </div>
 
-        <button
-          type="button"
-          :title="installCommand"
-          :aria-label="copyState === 'copied' ? '安装命令已复制' : '复制安装命令'"
-          class="mt-8 inline-flex max-w-full items-center gap-2.5 rounded-xl border border-default bg-default/80 py-2.5 ps-4 pe-2.5 font-mono text-13 text-muted backdrop-blur transition-[color,border-color,transform] hover:border-primary/40 hover:text-default motion-safe:active:scale-[0.99]"
-          @click="copyInstall"
+        <div
+          class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-dimmed"
         >
-          <span class="text-dimmed">$</span>
-          <span class="truncate">{{ installCommand }}</span>
-          <span
-            class="ms-1 inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-12"
-            :class="copyTone"
+          <RouterLink
+            to="/docs/cli"
+            class="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
           >
-            <UIcon :name="copyIcon" class="size-3.5" />
-            <span class="hidden sm:inline">{{ copyLabel }}</span>
-          </span>
-        </button>
-        <span class="sr-only" aria-live="polite">{{ copyMessage }}</span>
-
-        <RouterLink
-          to="/docs/cli"
-          class="mt-4 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 transition-colors hover:underline"
-        >
-          <UIcon name="i-lucide-terminal" class="size-3.5 shrink-0" />
-          <span class="truncate">或 pnpm dlx @tagjs/cli init my-admin</span>
-          <UIcon name="i-lucide-arrow-right" class="size-3.5 shrink-0" />
-        </RouterLink>
-
-        <details class="group mt-3 max-w-full">
-          <summary
-            class="inline-flex cursor-pointer list-none items-center gap-1 py-1 text-xs text-dimmed transition-colors hover:text-default [&::-webkit-details-marker]:hidden"
-          >
-            <UIcon name="i-lucide-file-code-2" class="size-3.5 shrink-0" />
-            查看完整安装命令
-            <UIcon
-              name="i-lucide-chevron-down"
-              class="size-3.5 shrink-0 transition-transform group-open:rotate-180"
-            />
-          </summary>
-          <pre
-            class="mt-2 max-w-full overflow-x-auto rounded-lg border border-default bg-default/80 px-3 py-2 font-mono text-11 leading-5 break-words whitespace-pre-wrap text-muted"
-            >{{ installCommand }}
-
-{{ installOptional }}</pre>
-        </details>
-
-        <div class="mt-8 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-dimmed">
+            <UIcon name="i-lucide-sparkles" class="size-3.5" />
+            pnpm dlx @tagjs/cli init my-admin
+            <UIcon name="i-lucide-arrow-right" class="size-3" />
+          </RouterLink>
+          <span class="hidden sm:inline" aria-hidden="true">·</span>
           <span class="inline-flex items-center gap-1.5">
             <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
             MIT 开源
@@ -186,35 +160,51 @@ onBeforeUnmount(() => {
             <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
             100% 语义令牌
           </span>
-          <span class="inline-flex items-center gap-1.5">
-            <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
-            暗色模式开箱可用
-          </span>
+          <a
+            :href="SITE.repoUrl"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
+          >
+            <UIcon name="i-lucide-github" class="size-3.5" />
+            GitHub
+          </a>
         </div>
       </div>
 
-      <!-- Product preview -->
-      <div class="relative min-w-0">
-        <AdminPreview />
-        <div
-          class="pointer-events-none absolute bottom-full left-1/2 z-10 hidden -translate-x-1/2 translate-y-7 lg:block xl:translate-y-8"
+      <!-- 旗舰卡片：参考 BigModel 首屏三色渐变卡片  -->
+      <div class="mt-16 grid gap-4 sm:mt-20 md:grid-cols-3 lg:gap-5">
+        <RouterLink
+          v-for="card in heroCards"
+          :key="card.title"
+          :to="card.to"
+          class="group relative flex min-h-56 flex-col overflow-hidden rounded-2xl p-6 text-inverted ring-1 ring-inset ring-inverted/10 transition-[transform,box-shadow] duration-slow hover:-translate-y-1 hover:shadow-pop sm:p-7"
+          :class="card.tone"
         >
-          <button
-            type="button"
-            class="pointer-events-auto block cursor-pointer rounded-2xl"
-            title="点我一下"
-            aria-label="和 TAGTAG 吉祥物打个招呼"
-            @click="pokeMascot"
-          >
-            <Mascot
-              :pose="mascotPose"
-              :look="'center'"
-              :shades="theme.isDark"
-              legs
-              class="w-19 transition-transform duration-normal motion-safe:hover:scale-[1.03] xl:w-22"
+          <div
+            class="pointer-events-none absolute -top-12 -right-12 size-40 rounded-full bg-inverted/10 blur-2xl"
+            aria-hidden="true"
+          />
+          <div class="relative flex items-center justify-between gap-3">
+            <span class="grid size-10 place-items-center rounded-xl bg-inverted/10">
+              <UIcon :name="card.icon" class="size-5" />
+            </span>
+            <UIcon
+              name="i-lucide-arrow-up-right"
+              class="size-4 opacity-70 transition-transform duration-normal group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
             />
-          </button>
-        </div>
+          </div>
+          <h2 class="relative mt-8 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
+            {{ card.title }}
+          </h2>
+          <p class="relative mt-2.5 flex-1 text-13 leading-[1.7] opacity-85">
+            {{ card.description }}
+          </p>
+          <span class="relative mt-5 inline-flex items-center gap-1 text-xs font-medium">
+            {{ card.action }}
+            <UIcon name="i-lucide-arrow-right" class="size-3.5" />
+          </span>
+        </RouterLink>
       </div>
     </div>
   </section>
