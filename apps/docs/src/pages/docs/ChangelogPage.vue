@@ -20,9 +20,47 @@ interface Release {
 
 const releases: Release[] = [
   {
+    version: "0.1.3",
+    date: "2026-12-28",
+    latest: true,
+    summary:
+      "设计令牌与 Nuxt UI 主题规范收口：语义色自动选档、密度 / 字体族 / 高对比度维度、首屏主题缓存、统一字号 / 阴影 / 动效 / 层级 / 焦点令牌；通过官方 ui 配置覆写全部交互组件焦点环；拆分 DataTable 与远程下拉实现并补齐令牌与 Changelog 门禁。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.3",
+    groups: [
+      {
+        title: "设计令牌与主题",
+        icon: "i-lucide-palette",
+        items: [
+          "语义色自动选档：按 OKLCH 与 sRGB alpha 合成计算对比度，从全部预设最坏表面中选择满足 AA 的色阶；新增 density / fontFamily 外观维度、高对比度预设与 prefers-contrast 增强。",
+          "首屏主题缓存：持久化已生成的主题 CSS 并在首帧直接注入，拒绝非法内容与超过 20KB 的缓存；侧栏背景预设统一为颜色唯一来源。",
+          "令牌体系：display 字号扩展至 2xl 并补齐 5xl–9xl 缩放；新增 shadow-well、--z-* 语义层级、duration-fast/normal/slow、ease-out-expo 与 focus-inset；品牌暗色面板迁移 primary-* 固定色阶。",
+          "Nuxt UI 官方覆写：新增 theme-overrides.ts，覆写 Button 对比度与 29 个交互组件焦点环（实色 outline-<role> + 2px，清默认 ring）；Vite 与 Nuxt 双端注入，宿主配置后写优先。",
+        ],
+      },
+      {
+        title: "组件与内部实现",
+        icon: "i-lucide-boxes",
+        items: [
+          "DataTable 拆分：列定义、树形展开、行拖拽、筛选桥接与导出拆为独立模块，测试拆分为 DataTableAdvanced / DataTableTree，单文件体积下降。",
+          "新增 useRemoteOptions 统一 AutoComplete / RemoteSelect / VirtualSelect 的防抖加载与竞态处理；useTablePersistence 写入防抖 150ms 并在卸载 / pagehide 时立即落盘。",
+          "抽取 utils/number.ts 的 finiteOr 复用，移除 periodBounds 等未使用实现与重复工具代码。",
+        ],
+      },
+      {
+        title: "文档与工程",
+        icon: "i-lucide-book-open",
+        items: [
+          "新增 docs/DESIGN-TOKENS.md 与主题页令牌参考，记录令牌表、对比度保证边界、官方覆写链路与宿主覆写契约。",
+          "新增令牌守卫 scripts/check-tokens.mjs（708 文件 0 违规）与 Changelog 一致性门禁 scripts/check-changelog.mjs，均接入 pnpm check。",
+          "CI 新增 libs 任务复用构建产物，E2E 改用内置浏览器的 Playwright 镜像；文档区块拆分、截图转 WebP、清理过时文档与资源。",
+          "CLI FRAMEWORK_VERSION 与 Vue / Nuxt 完整示例依赖同步至 ^0.1.3。",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.1.2",
     date: "2026-12-25",
-    latest: true,
     summary:
       "DataTable 系统性增强：多级表头与列树、单元格合并、树形异步加载与展开策略、结构化筛选、选择全部筛选结果、列顺序 / 列宽持久化、导出与合计范围、行拖拽守卫；Core 菜单支持页面级缓存；日期区间组件窄屏宽度自适应。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.2",

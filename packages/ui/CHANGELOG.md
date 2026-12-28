@@ -1,5 +1,13 @@
 # @tagjs/ui
 
+## 0.1.3
+
+### Patch Changes
+
+- 设计令牌与 Nuxt UI 主题规范收口：新增 `theme-overrides.ts`，通过官方 `ui` 配置覆写 Button 对比度（solid hover `/90`、soft/subtle 收敛到 `/10`、link 实色下划线）与 29 个交互组件的焦点环（实色 `outline-<role>` + 2px、清默认 ring），Vite/Nuxt 双端注入且宿主配置后写优先；新增 `docs/DESIGN-TOKENS.md`。排版补齐 display xs–2xl 与 `text-5xl`–`9xl` 缩放，新增 `shadow-well`、`--z-*` 语义层级与 `focus-inset`；品牌暗色面板迁移 `primary-*` 固定色阶，清除原生色板、任意 alpha、语义文字透明度与不达标浅底。`DataTable` 拆分为列定义、树形、拖拽、筛选桥接与导出模块；新增 `useRemoteOptions` 统一远程下拉逻辑，`useTablePersistence` 写入防抖；移除 `periodBounds` 等未使用实现，同步文档、示例与测试。
+- Updated dependencies []:
+  - @tagjs/core@0.1.3
+
 ## 0.1.2
 
 ### Patch Changes

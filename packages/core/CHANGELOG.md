@@ -1,5 +1,11 @@
 # @tagjs/core
 
+## 0.1.3
+
+### Patch Changes
+
+- 主题引擎增强：语义色按 OKLCH / sRGB 对比度自动选档并汇总全部预设最坏表面；新增 `density`、`fontFamily` 设置与高对比度支持；新增首屏主题缓存 `boot-cache.ts`（校验变量白名单与 20KB 上限）；导出侧栏背景预设唯一来源 `SIDEBAR_PRESETS`；移除未使用的 `DEFAULT_PRIMARY` / `DEFAULT_NEUTRAL`。
+
 ## 0.1.2
 
 ### Patch Changes

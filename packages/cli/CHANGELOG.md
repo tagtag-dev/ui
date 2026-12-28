@@ -1,5 +1,11 @@
 # @tagjs/cli
 
+## 0.1.3
+
+### Patch Changes
+
+- 模板与完整示例同步至框架版本 `^0.1.3`，组件类名迁移到语义令牌与主题色阶；跳过 `node_modules` 等生成目录避免示例同步递归。
+
 ## 0.1.2
 
 No changes in this release.
