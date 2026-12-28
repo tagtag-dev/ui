@@ -199,7 +199,7 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
         <p class="text-sm leading-relaxed text-muted">
           <span class="font-medium text-highlighted">想跳过手动步骤？</span>
           用
-          <code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]">tagtag init</code>
+          <code class="rounded-sm bg-default px-1 py-0.5 font-mono text-[0.9em]">tagtag init</code>
           直接生成可运行的项目模板，再对照下面的步骤理解装配方式。
         </p>
       </div>
@@ -215,14 +215,14 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
 
     <p class="mt-3 text-xs leading-relaxed text-muted">
       安装依赖同样受 pnpm 11+ 默认的
-      <code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]"
+      <code class="rounded-sm bg-default px-1 py-0.5 font-mono text-[0.9em]"
         >minimumReleaseAge=1440</code
       >
-      （1 天）影响，<code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]"
+      （1 天）影响，<code class="rounded-sm bg-default px-1 py-0.5 font-mono text-[0.9em]"
         >pnpm add</code
       >
       默认不会选发布未满 24 小时的版本；要立即用上新版，请显式加上版本号，如
-      <code class="rounded bg-default px-1 py-0.5 font-mono text-[0.9em]"
+      <code class="rounded-sm bg-default px-1 py-0.5 font-mono text-[0.9em]"
         >pnpm add @tagjs/ui@&lt;version&gt; @tagjs/core@&lt;version&gt;</code
       >。
     </p>
@@ -236,7 +236,7 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
         <div class="min-w-0 lg:pt-1">
           <div class="flex items-center gap-2">
             <span
-              class="grid size-6 place-items-center rounded-full bg-primary/10 text-11 font-semibold text-primary"
+              class="grid size-6 place-items-center rounded-full bg-primary/10 text-12 font-semibold text-primary"
             >
               {{ index + 1 }}
             </span>
@@ -262,7 +262,7 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
       <div class="mt-3 divide-y divide-default">
         <details v-for="faq in faqs" :key="faq.title" class="group py-3">
           <summary
-            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default [&::-webkit-details-marker]:hidden"
           >
             {{ faq.title }}
             <UIcon

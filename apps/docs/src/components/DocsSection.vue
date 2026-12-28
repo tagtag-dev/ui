@@ -25,7 +25,7 @@ const anchorId = computed(() => props.id ?? slugify(props.title));
         {{ title }}
         <a
           :href="`#${anchorId}`"
-          class="inline-flex size-5 items-center justify-center rounded text-dimmed opacity-0 transition-opacity hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 group-hover/section:opacity-100"
+          class="inline-flex size-5 items-center justify-center rounded-sm text-dimmed opacity-0 transition-opacity hover:text-primary focus-visible:opacity-100 group-hover/section:opacity-100"
           :aria-label="`跳转到「${title}」`"
           :title="`跳转到「${title}」`"
         >

@@ -156,7 +156,7 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
             {{ field.label || uiConfig.schema.group }}
           </span>
           <span v-if="field.description" class="text-xs text-muted">{{ field.description }}</span>
-          <span class="ml-auto text-[11px] text-dimmed">
+          <span class="ml-auto text-11 text-dimmed">
             {{
               uiConfig.schema.fieldCount.replace("{count}", String(visibleChildren(field).length))
             }}
@@ -204,7 +204,7 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
         >
           {{ tab.label }}
         </button>
-        <span class="ml-auto pb-2 text-[11px] text-dimmed">
+        <span class="ml-auto pb-2 text-11 text-dimmed">
           {{ field.label || uiConfig.schema.tab }}
         </span>
       </div>

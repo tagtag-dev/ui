@@ -13,11 +13,11 @@ const activePath = computed(() => (route.path === "/flow" ? "/flow" : "/"));
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 border-b border-default/70 bg-default/80 backdrop-blur-xl">
+  <header class="sticky top-0 z-sticky border-b border-default/70 bg-default/80 backdrop-blur-xl">
     <UContainer class="flex h-16 items-center gap-3">
       <RouterLink to="/" class="flex min-w-0 items-center gap-2.5">
         <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/20 to-primary/5 text-primary shadow-xs ring-1 ring-primary/20"
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/10 to-primary/5 text-primary shadow-xs ring-1 ring-primary/20"
         >
           <UIcon name="i-lucide-boxes" class="size-5" />
         </span>
@@ -28,7 +28,7 @@ const activePath = computed(() => (route.path === "/flow" ? "/flow" : "/"));
               v0.0.1
             </UBadge>
           </span>
-          <span class="block truncate text-[11px] text-muted">低代码 · 表单与流程设计器</span>
+          <span class="block truncate text-11 text-muted">低代码 · 表单与流程设计器</span>
         </span>
       </RouterLink>
 

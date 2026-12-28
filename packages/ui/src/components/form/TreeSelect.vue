@@ -107,7 +107,7 @@ const resolvedUi = computed(() =>
     {
       root: "relative",
       trigger:
-        "flex w-full items-center justify-between gap-2 rounded-md border border-default bg-default text-left text-highlighted outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60",
+        "flex w-full items-center justify-between gap-2 rounded-md border border-default bg-default text-left text-highlighted transition-colors focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-60",
       value: "min-w-0 flex-1 truncate",
       placeholder: "min-w-0 flex-1 truncate text-dimmed",
       actions: "flex shrink-0 items-center gap-1",

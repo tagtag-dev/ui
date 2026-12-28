@@ -57,11 +57,12 @@ const rotateStepValue = computed(() => (Number.isFinite(props.rotateStep) ? prop
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: "fixed inset-0 z-50 flex flex-col bg-black/80 backdrop-blur-sm",
+      root: "fixed inset-0 z-modal flex flex-col bg-neutral-950/80 backdrop-blur-sm",
       toolbar:
-        "flex items-center justify-end gap-1 px-4 py-3 text-white [&_button]:grid [&_button]:size-9 [&_button]:place-items-center [&_button]:rounded-md [&_button]:transition-colors [&_button:hover]:bg-white/15 [&_button:focus-visible]:outline-none [&_button:focus-visible]:ring-2 [&_button:focus-visible]:ring-white/50 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40",
+        "flex items-center justify-end gap-1 px-4 py-3 text-neutral-50 [&_button]:grid [&_button]:size-9 [&_button]:place-items-center [&_button]:rounded-md [&_button]:transition-colors [&_button:hover]:bg-neutral-50/15 [&_button:disabled]:cursor-not-allowed [&_button:disabled]:opacity-40",
       stage: "flex flex-1 items-center justify-center overflow-hidden px-4 pb-6",
-      image: "max-h-full max-w-full select-none object-contain transition-transform duration-200",
+      image:
+        "max-h-full max-w-full select-none object-contain transition-transform duration-normal",
     },
     props.ui,
     props.class,

@@ -35,7 +35,7 @@ const vReveal = {
 <template>
   <div class="flex">
     <div class="flex w-20 flex-col">
-      <div class="border-b border-default py-1 text-center text-10 text-muted">
+      <div class="border-b border-default py-1 text-center text-11 text-muted">
         {{ uiConfig.schema.hour }}
       </div>
       <div v-reveal class="flex max-h-56 flex-col gap-1 overflow-y-auto p-1.5">
@@ -55,7 +55,7 @@ const vReveal = {
       </div>
     </div>
     <div class="flex w-20 flex-col border-s border-default">
-      <div class="border-b border-default py-1 text-center text-10 text-muted">
+      <div class="border-b border-default py-1 text-center text-11 text-muted">
         {{ uiConfig.schema.minute }}
       </div>
       <div v-reveal class="flex max-h-56 flex-col gap-1 overflow-y-auto p-1.5">

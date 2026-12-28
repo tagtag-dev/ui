@@ -25,7 +25,7 @@ defineProps<{ items: StepItem[] }>();
           <UIcon :name="step.icon" class="size-3.5 text-dimmed" />
           {{ step.title }}
         </p>
-        <p class="mt-0.5 truncate text-[11px] text-muted">{{ step.description }}</p>
+        <p class="mt-0.5 truncate text-11 text-muted">{{ step.description }}</p>
       </div>
       <UIcon
         v-if="index < items.length - 1"

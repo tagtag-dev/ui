@@ -206,10 +206,10 @@ const isDropBefore = computed(
   <div
     v-if="isContainer"
     :data-field-key="field.key"
-    class="node-span group/container min-w-0 rounded-2xl border bg-default transition-all"
+    class="node-span group/container min-w-0 rounded-2xl border bg-default transition"
     :class="
       isSelected
-        ? 'border-primary/60 shadow-md ring-4 ring-primary/10'
+        ? 'border-primary/60 shadow-card ring-4 ring-primary/10'
         : 'border-default shadow-xs hover:border-primary/30'
     "
     :style="{ '--span': nodeSpan }"
@@ -235,18 +235,18 @@ const isDropBefore = computed(
       <div class="min-w-0">
         <p class="flex items-center gap-1.5 truncate text-xs font-semibold text-highlighted">
           {{ field.label || meta?.label }}
-          <span class="rounded bg-elevated px-1 py-px text-[9px] font-medium text-dimmed">
+          <span class="rounded-sm bg-elevated px-1 py-px text-10 font-medium text-dimmed">
             {{ meta?.label }}
           </span>
           <span
             v-if="addTargetKey === field.key"
-            class="inline-flex items-center gap-0.5 rounded bg-primary/10 px-1 py-px text-[9px] font-medium text-primary"
+            class="inline-flex items-center gap-0.5 rounded-sm bg-primary/10 px-1 py-px text-10 font-medium text-primary"
           >
             <UIcon name="i-lucide-corner-down-right" class="size-2.5" />
             新增到此
           </span>
         </p>
-        <p class="truncate text-[10px] text-dimmed">
+        <p class="truncate text-10 text-dimmed">
           {{
             field.container === "grid"
               ? `24 栅格 · ${children.length} 个子项`
@@ -289,7 +289,7 @@ const isDropBefore = computed(
         v-for="tab in tabs"
         :key="tab.key"
         type="button"
-        class="rounded-md px-2 py-1 text-[11px] font-medium transition-colors"
+        class="rounded-md px-2 py-1 text-11 font-medium transition-colors"
         :class="
           currentTabKey === tab.key ? 'bg-primary/10 text-primary' : 'text-muted hover:bg-elevated'
         "
@@ -297,7 +297,7 @@ const isDropBefore = computed(
       >
         {{ tab.label }}
       </button>
-      <span class="ml-auto pr-1 text-[10px] text-dimmed">拖入字段会加入当前标签页</span>
+      <span class="ml-auto pr-1 text-10 text-dimmed">拖入字段会加入当前标签页</span>
     </div>
 
     <div
@@ -338,13 +338,13 @@ const isDropBefore = computed(
       <button
         v-if="(field.container === 'tabs' ? visibleTabFields : children).length === 0"
         type="button"
-        class="col-span-full flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-default/80 bg-default/40 px-3 py-4 text-center transition-colors hover:border-primary/40 hover:bg-primary/[0.03]"
-        :class="dropTarget?.parentKey === field.key ? 'border-primary/60 bg-primary/[0.05]' : ''"
+        class="col-span-full flex min-h-16 flex-col items-center justify-center gap-1 rounded-xl border border-dashed border-default/80 bg-default/40 px-3 py-4 text-center transition-colors hover:border-primary/40 hover:bg-primary/5"
+        :class="dropTarget?.parentKey === field.key ? 'border-primary/60 bg-primary/5' : ''"
         @click.stop="emit('select', field.key)"
       >
         <UIcon name="i-lucide-corner-down-left" class="size-4 text-dimmed" />
-        <span class="text-[11px] font-medium text-muted">拖入字段到「{{ field.label }}」</span>
-        <span class="text-[10px] text-dimmed">先放容器，再往里拖物料</span>
+        <span class="text-11 font-medium text-muted">拖入字段到「{{ field.label }}」</span>
+        <span class="text-10 text-dimmed">先放容器，再往里拖物料</span>
       </button>
 
       <div
@@ -357,7 +357,7 @@ const isDropBefore = computed(
       >
         <span class="size-1.5 rounded-full bg-primary" />
         <span class="h-0.5 flex-1 rounded-full bg-primary" />
-        <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+        <span class="rounded-full bg-primary/10 px-2 py-0.5 text-10 font-medium text-primary">
           放入末尾
         </span>
       </div>
@@ -367,11 +367,11 @@ const isDropBefore = computed(
   <div
     v-else
     :data-field-key="field.key"
-    class="node-span group relative min-w-0 cursor-grab rounded-xl border bg-default transition-all duration-150 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none active:cursor-grabbing"
+    class="node-span group relative min-w-0 cursor-grab rounded-xl border bg-default transition duration-fast active:cursor-grabbing"
     :class="[
       depth > 0 ? 'p-2.5' : 'p-3',
       isSelected
-        ? 'border-primary/60 shadow-md ring-4 ring-primary/10'
+        ? 'border-primary/60 shadow-card ring-4 ring-primary/10'
         : 'border-default shadow-xs hover:-translate-y-px hover:border-primary/30 hover:shadow-sm',
     ]"
     :style="{ '--span': nodeSpan }"
@@ -399,7 +399,7 @@ const isDropBefore = computed(
 
     <div class="flex items-start gap-2">
       <span
-        class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-elevated font-mono text-[10px] font-semibold text-dimmed transition-colors group-hover:bg-primary/10 group-hover:text-primary"
+        class="mt-0.5 flex size-6 shrink-0 items-center justify-center rounded-lg bg-elevated font-mono text-10 font-semibold text-dimmed transition-colors group-hover:bg-primary/10 group-hover:text-primary"
         :class="isSelected ? 'bg-primary/10 text-primary' : ''"
       >
         {{ index + 1 }}
@@ -409,21 +409,21 @@ const isDropBefore = computed(
           <span class="truncate">{{ field.label || field.name || "未命名字段" }}</span>
           <span v-if="field.required" class="text-error" aria-label="必填">*</span>
         </div>
-        <div class="mt-1 flex flex-wrap items-center gap-1.5 text-[10px] text-muted">
-          <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-[10px] text-muted">
+        <div class="mt-1 flex flex-wrap items-center gap-1.5 text-10 text-muted">
+          <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-10 text-muted">
             {{ field.widget }}
           </span>
-          <span class="truncate font-mono text-[10px] text-dimmed">{{ field.name }}</span>
+          <span class="truncate font-mono text-10 text-dimmed">{{ field.name }}</span>
           <span
             v-if="spanLabel(field)"
-            class="inline-flex items-center gap-0.5 rounded-md bg-elevated px-1.5 py-0.5 text-[10px] text-dimmed"
+            class="inline-flex items-center gap-0.5 rounded-md bg-elevated px-1.5 py-0.5 text-10 text-dimmed"
           >
             <UIcon name="i-lucide-columns-3" class="size-2.5" />
             {{ spanLabel(field) }}
           </span>
           <span
             v-if="field.visible && typeof field.visible === 'object'"
-            class="inline-flex items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] text-primary"
+            class="inline-flex items-center gap-0.5 rounded-md bg-primary/10 px-1.5 py-0.5 text-10 text-primary"
           >
             <UIcon name="i-lucide-git-branch" class="size-2.5" />
             条件显示

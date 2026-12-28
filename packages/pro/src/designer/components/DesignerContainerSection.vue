@@ -39,16 +39,16 @@ function setCollapsed(value: boolean): void {
 <template>
   <section class="space-y-3.5">
     <div class="flex items-center justify-between">
-      <p class="text-[10px] font-semibold tracking-[0.1em] text-dimmed uppercase">容器设置</p>
-      <span class="text-[10px] text-dimmed">{{ field.children?.length ?? 0 }} 个子项</span>
+      <p class="text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">容器设置</p>
+      <span class="text-10 text-dimmed">{{ field.children?.length ?? 0 }} 个子项</span>
     </div>
 
-    <p class="rounded-lg bg-elevated/50 px-2.5 py-2 text-[11px] leading-5 text-muted">
+    <p class="rounded-lg bg-elevated/50 px-2.5 py-2 text-11 leading-5 text-muted">
       {{ containerMeta?.description }}
     </p>
 
     <label class="block space-y-1">
-      <span class="text-[11px] font-medium text-muted">容器标题</span>
+      <span class="text-11 font-medium text-muted">容器标题</span>
       <UInput
         :model-value="field.label ?? ''"
         size="xs"
@@ -61,7 +61,7 @@ function setCollapsed(value: boolean): void {
     </label>
 
     <label class="block space-y-1">
-      <span class="text-[11px] font-medium text-muted">说明</span>
+      <span class="text-11 font-medium text-muted">说明</span>
       <UInput
         :model-value="field.description ?? ''"
         size="xs"
@@ -74,8 +74,8 @@ function setCollapsed(value: boolean): void {
     </label>
 
     <div>
-      <span class="text-[11px] font-medium text-muted">容器宽度</span>
-      <span class="ml-1 text-[10px] text-dimmed">共 24 栅格</span>
+      <span class="text-11 font-medium text-muted">容器宽度</span>
+      <span class="ml-1 text-10 text-dimmed">共 24 栅格</span>
       <DesignerSpanPicker
         :model-value="currentSpan"
         group-label="容器宽度栅格"

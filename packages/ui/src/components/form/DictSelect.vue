@@ -80,11 +80,11 @@ const DOT_CLASS: Record<string, string> = {
   warning: "bg-warning",
   error: "bg-error",
   info: "bg-info",
-  neutral: "bg-neutral",
+  neutral: "bg-inverted",
 };
 
 function dotClass(color?: string): string {
-  return (color && DOT_CLASS[color]) || "bg-neutral";
+  return (color && DOT_CLASS[color]) || "bg-inverted";
 }
 
 /** 仅当确有带色选项时才注入 leading，避免空插槽撑出额外间距。 */

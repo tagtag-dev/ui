@@ -78,11 +78,10 @@ const resolvedUi = computed(() =>
     {
       root: "relative",
       trigger:
-        "relative size-5 shrink-0 rounded-full border border-default shadow-inner outline-none transition-shadow after:absolute after:-inset-1 after:content-[''] focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50",
+        "relative size-5 shrink-0 rounded-full border border-default shadow-well transition-shadow after:absolute after:-inset-1 after:content-[''] disabled:cursor-not-allowed disabled:opacity-50",
       content: "w-auto p-0",
       presets: "grid grid-cols-6 gap-1.5 border-t border-default p-2",
-      preset:
-        "size-6 rounded-md border border-default outline-none transition-transform hover:scale-110 focus-visible:ring-2 focus-visible:ring-primary/30",
+      preset: "size-6 rounded-md border border-default transition-transform hover:scale-110",
     },
     props.ui,
     props.class,

@@ -47,7 +47,7 @@ function onRuleChange(): void {
 <template>
   <section v-if="validationFields.length > 0">
     <div class="mb-2 flex items-center gap-1.5">
-      <p class="text-[10px] font-semibold tracking-[0.1em] text-dimmed uppercase">校验规则</p>
+      <p class="text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">校验规则</p>
       <span class="h-px flex-1 bg-default" />
     </div>
     <SchemaForm
@@ -59,7 +59,7 @@ function onRuleChange(): void {
   </section>
   <p
     v-else
-    class="rounded-xl border border-dashed border-default px-3 py-6 text-center text-[11px] text-muted"
+    class="rounded-xl border border-dashed border-default px-3 py-6 text-center text-11 text-muted"
   >
     此控件暂无可配置的校验项。
   </p>

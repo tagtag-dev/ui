@@ -97,7 +97,7 @@ describe("ShellDesktopTopNav", () => {
     const { wrapper } = mountNav({ merged: true });
 
     expect(wrapper.find("header").classes()).toContain("is-merged");
-    expect(wrapper.html()).toContain("max-w-[1600px]");
+    expect(wrapper.html()).toContain("max-w-400");
   });
 
   it("点击叶子导航跳转路由", async () => {

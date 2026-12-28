@@ -99,7 +99,9 @@ function querySignature(value: unknown): string {
     if (input === null || input === undefined) return String(input);
     if (typeof input === "number") return Number.isFinite(input) ? String(input) : "null";
     if (typeof input === "string" || typeof input === "boolean") return JSON.stringify(input);
-    if (typeof input !== "object") return JSON.stringify(String(input));
+    if (typeof input === "symbol" || typeof input === "bigint")
+      return JSON.stringify(String(input));
+    if (typeof input !== "object") return '""';
     if (seen.has(input)) return '"__circular__"';
     seen.add(input);
     if (Array.isArray(input)) return `[${input.map((item) => walk(item)).join(",")}]`;

@@ -104,11 +104,11 @@ describe("NavMenu", () => {
 
   it("尺寸档位映射字号与图标尺寸", () => {
     const sm = navProps(mountNav({ size: "sm" })).ui as Record<string, unknown>;
-    expect(flat(sm.link)).toContain("text-[13px]");
+    expect(flat(sm.link)).toContain("text-13");
     expect(flat(sm.linkLeadingIcon)).toBe("size-4");
 
     const lg = navProps(mountNav({ size: "lg" })).ui as Record<string, unknown>;
-    expect(flat(lg.link)).toContain("text-[15px]");
+    expect(flat(lg.link)).toContain("text-15");
     expect(flat(lg.linkLeadingIcon)).toBe("size-5");
   });
 
@@ -119,7 +119,7 @@ describe("NavMenu", () => {
     expect(flat(ui.viewport)).toContain("border-default");
     expect(flat(ui.viewport)).toContain("shadow-none");
     expect(flat(ui.content)).not.toContain("border-default");
-    expect(flat(ui.content)).not.toContain("shadow-lg");
+    expect(flat(ui.content)).not.toContain("shadow-pop");
   });
 
   it("受控 v-model 下移除 defaultOpen，保证展开后可再次收起", () => {

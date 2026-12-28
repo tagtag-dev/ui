@@ -39,7 +39,7 @@ function toneOf(item: StatItem): string {
         <p class="truncate text-xl font-semibold tracking-tight text-highlighted">
           {{ item.value }}
         </p>
-        <p class="truncate text-[11px] text-muted">{{ item.label }}</p>
+        <p class="truncate text-11 text-muted">{{ item.label }}</p>
       </div>
     </div>
   </div>

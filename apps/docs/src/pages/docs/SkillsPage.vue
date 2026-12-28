@@ -163,9 +163,9 @@ const treeCode = `skills/
       </p>
       <p class="text-sm leading-relaxed text-muted">
         TAGTAG UI 提供三个 Skills，覆盖接入、应用配置与页面开发。每个 Skill 的
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">SKILL.md</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">SKILL.md</code>
         只保留概览与模块映射，长篇资料放在
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">references/</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">references/</code>
         由助手按任务加载。
       </p>
     </section>
@@ -174,7 +174,7 @@ const treeCode = `skills/
       <h2 class="text-base font-semibold tracking-tight text-highlighted">三个技能</h2>
       <Grid :columns="1" :md="3" :gap="4">
         <DataPanel v-for="skill in skills" :key="skill.name" padding="md">
-          <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">
+          <code class="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">
             {{ skill.name }}
           </code>
           <h3 class="mt-3 text-sm font-semibold text-highlighted">{{ skill.title }}</h3>
@@ -210,14 +210,16 @@ const treeCode = `skills/
           href="https://skills.sh"
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+          class="font-medium text-primary hover:underline"
           >skills</a
         >
         CLI 安装最省事，它支持 Cursor、Claude Code、Codex 等 agent：从仓库的
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">skills/</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">skills/</code>
         目录读取技能并写入所选 agent 的目录。仓库包含三个技能，安装后按需点名其中一个即可；用
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">npx skills list</code>
-        查看、<code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          >npx skills list</code
+        >
+        查看、<code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
           >npx skills update</code
         >
         更新。
@@ -226,7 +228,7 @@ const treeCode = `skills/
       <h3 class="pt-2 text-sm font-semibold text-highlighted">WorkBuddy</h3>
       <p class="text-sm leading-relaxed text-muted">
         也可以手动复制：技能目录放到工具约定的 skills 路径，文件夹名保持与技能
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">name</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">name</code>
         一致。
       </p>
       <CodeBlock :code="workbuddyCode" lang="bash" filename="terminal" />
@@ -245,7 +247,7 @@ const treeCode = `skills/
       <div v-for="group in modules" :key="group.skill" class="space-y-2">
         <h3 class="flex items-baseline gap-2 text-sm font-semibold text-highlighted">
           {{ group.skill }}
-          <span class="text-11 font-normal text-dimmed">{{ group.label }}</span>
+          <span class="text-12 font-normal text-dimmed">{{ group.label }}</span>
         </h3>
         <div class="overflow-hidden rounded-xl border border-default">
           <table class="w-full text-left text-sm">
@@ -274,18 +276,18 @@ const treeCode = `skills/
       <h2 class="text-base font-semibold tracking-tight text-highlighted">目录约定</h2>
       <p class="text-sm leading-relaxed text-muted">
         新增技能时在
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">skills/</code>
-        下创建同名文件夹，<code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">skills/</code>
+        下创建同名文件夹，<code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
           >description</code
         >
         同时写清「做什么」与「什么时候用」，长篇资料放进
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">references/</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">references/</code>
         并在模块表登记。源码见
         <a
           href="https://github.com/tagtag-dev/ui/tree/main/skills"
           target="_blank"
           rel="noopener noreferrer"
-          class="font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+          class="font-medium text-primary hover:underline"
           >GitHub 上的 skills/</a
         >。
       </p>

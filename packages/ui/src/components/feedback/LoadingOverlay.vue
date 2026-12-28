@@ -41,7 +41,7 @@ const resolvedUi = computed(() =>
     {
       root: ["relative", standalone.value ? "min-h-40" : ""],
       overlay: [
-        props.fullscreen ? "fixed inset-0 z-50" : "absolute inset-0 z-40",
+        props.fullscreen ? "fixed inset-0 z-modal" : "absolute inset-0 z-overlay",
         "flex items-center justify-center rounded-[inherit]",
         props.transparent ? "bg-transparent" : "bg-default/70",
         props.blur ? "backdrop-blur-sm" : "",
@@ -66,9 +66,9 @@ const resolvedUi = computed(() =>
     <slot />
 
     <Transition
-      enter-active-class="transition-opacity duration-150"
+      enter-active-class="transition-opacity duration-fast"
       enter-from-class="opacity-0"
-      leave-active-class="transition-opacity duration-150"
+      leave-active-class="transition-opacity duration-fast"
       leave-to-class="opacity-0"
     >
       <div

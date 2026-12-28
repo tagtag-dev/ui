@@ -110,7 +110,7 @@ function openNotice(id: string): void {
       <template #trailing>
         <span
           v-if="unread"
-          class="absolute -right-0.5 -top-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-error px-1 text-9 font-semibold leading-3.5 text-white tabular-nums"
+          class="absolute -right-0.5 -top-0.5 flex min-w-3.5 items-center justify-center rounded-full bg-error px-1 text-11 font-semibold leading-3.5 text-inverted tabular-nums"
         >
           {{ unread > 99 ? "99+" : unread }}
         </span>
@@ -118,7 +118,7 @@ function openNotice(id: string): void {
     </UButton>
 
     <template #content>
-      <div data-slot="notifications" class="w-[22rem] max-w-[calc(100vw-2rem)]">
+      <div data-slot="notifications" class="w-88 max-w-[calc(100vw-2rem)]">
         <div class="relative overflow-hidden border-b border-default/60">
           <div
             class="pointer-events-none absolute -top-8 -right-6 size-20 rounded-full bg-primary/10 blur-2xl"
@@ -176,10 +176,10 @@ function openNotice(id: string): void {
             {{ labelOf(category) }}
             <span
               v-if="tabUnread(category)"
-              class="rounded-full px-1 text-10 tabular-nums"
+              class="rounded-full px-1 text-11 tabular-nums"
               :class="
                 activeCategory === category
-                  ? 'bg-primary/15 text-primary'
+                  ? 'bg-primary/10 text-primary'
                   : 'bg-elevated text-muted'
               "
             >
@@ -194,9 +194,7 @@ function openNotice(id: string): void {
             :key="notice.id"
             type="button"
             class="flex w-full items-start gap-3 border-b border-default/40 px-4 py-3 text-start transition-colors last:border-0"
-            :class="
-              notice.read ? 'hover:bg-elevated/50' : 'bg-primary/[0.03] hover:bg-primary/[0.06]'
-            "
+            :class="notice.read ? 'hover:bg-elevated/50' : 'bg-primary/5 hover:bg-primary/10'"
             @click="openNotice(notice.id)"
           >
             <span
@@ -215,7 +213,7 @@ function openNotice(id: string): void {
               <p v-if="notice.description" class="mt-0.5 line-clamp-2 text-xs text-muted">
                 {{ notice.description }}
               </p>
-              <p class="mt-1 flex items-center gap-1 text-10 text-dimmed">
+              <p class="mt-1 flex items-center gap-1 text-11 text-dimmed">
                 <UIcon name="i-lucide-clock-3" class="size-3 shrink-0" />
                 {{ formatRelativeTime(notice.createdAt) }}
               </p>

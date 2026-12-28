@@ -480,11 +480,7 @@ async function handleNativeUpdate(value: File | File[] | null | undefined): Prom
   <div
     ref="rootRef"
     data-slot="upload-root"
-    :class="
-      paste && !disabled
-        ? 'rounded-lg outline-none focus-visible:ring-2 focus-visible:ring-primary/30'
-        : ''
-    "
+    :class="paste && !disabled ? 'rounded-lg' : ''"
     :tabindex="paste && !disabled ? 0 : undefined"
     @paste="handlePaste"
   >

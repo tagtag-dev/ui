@@ -110,7 +110,7 @@ function goBack(): void {
           </span>
         </template>
         <template #footer>
-          <div class="flex items-center justify-between gap-3 text-11">
+          <div class="flex items-center justify-between gap-3 text-12">
             <span class="text-muted">流程进度</span>
             <span class="font-medium text-highlighted">
               {{ progress.text }} · {{ progress.percent }}%
@@ -118,7 +118,7 @@ function goBack(): void {
           </div>
           <div class="mt-2 h-1.5 overflow-hidden rounded-full bg-elevated">
             <div
-              class="h-full rounded-full transition-[width] duration-300"
+              class="h-full rounded-full transition-[width] duration-slow"
               :class="
                 instance.ended ? 'bg-success' : instance.suspended ? 'bg-warning' : 'bg-primary'
               "

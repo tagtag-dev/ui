@@ -129,7 +129,7 @@ const isRootDrop = computed(
 <template>
   <div v-if="mode === 'preview'" class="flex justify-center px-1 py-2 sm:px-4 sm:py-6">
     <div
-      class="w-full overflow-hidden rounded-2xl border border-default bg-default shadow-sm transition-[max-width] duration-300"
+      class="w-full overflow-hidden rounded-2xl border border-default bg-default shadow-card transition-[max-width] duration-slow"
       :class="previewWidth"
     >
       <div class="flex items-center gap-2 border-b border-default/70 bg-elevated/40 px-5 py-3">
@@ -138,7 +138,7 @@ const isRootDrop = computed(
         </span>
         <div class="min-w-0">
           <p class="text-sm font-semibold text-highlighted">实时预览</p>
-          <p class="truncate text-[11px] text-dimmed">
+          <p class="truncate text-11 text-dimmed">
             {{ previewMessage || "容器与字段均按真实布局渲染，可直接点击校验" }}
           </p>
         </div>
@@ -148,7 +148,7 @@ const isRootDrop = computed(
               v-for="device in PREVIEW_DEVICES"
               :key="device.key"
               type="button"
-              class="flex items-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium transition-all"
+              class="flex items-center gap-1 rounded-md px-1.5 py-1 text-11 font-medium transition"
               :class="
                 previewDevice === device.key
                   ? 'bg-default text-highlighted shadow-xs'
@@ -188,8 +188,8 @@ const isRootDrop = computed(
             class="flex items-center gap-1.5 border-b border-default/70 bg-elevated/40 px-3 py-2"
           >
             <UIcon name="i-lucide-braces" class="size-3.5 text-dimmed" />
-            <span class="text-[11px] font-medium text-muted">提交数据</span>
-            <span v-if="copied" class="text-[10px] text-success">已复制</span>
+            <span class="text-11 font-medium text-muted">提交数据</span>
+            <span v-if="copied" class="text-10 text-success">已复制</span>
             <UButton
               class="ml-auto"
               icon="i-lucide-copy"
@@ -201,7 +201,7 @@ const isRootDrop = computed(
             />
           </div>
           <pre
-            class="max-h-64 overflow-auto bg-default p-3 font-mono text-[11px] leading-5 text-muted"
+            class="max-h-64 overflow-auto bg-default p-3 font-mono text-11 leading-5 text-muted"
             >{{ submitted }}</pre>
         </div>
       </div>
@@ -210,8 +210,8 @@ const isRootDrop = computed(
 
   <div
     v-else
-    class="relative min-h-[440px] rounded-2xl p-3 ring-1 ring-inset ring-default/60 transition-colors sm:p-4"
-    :class="isRootDrop ? 'bg-primary/[0.04] ring-primary/30' : 'bg-default'"
+    class="relative min-h-110 rounded-2xl p-3 ring-1 ring-inset ring-default/60 transition-colors sm:p-4"
+    :class="isRootDrop ? 'bg-primary/5 ring-primary/30' : 'bg-default'"
     :style="dotGrid"
     @dragover.prevent="onRootDragOver"
     @drop.prevent="onRootDrop"
@@ -232,10 +232,10 @@ const isRootDrop = computed(
 
     <div
       v-if="fields.length === 0"
-      class="relative z-10 flex min-h-[400px] flex-col items-center justify-center gap-6 px-4 text-center"
+      class="relative z-10 flex min-h-100 flex-col items-center justify-center gap-6 px-4 text-center"
     >
       <span
-        class="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-inner ring-1 ring-primary/15"
+        class="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary/10 to-primary/5 text-primary shadow-well ring-1 ring-primary/15"
       >
         <UIcon name="i-lucide-layout-template" class="size-6" />
       </span>
@@ -254,13 +254,13 @@ const isRootDrop = computed(
           class="flex items-center gap-2 rounded-xl border border-default bg-default/80 px-3 py-2.5"
         >
           <span
-            class="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-[10px] font-semibold text-primary"
+            class="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/10 text-10 font-semibold text-primary"
           >
             {{ index + 1 }}
           </span>
           <span class="min-w-0">
-            <span class="block text-[11px] font-medium text-highlighted">{{ step.title }}</span>
-            <span class="block truncate text-[10px] text-dimmed">{{ step.tip }}</span>
+            <span class="block text-11 font-medium text-highlighted">{{ step.title }}</span>
+            <span class="block truncate text-10 text-dimmed">{{ step.tip }}</span>
           </span>
         </li>
       </ol>
@@ -296,7 +296,7 @@ const isRootDrop = computed(
     >
       <span class="size-1.5 rounded-full bg-primary" />
       <span class="h-0.5 flex-1 rounded-full bg-primary" />
-      <span class="rounded-full bg-primary/10 px-2 py-0.5 text-[10px] font-medium text-primary">
+      <span class="rounded-full bg-primary/10 px-2 py-0.5 text-10 font-medium text-primary">
         放在末尾
       </span>
     </div>

@@ -158,7 +158,7 @@ function resolve(approved: boolean): void {
                 @click="resolve(false)"
               />
             </div>
-            <p class="rounded-lg bg-elevated/40 px-3 py-2 text-11 leading-relaxed text-dimmed">
+            <p class="rounded-lg bg-elevated/40 px-3 py-2 text-12 leading-relaxed text-dimmed">
               通过后流程将进入下一节点；驳回会退回申请人并附上本次意见。
             </p>
           </div>

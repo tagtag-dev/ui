@@ -212,7 +212,3 @@ export const TOTAL_COMPONENTS = COMPONENT_CATEGORIES.reduce(
   (sum, category) => sum + category.components.length,
   0,
 );
-
-export function categoryByKey(key: string): ComponentCategory | undefined {
-  return COMPONENT_CATEGORIES.find((category) => category.key === key);
-}

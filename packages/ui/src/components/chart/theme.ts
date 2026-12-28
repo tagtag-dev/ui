@@ -16,6 +16,8 @@ export interface ChartThemeTokens {
   warning?: string;
   error?: string;
   neutral?: string;
+  /** 主题提供的系列色带（对应 Nuxt UI 的 `--ui-chart-*`，会随后续预设 / 主色变化）。 */
+  series?: string[];
   text?: string;
   textMuted?: string;
   border?: string;
@@ -38,6 +40,7 @@ export interface ChartTheme {
   backgroundMuted: string;
 }
 
+/** 仅当主题既没有语义色也没有 `--ui-chart-*` 色带时的兜底（无 DOM / 未接入主题）。 */
 const FALLBACK_PALETTE = [
   "#6366f1",
   "#06b6d4",
@@ -121,7 +124,11 @@ export function buildChartTheme(input: ChartThemeInput = {}): ChartTheme {
   ]
     .map(normalizeChartColor)
     .filter((value): value is string => Boolean(value));
-  const color = [...new Set([...semantic, ...FALLBACK_PALETTE])].slice(0, 8);
+  const series = (input.series ?? [])
+    .map(normalizeChartColor)
+    .filter((value): value is string => Boolean(value));
+  // 优先级：调用方覆盖的语义色 → 主题色带（--ui-chart-*）→ 静态兜底。
+  const color = [...new Set([...semantic, ...series, ...FALLBACK_PALETTE])].slice(0, 8);
   return {
     mode,
     color,
@@ -204,6 +211,13 @@ export function readChartTokens(el: HTMLElement | null): ChartThemeTokens {
     }
     return undefined;
   };
+  // Nuxt UI 的 --ui-chart-1..6 本身就是主题派生的系列色（chart-1 跟主色走），
+  // 直接取用后图表在换预设 / 主色时不会停留在固定靛青配色。
+  const series: string[] = [];
+  for (let index = 1; index <= 8; index += 1) {
+    const value = read(`--ui-chart-${index}`);
+    if (value) series.push(value);
+  }
   return {
     primary: read("--ui-primary", "--ui-color-primary-500"),
     secondary: read("--ui-secondary", "--ui-color-secondary-500"),
@@ -212,6 +226,7 @@ export function readChartTokens(el: HTMLElement | null): ChartThemeTokens {
     warning: read("--ui-warning", "--ui-color-warning-500"),
     error: read("--ui-error", "--ui-color-error-500"),
     neutral: read("--ui-color-neutral-500"),
+    ...(series.length ? { series } : {}),
     text: read("--ui-text", "--ui-color-neutral-700", "--ui-color-neutral-200"),
     textMuted: read("--ui-text-muted", "--ui-color-neutral-500"),
     border: read("--ui-border", "--ui-color-neutral-200", "--ui-color-neutral-700"),

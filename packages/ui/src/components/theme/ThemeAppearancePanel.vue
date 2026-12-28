@@ -81,7 +81,7 @@ function selectNeutral(name: string): void {
       <UBadge color="primary" variant="subtle" size="xs">
         {{ uiConfig.theme.appearance.tag }}
       </UBadge>
-      <span class="ml-auto text-11 text-dimmed">{{ uiConfig.theme.appearance.preview }}</span>
+      <span class="ml-auto text-12 text-dimmed">{{ uiConfig.theme.appearance.preview }}</span>
     </div>
 
     <!-- 预设主题 -->
@@ -90,7 +90,7 @@ function selectNeutral(name: string): void {
         <h3 class="text-xs font-semibold text-highlighted">
           {{ uiConfig.theme.appearance.presetTitle }}
         </h3>
-        <span class="text-11 text-dimmed">
+        <span class="text-12 text-dimmed">
           {{ theme.currentPreset?.name ?? uiConfig.theme.appearance.custom }}
         </span>
       </div>
@@ -99,7 +99,7 @@ function selectNeutral(name: string): void {
           v-for="preset in orderedPresets"
           :key="preset.id"
           type="button"
-          class="group/preset flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+          class="group/preset flex w-full items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors"
           :class="
             theme.settings.preset === preset.id
               ? 'bg-primary/10 ring-1 ring-primary/30'
@@ -110,7 +110,7 @@ function selectNeutral(name: string): void {
           @click="selectPreset(preset.id)"
         >
           <span
-            class="grid size-8 shrink-0 place-items-center rounded-lg shadow-sm ring-1 ring-black/10 ring-inset"
+            class="grid size-8 shrink-0 place-items-center rounded-lg shadow-sm ring-1 ring-default ring-inset"
             :style="presetSwatchStyle(preset)"
           >
             <UIcon :name="preset.icon" class="size-4 drop-shadow-sm" />
@@ -125,12 +125,12 @@ function selectNeutral(name: string): void {
               </span>
               <span
                 v-if="isRecommended(preset.id)"
-                class="shrink-0 rounded bg-primary/10 px-1 text-10 font-medium text-primary"
+                class="shrink-0 rounded-sm bg-primary/10 px-1 text-11 font-medium text-primary"
               >
                 {{ uiConfig.theme.appearance.recommended }}
               </span>
             </span>
-            <span class="block truncate text-11 text-dimmed">
+            <span class="block truncate text-12 text-dimmed">
               {{ presetSubtitle(preset.id, preset.subtitle) }}
             </span>
           </span>
@@ -149,14 +149,14 @@ function selectNeutral(name: string): void {
         <h3 class="text-xs font-semibold text-highlighted">
           {{ uiConfig.theme.appearance.accentTitle }}
         </h3>
-        <span class="text-11 text-dimmed">{{ currentPrimaryText }}</span>
+        <span class="text-12 text-dimmed">{{ currentPrimaryText }}</span>
       </div>
       <div class="grid grid-cols-10 gap-1.5">
         <button
           v-for="name in PRIMARY_PALETTES"
           :key="name"
           type="button"
-          class="relative grid aspect-square place-items-center rounded-md transition-transform duration-150 hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-offset-2 focus-visible:ring-offset-default"
+          class="relative grid aspect-square place-items-center rounded-md transition-transform duration-fast hover:-translate-y-0.5"
           :class="
             theme.settings.primary === name
               ? 'ring-2 ring-primary/70 ring-offset-2 ring-offset-default'
@@ -168,7 +168,7 @@ function selectNeutral(name: string): void {
           @click="selectPrimary(name)"
         >
           <span class="absolute inset-0 rounded-md shadow-sm" :style="flatColor(name)" />
-          <span class="absolute inset-0 rounded-md ring-1 ring-black/10 ring-inset" />
+          <span class="absolute inset-0 rounded-md ring-1 ring-default ring-inset" />
           <UIcon
             v-if="theme.settings.primary === name"
             name="i-lucide-check"
@@ -192,7 +192,7 @@ function selectNeutral(name: string): void {
         >
           <template #leading>
             <span
-              class="size-3.5 rounded-full shadow-sm ring-1 ring-black/10 ring-inset"
+              class="size-3.5 rounded-full shadow-sm ring-1 ring-default ring-inset"
               :style="flatColor(theme.settings.primary)"
             />
           </template>
@@ -205,10 +205,10 @@ function selectNeutral(name: string): void {
           @click="applyCustomColor"
         />
       </div>
-      <p v-if="customError" class="mt-1.5 text-11 leading-snug text-error">
+      <p v-if="customError" class="mt-1.5 text-12 leading-snug text-error">
         {{ uiConfig.theme.appearance.invalidHex }}
       </p>
-      <p v-else class="mt-1.5 text-11 leading-snug text-dimmed">
+      <p v-else class="mt-1.5 text-12 leading-snug text-dimmed">
         {{ uiConfig.theme.appearance.colorHint }}
       </p>
     </section>
@@ -219,7 +219,7 @@ function selectNeutral(name: string): void {
         <h3 class="text-xs font-semibold text-highlighted">
           {{ uiConfig.theme.appearance.neutralTitle }}
         </h3>
-        <span class="text-11 text-dimmed">{{ currentNeutralText }}</span>
+        <span class="text-12 text-dimmed">{{ currentNeutralText }}</span>
       </div>
       <div class="grid grid-cols-5 gap-2">
         <button
@@ -232,13 +232,13 @@ function selectNeutral(name: string): void {
           @click="selectNeutral(name)"
         >
           <span
-            class="size-5 rounded-full ring-1 ring-black/10 ring-inset"
+            class="size-5 rounded-full ring-1 ring-default ring-inset"
             :style="dotStyle(name)"
           />
-          <span class="text-11 leading-none">{{ paletteLabel(name) }}</span>
+          <span class="text-12 leading-none">{{ paletteLabel(name) }}</span>
         </button>
       </div>
-      <p class="mt-2 text-11 leading-snug text-dimmed">
+      <p class="mt-2 text-12 leading-snug text-dimmed">
         {{ uiConfig.theme.appearance.neutralHint }}
       </p>
     </section>

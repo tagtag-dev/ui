@@ -45,7 +45,7 @@ function setSpan(value: number): void {
       v-for="option in SPAN_PRESETS"
       :key="option.value"
       type="button"
-      class="rounded-md border px-2 py-1 text-[11px] font-medium transition-colors"
+      class="rounded-md border px-2 py-1 text-11 font-medium transition-colors"
       :class="
         currentSpan === option.value
           ? 'border-primary/40 bg-primary/10 text-primary'
@@ -63,14 +63,14 @@ function setSpan(value: number): void {
         v-for="step in SPAN_STEPS"
         :key="step"
         type="button"
-        class="h-2.5 flex-1 rounded-[2px] transition-colors"
+        class="h-2.5 flex-1 rounded-xs transition-colors"
         :class="step <= currentSpan ? 'bg-primary' : 'bg-elevated hover:bg-primary/30'"
         :aria-label="`设为 ${step}/24`"
         :aria-pressed="currentSpan === step"
         @click="setSpan(step)"
       />
     </div>
-    <span class="w-16 shrink-0 text-right font-mono text-[10px] text-dimmed">
+    <span class="w-16 shrink-0 text-right font-mono text-10 text-dimmed">
       {{ currentSpan }}/{{ FORM_GRID_COLUMNS }} · {{ spanRatio }}%
     </span>
   </div>

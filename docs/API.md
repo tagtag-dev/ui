@@ -1479,7 +1479,7 @@
 | `icon` | `string` | `undefined` | — |
 | `size` | `ControlSize` | `"md"` | — |
 | `color` | `ControlColor` | `"primary"` | — |
-| `variant` | `InputVariant` | `"soft"` | — |
+| `variant` | `Exclude<InputVariant, "none">` | `"soft"` | — |
 | `disabled` | `boolean` | `false` | — |
 | `loading` | `boolean` | `false` | — |
 | `block` | `boolean` | `false` | — |

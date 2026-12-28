@@ -1,12 +1,9 @@
 import { describe, expect, it } from "vite-plus/test";
 import type { DataTableColumn } from "../ui";
 import {
-  activeFilterCount,
   applyColumnFilters,
   buildFilterSummary,
-  deserializeColumnFilters,
   filterStateToParams,
-  hasColumnFilters,
   isFilterValueEmpty,
   matchesColumnFilter,
   matchesDateFilter,
@@ -20,7 +17,6 @@ import {
   normalizeFilterValue,
   parseNumberRange,
   resolveFilterKind,
-  serializeColumnFilters,
   serializeFilterValue,
 } from "../components/ui/tableFiltering";
 
@@ -58,17 +54,6 @@ describe("tableFiltering · 类型解析", () => {
     expect(resolveFilterKind({ key: "x" })).toBe("text");
     expect(resolveFilterKind(columns[1])).toBe("select");
     expect(resolveFilterKind({ key: "x", filter: "number" })).toBe("number");
-  });
-
-  it("识别是否配置了可筛选列", () => {
-    expect(hasColumnFilters(columns)).toBe(true);
-    expect(hasColumnFilters([{ key: "x" }])).toBe(false);
-  });
-
-  it("统计生效中的筛选条件数量", () => {
-    expect(activeFilterCount({})).toBe(0);
-    expect(activeFilterCount({ name: "", status: "running" })).toBe(1);
-    expect(activeFilterCount({ name: "审批", status: "running" })).toBe(2);
   });
 });
 
@@ -304,30 +289,15 @@ describe("tableFiltering · 类型化筛选值与旧字符串适配", () => {
     ).toEqual([{ id: 3, age: 30, status: ["active", "vip"], joined: "2026-12-31" }]);
   });
 
-  it("旧字符串序列化 / 反序列化可往返结构化值", () => {
-    const filters = {
-      name: "张",
-      age: { min: 10, max: 20 },
-      status: ["active", "disabled"],
-      joined: { start: "2026-12-01", end: "2026-12-31" },
-      empty: { min: null, max: null },
-    };
-    const serialized = serializeColumnFilters(filters);
-    expect(serialized).toEqual({
-      name: "张",
-      age: "10~20",
-      status: "active,disabled",
-      joined: "2026-12-01~2026-12-31",
-    });
+  it("结构化筛选值可序列化为旧字符串 DSL", () => {
+    expect(serializeFilterValue({ min: 10, max: 20 })).toBe("10~20");
+    expect(serializeFilterValue(["active", "disabled"])).toBe("active,disabled");
+    expect(serializeFilterValue({ start: "2026-12-01", end: "2026-12-31" })).toBe(
+      "2026-12-01~2026-12-31",
+    );
     expect(serializeFilterValue({ min: null, max: 5 })).toBe("~5");
     expect(serializeFilterValue([1, 2, ""])).toBe("1,2");
-
-    expect(deserializeColumnFilters(typedColumns, serialized)).toEqual({
-      name: "张",
-      age: { min: 10, max: 20 },
-      status: ["active", "disabled"],
-      joined: { start: "2026-12-01", end: "2026-12-31" },
-    });
+    expect(serializeFilterValue({ min: null, max: null })).toBe("");
   });
 
   it("提交服务端参数时移除空值并拷贝可变结构", () => {

@@ -35,12 +35,12 @@ function toggle(item: TagTagNavItem): void {
   openState.value[item.label] = !isOpen(item);
 }
 
-const ACTIVE_ROW_CLASS = "bg-gradient-to-r from-primary/[0.13] to-primary/[0.02] text-primary";
+const ACTIVE_ROW_CLASS = "bg-linear-to-r from-primary/10 to-primary/5 text-primary";
 const IDLE_ROW_CLASS = "text-muted hover:bg-muted/60 hover:text-default";
 const BADGE_OVERLAY_CLASS =
-  "absolute -right-1.5 -top-1.5 flex min-w-3.5 items-center justify-center rounded-full bg-error px-1 text-9 font-semibold leading-3.5 text-white tabular-nums";
+  "absolute -right-1.5 -top-1.5 flex min-w-3.5 items-center justify-center rounded-full bg-error px-1 text-11 font-semibold leading-3.5 text-inverted tabular-nums";
 const BADGE_INLINE_CLASS =
-  "ms-auto shrink-0 rounded-full bg-error px-1.5 text-10 font-semibold leading-4 text-white tabular-nums";
+  "ms-auto shrink-0 rounded-full bg-error px-1.5 text-11 font-semibold leading-4 text-inverted tabular-nums";
 </script>
 
 <template>
@@ -54,7 +54,7 @@ const BADGE_INLINE_CLASS =
         >
           <button
             type="button"
-            class="mx-auto flex size-10 items-center justify-center rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+            class="mx-auto flex size-10 items-center justify-center rounded-lg text-sm font-medium transition-colors duration-fast"
             :class="hasActive(item) ? 'text-primary' : IDLE_ROW_CLASS"
             :aria-label="item.label"
           >
@@ -78,7 +78,7 @@ const BADGE_INLINE_CLASS =
         <template v-else>
           <button
             type="button"
-            class="flex w-full items-center gap-2.5 rounded-lg text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+            class="flex w-full items-center gap-2.5 rounded-lg text-sm font-medium transition-colors"
             :class="[
               variant === 'drawer'
                 ? 'min-h-11 px-3 py-2'
@@ -97,7 +97,7 @@ const BADGE_INLINE_CLASS =
             <span class="flex-1 truncate text-left">{{ item.label }}</span>
             <UIcon
               name="i-lucide-chevron-down"
-              class="size-4 shrink-0 transition-transform duration-200"
+              class="size-4 shrink-0 transition-transform duration-normal"
               :class="isOpen(item) ? '' : '-rotate-90'"
             />
           </button>
@@ -118,7 +118,7 @@ const BADGE_INLINE_CLASS =
       <RouterLink
         v-else
         :to="item.to"
-        class="group/row relative flex items-center gap-2.5 rounded-lg text-sm font-medium transition-colors duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:ring-inset"
+        class="group/row relative flex items-center gap-2.5 rounded-lg text-sm font-medium transition-colors duration-fast"
         :class="[
           variant === 'drawer'
             ? 'min-h-11 px-3 py-2'
@@ -134,7 +134,7 @@ const BADGE_INLINE_CLASS =
       >
         <span
           v-if="!collapsed && variant === 'sidebar' && depth === 0"
-          class="absolute -left-1 h-4.5 w-[3px] rounded-full bg-primary transition-opacity duration-200"
+          class="absolute -left-1 h-4.5 w-[3px] rounded-full bg-primary transition-opacity duration-normal"
           :class="active(item.to) ? 'opacity-100' : 'opacity-0'"
           aria-hidden="true"
         />

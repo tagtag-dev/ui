@@ -292,7 +292,7 @@ const nonGoals = [
       <h2 class="text-base font-semibold tracking-tight text-highlighted">反馈与贡献</h2>
       <p class="text-sm leading-relaxed text-muted">
         组件缺口、API 设计与文档问题都可以直接提 issue。新增组件请先在
-        <code class="rounded bg-elevated px-1 py-0.5 text-xs">packages/ui</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 text-xs">packages/ui</code>
         中确认是否已有 Nuxt UI 原语可复用，再按封装约定提交。
       </p>
     </section>

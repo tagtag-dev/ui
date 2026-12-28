@@ -44,16 +44,16 @@ function appIcon(icon: string): string {
       <div
         v-for="app in apps"
         :key="app.id"
-        class="group relative h-full rounded-xl border border-default bg-default transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-lg hover:shadow-primary/5"
+        class="group relative h-full rounded-xl border border-default bg-default transition hover:-translate-y-0.5 hover:border-primary/40 hover:shadow-pop"
         :style="{ '--accent-h': appHue(app.code) }"
       >
         <button
           type="button"
-          class="flex h-full w-full items-start gap-3 rounded-xl p-4 pe-10 text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          class="flex h-full w-full items-start gap-3 rounded-xl p-4 pe-10 text-left"
           @click="emit('open', app)"
         >
           <span
-            class="accent-tile grid size-10 shrink-0 place-items-center rounded-lg transition-transform duration-200 group-hover:scale-105"
+            class="accent-tile grid size-10 shrink-0 place-items-center rounded-lg transition-transform duration-normal group-hover:scale-105"
           >
             <UIcon :name="appIcon(app.icon)" class="size-5" />
           </span>
@@ -62,7 +62,7 @@ function appIcon(icon: string): string {
             <span class="mt-0.5 line-clamp-2 block text-xs leading-5 text-muted">
               {{ app.description }}
             </span>
-            <span class="mt-2 flex items-center gap-2.5 text-11 text-dimmed tabular-nums">
+            <span class="mt-2 flex items-center gap-2.5 text-12 text-dimmed tabular-nums">
               <span class="inline-flex items-center gap-1">
                 <UIcon name="i-lucide-git-branch" class="size-3" />
                 {{ app.assetCounts.process }}
@@ -81,14 +81,14 @@ function appIcon(icon: string): string {
 
         <span
           v-if="isFavorite(app.id)"
-          class="pointer-events-none absolute bottom-3 right-3 rounded bg-primary/10 px-1 text-9 font-medium text-primary"
+          class="pointer-events-none absolute bottom-3 right-3 rounded-sm bg-primary/10 px-1 text-11 font-medium text-primary"
         >
           常用
         </span>
 
         <button
           type="button"
-          class="absolute right-2 top-2 rounded-md p-1.5 transition-all duration-150 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          class="absolute right-2 top-2 rounded-md p-1.5 transition duration-fast"
           :class="
             isFavorite(app.id)
               ? 'text-warning opacity-100'
@@ -144,7 +144,7 @@ function appIcon(icon: string): string {
           </button>
           <button
             type="button"
-            class="shrink-0 rounded p-1 transition-colors hover:bg-elevated"
+            class="shrink-0 rounded-sm p-1 transition-colors hover:bg-elevated"
             :class="isFavorite(app.id) ? 'text-warning' : 'text-dimmed hover:text-highlighted'"
             :aria-label="isFavorite(app.id) ? '取消常用' : '设为常用'"
             :aria-pressed="isFavorite(app.id)"

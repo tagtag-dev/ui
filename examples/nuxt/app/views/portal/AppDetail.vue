@@ -201,7 +201,7 @@ function enterApp(): void {
                 </div>
                 <div class="mt-1.5 h-1.5 overflow-hidden rounded-full bg-elevated">
                   <div
-                    class="h-full rounded-full transition-[width] duration-300"
+                    class="h-full rounded-full transition-[width] duration-slow"
                     :class="row.bar"
                     :style="{ width: `${row.percent}%` }"
                   />
@@ -219,7 +219,7 @@ function enterApp(): void {
                   <UIcon name="i-lucide-hash" class="size-3.5 text-dimmed" />
                   应用编码
                 </dt>
-                <dd class="font-mono text-11 text-default">{{ app.code }}</dd>
+                <dd class="font-mono text-12 text-default">{{ app.code }}</dd>
               </div>
               <div class="flex items-center justify-between gap-3 border-t border-default/60 pt-3">
                 <dt class="flex items-center gap-1.5 text-muted">

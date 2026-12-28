@@ -19,7 +19,7 @@ defineSlots<{
     </div>
 
     <header class="relative flex items-center justify-between gap-3 px-4 pt-4">
-      <p class="text-11 font-medium tracking-wider text-dimmed">{{ label }}</p>
+      <p class="text-12 font-medium tracking-wider text-dimmed">{{ label }}</p>
       <slot name="extra" />
     </header>
 

@@ -141,13 +141,13 @@ const resolvedUi = computed(() =>
     {
       root: "relative",
       trigger:
-        "flex w-full items-center justify-between gap-2 rounded-md border border-default bg-default text-left text-highlighted outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60",
+        "flex w-full items-center justify-between gap-2 rounded-md border border-default bg-default text-left text-highlighted transition-colors focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-60",
       value: "min-w-0 flex-1 truncate",
       placeholder: "min-w-0 flex-1 truncate text-dimmed",
       content: "w-auto p-0",
       column: "min-w-36 border-e border-default p-1 last:border-e-0",
       option:
-        "flex w-full items-center justify-between gap-2 rounded px-2 py-1.5 text-left text-sm text-default transition-colors hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50",
+        "flex w-full items-center justify-between gap-2 rounded-sm px-2 py-1.5 text-left text-sm text-default transition-colors hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-50",
       optionActive: "bg-primary/10 font-medium text-primary",
       empty: "px-4 py-6 text-center text-xs text-dimmed",
     },

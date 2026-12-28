@@ -59,8 +59,8 @@ function removeTab(key: string): void {
 <template>
   <div class="space-y-1.5">
     <div class="flex items-center justify-between">
-      <span class="text-[11px] font-medium text-muted">标签页</span>
-      <span class="text-[10px] text-dimmed">{{ tabDrafts.length }} 个</span>
+      <span class="text-11 font-medium text-muted">标签页</span>
+      <span class="text-10 text-dimmed">{{ tabDrafts.length }} 个</span>
     </div>
     <div v-for="(tab, index) in tabDrafts" :key="tab.key" class="flex items-center gap-1">
       <UInput
@@ -89,6 +89,6 @@ function removeTab(key: string): void {
       block
       @click="addTab"
     />
-    <p class="text-[10px] leading-4 text-dimmed">删除标签页时，其中的字段会移动到第一个标签页。</p>
+    <p class="text-10 leading-4 text-dimmed">删除标签页时，其中的字段会移动到第一个标签页。</p>
   </div>
 </template>

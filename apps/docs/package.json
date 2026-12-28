@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "pnpm -w run build:libs && vp build && node scripts/gen-sitemap.mjs",
+    "build": "vp build && node scripts/gen-sitemap.mjs",
     "gen:sitemap": "node scripts/gen-sitemap.mjs",
     "preview": "vp preview",
     "check": "vp check"

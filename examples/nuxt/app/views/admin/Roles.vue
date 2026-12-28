@@ -318,11 +318,11 @@ function confirmDelete(): void {
           />
         </div>
 
-        <ul class="max-h-[32rem] space-y-1 overflow-auto p-2">
+        <ul class="max-h-128 space-y-1 overflow-auto p-2">
           <li v-for="role in filteredRoles" :key="role.key">
             <button
               type="button"
-              class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+              class="flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left transition"
               :class="
                 activeRole?.key === role.key
                   ? 'bg-primary/10 ring-1 ring-primary/30'
@@ -346,7 +346,7 @@ function confirmDelete(): void {
                     class="size-3 shrink-0 text-dimmed"
                   />
                 </span>
-                <span class="block truncate text-11 text-muted">
+                <span class="block truncate text-12 text-muted">
                   {{ role.members }} 人 · {{ role.grants.length }} 项权限
                 </span>
               </span>
@@ -417,7 +417,7 @@ function confirmDelete(): void {
           padding="none"
         >
           <template #actions>
-            <span class="text-11" :class="dirty ? 'text-warning' : 'text-dimmed'">
+            <span class="text-12" :class="dirty ? 'text-warning' : 'text-dimmed'">
               {{ dirty ? "有未保存的修改" : "已同步" }}
             </span>
             <UButton
@@ -441,7 +441,7 @@ function confirmDelete(): void {
             class="flex flex-wrap items-center justify-between gap-3 border-b border-default px-4 py-2.5"
           >
             <Segmented v-model="permissionView" :items="permissionViewItems" size="sm" />
-            <span class="text-11 text-dimmed">
+            <span class="text-12 text-dimmed">
               {{
                 permissionView === "transfer"
                   ? "左侧勾选后移入右侧，右侧勾选可移出"
@@ -456,7 +456,7 @@ function confirmDelete(): void {
                 <div class="flex min-w-0 items-center gap-2">
                   <UIcon :name="group.icon" class="size-4 text-dimmed" />
                   <h3 class="truncate text-sm font-medium text-highlighted">{{ group.label }}</h3>
-                  <span class="text-11 text-dimmed tabular-nums">
+                  <span class="text-12 text-dimmed tabular-nums">
                     {{ groupCount(group) }}/{{ group.permissions.length }}
                   </span>
                 </div>
@@ -493,7 +493,7 @@ function confirmDelete(): void {
                     <span class="block truncate text-xs font-medium text-highlighted">
                       {{ permission.label }}
                     </span>
-                    <span class="block truncate text-11 text-dimmed">
+                    <span class="block truncate text-12 text-dimmed">
                       {{ permission.description }}
                     </span>
                   </span>

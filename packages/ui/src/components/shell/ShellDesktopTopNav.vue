@@ -63,12 +63,12 @@ function branchItems(item: TagTagNavItem): DropdownMenuItem[][] {
 
 <template>
   <header
-    class="shell-header sticky top-0 z-30 hidden h-14 items-center px-3 lg:flex"
+    class="shell-header sticky top-0 z-sticky hidden h-14 items-center px-3 lg:flex"
     :class="merged ? 'is-merged' : undefined"
   >
     <div
       class="flex w-full min-w-0 items-center gap-2"
-      :class="contentMaxWidth && !flush ? 'mx-auto max-w-[1600px]' : ''"
+      :class="contentMaxWidth && !flush ? 'mx-auto max-w-400' : ''"
     >
       <RouterLink :to="brand.to" class="flex shrink-0 items-center gap-2">
         <BrandTile size="sm" />
@@ -97,7 +97,7 @@ function branchItems(item: TagTagNavItem): DropdownMenuItem[][] {
           >
             <button
               type="button"
-              class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset"
+              class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
               :class="
                 isItemActive(item)
                   ? 'bg-primary/10 text-primary'
@@ -112,7 +112,7 @@ function branchItems(item: TagTagNavItem): DropdownMenuItem[][] {
           <RouterLink
             v-else
             :to="item.to"
-            class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset"
+            class="inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1.5 text-sm font-medium transition-colors"
             :class="
               isItemActive(item)
                 ? 'bg-primary/10 text-primary'

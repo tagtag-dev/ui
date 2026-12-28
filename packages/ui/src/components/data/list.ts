@@ -1,3 +1,5 @@
+import { finiteOr } from "../../utils/number";
+
 /** 列表项主键：字段路径（支持 `a.b`）或取值函数；不传时回退到索引。 */
 export type ListKey = string | ((item: unknown, index: number) => string | number) | undefined;
 
@@ -44,11 +46,6 @@ export interface VirtualWindow {
   offset: number;
   /** 当前渲染数量。 */
   visibleCount: number;
-}
-
-/** 非有限数（NaN / Infinity）回退到默认值，避免污染后续高度计算。 */
-function finiteOr(value: number | undefined, fallback: number): number {
-  return typeof value === "number" && Number.isFinite(value) ? value : fallback;
 }
 
 /** 固定行高虚拟列表的可视窗口计算（纯函数，便于独立验证）。 */

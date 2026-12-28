@@ -530,7 +530,7 @@ const releases: Release[] = [
               <UIcon :name="group.icon" class="size-4" />
             </span>
             <h3 class="text-sm font-semibold text-highlighted">{{ group.title }}</h3>
-            <span class="ml-auto font-mono text-10 text-dimmed">{{ group.items.length }}</span>
+            <span class="ml-auto font-mono text-11 text-dimmed">{{ group.items.length }}</span>
           </div>
           <ul class="mt-3 space-y-2">
             <li

@@ -38,14 +38,14 @@ function onWidthInput(value: number | number[] | undefined): void {
         <h3 class="text-xs font-semibold text-highlighted">
           {{ uiConfig.theme.sidebar.backgroundTitle }}
         </h3>
-        <span class="text-11 text-dimmed">{{ currentSidebarLabel }}</span>
+        <span class="text-12 text-dimmed">{{ currentSidebarLabel }}</span>
       </div>
       <div class="grid grid-cols-5 gap-2">
         <button
           v-for="option in SIDEBAR_OPTIONS"
           :key="option.value"
           type="button"
-          class="group/bg flex flex-col items-center gap-1.5 rounded-lg border p-1.5 transition-colors focus-visible:outline-none"
+          class="group/bg flex flex-col items-center gap-1.5 rounded-lg border p-1.5 transition-colors"
           :class="tileClass(theme.settings.sidebar === option.value)"
           :aria-label="
             uiConfig.theme.sidebar.backgroundLabel.replace('{name}', sidebarLabel(option.value))
@@ -60,10 +60,10 @@ function onWidthInput(value: number | number[] | undefined): void {
           >
             <UIcon v-if="!option.preview" name="i-lucide-ban" class="size-4 text-dimmed" />
           </span>
-          <span class="text-11 leading-none">{{ sidebarLabel(option.value) }}</span>
+          <span class="text-12 leading-none">{{ sidebarLabel(option.value) }}</span>
         </button>
       </div>
-      <p class="mt-2 text-11 leading-snug text-dimmed">
+      <p class="mt-2 text-12 leading-snug text-dimmed">
         {{ uiConfig.theme.sidebar.backgroundHint }}
       </p>
     </section>
@@ -77,12 +77,12 @@ function onWidthInput(value: number | number[] | undefined): void {
           <button
             v-if="width !== cfg.defaultWidth"
             type="button"
-            class="text-11 font-medium text-dimmed transition-colors hover:text-primary"
+            class="text-12 font-medium text-dimmed transition-colors hover:text-primary"
             @click="emit('reset')"
           >
             {{ uiConfig.theme.sidebar.reset }}
           </button>
-          <span class="text-11 font-medium tabular-nums text-dimmed">{{ width }}px</span>
+          <span class="text-12 font-medium tabular-nums text-dimmed">{{ width }}px</span>
         </span>
       </div>
       <USlider
@@ -94,7 +94,7 @@ function onWidthInput(value: number | number[] | undefined): void {
         :aria-label="uiConfig.theme.sidebar.widthLabel.replace('{width}', String(width))"
         @update:model-value="onWidthInput"
       />
-      <p class="mt-2 text-11 leading-snug text-dimmed">
+      <p class="mt-2 text-12 leading-snug text-dimmed">
         {{
           uiConfig.theme.sidebar.widthHint
             .replace("{min}", String(cfg.minWidth))

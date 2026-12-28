@@ -38,7 +38,7 @@ describe("LoadingOverlay", () => {
 
     const overlay = wrapper.find('[data-slot="overlay"]');
     expect(overlay.classes()).toContain("fixed");
-    expect(overlay.classes()).toContain("z-50");
+    expect(overlay.classes()).toContain("z-modal");
     expect(overlay.classes()).toContain("bg-transparent");
 
     const panel = wrapper.find('[data-slot="panel"]');

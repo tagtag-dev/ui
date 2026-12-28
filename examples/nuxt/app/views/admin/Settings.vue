@@ -33,7 +33,7 @@ const config = useTagTag().config;
 const route = useRoute();
 
 function swatchCheckClass(name: string): string {
-  return isLightPalette(name) ? "text-black/70" : "text-white";
+  return isLightPalette(name) ? "text-neutral-950/70" : "text-neutral-50";
 }
 
 const customColor = computed(() =>
@@ -181,7 +181,7 @@ const policyOptions = [
             <div class="space-y-1.5">
               <label class="text-sm font-medium text-default" for="brand-name">应用名称</label>
               <UInput id="brand-name" v-model="brand.adminTitle" size="sm" class="w-full" />
-              <p class="text-11 text-dimmed">用于侧栏与登录页的主标题。</p>
+              <p class="text-12 text-dimmed">用于侧栏与登录页的主标题。</p>
             </div>
             <div class="space-y-1.5">
               <label class="text-sm font-medium text-default" for="brand-subtitle">副标题</label>
@@ -197,7 +197,7 @@ const policyOptions = [
                 size="sm"
                 class="w-full"
               />
-              <p class="text-11 text-dimmed">浏览器页签显示为「页面标题 · 后缀」。</p>
+              <p class="text-12 text-dimmed">浏览器页签显示为「页面标题 · 后缀」。</p>
             </div>
           </div>
         </DataPanel>
@@ -229,13 +229,13 @@ const policyOptions = [
                   <p class="truncate text-sm font-semibold text-highlighted">
                     {{ brand.adminTitle || "未命名应用" }}
                   </p>
-                  <p class="truncate text-11 text-muted">
+                  <p class="truncate text-12 text-muted">
                     {{ brand.adminSubtitle || "暂无副标题" }}
                   </p>
                 </div>
               </div>
               <div
-                class="mt-3 flex items-center justify-between border-t border-default/60 pt-2 text-11 text-dimmed"
+                class="mt-3 flex items-center justify-between border-t border-default/60 pt-2 text-12 text-dimmed"
               >
                 <span class="truncate">{{ brand.footerLeft }}</span>
                 <span class="truncate">{{ brand.footerRight }}</span>
@@ -282,7 +282,7 @@ const policyOptions = [
               @click="theme.applyPreset(preset.id)"
             >
               <span
-                class="grid size-8 shrink-0 place-items-center rounded-lg shadow-sm ring-1 ring-inset ring-black/10"
+                class="grid size-8 shrink-0 place-items-center rounded-lg shadow-sm ring-1 ring-inset ring-default"
                 :class="swatchCheckClass(preset.colors.primary)"
                 :style="{ background: swatchGradient(preset.colors.primary) }"
               >
@@ -292,7 +292,7 @@ const policyOptions = [
                 <span class="block truncate text-xs font-semibold text-highlighted">
                   {{ preset.name }}
                 </span>
-                <span class="block truncate text-11 text-dimmed">{{ preset.subtitle }}</span>
+                <span class="block truncate text-12 text-dimmed">{{ preset.subtitle }}</span>
               </span>
               <UIcon
                 v-if="theme.settings.preset === preset.id"
@@ -358,7 +358,7 @@ const policyOptions = [
                   variant="soft"
                   @click="applyHexDraft"
                 />
-                <span class="text-11 text-dimmed">自定义品牌色，自动生成 11 阶色板</span>
+                <span class="text-12 text-dimmed">自定义品牌色，自动生成 11 阶色板</span>
               </div>
             </div>
 
@@ -459,7 +459,7 @@ const policyOptions = [
                   @click="theme.applyFontSize(option.value)"
                 />
               </div>
-              <p class="text-11 leading-tight text-dimmed">仅调整文字大小，布局与间距保持不变。</p>
+              <p class="text-12 leading-tight text-dimmed">仅调整文字大小，布局与间距保持不变。</p>
             </div>
           </div>
         </DataPanel>
@@ -473,7 +473,7 @@ const policyOptions = [
           <div class="flex items-center justify-between gap-3">
             <div class="min-w-0">
               <h3 class="text-sm font-medium text-highlighted">渐变色</h3>
-              <p class="text-11 leading-tight text-dimmed">关闭后氛围光与侧栏/顶栏渐变改为纯色。</p>
+              <p class="text-12 leading-tight text-dimmed">关闭后氛围光与侧栏/顶栏渐变改为纯色。</p>
             </div>
             <USwitch
               :model-value="theme.settings.gradients"
@@ -483,7 +483,7 @@ const policyOptions = [
             />
           </div>
           <div class="mt-4 flex items-center justify-between border-t border-default pt-4">
-            <p class="text-11 text-dimmed">所有外观项即时生效并本地保存。</p>
+            <p class="text-12 text-dimmed">所有外观项即时生效并本地保存。</p>
             <UButton
               label="恢复默认"
               size="xs"
@@ -522,14 +522,14 @@ const policyOptions = [
               <label class="flex items-center justify-between gap-4">
                 <span>
                   <span class="block text-sm font-medium text-default">单点登录 (SSO)</span>
-                  <span class="block text-11 text-dimmed">允许使用企业身份提供商登录。</span>
+                  <span class="block text-12 text-dimmed">允许使用企业身份提供商登录。</span>
                 </span>
                 <USwitch v-model="integration.ssoEnabled" />
               </label>
               <label class="flex items-center justify-between gap-4 border-t border-default pt-4">
                 <span>
                   <span class="block text-sm font-medium text-default">事件回调</span>
-                  <span class="block text-11 text-dimmed">重要操作触发 webhook 通知。</span>
+                  <span class="block text-12 text-dimmed">重要操作触发 webhook 通知。</span>
                 </span>
                 <USwitch v-model="integration.webhookEnabled" />
               </label>
@@ -552,7 +552,7 @@ const policyOptions = [
             <label class="flex items-center justify-between gap-4">
               <span>
                 <span class="block text-sm font-medium text-default">双因素认证 (MFA)</span>
-                <span class="block text-11 text-dimmed">管理员登录时强制二次验证。</span>
+                <span class="block text-12 text-dimmed">管理员登录时强制二次验证。</span>
               </span>
               <USwitch v-model="security.mfa" />
             </label>

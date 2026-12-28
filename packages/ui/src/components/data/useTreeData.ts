@@ -45,7 +45,9 @@ export function useTreeData(options: {
       if (custom !== undefined && custom !== null && custom !== "") return String(custom);
     }
     const raw = item.value ?? item.key ?? item.id;
-    if (raw !== undefined && raw !== null && raw !== "") return String(raw);
+    if (typeof raw === "string") return raw === "" ? labelOf(item) : raw;
+    if (typeof raw === "number" || typeof raw === "boolean" || typeof raw === "bigint")
+      return String(raw);
     return labelOf(item);
   }
 

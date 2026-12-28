@@ -123,7 +123,7 @@ describe("TagTabItem", () => {
 
     expect(item.classes()).toContain("h-8");
     expect(item.classes()).not.toContain("h-7");
-    expect(item.classes()).toContain("bg-primary/[0.12]");
+    expect(item.classes()).toContain("bg-primary/10");
     expect(item.find(".size-1\\.5").exists()).toBe(false);
   });
 

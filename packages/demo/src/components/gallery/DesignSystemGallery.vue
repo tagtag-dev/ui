@@ -355,12 +355,12 @@ const wideFields = [
     >
       <div class="space-y-4">
         <div>
-          <p class="mb-2 text-11 font-medium tracking-wide text-dimmed uppercase">默认态</p>
+          <p class="mb-2 text-12 font-medium tracking-wide text-dimmed uppercase">默认态</p>
           <StatStrip :items="stats" />
         </div>
         <div class="border-t border-default/60 pt-4">
           <div class="mb-2 flex items-center justify-between gap-2">
-            <p class="text-11 font-medium tracking-wide text-dimmed uppercase">加载态</p>
+            <p class="text-12 font-medium tracking-wide text-dimmed uppercase">加载态</p>
             <UButton
               size="xs"
               color="neutral"
@@ -447,10 +447,10 @@ const wideFields = [
         >
           <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
             <code
-              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              class="rounded-sm bg-primary/10 px-1.5 py-0.5 font-mono text-11 font-medium text-primary"
               >stats</code
             >
-            <span class="text-11 text-muted">指标卡 · 4 项</span>
+            <span class="text-12 text-muted">指标卡 · 4 项</span>
           </header>
           <div class="p-3 sm:p-4">
             <LoadingSkeleton variant="stats" :rows="4" />
@@ -462,10 +462,10 @@ const wideFields = [
         >
           <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
             <code
-              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              class="rounded-sm bg-primary/10 px-1.5 py-0.5 font-mono text-11 font-medium text-primary"
               >table</code
             >
-            <span class="text-11 text-muted">表格 · 表头 + 4 行</span>
+            <span class="text-12 text-muted">表格 · 表头 + 4 行</span>
           </header>
           <div class="p-3 sm:p-4">
             <LoadingSkeleton variant="table" :rows="4" />
@@ -477,10 +477,10 @@ const wideFields = [
         >
           <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
             <code
-              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              class="rounded-sm bg-primary/10 px-1.5 py-0.5 font-mono text-11 font-medium text-primary"
               >detail</code
             >
-            <span class="text-11 text-muted">详情 · 概览 + 内容块</span>
+            <span class="text-12 text-muted">详情 · 概览 + 内容块</span>
           </header>
           <div class="p-3 sm:p-4">
             <LoadingSkeleton variant="detail" :rows="1" />
@@ -492,10 +492,10 @@ const wideFields = [
         >
           <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
             <code
-              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              class="rounded-sm bg-primary/10 px-1.5 py-0.5 font-mono text-11 font-medium text-primary"
               >cards</code
             >
-            <span class="text-11 text-muted">卡片 · 2 张</span>
+            <span class="text-12 text-muted">卡片 · 2 张</span>
           </header>
           <div class="p-3 sm:p-4">
             <LoadingSkeleton variant="cards" :rows="2" />
@@ -507,10 +507,10 @@ const wideFields = [
         >
           <header class="flex items-center gap-2 border-b border-default/60 px-3 py-2">
             <code
-              class="rounded bg-primary/10 px-1.5 py-0.5 font-mono text-10 font-medium text-primary"
+              class="rounded-sm bg-primary/10 px-1.5 py-0.5 font-mono text-11 font-medium text-primary"
               >list</code
             >
-            <span class="text-11 text-muted">列表 · 5 行</span>
+            <span class="text-12 text-muted">列表 · 5 行</span>
           </header>
           <div class="p-3 sm:p-4">
             <LoadingSkeleton variant="list" :rows="5" />

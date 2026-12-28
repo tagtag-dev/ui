@@ -36,13 +36,13 @@ Core  ──  运行时（配置 / 鉴权 / 菜单 / 标签页 / 主题 / 路由
 同一套外壳，切换主题即换风格：浅色 Neutral / 深色 Ocean / 青绿 Mint / 深色 Iris（`apps/admin` 演示模式，1440 × 900）。
 
 <p align="center">
-  <img src="./docs/screenshots/portal-light.png" alt="门户工作台 · 浅色 Neutral" width="49%" />
-  <img src="./docs/screenshots/dashboard-dark.png" alt="数据看板 · 深色 Ocean" width="49%" />
+  <img src="./docs/screenshots/portal-light.webp" alt="门户工作台 · 浅色 Neutral" width="49%" />
+  <img src="./docs/screenshots/dashboard-dark.webp" alt="数据看板 · 深色 Ocean" width="49%" />
 </p>
 
 <p align="center">
-  <img src="./docs/screenshots/users-mint.png" alt="用户管理 · 浅色 Mint" width="49%" />
-  <img src="./docs/screenshots/login-iris.png" alt="登录页 · 深色 Iris" width="49%" />
+  <img src="./docs/screenshots/users-mint.webp" alt="用户管理 · 浅色 Mint" width="49%" />
+  <img src="./docs/screenshots/login-iris.webp" alt="登录页 · 深色 Iris" width="49%" />
 </p>
 
 ## 快速开始
@@ -201,8 +201,7 @@ pnpm verify:size
 
 - [ARCHITECTURE.md](./ARCHITECTURE.md) —— 架构与关键设计
 - [docs/UI-INTEGRATION.md](./docs/UI-INTEGRATION.md) —— `@tagjs/ui` 接入指南
-- [docs/COMPONENT-API.md](./docs/COMPONENT-API.md) —— 组件 API 与审计修复记录
-- [docs/COMPONENT-ROADMAP.md](./docs/COMPONENT-ROADMAP.md) —— 组件补齐路线图
+- [docs/COMPONENT-API.md](./docs/COMPONENT-API.md) —— 组件 API 与封装约定
 - [docs/BUILD-AND-BOOTSTRAP.md](./docs/BUILD-AND-BOOTSTRAP.md) —— 构建与启动流程
 - [docs/VERSIONING.md](./docs/VERSIONING.md) —— 版本语义与发布门禁
 - [docs/DEPLOY-CLOUDFLARE.md](./docs/DEPLOY-CLOUDFLARE.md) —— 用 Cloudflare Workers 部署 admin、nuxt 与 docs

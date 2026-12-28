@@ -217,14 +217,14 @@ const resolvedUi = computed(() =>
     {
       root: "relative",
       trigger:
-        "flex w-full items-center justify-between gap-2 rounded-md border border-default bg-default text-left text-highlighted outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20 disabled:cursor-not-allowed disabled:opacity-60",
+        "flex w-full items-center justify-between gap-2 rounded-md border border-default bg-default text-left text-highlighted transition-colors focus-visible:border-primary disabled:cursor-not-allowed disabled:opacity-60",
       value: "min-w-0 flex-1 truncate",
       placeholder: "min-w-0 flex-1 truncate text-dimmed",
       content: "w-64 p-3",
       panelHeader: "mb-2 flex items-center justify-between gap-2",
       panelTitle: "text-sm font-medium text-highlighted",
       navButton:
-        "grid size-7 place-items-center rounded text-muted transition-colors hover:bg-elevated hover:text-default",
+        "grid size-7 place-items-center rounded-sm text-muted transition-colors hover:bg-elevated hover:text-default",
       grid: "grid grid-cols-3 gap-1",
       option:
         "rounded-md px-2 py-1.5 text-center text-sm text-default transition-colors hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-40",

@@ -2,9 +2,8 @@
  * 日期粒度工具：日 / 月 / 季 / 年之间的解析、格式化与区间换算。
  *
  * <p>对外统一使用字符串：`YYYY-MM-DD`、`YYYY-MM`、`YYYY-Q1`、`YYYY`；
- * 内部转换为 `CalendarDate` 供日历与约束比较使用。
+ * 内部转换为 `PeriodParts` 供日历与约束比较使用。
  */
-import { CalendarDate } from "@internationalized/date";
 import type { DateGranularity } from "../../ui";
 
 export interface PeriodParts {
@@ -92,37 +91,6 @@ export function normalizePeriod(value: unknown, granularity: DateGranularity): s
   const parts = parsePeriod(value, granularity);
   if (!parts) return "";
   return formatPeriod(parts, granularity);
-}
-
-/** 计算片段对应的起止 `CalendarDate`（闭区间，按本地日历计算月末 / 季末）。 */
-export function periodBounds(
-  parts: PeriodParts,
-  granularity: DateGranularity,
-): { start: CalendarDate; end: CalendarDate } {
-  if (granularity === "year") {
-    return {
-      start: new CalendarDate(parts.year, 1, 1),
-      end: new CalendarDate(parts.year, 12, 31),
-    };
-  }
-  if (granularity === "quarter") {
-    const quarter = parts.quarter ?? 1;
-    const startMonth = (quarter - 1) * 3 + 1;
-    const endMonth = startMonth + 2;
-    return {
-      start: new CalendarDate(parts.year, startMonth, 1),
-      end: new CalendarDate(parts.year, endMonth, lastDayOfMonth(parts.year, endMonth)),
-    };
-  }
-  const month = parts.month ?? 1;
-  if (granularity === "day") {
-    const day = new CalendarDate(parts.year, month, parts.day ?? 1);
-    return { start: day, end: day };
-  }
-  return {
-    start: new CalendarDate(parts.year, month, 1),
-    end: new CalendarDate(parts.year, month, lastDayOfMonth(parts.year, month)),
-  };
 }
 
 /** 按起始日期比较两个片段：小于返回 -1，等于返回 0，大于返回 1。 */

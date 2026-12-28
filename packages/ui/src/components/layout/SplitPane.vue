@@ -126,7 +126,7 @@ const resolvedUi = computed(() =>
       ],
       first: "min-h-0 min-w-0 overflow-auto",
       divider: [
-        "group relative flex shrink-0 touch-none items-center justify-center outline-none",
+        "group relative flex shrink-0 touch-none items-center justify-center",
         "focus-visible:z-10",
         props.direction === "horizontal" ? "w-1.5 cursor-col-resize" : "h-1.5 cursor-row-resize",
       ],

@@ -36,7 +36,7 @@ defineSlots<{
           <UIcon :name="icon" class="size-5" />
         </span>
         <div class="min-w-0">
-          <p v-if="eyebrow" class="text-11 font-medium tracking-wider text-dimmed">
+          <p v-if="eyebrow" class="text-12 font-medium tracking-wider text-dimmed">
             {{ eyebrow }}
           </p>
           <h2 class="text-sm font-semibold text-highlighted">{{ title }}</h2>

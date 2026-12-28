@@ -47,8 +47,8 @@ function onDragStart(event: DragEvent, widget: string): void {
   <div class="flex h-full flex-col gap-3">
     <div>
       <div class="mb-2 flex items-center justify-between gap-2">
-        <p class="text-[11px] font-semibold tracking-[0.08em] text-dimmed uppercase">组件库</p>
-        <span class="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-dimmed">
+        <p class="text-11 font-semibold tracking-[0.08em] text-dimmed uppercase">组件库</p>
+        <span class="rounded-full bg-elevated px-1.5 py-0.5 text-10 font-medium text-dimmed">
           {{ total }}
         </span>
       </div>
@@ -70,11 +70,11 @@ function onDragStart(event: DragEvent, widget: string): void {
         class="contents lg:block lg:space-y-1.5"
       >
         <div class="hidden items-center gap-1.5 px-0.5 lg:flex">
-          <p class="text-[10px] font-semibold tracking-[0.1em] text-dimmed uppercase">
+          <p class="text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">
             {{ group.label }}
           </p>
           <span class="h-px flex-1 bg-default" />
-          <span class="text-[10px] text-dimmed">{{ group.widgets.length }}</span>
+          <span class="text-10 text-dimmed">{{ group.widgets.length }}</span>
         </div>
         <div class="contents lg:grid lg:grid-cols-2 lg:gap-1.5">
           <button
@@ -83,7 +83,7 @@ function onDragStart(event: DragEvent, widget: string): void {
             type="button"
             draggable="true"
             :title="`拖拽或点击添加${widget.label}`"
-            class="group relative flex cursor-grab flex-col gap-1.5 rounded-xl border border-transparent bg-elevated/40 p-2 text-left transition-all hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/5 hover:shadow-sm active:cursor-grabbing"
+            class="group relative flex cursor-grab flex-col gap-1.5 rounded-xl border border-transparent bg-elevated/40 p-2 text-left transition hover:-translate-y-0.5 hover:border-primary/25 hover:bg-primary/5 hover:shadow-sm active:cursor-grabbing"
             @click="emit('add', widget.widget)"
             @dragstart="onDragStart($event, widget.widget)"
             @dragend="emit('drag-end')"
@@ -93,7 +93,7 @@ function onDragStart(event: DragEvent, widget: string): void {
             >
               <UIcon :name="widget.icon ?? 'i-lucide-square-plus'" class="size-4" />
             </span>
-            <span class="w-full truncate text-[11px] font-medium text-highlighted">
+            <span class="w-full truncate text-11 font-medium text-highlighted">
               {{ widget.label }}
             </span>
             <span
@@ -112,12 +112,12 @@ function onDragStart(event: DragEvent, widget: string): void {
       >
         <UIcon name="i-lucide-search-x" class="size-5 text-dimmed" />
         <span class="text-xs text-muted">没有匹配的组件</span>
-        <span class="text-[11px] text-dimmed">换个关键词试试</span>
+        <span class="text-11 text-dimmed">换个关键词试试</span>
       </p>
     </div>
 
     <p
-      class="flex items-start gap-1.5 rounded-lg bg-elevated/50 px-2 py-1.5 text-[11px] leading-4 text-dimmed"
+      class="flex items-start gap-1.5 rounded-lg bg-elevated/50 px-2 py-1.5 text-11 leading-4 text-dimmed"
     >
       <UIcon name="i-lucide-info" class="mt-0.5 size-3 shrink-0" />
       拖到画布任意位置；点击会加入选中的容器，未选容器则加到末尾。

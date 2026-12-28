@@ -61,7 +61,7 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
         </span>
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-semibold text-highlighted">节点属性</p>
-          <p class="truncate text-[10px] text-dimmed">
+          <p class="truncate text-10 text-dimmed">
             {{ definition?.label ?? node.type }} · {{ node.key }}
           </p>
         </div>
@@ -122,7 +122,7 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
         </UFormField>
 
         <div
-          class="flex items-center gap-2 rounded-lg bg-default/60 px-2.5 py-2 text-[10px] text-dimmed"
+          class="flex items-center gap-2 rounded-lg bg-default/60 px-2.5 py-2 text-10 text-dimmed"
         >
           <UIcon name="i-lucide-move" class="size-3.5 shrink-0" />
           位置
@@ -163,11 +163,11 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
         </span>
         <div class="min-w-0 flex-1">
           <p class="truncate text-sm font-semibold text-highlighted">连线属性</p>
-          <p class="truncate text-[10px] text-dimmed">{{ edge.key }}</p>
+          <p class="truncate text-10 text-dimmed">{{ edge.key }}</p>
         </div>
       </div>
 
-      <div class="mt-3 flex items-center gap-1.5 rounded-lg bg-default/60 px-2.5 py-2 text-[10px]">
+      <div class="mt-3 flex items-center gap-1.5 rounded-lg bg-default/60 px-2.5 py-2 text-10">
         <span class="truncate text-muted">{{ upstream?.label ?? edge.from }}</span>
         <UIcon name="i-lucide-arrow-right" class="size-3 shrink-0 text-dimmed" />
         <span class="truncate text-highlighted">{{ downstream?.label ?? edge.to }}</span>
@@ -215,24 +215,24 @@ function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field
       class="flex h-full flex-col items-center justify-center gap-4 px-3 py-8 text-center"
     >
       <span
-        class="flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-primary/12 to-primary/5 text-primary ring-1 ring-primary/15"
+        class="flex size-12 items-center justify-center rounded-2xl bg-linear-to-br from-primary/10 to-primary/5 text-primary ring-1 ring-primary/15"
       >
         <UIcon name="i-lucide-mouse-pointer-click" class="size-5" />
       </span>
       <div class="space-y-1">
         <p class="text-sm font-semibold text-highlighted">选中节点或连线</p>
-        <p class="text-[11px] leading-5 text-muted">属性会显示在这里，改完立即同步到画布。</p>
+        <p class="text-11 leading-5 text-muted">属性会显示在这里，改完立即同步到画布。</p>
       </div>
       <div class="w-full space-y-1.5 rounded-xl bg-default/60 p-3 text-left">
-        <p class="flex items-center gap-1.5 text-[10px] text-muted">
+        <p class="flex items-center gap-1.5 text-10 text-muted">
           <UIcon name="i-lucide-link" class="size-3.5 shrink-0 text-dimmed" />
           点击右侧圆点开始连线
         </p>
-        <p class="flex items-center gap-1.5 text-[10px] text-muted">
+        <p class="flex items-center gap-1.5 text-10 text-muted">
           <UIcon name="i-lucide-copy" class="size-3.5 shrink-0 text-dimmed" />
           ⌘/Ctrl + D 复制节点
         </p>
-        <p class="flex items-center gap-1.5 text-[10px] text-muted">
+        <p class="flex items-center gap-1.5 text-10 text-muted">
           <UIcon name="i-lucide-layout-dashboard" class="size-3.5 shrink-0 text-dimmed" />
           顶部「自动布局」一键整理
         </p>

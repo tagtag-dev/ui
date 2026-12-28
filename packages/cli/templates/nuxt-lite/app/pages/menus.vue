@@ -213,7 +213,7 @@ function confirmRemove(): void {
       </div>
 
       <div class="mt-4 overflow-x-auto rounded-lg border border-default">
-        <table class="w-full min-w-[52rem] text-left text-sm">
+        <table class="w-full min-w-208 text-left text-sm">
           <thead class="bg-elevated/60 text-xs text-muted">
             <tr>
               <th class="px-3 py-2 font-medium">名称</th>

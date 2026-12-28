@@ -16,14 +16,14 @@ import StackSection from "@/components/home/StackSection.vue";
   <div class="min-h-screen bg-canvas">
     <a
       href="#main-content"
-      class="sr-only rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-50"
+      class="sr-only rounded-lg bg-primary px-3 py-2 text-sm font-medium text-inverted focus:not-sr-only focus:fixed focus:top-3 focus:left-4 focus:z-toast"
     >
       跳到主要内容
     </a>
 
     <SiteHeader />
 
-    <main id="main-content" tabindex="-1" class="focus:outline-none">
+    <main id="main-content" tabindex="-1" class="outline-hidden">
       <HeroSection />
       <StackSection />
       <FeaturesSection />

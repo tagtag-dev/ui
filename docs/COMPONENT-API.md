@@ -1,7 +1,7 @@
-# TagTag UI 组件 API 与审计修复记录
+# TagTag UI 组件 API 与封装约定
 
 > 适用范围：`@tagjs/ui`（`packages/ui`）中对外导出的高阶组件。
-> 本文分两部分：**组件 API**（属性 / 事件 / 插槽 / 受控模型）与 **组件细节审计修复清单**（含回归测试落点）。
+> 本文记录组件 API（属性 / 事件 / 插槽 / 受控模型）与封装约定；完整 API 参考由 `pnpm gen:api` 生成并维护在 `docs/API.md`。
 > 底层原语的能力仍然以 [Nuxt UI v4 文档](https://ui.nuxt.com) 为准，本文只描述 TagTag 封装后新增或收窄的部分。
 
 ---
@@ -557,57 +557,7 @@ interface DataTableColumn {
 
 ---
 
-## 7. 组件细节审计修复清单
-
-本轮对对外组件做了系统性排查，修复以下「类名被静默丢弃 / 事件被吞 / 空节点 / 偏移错位」类问题，并补充回归测试锁住行为。
-
-| #   | 组件                | 问题                                                           | 修复                                                        |
-| --- | ------------------- | -------------------------------------------------------------- | ----------------------------------------------------------- |
-| 1   | `Result`            | 未传 `title` 时默认标题不渲染（`meta.title` 未参与 `v-if`）    | 条件补 `meta.title`，按 `status` 输出默认文案               |
-| 2   | `Result`            | 无 `description` 时仍渲染空描述节点                            | `description` 与 `$slots.description` 都没有时不渲染        |
-| 3   | `EmptyState`        | `inline` 模式绕过 `resolveUi`，`ui` / `class` 完全不生效       | 两种形态统一走 `resolveUi`，类名合并到 `[data-slot="root"]` |
-| 4   | `Descriptions`      | 只有 `#extra` 插槽时 header 容器不渲染                         | 渲染条件补 `$slots.extra`                                   |
-| 5   | `ConfirmDialog`     | 取消按钮吞掉 `cancel` 事件                                     | 完整转发 `cancel` 并请求关闭                                |
-| 6   | `StatusDot`         | `variant="pill"` 时 `ui.root` 因 `UBadge` 无 `root` 槽位被丢弃 | `ui.root` 与 `class` 合并到徽标根节点                       |
-| 7   | `Popconfirm`        | `ui.root` 因 `UPopover` 无 `root` 槽位被丢弃                   | `ui.root` 与 `class` 合并到触发元素                         |
-| 8   | `DataTable`         | 无 `rowId` 时行主键取原始索引，筛选 / 分页后选中错行           | 行主键改用筛选后的全局序号                                  |
-| 9   | `Dialog` / `Drawer` | 无正文时仍渲染空 body，产生多余留白                            | `description` 与默认插槽都不存在时不渲染 body               |
-| 10  | `PageShell`         | 未传 `actions` 时渲染空操作区                                  | 仅在插槽存在时渲染操作区                                    |
-| 11  | `KeyValueGrid`      | 根节点重复挂 `data-slot`，与 `Descriptions` 冲突               | 去掉冗余标记，统一由 `Descriptions` 承担                    |
-| 12  | `DictSelect`        | 空选项时渲染空 leading 区域                                    | 无图标时不渲染 leading                                      |
-
-### 本轮增量改动
-
-| 项                                 | 变更                                                                                                                                    |
-| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| `DataTable`                        | 选择列固定为 `size: 48` / `width: 3rem`，新增 `widthToSize()` 把列 `width` 换算成像素，左侧固定列偏移与渲染宽度一致                     |
-| `useResizablePanel`                | 选项改为 `MaybeRefOrGetter`，宽度改用可写 `computed` 动态解析共享 ref（避免嵌套 ref）；非组件环境用 `getCurrentInstance()` 守卫生命周期 |
-| `useShellSidebar`                  | 持久化键 / 默认宽 / 最小宽 / 最大宽全部响应式，`storageKey` 切换时自动读取对应记忆宽度                                                  |
-| `AppShell` / `ThemeSettingsButton` | 传入 getter，侧栏配置运行期变化即时生效                                                                                                 |
-
----
-
-## 8. 回归测试覆盖
-
-新增 / 补强的组件测试（Vitest + Vue Test Utils，挂真实 Nuxt UI）：
-
-| 测试文件                             | 覆盖点                                                         |
-| ------------------------------------ | -------------------------------------------------------------- |
-| `Result.test.ts`                     | 默认标题 / 显式标题 / `level` / 空描述 / `class` + `ui.root`   |
-| `EmptyState.test.ts`                 | inline 与整页形态 / `action` / 统一 `resolveUi`                |
-| `StatusDot.test.ts`                  | dot 着色 / pill 的 `ui.root` + `class` / 其它槽位仍生效        |
-| `Popconfirm.test.ts`                 | 打开渲染 / 确认 / 取消 / loading 禁用 / `ui.root` 落到触发元素 |
-| `ConfirmDialog.test.ts`              | 取消转发 / 确认 / danger 主按钮 / 自定义文案                   |
-| `PageShell.test.ts`                  | 标题描述 / `actions` / `meta` / 页签点击切换 / 根类名          |
-| `DataTable.test.ts`                  | 选择列固定宽与 pinned 偏移对齐 / 排序 / 筛选 / 树形 / 编辑     |
-| `useResizablePanel.test.ts`（core）  | `storageKey` 切换记忆宽度 / `setWidth` 按 min/max 收口         |
-| `AppShell.test.ts` / `Shell.test.ts` | 外壳配置与侧栏渲染（类型与行为）                               |
-
-新增用例后 `@tagjs/ui` 测试为 104 个文件 / 665 项通过；`@tagjs/core` 与 `@tagjs/ui` 的 `typecheck` 均通过。
-
----
-
-## 9. 使用建议
+## 7. 使用建议
 
 1. **页面骨架固定组合**：`PageShell` + `ToolbarBand` + `DataPanel` + `DataTable`，不要在页面里手写卡片和标题。
 2. **类名覆写优先用 `ui`**：根级微调用 `class`，槽位级用 `ui`；不要用 `:deep` 穿透原语内部。

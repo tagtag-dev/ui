@@ -236,7 +236,7 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
           color="neutral"
           variant="ghost"
           size="xs"
-          class="ms-1 shrink-0 transition-opacity duration-200"
+          class="ms-1 shrink-0 transition-opacity duration-normal"
           :class="canScrollStart ? 'opacity-100' : 'pointer-events-none opacity-0'"
           :disabled="!canScrollStart"
           :aria-label="uiConfig.tabs.scrollLeft"
@@ -248,7 +248,7 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
     <div class="relative flex min-w-0 flex-1 items-center" :class="inline ? 'h-full' : ''">
       <div
         v-if="!inline"
-        class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-gradient-to-r from-default to-transparent transition-opacity duration-200"
+        class="pointer-events-none absolute inset-y-0 left-0 z-10 w-8 bg-linear-to-r from-default to-transparent transition-opacity duration-normal"
         :class="canScrollStart ? 'opacity-100' : 'opacity-0'"
       />
       <nav
@@ -266,9 +266,9 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
         >
           <TransitionGroup
             name="tag"
-            enter-active-class="transition-[opacity,transform] duration-200 ease-out-expo motion-reduce:transition-none"
+            enter-active-class="transition-[opacity,transform] duration-normal ease-out-expo motion-reduce:transition-none"
             enter-from-class="translate-x-2.5 scale-95 opacity-0"
-            move-class="transition-transform duration-200 ease-out-expo motion-reduce:transition-none"
+            move-class="transition-transform duration-normal ease-out-expo motion-reduce:transition-none"
           >
             <TagTabItem
               v-for="(tab, tabIdx) in tabs"
@@ -293,7 +293,7 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
       </nav>
       <div
         v-if="!inline"
-        class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-gradient-to-l from-default to-transparent transition-opacity duration-200"
+        class="pointer-events-none absolute inset-y-0 right-0 z-10 w-8 bg-linear-to-l from-default to-transparent transition-opacity duration-normal"
         :class="canScrollEnd ? 'opacity-100' : 'opacity-0'"
       />
     </div>
@@ -305,7 +305,7 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
           color="neutral"
           variant="ghost"
           size="xs"
-          class="me-0.5 shrink-0 transition-opacity duration-200"
+          class="me-0.5 shrink-0 transition-opacity duration-normal"
           :class="canScrollEnd ? 'opacity-100' : 'pointer-events-none opacity-0'"
           :disabled="!canScrollEnd"
           :aria-label="uiConfig.tabs.scrollRight"

@@ -77,16 +77,16 @@ const emit = defineEmits<{
 const SIZE_WIDTH: Record<DialogSize, string> = {
   sm: "w-80 max-w-[calc(100vw-2rem)]",
   md: "w-96 max-w-[calc(100vw-2rem)]",
-  lg: "w-[36rem] max-w-[calc(100vw-2rem)]",
-  xl: "w-[48rem] max-w-[calc(100vw-2rem)]",
+  lg: "w-144 max-w-[calc(100vw-2rem)]",
+  xl: "w-192 max-w-[calc(100vw-2rem)]",
   full: "w-screen",
 };
 
 const SIZE_HEIGHT: Record<DialogSize, string> = {
   sm: "h-64 max-h-[calc(100dvh-2rem)]",
   md: "h-96 max-h-[calc(100dvh-2rem)]",
-  lg: "h-[32rem] max-h-[calc(100dvh-2rem)]",
-  xl: "h-[42rem] max-h-[calc(100dvh-2rem)]",
+  lg: "h-128 max-h-[calc(100dvh-2rem)]",
+  xl: "h-168 max-h-[calc(100dvh-2rem)]",
   full: "h-screen",
 };
 

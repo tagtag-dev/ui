@@ -92,14 +92,15 @@ const faqs = [
       <h2 class="text-base font-semibold tracking-tight text-highlighted">一键创建</h2>
       <p class="text-sm leading-relaxed text-muted">
         无需全局安装，用
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">pnpm dlx</code> （npm
-        用 <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">npx</code>，yarn 用
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">yarn dlx</code
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">pnpm dlx</code>
+        （npm 用
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">npx</code>，yarn 用
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">yarn dlx</code
         >）直接运行。
         交互式会列出三个轻量模板；加
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">-t</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">-t</code>
         跳过选择。默认安装依赖并初始化 git（<code
-          class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
           >main</code
         >
         分支）。
@@ -107,14 +108,14 @@ const faqs = [
       <CodeBlock :code="createCode" lang="bash" filename="terminal" />
       <p class="text-sm leading-relaxed text-muted">
         pnpm 11+ 默认
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
           >minimumReleaseAge=1440</code
         >
-        （1 天），<code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+        （1 天），<code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
           >@latest</code
         >
         只会解析到发布满 24 小时的最新版；要立即用上新版，请显式加上版本号，如
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
           >pnpm dlx @tagjs/cli@&lt;version&gt; init my-app</code
         >。
       </p>
@@ -128,10 +129,10 @@ const faqs = [
       <Grid :columns="1" :md="2" :gap="4">
         <DataPanel v-for="template in templates" :key="template.name" padding="md">
           <div class="flex items-center justify-between gap-2">
-            <code class="rounded bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">
+            <code class="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">
               {{ template.name }}
             </code>
-            <span class="text-11 text-dimmed">{{ template.alias }}</span>
+            <span class="text-12 text-dimmed">{{ template.alias }}</span>
           </div>
           <h3 class="mt-3 text-sm font-semibold text-highlighted">{{ template.title }}</h3>
           <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ template.description }}</p>
@@ -143,7 +144,9 @@ const faqs = [
       <h2 class="text-base font-semibold tracking-tight text-highlighted">完整示例</h2>
       <p class="text-sm leading-relaxed text-muted">
         需要可直接改成业务代码的全量实例时，使用
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag example</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          >tagtag example</code
+        >
         分别拉取与 <code>apps/admin</code> / <code>apps/nuxt</code> 同源的
         <code>examples/vue</code> /
         <code>examples/nuxt</code>，落盘后按目标项目名重写标题、配置与存储前缀；
@@ -204,12 +207,12 @@ const faqs = [
       <h2 class="text-base font-semibold tracking-tight text-highlighted">doctor 自检</h2>
       <p class="text-sm leading-relaxed text-muted">
         生成后或接入完成后，用
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag doctor</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag doctor</code>
         检查 Node 与包管理器、依赖是否声明并安装、vite / nuxt
         配置是否注册插件、样式入口是否引入、入口文件是否完整，以及
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">@tagjs</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">@tagjs</code>
         包版本是否一致。有问题时打印清单并以退出码 1 结束；加
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">--json</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">--json</code>
         输出结构化结果。
       </p>
       <CodeBlock :code="doctorCode" lang="bash" filename="terminal" />
@@ -225,7 +228,7 @@ const faqs = [
       <div class="mt-3 divide-y divide-default">
         <details v-for="faq in faqs" :key="faq.title" class="group py-3">
           <summary
-            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default [&::-webkit-details-marker]:hidden"
           >
             {{ faq.title }}
             <UIcon

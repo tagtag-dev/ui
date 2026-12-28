@@ -6,7 +6,7 @@
   "type": "module",
   "scripts": {
     "dev": "vp dev",
-    "build": "pnpm -w run build:libs && vp build",
+    "build": "vp build",
     "preview": "vp preview",
     "check": "vp check",
     "typecheck": "vue-tsc --noEmit"

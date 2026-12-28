@@ -274,7 +274,7 @@ function confirmDelete(): void {
           />
         </div>
 
-        <div class="max-h-[32rem] overflow-auto p-2">
+        <div class="max-h-128 overflow-auto p-2">
           <Tree
             v-if="treeItems.length"
             :model-value="selectedKey"
@@ -359,7 +359,7 @@ function confirmDelete(): void {
             <template #name-cell="{ row }">
               <div class="flex items-center gap-2.5">
                 <span
-                  class="accent-tile grid size-7 shrink-0 place-items-center rounded-full text-11 font-semibold"
+                  class="accent-tile grid size-7 shrink-0 place-items-center rounded-full text-12 font-semibold"
                   :style="{ '--accent-h': hueFromString(row.original.id) }"
                 >
                   {{ row.original.name.charAt(0) }}
@@ -408,7 +408,7 @@ function confirmDelete(): void {
                 <span class="block truncate text-sm font-medium text-highlighted">
                   {{ child.name }}
                 </span>
-                <span class="block truncate text-11 text-muted">
+                <span class="block truncate text-12 text-muted">
                   {{ child.leader }} · {{ child.members }} 人
                 </span>
               </span>

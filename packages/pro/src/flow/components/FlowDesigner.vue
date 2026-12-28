@@ -170,13 +170,13 @@ defineExpose({ designer });
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-sm">
+  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-card">
     <div
-      class="relative border-b border-default/70 bg-linear-to-r from-primary/[0.06] via-default to-default px-3 py-2.5 sm:px-4"
+      class="relative border-b border-default/70 bg-linear-to-r from-primary/5 via-default to-default px-3 py-2.5 sm:px-4"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-xs ring-1 ring-primary/15"
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/10 to-primary/5 text-primary shadow-xs ring-1 ring-primary/15"
         >
           <UIcon name="i-lucide-workflow" class="size-5" />
         </span>
@@ -188,7 +188,7 @@ defineExpose({ designer });
             class="w-44 sm:w-52"
             @update:model-value="onTitleUpdate"
           />
-          <p class="flex items-center gap-1.5 pl-0.5 text-[11px] text-dimmed">
+          <p class="flex items-center gap-1.5 pl-0.5 text-11 text-dimmed">
             <span>{{ nodes.length }} 个节点</span>
             <span class="size-0.5 rounded-full bg-current" />
             <span>{{ edges.length }} 条连线</span>
@@ -260,7 +260,7 @@ defineExpose({ designer });
     </div>
 
     <div
-      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-elevated/30 px-3 py-1.5 text-[11px] text-dimmed sm:px-4"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-elevated/30 px-3 py-1.5 text-11 text-dimmed sm:px-4"
     >
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-mouse-pointer-2" class="size-3.5" />
@@ -286,7 +286,7 @@ defineExpose({ designer });
 
     <div
       v-if="issues.length > 0"
-      class="flex gap-2 border-b border-warning/20 bg-warning/[0.07] px-3 py-2 text-xs text-warning sm:px-4"
+      class="flex gap-2 border-b border-warning/20 bg-warning/10 px-3 py-2 text-xs text-warning sm:px-4"
     >
       <UIcon name="i-lucide-circle-alert" class="mt-0.5 size-3.5 shrink-0" />
       <ul class="space-y-0.5">
@@ -296,7 +296,7 @@ defineExpose({ designer });
 
     <div
       v-if="runtime"
-      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-primary/[0.035] px-3 py-2 text-[11px] text-muted sm:px-4"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-primary/5 px-3 py-2 text-11 text-muted sm:px-4"
     >
       <span class="font-semibold text-highlighted">运行态</span>
       <span class="inline-flex items-center gap-1.5">
@@ -358,7 +358,7 @@ defineExpose({ designer });
             <dt class="text-sm text-muted">{{ item.label }}</dt>
             <dd>
               <kbd
-                class="rounded border border-default bg-default px-1.5 py-0.5 font-mono text-[11px] text-highlighted shadow-xs"
+                class="rounded-sm border border-default bg-default px-1.5 py-0.5 font-mono text-11 text-highlighted shadow-xs"
               >
                 {{ item.keys }}
               </kbd>

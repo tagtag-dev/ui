@@ -27,17 +27,17 @@ function isActive(to: string): boolean {
   <div class="min-h-screen bg-canvas">
     <a
       href="#docs-content"
-      class="sr-only rounded-lg bg-primary px-3 py-2 text-sm font-medium text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-50"
+      class="sr-only rounded-lg bg-primary px-3 py-2 text-sm font-medium text-inverted focus:not-sr-only focus:fixed focus:left-4 focus:top-3 focus:z-toast"
     >
       跳到主要内容
     </a>
 
     <SiteHeader />
 
-    <div class="mx-auto flex w-full max-w-[1500px] gap-8 px-4 sm:px-6 lg:gap-12 lg:px-8">
+    <div class="mx-auto flex w-full max-w-375 gap-8 px-4 sm:px-6 lg:gap-12 lg:px-8">
       <aside class="hidden w-60 shrink-0 lg:block">
-        <div class="sticky top-[5.5rem] flex h-[calc(100vh-6.5rem)] flex-col pt-8">
-          <p class="px-2.5 pb-2 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase">
+        <div class="sticky top-22 flex h-[calc(100vh-6.5rem)] flex-col pt-8">
+          <p class="px-2.5 pb-2 text-11 font-semibold tracking-[0.18em] text-dimmed uppercase">
             Documentation
           </p>
           <div class="-mx-1 min-h-0 flex-1 overflow-y-auto px-1 pb-2">
@@ -46,11 +46,11 @@ function isActive(to: string): boolean {
 
           <RouterLink
             to="/docs/components"
-            class="group relative mb-4 mt-3 block overflow-hidden rounded-xl border border-default bg-default p-3.5 transition-colors hover:border-primary/30 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+            class="group relative mb-4 mt-3 block overflow-hidden rounded-xl border border-default bg-default p-3.5 transition-colors hover:border-primary/30"
           >
             <div class="relative flex items-center gap-2.5">
               <span
-                class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-white shadow-sm shadow-primary/30"
+                class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary text-inverted shadow-sm shadow-primary/30"
               >
                 <UIcon name="i-lucide-sparkles" class="size-4" />
               </span>
@@ -58,23 +58,23 @@ function isActive(to: string): boolean {
                 <span class="block text-xs font-semibold tracking-tight text-highlighted">
                   TAGTAG UI
                 </span>
-                <span class="block text-10 text-dimmed">企业级 Vue 3 组件库</span>
+                <span class="block text-11 text-dimmed">企业级 Vue 3 组件库</span>
               </span>
             </div>
-            <p class="relative mt-2.5 text-11 leading-relaxed text-muted">
+            <p class="relative mt-2.5 text-12 leading-relaxed text-muted">
               导航、表格、表单与主题切换都由
-              <code class="rounded bg-default/80 px-1 py-0.5 font-mono text-10 text-highlighted"
+              <code class="rounded-sm bg-default/80 px-1 py-0.5 font-mono text-11 text-highlighted"
                 >@tagjs/ui</code
               >
               渲染。
             </p>
             <span
-              class="relative mt-2.5 inline-flex items-center gap-1 text-11 font-medium text-primary"
+              class="relative mt-2.5 inline-flex items-center gap-1 text-12 font-medium text-primary"
             >
               浏览 {{ TOTAL_COMPONENTS }} 个组件
               <UIcon
                 name="i-lucide-arrow-right"
-                class="size-3 transition-transform duration-200 group-hover:translate-x-0.5"
+                class="size-3 transition-transform duration-normal group-hover:translate-x-0.5"
               />
             </span>
           </RouterLink>
@@ -84,7 +84,7 @@ function isActive(to: string): boolean {
       <main
         id="docs-content"
         tabindex="-1"
-        class="min-w-0 flex-1 py-8 pb-20 focus:outline-none sm:py-10 sm:pb-24"
+        class="min-w-0 flex-1 py-8 pb-20 outline-hidden sm:py-10 sm:pb-24"
       >
         <DocsToc variant="inline" class="mb-5 xl:hidden" />
         <Breadcrumb :items="crumbs" class="mb-6" />
@@ -93,14 +93,14 @@ function isActive(to: string): boolean {
       </main>
 
       <aside class="hidden w-56 shrink-0 xl:block">
-        <div class="sticky top-[5.75rem] flex max-h-[calc(100vh-7rem)] flex-col gap-4 py-8">
+        <div class="sticky top-23 flex max-h-[calc(100vh-7rem)] flex-col gap-4 py-8">
           <div class="min-h-0 flex-1 overflow-y-auto pr-1 empty:hidden [scrollbar-width:thin]">
             <DocsToc />
           </div>
 
           <div class="shrink-0 rounded-xl border border-default bg-elevated/30 p-1.5">
             <p
-              class="px-1.5 pt-0.5 pb-1 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
+              class="px-1.5 pt-0.5 pb-1 text-11 font-semibold tracking-[0.18em] text-dimmed uppercase"
             >
               在线示例
             </p>
@@ -110,7 +110,7 @@ function isActive(to: string): boolean {
               :href="site.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+              class="flex items-center gap-2 rounded-lg px-1.5 py-1.5 text-xs text-muted transition-colors hover:bg-elevated hover:text-default"
             >
               <UIcon :name="site.icon" class="size-3.5 shrink-0 text-primary" />
               <span class="min-w-0 flex-1 truncate">{{ site.label }}</span>

@@ -5257,7 +5257,7 @@ export const API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "variant",
-        "type": "InputVariant",
+        "type": "Exclude<InputVariant, \"none\">",
         "optional": true,
         "description": "",
         "default": "\"soft\""

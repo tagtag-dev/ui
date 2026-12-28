@@ -98,7 +98,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
       <template v-else-if="!collapsed" #default>
         <span class="flex min-w-0 flex-1 flex-col items-start text-left">
           <span class="truncate text-sm font-medium text-highlighted">{{ name }}</span>
-          <span class="truncate text-11 text-dimmed">{{ role }}</span>
+          <span class="truncate text-12 text-dimmed">{{ role }}</span>
         </span>
       </template>
       <template v-if="!compact && !collapsed" #trailing>
@@ -111,7 +111,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
         data-slot="panel"
         role="dialog"
         :aria-label="uiConfig.shell.userMenu"
-        class="w-[19rem] max-w-[calc(100vw-2rem)] p-2.5"
+        class="w-76 max-w-[calc(100vw-2rem)] p-2.5"
       >
         <div
           class="relative overflow-hidden rounded-xl border border-default/60 bg-elevated/50 p-2.5"
@@ -129,7 +129,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
                 <p class="truncate text-sm font-semibold text-highlighted">{{ name }}</p>
                 <span class="size-1.5 shrink-0 rounded-full bg-success" aria-hidden="true" />
               </div>
-              <p class="mt-0.5 truncate text-11 text-muted">{{ subtitle }}</p>
+              <p class="mt-0.5 truncate text-12 text-muted">{{ subtitle }}</p>
             </div>
             <UBadge color="primary" variant="soft" size="sm" class="max-w-24 shrink-0 truncate">
               {{ role }}
@@ -146,7 +146,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
             :type="item.to ? undefined : 'button'"
             :disabled="item.to ? undefined : item.disabled"
             :aria-disabled="item.disabled || undefined"
-            class="flex rounded-xl border border-default/60 bg-elevated/30 p-2 text-left transition-colors hover:border-primary/30 hover:bg-elevated focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none disabled:pointer-events-none disabled:opacity-50"
+            class="flex rounded-xl border border-default/60 bg-elevated/30 p-2 text-left transition-colors hover:border-primary/30 hover:bg-elevated disabled:pointer-events-none disabled:opacity-50"
             :class="
               panelItems.length % 2 === 1 && index === panelItems.length - 1
                 ? 'col-span-2 flex-row items-center gap-2.5'
@@ -168,7 +168,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
               <span class="truncate text-sm font-medium text-highlighted">{{ item.label }}</span>
               <span
                 v-if="item.description"
-                class="mt-0.5 line-clamp-2 text-11 leading-snug text-muted"
+                class="mt-0.5 line-clamp-2 text-12 leading-snug text-muted"
               >
                 {{ item.description }}
               </span>
@@ -192,7 +192,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
             </template>
             <span class="flex min-w-0 flex-col items-start text-left">
               <span class="text-sm font-medium">{{ logout.label }}</span>
-              <span v-if="logout.description" class="text-11 font-normal text-muted">
+              <span v-if="logout.description" class="text-12 font-normal text-muted">
                 {{ logout.description }}
               </span>
             </span>
@@ -201,7 +201,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
 
         <p
           v-if="footer"
-          class="mt-1.5 border-t border-default/60 pt-2 text-center text-11 tracking-wide text-dimmed"
+          class="mt-1.5 border-t border-default/60 pt-2 text-center text-12 tracking-wide text-dimmed"
         >
           {{ footer }}
         </p>
@@ -225,7 +225,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
       <template v-if="!collapsed" #default>
         <span class="flex min-w-0 flex-1 flex-col items-start text-left">
           <span class="truncate text-sm font-medium text-highlighted">{{ name }}</span>
-          <span class="truncate text-11 text-dimmed">{{ role }}</span>
+          <span class="truncate text-12 text-dimmed">{{ role }}</span>
         </span>
       </template>
       <template v-if="!collapsed" #trailing>

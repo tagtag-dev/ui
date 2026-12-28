@@ -13,8 +13,31 @@ permissions:
   contents: read
 
 jobs:
+  libs:
+    name: Build libraries
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: pnpm/action-setup@v6
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm build:libs
+      - uses: actions/upload-artifact@v7
+        with:
+          name: libs-dist
+          path: |
+            packages/core/dist
+            packages/ui/dist
+            packages/pro/dist
+          retention-days: 1
+          if-no-files-found: error
+
   check:
     name: Check (Node ${{ matrix.node }})
+    needs: libs
     strategy:
       fail-fast: false
       matrix:
@@ -28,7 +51,10 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:libs
+      - uses: actions/download-artifact@v7
+        with:
+          name: libs-dist
+          path: packages
       - run: pnpm --filter @tagjs/nuxt-example exec nuxt prepare
       - run: pnpm check
       - run: pnpm --filter @tagjs/cli check
@@ -37,6 +63,7 @@ jobs:
 
   test:
     name: Test (Node ${{ matrix.node }})
+    needs: libs
     strategy:
       fail-fast: false
       matrix:
@@ -50,7 +77,10 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:libs
+      - uses: actions/download-artifact@v7
+        with:
+          name: libs-dist
+          path: packages
       # Node 22 跑完整测试；Node 24 直接跑覆盖率（CLI 无覆盖率，单独跑测试），避免同一批测试重复执行
       - if: matrix.node == 22
         run: pnpm test
@@ -65,6 +95,7 @@ jobs:
 
   build:
     name: Build
+    needs: libs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -74,7 +105,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:libs
+      - uses: actions/download-artifact@v7
+        with:
+          name: libs-dist
+          path: packages
       - run: pnpm --filter @tagjs/docs build
       - run: pnpm --filter @tagjs/admin build
       - run: pnpm --filter @tagjs/nuxt-example build
@@ -84,6 +118,7 @@ jobs:
 
   pack:
     name: Pack
+    needs: libs
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -93,7 +128,10 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:libs
+      - uses: actions/download-artifact@v7
+        with:
+          name: libs-dist
+          path: packages
       - run: pnpm verify:pack
       - run: pnpm verify:size
 
@@ -116,7 +154,13 @@ jobs:
 
   e2e:
     name: E2E
+    needs: libs
     runs-on: ubuntu-latest
+    timeout-minutes: 20
+    # 镜像版本需与 pnpm-workspace.yaml 的 @playwright/test 保持一致；
+    # 浏览器与系统依赖已内置，避免每次 apt 安装耗时 10+ 分钟。
+    container:
+      image: mcr.microsoft.com/playwright:v1.66.1-noble
     steps:
       - uses: actions/checkout@v7
       - uses: pnpm/action-setup@v6
@@ -125,6 +169,8 @@ jobs:
           node-version: 24
           cache: pnpm
       - run: pnpm install --frozen-lockfile
-      - run: pnpm build:libs
-      - run: pnpm exec playwright install --with-deps chromium webkit
+      - uses: actions/download-artifact@v7
+        with:
+          name: libs-dist
+          path: packages
       - run: pnpm test:e2e

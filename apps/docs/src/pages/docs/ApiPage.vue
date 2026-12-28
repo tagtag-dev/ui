@@ -55,7 +55,7 @@ function propRows(component: ApiComponent) {
     </template>
 
     <div
-      class="sticky top-[4.5rem] z-10 rounded-xl border border-default bg-default/90 p-2 backdrop-blur"
+      class="sticky top-18 z-10 rounded-xl border border-default bg-default/90 p-2 backdrop-blur"
     >
       <UInput
         v-model="query"
@@ -82,7 +82,7 @@ function propRows(component: ApiComponent) {
       >
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 class="font-mono text-base font-semibold text-highlighted">{{ component.name }}</h2>
-          <code class="text-10 text-dimmed">{{ component.source }}</code>
+          <code class="text-11 text-dimmed">{{ component.source }}</code>
         </div>
 
         <div class="mt-4 space-y-4">
@@ -96,7 +96,7 @@ function propRows(component: ApiComponent) {
               Emits
             </h3>
             <div class="overflow-x-auto rounded-xl border border-default">
-              <table class="w-full min-w-[28rem] text-left text-sm">
+              <table class="w-full min-w-112 text-left text-sm">
                 <thead class="bg-elevated/60 text-xs text-muted">
                   <tr>
                     <th scope="col" class="px-3 py-2 font-medium">事件</th>
@@ -125,7 +125,7 @@ function propRows(component: ApiComponent) {
               Slots
             </h3>
             <div class="overflow-x-auto rounded-xl border border-default">
-              <table class="w-full min-w-[24rem] text-left text-sm">
+              <table class="w-full min-w-96 text-left text-sm">
                 <thead class="bg-elevated/60 text-xs text-muted">
                   <tr>
                     <th scope="col" class="px-3 py-2 font-medium">插槽</th>

@@ -15,6 +15,7 @@ import {
   type UIProp,
 } from "../../ui";
 import { uiConfig } from "../../config";
+import { finiteOr } from "../../utils/number";
 import {
   centerCropOffset,
   createCropLayout,
@@ -143,10 +144,6 @@ const options = computed<ResolvedCropOptions>(() => {
   };
   return resolveCropOptions(input) ?? DEFAULT_OPTIONS;
 });
-
-function finiteOr(value: number | undefined, fallback: number): number {
-  return value !== undefined && Number.isFinite(value) ? value : fallback;
-}
 
 const frameWidth = computed(() => Math.max(1, Math.round(finiteOr(props.frameWidth, 320))));
 const frameHeight = computed(() =>

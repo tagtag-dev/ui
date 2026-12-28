@@ -28,10 +28,10 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
   <aside class="flex h-full flex-col gap-3 rounded-2xl border border-default bg-elevated/20 p-3">
     <div class="flex items-center justify-between gap-2">
       <div>
-        <p class="text-[11px] font-semibold tracking-[0.08em] text-dimmed uppercase">节点</p>
-        <p class="mt-0.5 text-[10px] text-dimmed">拖入画布，或点击追加</p>
+        <p class="text-11 font-semibold tracking-[0.08em] text-dimmed uppercase">节点</p>
+        <p class="mt-0.5 text-10 text-dimmed">拖入画布，或点击追加</p>
       </div>
-      <span class="rounded-full bg-default px-1.5 py-0.5 text-[10px] font-medium text-dimmed">
+      <span class="rounded-full bg-default px-1.5 py-0.5 text-10 font-medium text-dimmed">
         {{ FLOW_NODE_DEFINITIONS.length }}
       </span>
     </div>
@@ -45,7 +45,7 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
         type="button"
         draggable="true"
         :data-flow-palette="definition.type"
-        class="group flex w-full cursor-grab items-center gap-2.5 rounded-xl border border-transparent bg-default/60 p-2 text-left transition-all hover:-translate-y-px hover:border-primary/25 hover:bg-default hover:shadow-sm active:cursor-grabbing"
+        class="group flex w-full cursor-grab items-center gap-2.5 rounded-xl border border-transparent bg-default/60 p-2 text-left transition hover:-translate-y-px hover:border-primary/25 hover:bg-default hover:shadow-sm active:cursor-grabbing"
         @click="emit('add', definition.type)"
         @dragstart="onDragStart($event, definition.type)"
       >
@@ -59,7 +59,7 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
           <span class="block truncate text-xs font-semibold text-highlighted">
             {{ definition.label }}
           </span>
-          <span class="block truncate text-[10px] text-dimmed">{{ definition.description }}</span>
+          <span class="block truncate text-10 text-dimmed">{{ definition.description }}</span>
         </span>
         <UIcon
           name="i-lucide-plus"
@@ -69,11 +69,11 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
     </div>
 
     <div class="space-y-1.5 rounded-xl bg-default/60 p-2.5">
-      <p class="flex items-start gap-1.5 text-[10px] leading-4 text-dimmed">
+      <p class="flex items-start gap-1.5 text-10 leading-4 text-dimmed">
         <UIcon name="i-lucide-link" class="mt-0.5 size-3 shrink-0" />
         点击节点右侧圆点，再点目标节点左侧圆点即可连线。
       </p>
-      <p class="flex items-start gap-1.5 text-[10px] leading-4 text-dimmed">
+      <p class="flex items-start gap-1.5 text-10 leading-4 text-dimmed">
         <UIcon name="i-lucide-keyboard" class="mt-0.5 size-3 shrink-0" />
         Delete 删除选中，Alt + 方向键微调位置。
       </p>

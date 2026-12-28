@@ -85,7 +85,7 @@ function goBack(): void {
               <UIcon name="i-lucide-file-text" class="size-4 text-primary" />
               公告正文
             </span>
-            <span class="text-11 text-dimmed">{{ notice.publishAt }}</span>
+            <span class="text-12 text-dimmed">{{ notice.publishAt }}</span>
           </div>
           <div class="px-5 py-6 sm:px-8 sm:py-8">
             <p class="text-base leading-8 text-default sm:text-lg sm:leading-9">
@@ -139,7 +139,7 @@ function goBack(): void {
           </DataPanel>
 
           <p
-            class="rounded-xl border border-dashed border-default bg-elevated/20 px-4 py-3 text-11 leading-relaxed text-dimmed"
+            class="rounded-xl border border-dashed border-default bg-elevated/20 px-4 py-3 text-12 leading-relaxed text-dimmed"
           >
             进入本页后已自动标记为已读，可在公告列表中查看其余未读通知。
           </p>

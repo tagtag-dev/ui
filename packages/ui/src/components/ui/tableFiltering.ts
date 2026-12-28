@@ -23,12 +23,8 @@ export function isMultipleSelectFilter(column: DataTableColumn | undefined): boo
   return kind === "multiSelect" || (kind === "select" && column.filterMultiple === true);
 }
 
-/** 是否存在可筛选列。 */
-export function hasColumnFilters(columns: readonly DataTableColumn[]): boolean {
-  return columns.some((column) => Boolean(column.filter));
-}
-
-function isScalar(value: unknown): value is DataTableFilterScalar {
+/** 判断是否为标量筛选值。 */
+export function isScalar(value: unknown): value is DataTableFilterScalar {
   return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
 }
 
@@ -142,7 +138,7 @@ function normalizeDateRange(value: unknown): DataTableDateRangeFilter | undefine
  */
 export function normalizeFilterValue(
   column: DataTableColumn | undefined,
-  value: DataTableFilterValue | unknown,
+  value: unknown,
 ): DataTableFilterValue {
   if (isFilterValueEmpty(value)) return undefined;
   if (!column) return normalizeGenericFilterValue(value);
@@ -188,11 +184,6 @@ export function normalizeFilterState(
     if (!isFilterValueEmpty(normalized)) result[key] = normalized;
   }
   return result;
-}
-
-/** 当前生效的筛选条件数量（空值 / 空数组 / 空区间不计）。 */
-export function activeFilterCount(filters: DataTableFilterState | Record<string, string>): number {
-  return Object.values(filters).filter((value) => !isFilterValueEmpty(value)).length;
 }
 
 /** 筛选摘要文案模板，`{count}` 会被替换。 */
@@ -344,7 +335,7 @@ export function matchesDateRangeFilter(
 export function matchesColumnFilter(
   column: DataTableColumn,
   value: unknown,
-  query: DataTableFilterValue | string | number | boolean,
+  query: DataTableFilterValue,
 ): boolean {
   if (isFilterValueEmpty(query)) return true;
   if (typeof column.filterFn === "function") {
@@ -359,17 +350,18 @@ export function matchesColumnFilter(
       Array.isArray(normalized) ? normalized : isScalar(normalized) ? [normalized] : [],
     );
   }
+  const scalarQuery = isScalar(normalized) ? String(normalized) : serializeFilterValue(normalized);
   switch (resolveFilterKind(column)) {
     case "select":
-      return matchesSelectFilter(value, String(normalized));
+      return matchesSelectFilter(value, scalarQuery);
     case "number":
       return matchesNumberFilter(value, normalized);
     case "date":
-      return matchesDateFilter(value, String(normalized));
+      return matchesDateFilter(value, scalarQuery);
     case "dateRange":
       return matchesDateRangeFilter(value, normalized);
     default:
-      return matchesTextFilter(value, String(normalized));
+      return matchesTextFilter(value, scalarQuery);
   }
 }
 
@@ -411,7 +403,7 @@ export function applyColumnFilters<T>(
  * 单个筛选值 → 旧字符串 DSL：
  * 数字区间 `min~max`，日期区间 `start~end`，多选以逗号连接，标量直接转字符串。
  */
-export function serializeFilterValue(value: DataTableFilterValue | unknown): string {
+export function serializeFilterValue(value: unknown): string {
   if (isFilterValueEmpty(value)) return "";
   if (typeof value === "string") return value;
   if (typeof value === "number" || typeof value === "boolean") return String(value);
@@ -428,35 +420,6 @@ export function serializeFilterValue(value: DataTableFilterValue | unknown): str
     return `${value.start ?? ""}~${value.end ?? ""}`;
   }
   return "";
-}
-
-/** 整份筛选状态 → 旧字符串键值对，适合挂到旧接口 query 上。 */
-export function serializeColumnFilters(
-  filters: DataTableFilterState | Record<string, string> | null | undefined,
-): Record<string, string> {
-  const result: Record<string, string> = {};
-  if (!filters) return result;
-  for (const [key, value] of Object.entries(filters)) {
-    const text = serializeFilterValue(value);
-    if (text) result[key] = text;
-  }
-  return result;
-}
-
-/** 旧字符串键值对 → 结构化筛选状态（按列声明还原区间 / 多选类型）。 */
-export function deserializeColumnFilters(
-  columns: readonly DataTableColumn[],
-  raw: Record<string, string | number | boolean | null | undefined> | null | undefined,
-): DataTableFilterState {
-  if (!raw) return {};
-  const byKey = new Map(columns.map((column) => [column.key, column]));
-  const result: DataTableFilterState = {};
-  for (const [key, value] of Object.entries(raw)) {
-    if (value === null || value === undefined) continue;
-    const normalized = normalizeFilterValue(byKey.get(key), value);
-    if (!isFilterValueEmpty(normalized)) result[key] = normalized;
-  }
-  return result;
 }
 
 /**

@@ -43,7 +43,7 @@ defineSlots<{
           </span>
         </slot>
         <div class="min-w-0 flex-1">
-          <p v-if="eyebrow" class="text-11 font-medium tracking-wider text-dimmed">
+          <p v-if="eyebrow" class="text-12 font-medium tracking-wider text-dimmed">
             {{ eyebrow }}
           </p>
           <h2 class="mt-0.5 text-xl font-semibold tracking-tight text-highlighted sm:text-2xl">

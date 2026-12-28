@@ -29,11 +29,56 @@ const tokens = [
     preview: "bg-elevated border border-default",
   },
   { token: "bg-muted", usage: "页面画布与降级区域", preview: "bg-muted border border-default" },
+  {
+    token: "bg-canvas",
+    usage: "外壳画布底色（TagTag 派生别名）",
+    preview: "bg-canvas border border-default",
+  },
+  { token: "bg-primary", usage: "品牌主色填充，配 text-inverted 使用", preview: "bg-primary" },
   { token: "text-highlighted", usage: "标题与需要强调的正文", preview: "text-highlighted" },
   { token: "text-muted", usage: "说明文字与次要信息", preview: "text-muted" },
   { token: "text-dimmed", usage: "占位、辅助注释与禁用态", preview: "text-dimmed" },
+  { token: "text-primary", usage: "品牌强调色，档位按对比度自动选", preview: "text-primary" },
+  {
+    token: "text-success",
+    usage: "成功态文字（按对比度自动选档，同色浅底也达 AA）",
+    preview: "text-success",
+  },
+  { token: "text-warning", usage: "警告态文字（按对比度自动选档）", preview: "text-warning" },
+  { token: "text-error", usage: "错误态文字（按对比度自动选档）", preview: "text-error" },
   { token: "border-default", usage: "1px 分隔线与卡片描边", preview: "border-2 border-default" },
-  { token: "text-primary", usage: "品牌强调色，随主色配置变化", preview: "text-primary" },
+  { token: "border-accented", usage: "强调描边 / 选中边框", preview: "border-2 border-accented" },
+];
+
+/** TagTag 在 Nuxt UI 语义变量之外补充的非配色类令牌（无视觉预览，仅列名与用途）。 */
+const systemTokens = [
+  { token: "--ui-canvas / --ui-sidebar-bg", usage: "外壳画布与侧栏底色" },
+  { token: "--ui-font-scale / --ui-density", usage: "字号倍率与界面密度（只缩放各自维度）" },
+  { token: "html[data-font] / --ui-font-sans", usage: "无衬线 / 衬线 / 等宽三档全局字体族" },
+  {
+    token: "text-10 … text-15 / text-display-*",
+    usage: "可缩放小字号（含 text-5xl…9xl）与展示标题档位",
+  },
+  { token: "--accent-h / --accent-*", usage: "应用色块色相与明暗参数" },
+  { token: "--sb-glow / --sb-line*", usage: "侧栏背景预设色（由可选预设写入）" },
+  {
+    token: "--z-sticky … --z-tooltip",
+    usage: "层级尺度：z-sticky / z-dropdown / z-overlay / z-modal / z-toast / z-tooltip",
+  },
+  {
+    token: "--shadow-card / --shadow-pop / --shadow-control / --shadow-glow / --shadow-well",
+    usage:
+      "卡片、浮层、顶栏浮起控件、品牌光晕与内凹槽五级阴影（运行时变量，暗色自动加深；禁用默认中大型阴影档、默认内阴影档与 shadow-<color> 修饰类）",
+  },
+  {
+    token: "--duration-fast / normal / slow",
+    usage: "动效时长节拍（150 / 200 / 300ms），类名 duration-fast/normal/slow",
+  },
+  {
+    token: "--focus-ring-width / offset / focus-inset",
+    usage: "全局焦点环与贴边内缩，组件不覆写 ring",
+  },
+  { token: "--ui-chart-1 … 8", usage: "图表系列色带，随主题派生" },
 ];
 
 const initCode = `import { createTagTagApp } from "@tagjs/ui/vue";
@@ -101,12 +146,21 @@ configureUi({
   dataTable: { emptyTitle: "No records" },
   searchForm: { submit: "Search" },
 });`;
+
+const uiThemeCode = `// Vite：@tagjs/ui/vite 的 ui 选项；Nuxt：app.config.ts 的 ui 字段
+export default {
+  ui: {
+    button: {
+      slots: { base: "font-medium" },
+    },
+  },
+};`;
 </script>
 
 <template>
   <PageShell
     title="主题与令牌"
-    description="TAGTAG UI 不定义第二套颜色。所有组件只消费 Nuxt UI 的 --ui-* 语义变量，主题引擎在运行时改写这些变量。"
+    description="组件只消费语义 token：配色沿用 Nuxt UI 的 --ui-* 变量，主题引擎在运行时改写并自动挑选达标档位；TagTag 仅补充画布、字号坡道、层次、动效等派生别名，完整清单见仓库 docs/DESIGN-TOKENS.md。"
     size="md"
     :ui="{
       title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
@@ -121,7 +175,7 @@ configureUi({
     <Alert
       tone="primary"
       title="只改一处，全站生效"
-      description="主色、中性色、圆角、字号、侧栏背景与明暗模式都保存在 core 的主题 Store 中，写入 localStorage，并即时覆盖 CSS 变量。"
+      description="主色、中性色、圆角、字号、密度、字体族、侧栏背景与明暗模式都保存在 core 的主题 Store 中，写入 localStorage，并即时覆盖 CSS 变量。"
     />
 
     <DemoCard
@@ -155,7 +209,7 @@ theme.setMode(&quot;dark&quot;);`"
             :label="theme.resolvedMode === 'dark' ? '当前渲染：深色' : '当前渲染：浅色'"
             :tone="theme.resolvedMode === 'dark' ? 'idle' : 'done'"
           />
-          <span class="font-mono text-10 text-dimmed">
+          <span class="font-mono text-11 text-dimmed">
             {{ theme.settings.primary }} / {{ theme.settings.neutral }} ·
             {{ theme.settings.radius }}rem
           </span>
@@ -167,7 +221,7 @@ theme.setMode(&quot;dark&quot;);`"
           v-for="preset in presets"
           :key="preset.id"
           type="button"
-          class="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition-all focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+          class="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition"
           :class="
             theme.settings.preset === preset.id
               ? 'border-primary/50 bg-primary/5'
@@ -176,7 +230,7 @@ theme.setMode(&quot;dark&quot;);`"
           @click="theme.applyPreset(preset.id)"
         >
           <span
-            class="size-8 shrink-0 rounded-lg border border-black/5"
+            class="size-8 shrink-0 rounded-lg border border-default/50"
             :style="{
               background: `linear-gradient(135deg, ${swatchColors(preset.colors.primary).light}, ${swatchColors(preset.colors.primary).dark})`,
             }"
@@ -190,7 +244,7 @@ theme.setMode(&quot;dark&quot;);`"
                 class="size-3 text-primary"
               />
             </span>
-            <span class="block truncate text-10 text-dimmed">{{ preset.subtitle }}</span>
+            <span class="block truncate text-11 text-dimmed">{{ preset.subtitle }}</span>
           </span>
         </button>
       </div>
@@ -202,6 +256,13 @@ theme.setMode(&quot;dark&quot;);`"
         组件里禁止写死颜色。下表是文档站与组件库共用的高频令牌，暗色模式自动适配。
         <span v-if="activePreset" class="text-dimmed">当前预设：{{ activePreset.name }}。</span>
       </p>
+
+      <Alert
+        class="mt-4"
+        tone="info"
+        title="对比度保证的边界"
+        description="4.5:1 只覆盖页面 / 卡片 / 提升层表面、实心语义底色配反色文字，以及不超过 10% 的同色浅底（bg-<role>/10）配同色文字。语义色文字保持实色；需要更强强调时用同色 10% 浅底、描边或下划线，不要用更深浅底或带透明度的文字。这些规则（含原生色板、任意字号、任意颜色函数、裸阴影、数字时长、默认阴影档与旧版渐变写法）均由 check:tokens 拦截。"
+      />
 
       <Grid :columns="1" :sm="2" :lg="4" :gap="3" class="mt-4">
         <div
@@ -219,12 +280,28 @@ theme.setMode(&quot;dark&quot;);`"
             </span>
             <span v-else class="h-7 w-14 rounded-md" :class="item.preview" />
           </div>
-          <code class="mt-2.5 block truncate font-mono text-10 text-highlighted">{{
+          <code class="mt-2.5 block truncate font-mono text-11 text-highlighted">{{
             item.token
           }}</code>
-          <p class="mt-1 text-10 leading-relaxed text-dimmed">{{ item.usage }}</p>
+          <p class="mt-1 text-11 leading-relaxed text-dimmed">{{ item.usage }}</p>
         </div>
       </Grid>
+
+      <div class="mt-5 overflow-hidden rounded-xl border border-default bg-default">
+        <p class="border-b border-default px-4 py-2.5 text-xs font-semibold text-highlighted">
+          TagTag 补充令牌（非配色类）
+        </p>
+        <ul class="divide-y divide-default">
+          <li
+            v-for="item in systemTokens"
+            :key="item.token"
+            class="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-4 py-2"
+          >
+            <code class="font-mono text-11 text-primary">{{ item.token }}</code>
+            <span class="text-11 text-muted">{{ item.usage }}</span>
+          </li>
+        </ul>
+      </div>
     </section>
 
     <section class="mt-8 space-y-3">
@@ -258,6 +335,22 @@ theme.setMode(&quot;dark&quot;);`"
             : 'createTagTagApp / createTagTag 的 storagePrefix 与 themeBoot 的 storagePrefix 必须相同，否则首屏脚本与运行时 Store 会读写不同的 key，导致明暗模式跳变。'
         "
       />
+    </section>
+
+    <section class="mt-8 space-y-3">
+      <h2 class="text-sm font-semibold text-highlighted">Nuxt UI 组件主题覆写</h2>
+      <p class="text-sm leading-relaxed text-muted">
+        Button
+        的对比度与各交互组件（输入、选择、勾选、开关、标签页、表格、日历、列表、树、导航、面包屑、Toast
+        等）的焦点环，均通过 Nuxt UI 官方
+        <code class="font-mono text-11">ui</code>
+        配置集中覆写：Button 的 solid hover / active 提升到 /90，soft 与 subtle 收敛到 10%
+        浅底，link 改为实色加下划线；所有交互组件的默认 3px / 25% 焦点类统一为实色 2px 并清掉默认
+        ring。品牌暗色面板使用固定的
+        <code class="font-mono text-11">primary-950 / primary-50</code>
+        色阶，不随明暗模式反转。宿主传入同名字段即覆盖默认值。
+      </p>
+      <CodeBlock :code="uiThemeCode" lang="ts" filename="app.config.ts" bare />
     </section>
 
     <DemoCard
@@ -297,12 +390,12 @@ theme.setMode(&quot;dark&quot;);`"
         <div class="rounded-lg border border-default bg-elevated/30 p-3">
           <p class="text-xs font-medium text-highlighted">语言包</p>
           <p class="mt-2 text-xs leading-relaxed text-muted">
-            内置 <code class="font-mono text-10">zh-CN</code> /
-            <code class="font-mono text-10">en-US</code>，用
-            <code class="font-mono text-10">setUiLocale</code> 切换；
-            <code class="font-mono text-10">@tagjs/ui/locale</code> 还会转出 Nuxt UI 的
-            <code class="font-mono text-10">zh_cn</code> 供
-            <code class="font-mono text-10">UApp</code> 使用。
+            内置 <code class="font-mono text-11">zh-CN</code> /
+            <code class="font-mono text-11">en-US</code>，用
+            <code class="font-mono text-11">setUiLocale</code> 切换；
+            <code class="font-mono text-11">@tagjs/ui/locale</code> 还会转出 Nuxt UI 的
+            <code class="font-mono text-11">zh_cn</code> 供
+            <code class="font-mono text-11">UApp</code> 使用。
           </p>
           <UButton
             to="/docs/i18n"

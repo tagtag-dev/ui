@@ -9,7 +9,7 @@ export const avatarCode = vueSfc(
 );
 
 export const brandCode = vueSfc(
-  `<span class="grid size-10 place-items-center rounded-xl bg-primary text-white">
+  `<span class="grid size-10 place-items-center rounded-xl bg-primary text-inverted">
   <BrandMark class="size-5" />
 </span>
 <BrandMark class="size-8" />`,
@@ -147,7 +147,7 @@ export const canCode = vueSfc(
 );
 
 export const appShellCode = vueSfc(
-  `<div class="h-[32rem] overflow-hidden rounded-xl border border-default">
+  `<div class="h-128 overflow-hidden rounded-xl border border-default">
   <AppShell
     class="h-full!"
     scroll="contained"

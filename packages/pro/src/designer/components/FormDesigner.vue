@@ -289,13 +289,13 @@ defineExpose({ designer });
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-sm">
+  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-card">
     <div
-      class="relative border-b border-default/70 bg-linear-to-r from-primary/[0.06] via-default to-default px-3 py-2.5 sm:px-4"
+      class="relative border-b border-default/70 bg-linear-to-r from-primary/5 via-default to-default px-3 py-2.5 sm:px-4"
     >
       <div class="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span
-          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/15 to-primary/5 text-primary shadow-xs ring-1 ring-primary/15"
+          class="flex size-9 shrink-0 items-center justify-center rounded-xl bg-linear-to-br from-primary/10 to-primary/5 text-primary shadow-xs ring-1 ring-primary/15"
         >
           <UIcon name="i-lucide-layout-template" class="size-5" />
         </span>
@@ -307,7 +307,7 @@ defineExpose({ designer });
             class="w-44 sm:w-52"
             @update:model-value="onTitleUpdate"
           />
-          <p class="flex items-center gap-1.5 pl-0.5 text-[11px] text-dimmed">
+          <p class="flex items-center gap-1.5 pl-0.5 text-11 text-dimmed">
             <span>{{ fieldCount }} 个字段</span>
             <span class="size-0.5 rounded-full bg-current" />
             <span>{{ containerCount }} 个容器</span>
@@ -326,7 +326,7 @@ defineExpose({ designer });
 
         <div class="ml-auto flex flex-wrap items-center gap-1.5">
           <span
-            class="inline-flex items-center gap-1 rounded-lg bg-elevated/70 px-2 py-1 text-[11px] font-medium text-muted"
+            class="inline-flex items-center gap-1 rounded-lg bg-elevated/70 px-2 py-1 text-11 font-medium text-muted"
           >
             <UIcon name="i-lucide-grid-3x3" class="size-3.5 text-dimmed" />
             {{ FORM_GRID_COLUMNS }} 栅格
@@ -410,7 +410,7 @@ defineExpose({ designer });
     </div>
 
     <div
-      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-elevated/30 px-3 py-1.5 text-[11px] text-dimmed sm:px-4"
+      class="flex flex-wrap items-center gap-x-4 gap-y-1 border-b border-default/60 bg-elevated/30 px-3 py-1.5 text-11 text-dimmed sm:px-4"
     >
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-layout-panel-top" class="size-3.5" />
@@ -422,14 +422,14 @@ defineExpose({ designer });
       </span>
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-undo-2" class="size-3.5" />
-        <kbd class="rounded border border-default bg-default px-1 font-mono text-[10px] text-muted">
+        <kbd class="rounded-sm border border-default bg-default px-1 font-mono text-10 text-muted">
           ⌘Z
         </kbd>
         撤销
       </span>
       <button
         type="button"
-        class="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-[11px] font-medium text-primary transition-colors hover:bg-primary/10"
+        class="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-11 font-medium text-primary transition-colors hover:bg-primary/10"
         @click="shortcutsOpen = true"
       >
         全部快捷键
@@ -439,11 +439,11 @@ defineExpose({ designer });
 
     <div
       v-if="issues.length > 0"
-      class="flex gap-2 border-b border-warning/20 bg-warning/[0.07] px-3 py-2 text-xs text-warning sm:px-4"
+      class="flex gap-2 border-b border-warning/20 bg-warning/10 px-3 py-2 text-xs text-warning sm:px-4"
     >
       <UIcon name="i-lucide-circle-alert" class="mt-0.5 size-3.5 shrink-0" />
       <div class="min-w-0 space-y-1">
-        <p class="text-[11px] font-medium">发现 {{ issues.length }} 个问题，点击可定位字段</p>
+        <p class="text-11 font-medium">发现 {{ issues.length }} 个问题，点击可定位字段</p>
         <ul class="space-y-0.5">
           <li v-for="issue in issues" :key="`${issue.path}-${issue.code}`">
             <button
@@ -473,7 +473,7 @@ defineExpose({ designer });
             v-for="item in SIDE_TABS"
             :key="item.key"
             type="button"
-            class="flex flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium transition-all"
+            class="flex flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-11 font-medium transition"
             :class="
               sideTab === item.key
                 ? 'bg-default text-highlighted shadow-xs'
@@ -497,12 +497,8 @@ defineExpose({ designer });
           />
           <div v-else class="max-h-[70vh] overflow-y-auto pr-0.5">
             <div class="mb-2 flex items-center justify-between gap-2">
-              <p class="text-[11px] font-semibold tracking-[0.08em] text-dimmed uppercase">
-                结构大纲
-              </p>
-              <span
-                class="rounded-full bg-elevated px-1.5 py-0.5 text-[10px] font-medium text-dimmed"
-              >
+              <p class="text-11 font-semibold tracking-[0.08em] text-dimmed uppercase">结构大纲</p>
+              <span class="rounded-full bg-elevated px-1.5 py-0.5 text-10 font-medium text-dimmed">
                 {{ fieldCount }} 字段
               </span>
             </div>
@@ -515,7 +511,7 @@ defineExpose({ designer });
             />
             <p
               v-else
-              class="rounded-lg border border-dashed border-default px-3 py-6 text-center text-[11px] text-muted"
+              class="rounded-lg border border-dashed border-default px-3 py-6 text-center text-11 text-muted"
             >
               画布还是空的，先放入容器或字段。
             </p>
@@ -587,7 +583,7 @@ defineExpose({ designer });
             <dt class="text-sm text-muted">{{ item.label }}</dt>
             <dd>
               <kbd
-                class="rounded border border-default bg-default px-1.5 py-0.5 font-mono text-[11px] text-highlighted shadow-xs"
+                class="rounded-sm border border-default bg-default px-1.5 py-0.5 font-mono text-11 text-highlighted shadow-xs"
               >
                 {{ item.keys }}
               </kbd>
@@ -610,7 +606,7 @@ defineExpose({ designer });
       <template #body>
         <div class="space-y-2">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-[11px] text-muted">粘贴 JSON，或从本地文件读取。</p>
+            <p class="text-11 text-muted">粘贴 JSON，或从本地文件读取。</p>
             <UButton
               icon="i-lucide-folder-open"
               label="选择文件"

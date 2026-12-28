@@ -9,6 +9,7 @@ import {
 import type { DeepPartial, TagTagConfig } from "@tagjs/core";
 import { COMPONENTS } from "./components-manifest.ts";
 import { createThemeBootScript } from "./theme-boot.ts";
+import { mergeUiTheme, TAGTAG_UI_THEME, type TagTagUiTheme } from "./theme-overrides.ts";
 
 /** 发布包名：自动导入统一走包入口，由宿主的条件导出选择源码或产物。 */
 const PACKAGE_NAME = "@tagjs/ui";
@@ -94,6 +95,11 @@ export default defineNuxtModule<TagTagNuxtOptions>({
   },
   setup: (options, nuxt) => {
     const prefix = options.prefix || DEFAULT_PREFIX;
+
+    // 作为 app.config.ui 的默认值；`@nuxt/ui` 的 setup 在本模块之后执行并沿用已有配置，
+    // app.config.ts 里用户手写的 ui 字段因位于 override 侧而优先保留。
+    const appConfig = nuxt.options.appConfig as { ui?: TagTagUiTheme };
+    appConfig.ui = mergeUiTheme(TAGTAG_UI_THEME, appConfig.ui);
 
     // 工作区源码接入时需要交给构建器编译；发布包重复 transpile 也无副作用。
     for (const pkg of ["@tagjs/ui", "@tagjs/core"]) {

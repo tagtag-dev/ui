@@ -67,7 +67,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         role="tab"
         :aria-selected="isActive(item.key)"
         :tabindex="isActive(item.key) ? 0 : -1"
-        class="group flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+        class="group flex shrink-0 items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors"
         :class="
           isActive(item.key)
             ? 'bg-default text-highlighted shadow-sm ring-1 ring-default/60 ring-inset'
@@ -90,7 +90,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
         <span class="truncate">{{ item.label }}</span>
         <span
           v-if="item.count"
-          class="rounded-full px-1.5 text-11 font-medium tabular-nums transition-colors"
+          class="rounded-full px-1.5 text-12 font-medium tabular-nums transition-colors"
           :class="isActive(item.key) ? 'bg-primary/10 text-primary' : 'bg-default/80 text-dimmed'"
         >
           {{ item.count }}

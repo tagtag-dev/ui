@@ -75,7 +75,7 @@ describe("installInlineGuard", () => {
     expect(removeProperty).toHaveBeenCalledWith("--ui-color-primary");
   });
 
-  it("清理外来内联 --ui-color 变量并只安装一次", () => {
+  it("首屏只清理一次外来内联 --ui-color 变量，运行时宿主覆写不再被移除", () => {
     const names = ["--ui-bg", "--ui-color-primary", "--ui-bg"];
     const removeProperty = vi.fn();
     const style = {
@@ -84,12 +84,8 @@ describe("installInlineGuard", () => {
       removeProperty,
     };
     const documentElement = { style };
-    const callbacks: Array<() => void> = [];
     const observe = vi.fn();
     class FakeMutationObserver {
-      constructor(fn: () => void) {
-        callbacks.push(fn);
-      }
       observe(...args: unknown[]) {
         observe(...args);
       }
@@ -100,15 +96,10 @@ describe("installInlineGuard", () => {
     installInlineGuard();
     expect(removeProperty).toHaveBeenCalledTimes(1);
     expect(removeProperty).toHaveBeenCalledWith("--ui-color-primary");
-    expect(observe).toHaveBeenCalledWith(documentElement, {
-      attributes: true,
-      attributeFilter: ["style"],
-    });
-
-    callbacks[0]?.();
-    expect(removeProperty).toHaveBeenCalledTimes(2);
+    // 不再监听后续 style 变更：宿主运行时写入的内联变量是正式覆写点
+    expect(observe).not.toHaveBeenCalled();
 
     installInlineGuard();
-    expect(observe).toHaveBeenCalledTimes(1);
+    expect(removeProperty).toHaveBeenCalledTimes(1);
   });
 });

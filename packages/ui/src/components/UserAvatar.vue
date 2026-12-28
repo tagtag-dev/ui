@@ -34,7 +34,7 @@ const showImage = computed(() => Boolean(props.src) && !failed.value);
 const sizeClass = computed(
   () =>
     ({
-      sm: "size-7 text-11",
+      sm: "size-7 text-12",
       md: "size-8 text-xs",
       lg: "size-9 text-sm",
     })[props.size],

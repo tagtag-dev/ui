@@ -92,7 +92,7 @@ async function refresh(): Promise<void> {
         <li v-for="notice in filtered" :key="notice.id">
           <button
             type="button"
-            class="block w-full px-5 py-4 text-left transition-colors hover:bg-elevated/40 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none focus-visible:ring-inset"
+            class="block w-full px-5 py-4 text-left transition-colors hover:bg-elevated/40"
             :class="notice.pinned ? 'bg-primary/5' : ''"
             :aria-label="`${portal.isNoticeRead(notice.id) ? '' : '未读公告：'}${notice.title}`"
             @click="openNotice(notice)"

@@ -7,6 +7,7 @@
  */
 import { computed, onBeforeUnmount, onMounted, reactive, ref, watch } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
+import { finiteOr } from "../../utils/number";
 
 const props = withDefaults(
   defineProps<{
@@ -51,10 +52,6 @@ let observer: ResizeObserver | undefined;
 let mounted = false;
 
 const useBottom = computed(() => props.offsetBottom !== undefined && props.offsetTop === undefined);
-
-function finiteOr(value: number | undefined, fallback: number): number {
-  return value !== undefined && Number.isFinite(value) ? value : fallback;
-}
 
 const offsetTop = computed(() => finiteOr(props.offsetTop, 0));
 const offsetBottom = computed(() => finiteOr(props.offsetBottom, 0));

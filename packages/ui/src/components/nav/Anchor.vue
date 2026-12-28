@@ -46,7 +46,7 @@ const resolvedUi = computed(() =>
     {
       root: ["text-sm", props.affix ? "sticky top-0" : ""],
       list: "flex flex-col gap-0.5",
-      item: "block rounded-md px-2 py-1 leading-5 text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+      item: "block rounded-md px-2 py-1 leading-5 text-muted transition-colors hover:bg-elevated hover:text-default",
       active: "bg-primary/10 font-medium text-primary",
       disabled: "cursor-not-allowed opacity-50 hover:bg-transparent",
     },

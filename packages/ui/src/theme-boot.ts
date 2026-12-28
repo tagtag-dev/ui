@@ -5,6 +5,8 @@ import type { Plugin } from "vite-plus";
  * 首屏脚本与运行时 Store 必须读写同一个 key，否则优先级的模式会分叉。
  */
 const THEME_STORAGE_SUFFIX = ":theme";
+/** 首屏主题缓存键后缀：必须与 `@tagjs/core` 的 THEME_BOOT_CACHE_SUFFIX 一致。 */
+const THEME_BOOT_CACHE_SUFFIX = ":theme-boot";
 
 /** 默认存储前缀，仅在宿主未显式传入时兜底。 */
 const DEFAULT_STORAGE_PREFIX = "tagtag";
@@ -24,16 +26,24 @@ export interface ThemeBootOptions {
  * `dark` / `light`、`no-gradients`，并写入 `data-theme-boot` 让基础层用近黑
  * 背景兜底，避免深色模式首帧闪白或明暗跳变。Store `apply()` 后会移除该属性。
  *
+ * <p>若 Store 写入了首屏主题缓存（`<prefix>:theme-boot`），脚本会把它保存的
+ * 主题 CSS 注入 `<style id="tagtag-theme">`，并恢复字号倍率、界面密度、字体族与侧栏背景变量，
+ * 使自定义品牌色 / 中性色在第一帧就是最终配色，而不是默认靛蓝。
+ *
  * <p>判定逻辑等价于 `@tagjs/core` 的 `resolveDark(mode, prefersDark)`：
  * 显式暗色恒为暗，显式亮色恒为亮，`system` 跟随 `prefers-color-scheme`。
  * 构建期脚本无法 import 运行时模块，故此处内联同一表达式，并由 `themeBoot`
  * 测试与 `resolveDark` 的真值表对齐。
  */
 export function createThemeBootScript(options: ThemeBootOptions = {}): string {
-  const storageKey = `${options.storagePrefix ?? DEFAULT_STORAGE_PREFIX}${THEME_STORAGE_SUFFIX}`;
+  const prefix = options.storagePrefix ?? DEFAULT_STORAGE_PREFIX;
+  const storageKey = `${prefix}${THEME_STORAGE_SUFFIX}`;
+  // 键后缀与 @tagjs/core 的 THEME_BOOT_CACHE_SUFFIX 对齐（有 themeBoot 测试守护）。
+  const bootKey = `${prefix}${THEME_BOOT_CACHE_SUFFIX}`;
   return [
     "(function(){try{",
     `var key=${JSON.stringify(storageKey)};`,
+    `var bootKey=${JSON.stringify(bootKey)};`,
     "var raw=localStorage.getItem(key);",
     'var mode="system";var gradients=true;',
     "if(raw){try{var parsed=JSON.parse(raw);",
@@ -48,7 +58,19 @@ export function createThemeBootScript(options: ThemeBootOptions = {}): string {
     'root.classList.toggle("light",!dark);',
     'root.classList.toggle("no-gradients",!gradients);',
     'root.setAttribute("data-theme-boot",dark?"dark":"light");',
-    "}catch(e){}})();",
+    // 首屏主题缓存：在样式表加载前后都可直接注入已生成的主题 CSS，
+    // 避免自定义品牌色 / 中性色在第一帧先闪默认主题再跳变。
+    "try{var rawBoot=localStorage.getItem(bootKey);var cache=rawBoot?JSON.parse(rawBoot):null;",
+    'if(cache&&typeof cache.css==="string"&&cache.css.length<=20000&&cache.css.indexOf("<")<0){',
+    'var styleEl=document.createElement("style");styleEl.id="tagtag-theme";styleEl.textContent=cache.css;',
+    "(document.head||document.documentElement).appendChild(styleEl);",
+    'var scale=Number(cache.fontScale);if(isFinite(scale)&&scale>0&&root.style){root.style.setProperty("--ui-font-scale",String(scale));}',
+    'var density=Number(cache.density);if(isFinite(density)&&density>0&&root.style){root.style.setProperty("--ui-density",String(density));}',
+    'if(cache.fontFamily==="serif"||cache.fontFamily==="mono"){root.setAttribute("data-font",cache.fontFamily);}',
+    'if(typeof cache.sidebar==="string"&&/^(forest|dawn|sea|night)$/.test(cache.sidebar)){root.setAttribute("data-sidebar-bg",cache.sidebar);}',
+    'if(cache.vars&&typeof cache.vars==="object"&&root.style){for(var k in cache.vars){',
+    'if(/^--sb-[a-z-]+$/.test(k)&&typeof cache.vars[k]==="string")root.style.setProperty(k,cache.vars[k]);}}',
+    "}}catch(e2){}}catch(e){}})();",
   ].join("");
 }
 

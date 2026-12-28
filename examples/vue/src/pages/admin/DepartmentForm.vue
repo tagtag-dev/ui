@@ -122,7 +122,7 @@ function handleSubmit(): void {
   >
     <template #meta>
       <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-11 text-muted"
+        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-12 text-muted"
       >
         <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
         {{ editing ? `正在编辑 · ${current?.name ?? "部门"}` : "组织架构节点" }}
@@ -213,7 +213,7 @@ function handleSubmit(): void {
             </span>
             <div class="min-w-0 flex-1">
               <p class="truncate text-base font-semibold text-highlighted">{{ previewName }}</p>
-              <p class="mt-0.5 truncate font-mono text-11 text-muted">{{ previewCode }}</p>
+              <p class="mt-0.5 truncate font-mono text-12 text-muted">{{ previewCode }}</p>
               <div class="mt-2 flex flex-wrap gap-1.5">
                 <UBadge color="primary" variant="soft" size="sm">
                   {{ parentChain.length ? "下级部门" : "顶级部门" }}
@@ -227,13 +227,13 @@ function handleSubmit(): void {
 
           <div class="mt-4 grid grid-cols-2 gap-2 border-t border-default/70 pt-4 text-center">
             <div class="rounded-xl bg-elevated/40 px-2 py-2.5">
-              <p class="text-11 text-muted">部门人数</p>
+              <p class="text-12 text-muted">部门人数</p>
               <p class="mt-0.5 text-lg font-semibold tabular-nums text-highlighted">
                 {{ previewMembers }}
               </p>
             </div>
             <div class="rounded-xl bg-elevated/40 px-2 py-2.5">
-              <p class="text-11 text-muted">直属上级</p>
+              <p class="text-12 text-muted">直属上级</p>
               <p class="mt-1 truncate text-xs font-medium text-highlighted">
                 {{ parentLabel }}
               </p>
@@ -241,20 +241,20 @@ function handleSubmit(): void {
           </div>
 
           <div class="mt-4 rounded-xl border border-default/60 bg-elevated/30 p-3">
-            <p class="flex items-center gap-1.5 text-11 text-dimmed">
+            <p class="flex items-center gap-1.5 text-12 text-dimmed">
               <UIcon name="i-lucide-network" class="size-3.5" />
               组织位置
             </p>
             <div class="mt-2 flex flex-wrap items-center gap-1.5">
               <template v-for="(name, index) in parentChain" :key="`${name}-${index}`">
                 <span
-                  class="rounded-md border border-default bg-default px-1.5 py-0.5 text-11 text-muted"
+                  class="rounded-md border border-default bg-default px-1.5 py-0.5 text-12 text-muted"
                 >
                   {{ name }}
                 </span>
                 <UIcon name="i-lucide-chevron-right" class="size-3 text-dimmed" />
               </template>
-              <span class="rounded-md bg-primary/10 px-1.5 py-0.5 text-11 font-medium text-primary">
+              <span class="rounded-md bg-primary/10 px-1.5 py-0.5 text-12 font-medium text-primary">
                 {{ previewName }}
               </span>
             </div>

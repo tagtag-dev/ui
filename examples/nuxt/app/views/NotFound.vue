@@ -28,7 +28,7 @@ function goBack(): void {
       </div>
 
       <p
-        class="bg-gradient-to-b from-primary to-primary/40 bg-clip-text text-7xl font-black leading-none text-transparent"
+        class="bg-linear-to-b from-primary to-primary/40 bg-clip-text text-7xl font-black leading-none text-transparent"
       >
         404
       </p>
@@ -49,7 +49,7 @@ function goBack(): void {
         <UButton icon="i-lucide-home" label="回到看板" size="sm" to="/admin/dashboard" />
       </div>
 
-      <p class="mt-10 text-11 text-dimmed">TagTag Framework · 开源企业级前端框架</p>
+      <p class="mt-10 text-12 text-dimmed">TagTag Framework · 开源企业级前端框架</p>
     </div>
   </div>
 </template>

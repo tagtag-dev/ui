@@ -77,7 +77,7 @@ function setValue(value: unknown): void {
 <template>
   <section>
     <div class="mb-2 flex items-center justify-between">
-      <p class="text-[11px] font-semibold tracking-wide text-dimmed uppercase">{{ label }}</p>
+      <p class="text-11 font-semibold tracking-wide text-dimmed uppercase">{{ label }}</p>
       <USwitch
         :model-value="draft.enabled"
         size="sm"
@@ -112,7 +112,7 @@ function setValue(value: unknown): void {
           @update:model-value="setValue"
         />
       </div>
-      <p class="flex items-start gap-1 text-[11px] text-dimmed">
+      <p class="flex items-start gap-1 text-11 text-dimmed">
         <UIcon name="i-lucide-info" class="mt-0.5 size-3 shrink-0" />
         {{ hint ?? "条件满足时生效" }}；使用 in / notIn 时比较值用逗号分隔。
       </p>

@@ -30,11 +30,11 @@ defineProps<{
           <UIcon :name="item.icon" class="size-3.5" />
         </span>
         <p class="mt-2 text-xs font-medium text-highlighted">{{ item.title }}</p>
-        <p class="mt-0.5 text-[11px] leading-4 text-muted">{{ item.description }}</p>
+        <p class="mt-0.5 text-11 leading-4 text-muted">{{ item.description }}</p>
       </div>
     </div>
 
-    <p v-if="footnote" class="mt-3 flex items-start gap-1.5 text-[11px] leading-4 text-dimmed">
+    <p v-if="footnote" class="mt-3 flex items-start gap-1.5 text-11 leading-4 text-dimmed">
       <UIcon name="i-lucide-info" class="mt-0.5 size-3 shrink-0" />
       {{ footnote }}
     </p>

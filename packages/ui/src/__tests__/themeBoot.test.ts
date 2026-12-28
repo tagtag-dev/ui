@@ -22,11 +22,15 @@ interface BootEnv {
   prefix?: string;
   /** 直接写入的原始字符串，用于验证坏数据。 */
   raw?: string;
+  /** 首屏主题缓存原始字符串（`<prefix>:theme-boot`）。 */
+  bootRaw?: string;
 }
 
 function runBoot(env: BootEnv) {
   const classes = new Set<string>();
   const attrs = new Map<string, string>();
+  const styleProps = new Map<string, string>();
+  const appended: Array<{ id?: string; textContent?: string }> = [];
   const root = {
     classList: {
       toggle(name: string, force?: boolean) {
@@ -38,6 +42,11 @@ function runBoot(env: BootEnv) {
     setAttribute(name: string, value: string) {
       attrs.set(name, value);
     },
+    style: {
+      setProperty(name: string, value: string) {
+        styleProps.set(name, value);
+      },
+    },
   };
 
   const prefix = env.prefix ?? "tagtag";
@@ -46,6 +55,7 @@ function runBoot(env: BootEnv) {
   else if (env.mode !== undefined || env.gradients !== undefined) {
     store.set(`${prefix}:theme`, JSON.stringify({ mode: env.mode, gradients: env.gradients }));
   }
+  if (env.bootRaw !== undefined) store.set(`${prefix}:theme-boot`, env.bootRaw);
 
   const localStorage = { getItem: (key: string) => store.get(key) ?? null };
   const win = {
@@ -53,12 +63,18 @@ function runBoot(env: BootEnv) {
       matches: env.prefersDark && query.includes("prefers-color-scheme: dark"),
     }),
   };
-  const document = { documentElement: root };
+  const document = {
+    documentElement: root,
+    createElement: () => ({}),
+    head: {
+      appendChild: (node: { id?: string; textContent?: string }) => appended.push(node),
+    },
+  };
 
   const script = createThemeBootScript({ storagePrefix: env.prefix });
   vm.runInNewContext(script, { window: win, document, localStorage });
 
-  return { classes, attrs };
+  return { classes, attrs, styleProps, appended };
 }
 
 describe("createThemeBootScript", () => {
@@ -99,6 +115,80 @@ describe("createThemeBootScript", () => {
   it("尊重自定义 storagePrefix", () => {
     const { classes } = runBoot({ prefix: "acme", mode: "dark", prefersDark: false });
     expect(classes.has("dark")).toBe(true);
+  });
+
+  it("首屏主题缓存：注入已保存的主题 CSS、字号倍率、密度、字体族与侧栏背景", () => {
+    const { classes, attrs, styleProps, appended } = runBoot({
+      mode: "light",
+      prefersDark: false,
+      bootRaw: JSON.stringify({
+        css: ":root{--ui-primary:var(--ui-color-primary-700)}",
+        fontScale: 1.15,
+        density: 0.9,
+        fontFamily: "serif",
+        sidebar: "forest",
+        vars: { "--sb-glow": "#10b981", "--sb-line": "#064e3b", "bad-key": "x" },
+      }),
+    });
+    expect(classes.has("light")).toBe(true);
+    expect(appended).toHaveLength(1);
+    expect(appended[0]?.id).toBe("tagtag-theme");
+    expect(appended[0]?.textContent).toContain("--ui-color-primary-700");
+    expect(styleProps.get("--ui-font-scale")).toBe("1.15");
+    expect(styleProps.get("--ui-density")).toBe("0.9");
+    expect(attrs.get("data-font")).toBe("serif");
+    expect(attrs.get("data-sidebar-bg")).toBe("forest");
+    // 只接受 --sb-* 白名单变量
+    expect(styleProps.get("--sb-glow")).toBe("#10b981");
+    expect(styleProps.has("bad-key")).toBe(false);
+  });
+
+  it("首屏缓存默认字体族不挂 data-font，非法字体族被忽略", () => {
+    const { attrs, styleProps } = runBoot({
+      mode: "light",
+      prefersDark: false,
+      bootRaw: JSON.stringify({
+        css: ":root{}",
+        fontScale: 1,
+        density: 1.1,
+        fontFamily: "sans",
+      }),
+    });
+    expect(styleProps.get("--ui-density")).toBe("1.1");
+    expect(attrs.has("data-font")).toBe(false);
+
+    const invalid = runBoot({
+      mode: "light",
+      prefersDark: false,
+      bootRaw: JSON.stringify({ css: ":root{}", fontScale: 1, fontFamily: "comic" }),
+    });
+    expect(invalid.attrs.has("data-font")).toBe(false);
+  });
+
+  it("首屏缓存含非法 CSS 时跳过注入", () => {
+    const { appended, attrs } = runBoot({
+      mode: "light",
+      prefersDark: false,
+      bootRaw: JSON.stringify({ css: "</style><script>x</script>", fontScale: 1, sidebar: "sea" }),
+    });
+    expect(appended).toHaveLength(0);
+    expect(attrs.has("data-sidebar-bg")).toBe(false);
+  });
+
+  it("首屏缓存 CSS 长度上限与 core 一致（含 20000 字符边界）", () => {
+    const atLimit = runBoot({
+      mode: "light",
+      prefersDark: false,
+      bootRaw: JSON.stringify({ css: "x".repeat(20_000), fontScale: 1 }),
+    });
+    expect(atLimit.appended).toHaveLength(1);
+
+    const overLimit = runBoot({
+      mode: "light",
+      prefersDark: false,
+      bootRaw: JSON.stringify({ css: "x".repeat(20_001), fontScale: 1 }),
+    });
+    expect(overLimit.appended).toHaveLength(0);
   });
 
   it("坏数据不抛错，回落 system", () => {

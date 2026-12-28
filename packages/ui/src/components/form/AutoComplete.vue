@@ -6,9 +6,10 @@
  * `loader(query)`，并用请求序号丢弃过期响应。键盘上下选择与回车确认由
  * `UInputMenu` 原生提供。
  */
-import { computed, onMounted, onScopeDispose, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import type { InputMenuItem } from "@nuxt/ui";
 import { uiConfig } from "../../config";
+import { useRemoteOptions } from "../../composables/useRemoteOptions";
 import {
   resolveUi,
   type AutoCompleteItem,
@@ -76,82 +77,25 @@ const emit = defineEmits<{
 }>();
 
 const query = ref("");
-const options = ref<AutoCompleteItem[]>(props.items ?? []);
-const internalLoading = ref(false);
-const busy = computed(() => props.loading || internalLoading.value);
-const resolvedDebounce = computed(() =>
-  Number.isFinite(props.debounce) && props.debounce >= 0 ? props.debounce : 300,
-);
-const resolvedMinChars = computed(() =>
-  Number.isFinite(props.minChars) && props.minChars > 0 ? Math.floor(props.minChars) : 0,
-);
-const resolvedUi = computed(() => resolveUi({}, props.ui));
-
-let timer: ReturnType<typeof setTimeout> | null = null;
-let requestId = 0;
-let mounted = false;
-let disposed = false;
-
-watch(
-  () => props.items,
-  (items) => {
-    if (!props.loader) options.value = items ?? [];
-  },
-  { deep: true },
-);
-
-async function runLoader(search: string): Promise<void> {
-  if (!props.loader) return;
-  const currentId = ++requestId;
-  internalLoading.value = true;
-  try {
-    const result = await props.loader(search);
-    if (disposed || currentId !== requestId) return;
-    const list = Array.isArray(result) ? result : [];
-    options.value = list;
-    emit("load", list);
-  } catch (error) {
-    if (disposed || currentId !== requestId) return;
-    options.value = [];
-    emit("error", error);
-  } finally {
-    if (!disposed && currentId === requestId) internalLoading.value = false;
-  }
-}
-
-function cancelPendingLoad(): void {
-  if (timer) clearTimeout(timer);
-  timer = null;
-}
-
-function scheduleLoad(search: string): void {
-  cancelPendingLoad();
-  timer = setTimeout(() => {
-    timer = null;
-    void runLoader(search);
-  }, resolvedDebounce.value);
-}
-
-watch(query, (value) => {
-  emit("search", value);
-  if (!mounted || !props.loader) return;
-  if (value.length < resolvedMinChars.value) {
-    cancelPendingLoad();
-    requestId += 1;
-    internalLoading.value = false;
-    return;
-  }
-  scheduleLoad(value);
+const {
+  options,
+  loading: internalLoading,
+  handleOpen,
+  refresh,
+} = useRemoteOptions<AutoCompleteItem>({
+  query,
+  loader: () => props.loader,
+  items: () => props.items,
+  debounce: () => props.debounce,
+  minChars: () => props.minChars,
+  immediate: () => props.immediate,
+  deepItems: true,
+  onSearch: (value) => emit("search", value),
+  onLoad: (items) => emit("load", items),
+  onError: (error) => emit("error", error),
 });
-
-function handleOpen(open: boolean): void {
-  if (!open) return;
-  if (!props.loader) return;
-  if (options.value.length > 0) return;
-  cancelPendingLoad();
-  const search = query.value.length >= resolvedMinChars.value ? query.value : "";
-  void runLoader(search);
-}
+const busy = computed(() => props.loading || internalLoading.value);
+const resolvedUi = computed(() => resolveUi({}, props.ui));
 
 function handleModel(value: unknown): void {
   const next =
@@ -166,22 +110,7 @@ function handleModel(value: unknown): void {
   emit("select", value);
 }
 
-onMounted(() => {
-  mounted = true;
-  if (props.immediate && props.loader && resolvedMinChars.value === 0) {
-    void runLoader("");
-  }
-});
-
-onScopeDispose(() => {
-  disposed = true;
-  cancelPendingLoad();
-});
-
-defineExpose({
-  refresh: () => runLoader(query.value),
-  options,
-});
+defineExpose({ refresh, options });
 </script>
 
 <template>

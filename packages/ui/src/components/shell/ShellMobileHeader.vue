@@ -16,7 +16,7 @@ defineSlots<{ "mobile-brand"?: () => unknown }>();
 
 <template>
   <header
-    class="shell-header sticky top-0 z-40 flex h-14 shrink-0 items-center justify-between gap-2 px-4 lg:hidden"
+    class="shell-header sticky top-0 z-sticky flex h-14 shrink-0 items-center justify-between gap-2 px-4 lg:hidden"
     :class="merged ? 'is-merged' : undefined"
   >
     <slot name="mobile-brand">
@@ -24,7 +24,7 @@ defineSlots<{ "mobile-brand"?: () => unknown }>();
         <BrandTile />
         <span class="flex min-w-0 flex-col leading-tight">
           <span class="truncate text-base font-bold text-highlighted">{{ brand.title }}</span>
-          <span v-if="subtitle" class="truncate text-11 font-medium text-dimmed">{{
+          <span v-if="subtitle" class="truncate text-12 font-medium text-dimmed">{{
             subtitle
           }}</span>
         </span>

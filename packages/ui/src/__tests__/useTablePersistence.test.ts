@@ -59,6 +59,7 @@ describe("useTablePersistence", () => {
   });
 
   afterEach(() => {
+    vi.useRealTimers();
     vi.restoreAllMocks();
     window.localStorage.clear();
   });
@@ -103,6 +104,7 @@ describe("useTablePersistence", () => {
   });
 
   it("状态变化后回写 localStorage", async () => {
+    vi.useFakeTimers();
     const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
 
     vm.density = "compact";
@@ -110,7 +112,7 @@ describe("useTablePersistence", () => {
     vm.columnPinning = { right: ["age"] };
     vm.columnFilters = { q: "hi" };
     await nextTick();
-    await nextTick();
+    await vi.advanceTimersByTimeAsync(200);
 
     const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
     expect(saved.density).toBe("compact");
@@ -128,6 +130,7 @@ describe("useTablePersistence", () => {
   });
 
   it("存储值为 null 时不卡死回写，后续变更仍持久化", async () => {
+    vi.useFakeTimers();
     window.localStorage.setItem(KEY, "null");
 
     const vm = vmOf(mountComponent(makeHarness(true), { props: { storageKey: KEY } }));
@@ -135,7 +138,7 @@ describe("useTablePersistence", () => {
 
     vm.density = "compact";
     await nextTick();
-    await nextTick();
+    await vi.advanceTimersByTimeAsync(200);
 
     expect(JSON.parse(window.localStorage.getItem(KEY) ?? "{}")).toMatchObject({
       density: "compact",
@@ -209,12 +212,13 @@ describe("useTablePersistence", () => {
   });
 
   it("列顺序与列宽变化后回写 localStorage", async () => {
+    vi.useFakeTimers();
     const vm = vmOf(mountComponent(makeHarness(true, true), { props: { storageKey: KEY } }));
 
     vm.columnOrder = ["age", "name"];
     vm.columnSizing = { name: 180 };
     await nextTick();
-    await nextTick();
+    await vi.advanceTimersByTimeAsync(200);
 
     const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
     expect(saved.columnOrder).toEqual(["age", "name"]);
@@ -222,6 +226,7 @@ describe("useTablePersistence", () => {
   });
 
   it("未启用列顺序与列宽选项时忽略持久化中的对应字段", async () => {
+    vi.useFakeTimers();
     window.localStorage.setItem(
       KEY,
       JSON.stringify({ columnOrder: ["age", "name"], columnSizing: { name: 200 } }),
@@ -232,12 +237,38 @@ describe("useTablePersistence", () => {
 
     vm.density = "compact";
     await nextTick();
-    await nextTick();
+    await vi.advanceTimersByTimeAsync(200);
 
     expect(vm.columnOrder).toEqual([]);
     expect(vm.columnSizing).toEqual({});
     const saved = JSON.parse(window.localStorage.getItem(KEY) ?? "{}") as Record<string, unknown>;
     expect(saved.columnOrder).toBeUndefined();
     expect(saved.columnSizing).toBeUndefined();
+  });
+
+  it("连续变更合并写入，卸载时立即落盘", async () => {
+    vi.useFakeTimers();
+    const wrapper = mountComponent(makeHarness(true, true), { props: { storageKey: KEY } });
+    const vm = vmOf(wrapper);
+
+    vm.columnSizing = { name: 180 };
+    await nextTick();
+    vm.columnSizing = { name: 200 };
+    await nextTick();
+    vm.columnSizing = { name: 220 };
+    await nextTick();
+    expect(window.localStorage.getItem(KEY)).toBeNull();
+
+    await vi.advanceTimersByTimeAsync(200);
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "{}")).toMatchObject({
+      columnSizing: { name: 220 },
+    });
+
+    vm.columnSizing = { name: 240 };
+    await nextTick();
+    wrapper.unmount();
+    expect(JSON.parse(window.localStorage.getItem(KEY) ?? "{}")).toMatchObject({
+      columnSizing: { name: 240 },
+    });
   });
 });

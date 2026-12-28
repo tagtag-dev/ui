@@ -373,7 +373,7 @@ function statusLabel(status: AdminUser["status"]): string {
       <template #name-cell="{ row }">
         <button
           type="button"
-          class="flex min-w-0 items-center gap-3 rounded-md text-left focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+          class="flex min-w-0 items-center gap-3 rounded-md text-left"
           @click="openDetail(row.original)"
         >
           <span

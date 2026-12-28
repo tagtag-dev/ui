@@ -138,16 +138,18 @@ const features = [
       <div class="relative flex flex-1 flex-col justify-between gap-12">
         <div aria-hidden="true" class="pointer-events-none absolute -inset-10">
           <div
-            class="absolute -right-56 top-1/2 size-[38rem] -translate-y-1/2 rounded-full border border-white/10"
+            class="absolute -right-56 top-1/2 size-152 -translate-y-1/2 rounded-full border border-primary-50/10"
           />
           <div
-            class="absolute -right-40 top-1/2 size-[28rem] -translate-y-1/2 rounded-full border border-white/[0.07]"
+            class="absolute -right-40 top-1/2 size-112 -translate-y-1/2 rounded-full border border-primary-50/5"
           />
-          <div class="absolute -right-56 top-1/2 size-[38rem]">
+          <div class="absolute -right-56 top-1/2 size-152">
             <div class="relative size-full motion-safe:animate-[spin_80s_linear_infinite]">
-              <div class="absolute inset-10 rounded-full border border-dashed border-white/10" />
               <div
-                class="absolute left-1/2 top-10 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-white/80 shadow-[0_0_30px_8px_rgba(255,255,255,0.3)]"
+                class="absolute inset-10 rounded-full border border-dashed border-primary-50/10"
+              />
+              <div
+                class="absolute left-1/2 top-10 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-100 shadow-glow"
               />
             </div>
           </div>
@@ -156,19 +158,19 @@ const features = [
         <header class="relative flex items-center justify-between gap-4">
           <div class="flex items-center gap-3">
             <span
-              class="grid size-11 place-items-center rounded-2xl border border-white/20 bg-white/10 shadow-inner backdrop-blur"
+              class="grid size-11 place-items-center rounded-2xl border border-primary-50/20 bg-primary-50/10 shadow-well backdrop-blur"
             >
               <BrandMark class="size-5" />
             </span>
             <div class="leading-tight">
               <p class="text-lg font-bold tracking-tight">{{ config.adminTitle }}</p>
-              <p class="text-10 uppercase tracking-[0.28em] text-white/50">
+              <p class="text-11 uppercase tracking-[0.28em] text-primary-300">
                 Framework · v{{ appVersion }}
               </p>
             </div>
           </div>
           <span
-            class="hidden items-center gap-1.5 rounded-full border border-white/15 bg-white/[0.06] px-3.5 py-1.5 text-10 font-medium text-white/75 backdrop-blur lg:inline-flex"
+            class="hidden items-center gap-1.5 rounded-full border border-primary-50/15 bg-primary-50/5 px-3.5 py-1.5 text-11 font-medium text-primary-300 backdrop-blur lg:inline-flex"
           >
             <span class="size-1.5 rounded-full bg-success" />
             Enterprise ready
@@ -178,37 +180,39 @@ const features = [
         <section class="relative max-w-xl space-y-8">
           <div class="space-y-5">
             <p
-              class="inline-flex items-center gap-2.5 text-10 font-semibold uppercase tracking-[0.28em] text-white/55"
+              class="inline-flex items-center gap-2.5 text-11 font-semibold uppercase tracking-[0.28em] text-primary-300"
             >
-              <span class="h-px w-8 bg-white/30" />
+              <span class="h-px w-8 bg-primary-50/30" />
               Design system platform
             </p>
             <h1 class="text-5xl font-bold leading-[1.06] tracking-tight xl:text-6xl">
               一套外壳，<br />
               <span
-                class="bg-gradient-to-r from-white via-white/90 to-white/45 bg-clip-text text-transparent"
+                class="bg-linear-to-r from-primary-50 via-primary-100 to-primary-300 bg-clip-text text-transparent"
               >
                 装下整个后台。
               </span>
             </h1>
-            <p class="max-w-md text-base leading-relaxed text-white/65">
+            <p class="max-w-md text-base leading-relaxed text-primary-200">
               Core 提供配置与鉴权，UI 沉淀设计令牌与外壳，Admin 组装成可直接交付的企业控制台。
             </p>
           </div>
 
           <div class="grid gap-6 sm:grid-cols-3">
             <div v-for="feature in features" :key="feature.title" class="space-y-2.5">
-              <span class="grid size-9 place-items-center rounded-xl bg-white/10 text-white/85">
+              <span
+                class="grid size-9 place-items-center rounded-xl bg-primary-50/10 text-primary-200"
+              >
                 <UIcon :name="feature.icon" class="size-4" />
               </span>
-              <p class="text-sm font-semibold text-white">{{ feature.title }}</p>
-              <p class="text-xs leading-relaxed text-white/55">{{ feature.desc }}</p>
+              <p class="text-sm font-semibold text-primary-50">{{ feature.title }}</p>
+              <p class="text-xs leading-relaxed text-primary-300">{{ feature.desc }}</p>
             </div>
           </div>
         </section>
 
         <footer
-          class="relative flex flex-wrap items-center justify-between gap-2 text-10 text-white/45"
+          class="relative flex flex-wrap items-center justify-between gap-2 text-11 text-primary-300"
         >
           <span>© {{ year }} {{ config.adminTitle }} · MIT License</span>
           <span class="font-mono tracking-tight">Vue 3 · Nuxt UI · Vite+</span>
@@ -234,16 +238,16 @@ const features = [
     <div class="relative animate-page-enter motion-reduce:animate-none">
       <div
         aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 -top-16 h-48 rounded-full bg-primary/[0.07] blur-3xl"
+        class="pointer-events-none absolute inset-x-0 -top-16 h-48 rounded-full bg-primary/5 blur-3xl"
       />
 
       <div class="relative mb-10 flex items-center gap-3 lg:hidden">
-        <span class="grid size-10 place-items-center rounded-2xl bg-primary text-white">
+        <span class="grid size-10 place-items-center rounded-2xl bg-primary text-inverted">
           <BrandMark class="size-5" />
         </span>
         <div class="leading-tight">
           <p class="text-base font-bold tracking-tight text-highlighted">{{ config.adminTitle }}</p>
-          <p class="text-9 uppercase tracking-[0.24em] text-dimmed">
+          <p class="text-11 uppercase tracking-[0.24em] text-dimmed">
             {{ config.adminSubtitle }} · v{{ appVersion }}
           </p>
         </div>
@@ -252,7 +256,7 @@ const features = [
       <div class="relative space-y-8">
         <div class="space-y-3">
           <p
-            class="inline-flex items-center gap-2.5 text-10 font-semibold uppercase tracking-[0.24em] text-primary"
+            class="inline-flex items-center gap-2.5 text-11 font-semibold uppercase tracking-[0.24em] text-primary"
           >
             <span class="h-px w-6 bg-primary/40" />
             Secure access
@@ -313,7 +317,7 @@ const features = [
             <span
               v-if="capsLock"
               role="status"
-              class="inline-flex items-center gap-1 text-10 font-medium text-warning"
+              class="inline-flex items-center gap-1 text-11 font-medium text-warning"
             >
               <UIcon name="i-lucide-arrow-big-up" class="size-3.5" />
               大写锁定已开启
@@ -340,14 +344,14 @@ const features = [
             <span class="ps-1">进入控制台</span>
             <span
               v-if="!auth.loading"
-              class="grid size-7 place-items-center rounded-full bg-white/15 transition-transform duration-200 group-hover:translate-x-0.5"
+              class="grid size-7 place-items-center rounded-full bg-inverted/15 transition-transform duration-normal group-hover:translate-x-0.5"
             >
               <UIcon name="i-lucide-arrow-right" class="size-4" />
             </span>
           </UButton>
 
           <template v-if="config.demo">
-            <div class="flex items-center gap-3 text-10 uppercase tracking-[0.18em] text-dimmed">
+            <div class="flex items-center gap-3 text-11 uppercase tracking-[0.18em] text-dimmed">
               <span class="h-px flex-1 bg-default" />
               或
               <span class="h-px flex-1 bg-default" />
@@ -365,16 +369,16 @@ const features = [
               @click="demoLogin"
             />
 
-            <p class="text-center text-10 text-dimmed">
+            <p class="text-center text-11 text-dimmed">
               演示模式任意账号均可登录 · 默认 <span class="font-mono">admin / admin123</span>
             </p>
           </template>
 
-          <p v-else class="text-center text-10 text-dimmed">账号由管理员统一分配与找回</p>
+          <p v-else class="text-center text-11 text-dimmed">账号由管理员统一分配与找回</p>
         </form>
       </div>
 
-      <p class="mt-12 flex items-center justify-between gap-3 text-10 text-dimmed">
+      <p class="mt-12 flex items-center justify-between gap-3 text-11 text-dimmed">
         <span>© {{ year }} {{ config.adminTitle }}</span>
         <span class="inline-flex items-center gap-1.5">
           <span class="size-1.5 rounded-full bg-success" />

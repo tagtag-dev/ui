@@ -74,13 +74,13 @@ onBeforeUnmount(() => {
 
 <template>
   <section
-    class="relative -mt-[4.75rem] overflow-hidden border-b border-default pt-[4.75rem]"
+    class="relative -mt-19 overflow-hidden border-b border-default pt-19"
     aria-labelledby="hero-title"
   >
     <div class="pointer-events-none absolute inset-0 docs-glow" aria-hidden="true" />
     <div class="pointer-events-none absolute inset-0 docs-grid" aria-hidden="true" />
     <div
-      class="relative mx-auto grid w-full max-w-[1500px] items-center gap-12 px-4 pt-12 pb-16 sm:gap-16 sm:px-6 sm:pt-16 sm:pb-20 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pt-20 lg:pb-24"
+      class="relative mx-auto grid w-full max-w-375 items-center gap-12 px-4 pt-12 pb-16 sm:gap-16 sm:px-6 sm:pt-16 sm:pb-20 lg:min-h-[calc(100vh-6rem)] lg:grid-cols-[1.05fr_0.95fr] lg:gap-16 lg:px-8 lg:pt-20 lg:pb-24"
     >
       <div class="min-w-0">
         <UBadge color="primary" variant="subtle" size="sm" class="rounded-full">
@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
 
         <h1
           id="hero-title"
-          class="mt-6 text-[2.5rem] leading-[1.08] font-semibold tracking-[-0.035em] text-balance text-highlighted sm:text-6xl lg:text-[3rem] xl:text-[3.75rem] 2xl:text-[4rem]"
+          class="mt-6 text-display font-semibold tracking-[-0.035em] text-balance text-highlighted sm:text-5xl lg:text-display-xl xl:text-6xl 2xl:text-display-2xl"
         >
           <span class="lg:whitespace-nowrap">企业后台的每一块拼图</span><br />
           <span class="text-primary">都在 TAGTAG UI</span>
@@ -135,13 +135,13 @@ onBeforeUnmount(() => {
           type="button"
           :title="installCommand"
           :aria-label="copyState === 'copied' ? '安装命令已复制' : '复制安装命令'"
-          class="mt-8 inline-flex max-w-full items-center gap-2.5 rounded-xl border border-default bg-default/80 py-2.5 ps-4 pe-2.5 font-mono text-[13px] text-muted backdrop-blur transition-[color,border-color,transform] hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none motion-safe:active:scale-[0.99]"
+          class="mt-8 inline-flex max-w-full items-center gap-2.5 rounded-xl border border-default bg-default/80 py-2.5 ps-4 pe-2.5 font-mono text-13 text-muted backdrop-blur transition-[color,border-color,transform] hover:border-primary/40 hover:text-default motion-safe:active:scale-[0.99]"
           @click="copyInstall"
         >
           <span class="text-dimmed">$</span>
           <span class="truncate">{{ installCommand }}</span>
           <span
-            class="ms-1 inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-11"
+            class="ms-1 inline-flex shrink-0 items-center gap-1 rounded-md px-1.5 py-1 text-12"
             :class="copyTone"
           >
             <UIcon :name="copyIcon" class="size-3.5" />
@@ -152,7 +152,7 @@ onBeforeUnmount(() => {
 
         <RouterLink
           to="/docs/cli"
-          class="mt-4 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-primary transition-colors hover:text-primary/80 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+          class="mt-4 inline-flex max-w-full items-center gap-1.5 text-xs font-medium text-primary underline-offset-2 transition-colors hover:underline"
         >
           <UIcon name="i-lucide-terminal" class="size-3.5 shrink-0" />
           <span class="truncate">或 pnpm dlx @tagjs/cli init my-admin</span>
@@ -161,7 +161,7 @@ onBeforeUnmount(() => {
 
         <details class="group mt-3 max-w-full">
           <summary
-            class="inline-flex cursor-pointer list-none items-center gap-1 py-1 text-xs text-dimmed transition-colors hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none [&::-webkit-details-marker]:hidden"
+            class="inline-flex cursor-pointer list-none items-center gap-1 py-1 text-xs text-dimmed transition-colors hover:text-default [&::-webkit-details-marker]:hidden"
           >
             <UIcon name="i-lucide-file-code-2" class="size-3.5 shrink-0" />
             查看完整安装命令
@@ -171,7 +171,7 @@ onBeforeUnmount(() => {
             />
           </summary>
           <pre
-            class="mt-2 max-w-full overflow-x-auto rounded-lg border border-default bg-default/80 px-3 py-2 font-mono text-[11px] leading-5 break-words whitespace-pre-wrap text-muted"
+            class="mt-2 max-w-full overflow-x-auto rounded-lg border border-default bg-default/80 px-3 py-2 font-mono text-11 leading-5 break-words whitespace-pre-wrap text-muted"
             >{{ installCommand }}
 
 {{ installOptional }}</pre>
@@ -197,11 +197,11 @@ onBeforeUnmount(() => {
       <div class="relative min-w-0">
         <AdminPreview />
         <div
-          class="pointer-events-none absolute bottom-full left-1/2 z-10 hidden translate-x-[-50%] translate-y-[28px] lg:block xl:translate-y-[32px]"
+          class="pointer-events-none absolute bottom-full left-1/2 z-10 hidden -translate-x-1/2 translate-y-7 lg:block xl:translate-y-8"
         >
           <button
             type="button"
-            class="pointer-events-auto block cursor-pointer rounded-2xl focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            class="pointer-events-auto block cursor-pointer rounded-2xl"
             title="点我一下"
             aria-label="和 TAGTAG 吉祥物打个招呼"
             @click="pokeMascot"
@@ -211,7 +211,7 @@ onBeforeUnmount(() => {
               :look="'center'"
               :shades="theme.isDark"
               legs
-              class="w-[76px] transition-transform duration-200 motion-safe:hover:scale-[1.03] xl:w-[88px]"
+              class="w-19 transition-transform duration-normal motion-safe:hover:scale-[1.03] xl:w-22"
             />
           </button>
         </div>

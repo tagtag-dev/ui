@@ -44,11 +44,11 @@ function onKeydown(event: KeyboardEvent): void {
         ? [
             'h-8 rounded-md',
             active
-              ? 'bg-primary/[0.12] font-medium text-primary'
+              ? 'bg-primary/10 font-medium text-primary'
               : 'text-muted hover:bg-elevated/70 hover:text-default',
           ]
         : [
-            'h-7 rounded-md border transition-[background-color,border-color,color,box-shadow] duration-150',
+            'h-7 rounded-md border transition-[background-color,border-color,color,box-shadow] duration-fast',
             active
               ? 'border-primary/30 bg-primary/10 font-medium text-primary shadow-xs'
               : 'border-transparent text-muted hover:bg-elevated hover:text-default',
@@ -68,7 +68,7 @@ function onKeydown(event: KeyboardEvent): void {
       <div class="flex h-full items-center">
         <button
           type="button"
-          class="flex h-full items-center gap-1.5 rounded-md px-2 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+          class="flex h-full items-center gap-1.5 rounded-md px-2 focus-inset"
           :data-tab-path="tab.path"
           :aria-current="active ? 'page' : undefined"
           :aria-keyshortcuts="affix ? undefined : 'Alt+ArrowLeft Alt+ArrowRight'"
@@ -77,7 +77,7 @@ function onKeydown(event: KeyboardEvent): void {
         >
           <span
             v-if="!inline"
-            class="size-1.5 shrink-0 rounded-full transition-colors duration-150"
+            class="size-1.5 shrink-0 rounded-full transition-colors duration-fast"
             :class="active ? 'bg-primary' : 'bg-transparent group-hover:bg-accented'"
           />
           <UIcon v-if="tab.icon" :name="tab.icon" class="size-3.5 shrink-0" />
@@ -87,7 +87,7 @@ function onKeydown(event: KeyboardEvent): void {
         <button
           v-if="!affix"
           type="button"
-          class="relative me-1 ms-0.5 grid size-4 shrink-0 place-items-center rounded-full transition-[background-color,color,opacity] duration-150 after:absolute after:-inset-1 after:content-[''] hover:bg-accented hover:text-error focus-visible:opacity-100 focus-visible:outline-none focus-visible:outline-2 focus-visible:outline-primary"
+          class="relative me-1 ms-0.5 grid size-4 shrink-0 place-items-center rounded-full transition-[background-color,color,opacity] duration-fast after:absolute after:-inset-1 after:content-[''] hover:bg-error/10 hover:text-error focus-visible:opacity-100 focus-inset"
           :class="active ? 'opacity-90 hover:opacity-100' : 'opacity-0 group-hover:opacity-70'"
           :aria-label="closeLabel"
           @click.stop="emit('close')"

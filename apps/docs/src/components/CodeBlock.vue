@@ -108,7 +108,7 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
       v-if="!bare"
       class="flex items-center justify-between gap-3 border-b border-default/70 bg-elevated/50 px-3 py-1.5"
     >
-      <span class="flex min-w-0 items-center gap-2 font-mono text-11 text-dimmed">
+      <span class="flex min-w-0 items-center gap-2 font-mono text-12 text-dimmed">
         <UIcon name="i-lucide-file-code-2" class="size-3.5 shrink-0" />
         <span class="truncate">{{ label }}</span>
         <UBadge v-if="nuxtActive" color="primary" variant="subtle" size="xs">Nuxt</UBadge>
@@ -170,7 +170,7 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
 
     <div
       v-if="highlighted"
-      class="code-highlight code-scroll max-h-[34rem] overflow-auto focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset focus-visible:outline-none"
+      class="code-highlight code-scroll max-h-136 overflow-auto"
       :class="{ 'is-wrap': wrap }"
       role="region"
       :aria-label="`${label} 代码示例`"
@@ -179,7 +179,7 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
     />
     <pre
       v-else
-      class="code-scroll max-h-[34rem] overflow-auto px-4 py-3 text-xs leading-6 text-highlighted focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:ring-inset focus-visible:outline-none"
+      class="code-scroll max-h-136 overflow-auto px-4 py-3 text-xs leading-6 text-highlighted"
       :class="{ 'is-wrap': wrap }"
       role="region"
       :aria-label="`${label} 代码示例`"

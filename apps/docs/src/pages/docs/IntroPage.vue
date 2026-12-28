@@ -90,7 +90,7 @@ const structure = `TagTag-Framework/
         v-for="entry in entries"
         :key="entry.to"
         :to="entry.to"
-        class="group rounded-xl border border-default bg-default p-5 transition-all hover:border-primary/40 hover:shadow-md hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none"
+        class="group rounded-xl border border-default bg-default p-5 transition hover:border-primary/40 hover:shadow-pop"
       >
         <span class="grid size-9 place-items-center rounded-lg bg-primary/10 text-primary">
           <UIcon :name="entry.icon" class="size-4.5" />
@@ -99,7 +99,7 @@ const structure = `TagTag-Framework/
           {{ entry.title }}
           <UIcon
             name="i-lucide-arrow-right"
-            class="size-3.5 text-primary opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+            class="size-3.5 text-primary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
           />
         </h2>
         <p class="mt-1.5 text-sm leading-relaxed text-muted">{{ entry.description }}</p>
@@ -120,7 +120,7 @@ const structure = `TagTag-Framework/
             :href="SITE.repoUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="inline-flex items-center gap-1 font-medium text-primary hover:underline focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            class="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             <UIcon name="i-lucide-github" class="size-3.5" />
             在 GitHub 查看源码
@@ -152,7 +152,7 @@ const structure = `TagTag-Framework/
             class="flex gap-2.5 text-sm"
           >
             <span
-              class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-elevated text-10 font-medium text-muted"
+              class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-elevated text-11 font-medium text-muted"
             >
               {{ index + 1 }}
             </span>
@@ -169,11 +169,11 @@ const structure = `TagTag-Framework/
           v-for="category in COMPONENT_CATEGORIES"
           :key="category.key"
           :to="`/docs/components/${category.key}`"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-default bg-default px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+          class="inline-flex items-center gap-1.5 rounded-lg border border-default bg-default px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
         >
           <UIcon :name="category.icon" class="size-3.5" />
           {{ category.title }}
-          <span class="text-10 text-dimmed">{{ category.components.length }}</span>
+          <span class="text-11 text-dimmed">{{ category.components.length }}</span>
         </RouterLink>
       </div>
     </section>

@@ -36,7 +36,7 @@ const OPTIONS: { value: PortalLayoutMode; label: string; icon: string; hint: str
     >
       <button
         type="button"
-        class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        class="inline-flex items-center gap-1.5 rounded-md px-2 py-1 text-xs font-medium transition-colors"
         :class="
           modelValue === option.value
             ? 'bg-default text-highlighted shadow-sm'

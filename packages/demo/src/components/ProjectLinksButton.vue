@@ -53,7 +53,7 @@ const links: ProjectLink[] = [
 
     <template #content>
       <div class="w-72 p-1.5">
-        <p class="px-2.5 pb-1.5 pt-1 text-10 font-semibold uppercase tracking-[0.18em] text-dimmed">
+        <p class="px-2.5 pb-1.5 pt-1 text-11 font-semibold uppercase tracking-[0.18em] text-dimmed">
           开源与示例
         </p>
         <a
@@ -62,7 +62,7 @@ const links: ProjectLink[] = [
           :href="link.to"
           target="_blank"
           rel="noopener noreferrer"
-          class="group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-elevated/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+          class="group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-elevated/70"
         >
           <span
             class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"

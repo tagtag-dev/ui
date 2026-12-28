@@ -48,7 +48,7 @@ async function copy(): Promise<void> {
     </div>
 
     <pre
-      class="max-h-96 overflow-auto rounded-xl bg-elevated/50 p-3 font-mono text-[12px] leading-5 text-muted ring-1 ring-default/60"
+      class="max-h-96 overflow-auto rounded-xl bg-elevated/50 p-3 font-mono text-12 leading-5 text-muted ring-1 ring-default/60"
     ><code>{{ code }}</code></pre>
 
     <slot />

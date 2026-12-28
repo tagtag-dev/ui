@@ -179,14 +179,14 @@ async function copy(): Promise<void> {
         <button
           v-if="row.expandable"
           type="button"
-          class="relative mt-0.5 inline-flex size-3.5 shrink-0 items-center justify-center rounded text-dimmed transition-colors after:absolute after:-inset-1 after:content-[''] hover:text-highlighted"
+          class="relative mt-0.5 inline-flex size-3.5 shrink-0 items-center justify-center rounded-sm text-dimmed transition-colors after:absolute after:-inset-1 after:content-[''] hover:text-highlighted"
           :aria-label="row.expanded ? collapseText : expandText"
           :aria-expanded="row.expanded"
           @click="toggle(row.path)"
         >
           <UIcon
             name="i-lucide-chevron-right"
-            class="size-3.5 transition-transform duration-150"
+            class="size-3.5 transition-transform duration-fast"
             :class="row.expanded ? 'rotate-90' : ''"
           />
         </button>

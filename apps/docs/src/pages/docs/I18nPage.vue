@@ -191,7 +191,7 @@ const apiRows = [
             />
             <span class="text-xs text-muted">
               当前标识：
-              <code class="font-mono text-10 text-highlighted">{{ locale }}</code>
+              <code class="font-mono text-11 text-highlighted">{{ locale }}</code>
             </span>
           </div>
           <SearchForm />

@@ -363,7 +363,7 @@ defineExpose({
         v-if="routeLoading"
         indeterminate
         size="xs"
-        class="fixed inset-x-0 top-0 z-50 h-0.5 rounded-none"
+        class="fixed inset-x-0 top-0 z-toast h-0.5 rounded-none"
         :ui="{ root: 'bg-transparent' }"
       />
 
@@ -392,7 +392,7 @@ defineExpose({
           </div>
           <div class="mt-auto" aria-hidden="true" />
           <footer
-            class="mt-6 -mx-4 -mb-6 hidden items-center justify-between border-t border-default/60 px-4 py-4 text-11 text-dimmed sm:-mx-6 sm:px-6 lg:flex"
+            class="mt-6 -mx-4 -mb-6 hidden items-center justify-between border-t border-default/60 px-4 py-4 text-12 text-dimmed sm:-mx-6 sm:px-6 lg:flex"
           >
             <ShellFooter :left="footerCfg.left" :right="footerCfg.right" />
           </footer>
@@ -404,7 +404,7 @@ defineExpose({
         <main class="w-full flex-1" :class="flush ? '' : 'px-4 pb-6 pt-3 sm:px-6'">
           <div
             class="relative w-full"
-            :class="contentMaxWidth && !flush ? 'mx-auto max-w-[1600px]' : ''"
+            :class="contentMaxWidth && !flush ? 'mx-auto max-w-400' : ''"
           >
             <div
               v-if="glowVisible"
@@ -423,7 +423,7 @@ defineExpose({
         </main>
         <footer
           v-if="!flush"
-          class="hidden items-center justify-between border-t border-default/60 px-4 py-3 text-11 text-dimmed sm:px-6 lg:flex"
+          class="hidden items-center justify-between border-t border-default/60 px-4 py-3 text-12 text-dimmed sm:px-6 lg:flex"
         >
           <ShellFooter :left="footerCfg.left" :right="footerCfg.right" />
         </footer>

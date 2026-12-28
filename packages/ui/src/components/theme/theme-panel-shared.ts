@@ -26,7 +26,7 @@ export function presetSwatchStyle(preset: { colors: { primary: string } }): Reco
 
 /** 浅色系主色用深色勾选图标，保证对比度。 */
 export function checkClassFor(name: string): string {
-  return isLightPalette(name) ? "text-black/70" : "text-white";
+  return isLightPalette(name) ? "text-neutral-950/70" : "text-neutral-50";
 }
 
 /** 选中态统一：分段控件（模式 / 圆角 / 字号）。 */

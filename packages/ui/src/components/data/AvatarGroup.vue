@@ -36,7 +36,7 @@ const emit = defineEmits<{
 }>();
 
 const CHIP_SIZE: Record<ControlSize, string> = {
-  sm: "size-7 text-11",
+  sm: "size-7 text-12",
   md: "size-8 text-xs",
   lg: "size-9 text-sm",
 };
@@ -54,7 +54,7 @@ const resolvedUi = computed(() =>
   resolveUi(
     {
       root: "flex items-center",
-      item: "shrink-0 rounded-full ring-2 ring-default -ml-2 first:ml-0 transition-transform hover:z-10 hover:-translate-y-0.5 focus-visible:z-10 focus-visible:outline-none focus-visible:ring-primary",
+      item: "shrink-0 rounded-full ring-2 ring-default -ml-2 first:ml-0 transition-transform hover:z-10 hover:-translate-y-0.5 focus-visible:z-10",
       overflow: [
         "grid shrink-0 place-items-center rounded-full bg-elevated font-medium text-muted ring-2 ring-default -ml-2",
         CHIP_SIZE[props.size],

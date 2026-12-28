@@ -50,7 +50,7 @@ const resolvedUi = computed(() => resolveUi({ body: "p-0 sm:p-0" }, props.ui, pr
             <USkeleton v-if="loading" class="h-5 w-12" />
             <template v-else>{{ item.value }}</template>
           </p>
-          <p v-if="item.hint" class="mt-0.5 truncate text-11 text-dimmed">{{ item.hint }}</p>
+          <p v-if="item.hint" class="mt-0.5 truncate text-12 text-dimmed">{{ item.hint }}</p>
         </div>
       </div>
     </div>

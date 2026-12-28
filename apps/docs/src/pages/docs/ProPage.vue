@@ -433,7 +433,7 @@ function propRows(component: ApiComponent) {
             <h3 class="font-mono text-base font-semibold text-highlighted">
               {{ component.name }}
             </h3>
-            <code class="text-10 text-dimmed">{{ component.source }}</code>
+            <code class="text-11 text-dimmed">{{ component.source }}</code>
           </div>
 
           <div class="mt-4 space-y-4">
@@ -447,7 +447,7 @@ function propRows(component: ApiComponent) {
                 Emits
               </h4>
               <div class="overflow-x-auto rounded-xl border border-default">
-                <table class="w-full min-w-[28rem] text-left text-sm">
+                <table class="w-full min-w-112 text-left text-sm">
                   <thead class="bg-elevated/60 text-xs text-muted">
                     <tr>
                       <th scope="col" class="px-3 py-2 font-medium">事件</th>
@@ -478,7 +478,7 @@ function propRows(component: ApiComponent) {
                 Slots
               </h4>
               <div class="overflow-x-auto rounded-xl border border-default">
-                <table class="w-full min-w-[24rem] text-left text-sm">
+                <table class="w-full min-w-96 text-left text-sm">
                   <thead class="bg-elevated/60 text-xs text-muted">
                     <tr>
                       <th scope="col" class="px-3 py-2 font-medium">插槽</th>

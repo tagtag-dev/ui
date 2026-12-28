@@ -71,8 +71,8 @@ function removeOption(index: number): void {
 <template>
   <section>
     <div class="mb-2 flex items-center justify-between">
-      <p class="text-[10px] font-semibold tracking-[0.1em] text-dimmed uppercase">选项</p>
-      <span class="text-[10px] text-dimmed">{{ options.length }} 项</span>
+      <p class="text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">选项</p>
+      <span class="text-10 text-dimmed">{{ options.length }} 项</span>
     </div>
     <div class="space-y-1.5">
       <div

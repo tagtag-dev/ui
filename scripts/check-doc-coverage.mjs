@@ -36,7 +36,13 @@ const proApi = parseGeneratedNames(proApiPath);
 
 const pageFiles = readdirSync(pagesDir).filter((name) => name.endsWith(".vue"));
 const pageSources = pageFiles.map((name) => readFileSync(join(pagesDir, name), "utf8"));
-const allPages = pageSources.join("\n");
+const sectionsDir = join(root, "apps/docs/src/components/sections");
+const sectionSources = existsSync(sectionsDir)
+  ? readdirSync(sectionsDir)
+      .filter((name) => name.endsWith(".vue"))
+      .map((name) => readFileSync(join(sectionsDir, name), "utf8"))
+  : [];
+const allPages = [...pageSources, ...sectionSources].join("\n");
 const proPage = pageFiles.includes("ProPage.vue")
   ? readFileSync(join(pagesDir, "ProPage.vue"), "utf8")
   : "";

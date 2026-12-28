@@ -131,9 +131,9 @@ const resolvedUi = computed(() =>
       header: "border-b border-default px-4 py-3",
       viewport: "relative overflow-y-auto overscroll-contain",
       item: [
-        "flex items-center gap-3 px-4 text-sm text-default outline-none transition-colors",
+        "flex items-center gap-3 px-4 text-sm text-default transition-colors",
         props.selectable && !props.disabled
-          ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/30"
+          ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated"
           : "",
         props.disabled ? "cursor-not-allowed opacity-60" : "",
       ],
@@ -288,7 +288,7 @@ watch(
           :style="{ height: `${Math.max(24, rowHeight - 12)}px` }"
         >
           <div class="size-7 shrink-0 animate-pulse rounded-full bg-elevated" />
-          <div class="h-3 w-1/2 animate-pulse rounded bg-elevated" />
+          <div class="h-3 w-1/2 animate-pulse rounded-sm bg-elevated" />
         </div>
       </slot>
     </div>

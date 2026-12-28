@@ -60,18 +60,18 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-  <header class="sticky top-0 z-40 px-3 pt-3 sm:px-4">
+  <header class="sticky top-0 z-sticky px-3 pt-3 sm:px-4">
     <div
-      class="mx-auto flex h-16 w-full max-w-[1500px] items-center gap-2 rounded-2xl px-3 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-300 sm:px-4"
+      class="mx-auto flex h-16 w-full max-w-375 items-center gap-2 rounded-2xl px-3 transition-[background-color,border-color,box-shadow,backdrop-filter] duration-slow sm:px-4"
       :class="
         scrolled
-          ? 'border border-default/70 bg-default/80 shadow-lg shadow-black/5 backdrop-blur-xl supports-[backdrop-filter]:bg-default/70'
+          ? 'border border-default/70 bg-default/80 shadow-pop backdrop-blur-xl supports-[backdrop-filter]:bg-default/70'
           : 'border border-transparent bg-transparent'
       "
     >
       <RouterLink
         to="/"
-        class="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+        class="group flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg"
       >
         <span class="sr-only">TAGTAG UI 首页</span>
         <BrandTile />
@@ -90,7 +90,7 @@ onBeforeUnmount(() => {
           :key="link.to"
           :to="link.to"
           :aria-current="isActive(link.to) ? 'page' : undefined"
-          class="rounded-lg px-2.5 py-1.5 text-sm transition-colors focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+          class="rounded-lg px-2.5 py-1.5 text-sm transition-colors"
           :class="
             isActive(link.to)
               ? 'bg-primary/10 font-medium text-primary'
@@ -103,7 +103,7 @@ onBeforeUnmount(() => {
         <UPopover :content="{ align: 'start', side: 'bottom', sideOffset: 8 }">
           <button
             type="button"
-            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            class="inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-default"
             aria-label="在线示例"
           >
             示例
@@ -113,7 +113,7 @@ onBeforeUnmount(() => {
           <template #content>
             <div class="w-72 p-1.5">
               <p
-                class="px-2.5 pt-1 pb-1.5 text-10 font-semibold tracking-[0.18em] text-dimmed uppercase"
+                class="px-2.5 pt-1 pb-1.5 text-11 font-semibold tracking-[0.18em] text-dimmed uppercase"
               >
                 在线示例
               </p>
@@ -123,7 +123,7 @@ onBeforeUnmount(() => {
                 :href="site.url"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-elevated/70 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+                class="group flex items-start gap-3 rounded-lg px-2.5 py-2 transition-colors hover:bg-elevated/70"
               >
                 <span
                   class="mt-0.5 grid size-8 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"
@@ -147,7 +147,7 @@ onBeforeUnmount(() => {
       <div class="ml-auto flex items-center gap-1.5">
         <button
           type="button"
-          class="hidden items-center gap-2 rounded-lg border border-default bg-elevated/40 py-1 ps-2.5 pe-1 text-xs text-dimmed transition-colors hover:border-primary/40 hover:text-default focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none lg:flex"
+          class="hidden items-center gap-2 rounded-lg border border-default bg-elevated/40 py-1 ps-2.5 pe-1 text-xs text-dimmed transition-colors hover:border-primary/40 hover:text-default lg:flex"
           :aria-label="`搜索文档 ${shortcutKey} K`"
           @click="searchOpen = true"
         >
@@ -177,10 +177,10 @@ onBeforeUnmount(() => {
             v-for="mode in DOCS_MODES"
             :key="mode.value"
             type="button"
-            class="flex items-center gap-1.5 rounded-md px-2 py-1 text-11 font-semibold transition-all focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none sm:px-2.5"
+            class="flex items-center gap-1.5 rounded-md px-2 py-1 text-12 font-semibold transition sm:px-2.5"
             :class="
               docsMode === mode.value
-                ? 'bg-primary text-white shadow-sm shadow-primary/30'
+                ? 'bg-primary text-inverted shadow-sm shadow-primary/30'
                 : 'text-dimmed hover:bg-elevated hover:text-default'
             "
             :aria-pressed="docsMode === mode.value"
@@ -265,12 +265,12 @@ onBeforeUnmount(() => {
       <template #footer>
         <div class="w-full">
           <div class="flex items-center justify-between gap-2">
-            <p class="text-10 font-semibold tracking-[0.18em] text-dimmed uppercase">在线示例</p>
+            <p class="text-11 font-semibold tracking-[0.18em] text-dimmed uppercase">在线示例</p>
             <a
               :href="SITE.repoUrl"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1 rounded text-10 font-medium text-muted transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+              class="inline-flex items-center gap-1 rounded-sm text-11 font-medium text-muted transition-colors hover:text-primary"
             >
               <UIcon name="i-lucide-github" class="size-3" />
               GitHub
@@ -284,13 +284,13 @@ onBeforeUnmount(() => {
               :href="site.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="flex flex-col gap-1 rounded-lg border border-default bg-elevated/40 px-2.5 py-2 transition-colors hover:border-primary/40 focus-visible:ring-2 focus-visible:ring-primary/40 focus-visible:outline-none"
+              class="flex flex-col gap-1 rounded-lg border border-default bg-elevated/40 px-2.5 py-2 transition-colors hover:border-primary/40"
             >
               <span class="flex items-center gap-1.5 text-xs font-medium text-highlighted">
                 <UIcon :name="site.icon" class="size-3.5 shrink-0 text-primary" />
                 <span class="truncate">{{ site.label }}</span>
               </span>
-              <span class="truncate text-10 text-dimmed">{{ site.host }}</span>
+              <span class="truncate text-11 text-dimmed">{{ site.host }}</span>
             </a>
           </div>
         </div>

@@ -30,9 +30,9 @@ describe("resolveUi", () => {
   });
 
   it("rootClass 合并进 root，保留默认 root 与 ui.root", () => {
-    const resolved = resolveUi({ root: "rounded-lg" }, { root: "border" }, ["mt-4", "shadow"]);
+    const resolved = resolveUi({ root: "rounded-lg" }, { root: "border" }, ["mt-4", "shadow-card"]);
 
-    expect(flatten(resolved.root)).toBe("rounded-lg border mt-4 shadow");
+    expect(flatten(resolved.root)).toBe("rounded-lg border mt-4 shadow-card");
   });
 
   it("没有默认 root 时由 rootClass 创建", () => {

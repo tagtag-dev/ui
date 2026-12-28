@@ -76,7 +76,7 @@ async function submit(): Promise<void> {
           </span>
           <div class="min-w-0 leading-tight">
             <p class="truncate text-sm font-bold text-highlighted">{{ config.adminTitle }}</p>
-            <p class="truncate text-11 text-muted">{{ config.adminSubtitle }}</p>
+            <p class="truncate text-12 text-muted">{{ config.adminSubtitle }}</p>
           </div>
         </div>
         <div>

@@ -197,7 +197,7 @@ function handleSubmit(): void {
   >
     <template #meta>
       <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-11 text-muted"
+        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-12 text-muted"
       >
         <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
         {{ editing ? `正在编辑 · ${current?.title ?? "节点"}` : "导航节点" }}
@@ -314,7 +314,7 @@ function handleSubmit(): void {
             </span>
             <div class="min-w-0 flex-1">
               <p class="truncate text-base font-semibold text-highlighted">{{ previewTitle }}</p>
-              <p class="mt-0.5 truncate font-mono text-11 text-muted">{{ previewPath }}</p>
+              <p class="mt-0.5 truncate font-mono text-12 text-muted">{{ previewPath }}</p>
               <div class="mt-2 flex flex-wrap gap-1.5">
                 <UBadge color="primary" variant="soft" size="sm">
                   {{ draft.type === "DIRECTORY" ? "目录" : "菜单" }}
@@ -327,7 +327,7 @@ function handleSubmit(): void {
           </div>
 
           <div class="mt-4 rounded-xl border border-default/60 bg-elevated/30 p-2">
-            <p class="px-1.5 pb-1.5 text-11 text-dimmed">导航项预览</p>
+            <p class="px-1.5 pb-1.5 text-12 text-dimmed">导航项预览</p>
             <div
               class="flex items-center gap-2.5 rounded-lg bg-primary/10 px-2.5 py-2 text-primary"
             >
@@ -344,15 +344,15 @@ function handleSubmit(): void {
           <dl class="mt-4 space-y-2.5 border-t border-default/70 pt-4 text-xs">
             <div class="flex items-center justify-between gap-3">
               <dt class="text-muted">权限标识</dt>
-              <dd class="truncate font-mono text-11 text-default">{{ previewPermission }}</dd>
+              <dd class="truncate font-mono text-12 text-default">{{ previewPermission }}</dd>
             </div>
             <div class="flex items-center justify-between gap-3">
               <dt class="text-muted">页面缓存</dt>
-              <dd class="text-11 text-default">{{ previewKeepAlive }}</dd>
+              <dd class="text-12 text-default">{{ previewKeepAlive }}</dd>
             </div>
             <div class="flex items-start justify-between gap-3">
               <dt class="shrink-0 text-muted">说明</dt>
-              <dd class="line-clamp-2 text-right text-11 leading-relaxed text-default">
+              <dd class="line-clamp-2 text-right text-12 leading-relaxed text-default">
                 {{ previewDescription }}
               </dd>
             </div>

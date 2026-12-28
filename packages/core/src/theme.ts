@@ -14,4 +14,5 @@ export * from "./theme/palettes";
 export * from "./theme/presets";
 export * from "./theme/options";
 export * from "./theme/engine";
+export * from "./theme/boot-cache";
 export * from "./theme/store";

@@ -20,11 +20,10 @@ export type ClassValue =
 export type UIProp = Record<string, ClassValue>;
 
 /**
- * 顶栏「浮起」控件外观：胶囊底 + 1px 描边 + 极轻投影（亮/暗两套）。
+ * 顶栏「浮起」控件外观：胶囊底 + 1px 描边 + 极轻投影（亮/暗两套随 --shadow-control 切换）。
  * 应用启动器触发行与全局搜索胶囊共用，等价于原先的 `.launcher-trigger/.header-search`。
  */
-export const floatingControlClass =
-  "bg-elevated shadow-[0_0_0_1px_color-mix(in_oklab,var(--ui-border)_90%,transparent),0_1px_2px_rgb(0_0_0_/_0.05)] dark:shadow-[0_0_0_1px_color-mix(in_oklab,var(--ui-border)_90%,transparent),0_1px_2px_rgb(0_0_0_/_0.25)]";
+export const floatingControlClass = "bg-elevated shadow-control";
 
 /**
  * 合成槽位样式：默认类 → 用户 `ui` → 根节点 `class`，后写优先。

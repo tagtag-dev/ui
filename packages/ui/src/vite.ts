@@ -2,6 +2,7 @@ import nuxtUi from "@nuxt/ui/vite";
 import type { NuxtUIOptions } from "@nuxt/ui/vite";
 import { createTagtagResolver } from "./tagtag-resolver.ts";
 import { themeBoot as themeBootPlugin, type ThemeBootOptions } from "./theme-boot.ts";
+import { mergeUiTheme, TAGTAG_UI_THEME } from "./theme-overrides.ts";
 
 export { vueScriptFs } from "./vue-fs.ts";
 export { createThemeBootScript, themeBoot } from "./theme-boot.ts";
@@ -53,6 +54,8 @@ export default function ui(options: TagTagUIOptions = {}) {
     // 因此默认关闭，宿主如需 Nuxt UI 原生 color mode 可显式传 colorMode: true。
     colorMode: false,
     ...nuxtOptions,
+    // 默认主题覆写走 Nuxt UI 官方 ui 配置；宿主传入的同名字段在后者，优先保留。
+    ui: mergeUiTheme(TAGTAG_UI_THEME, nuxtOptions.ui),
     // @tagjs/ui 的组件源码模板里直接使用 U*（依赖 Nuxt UI 自动导入）。独立项目通过
     // `development` 条件消费到 node_modules 内的 src 时，Nuxt UI 默认会把 node_modules
     // 排除在自动导入之外，导致 U* 无法解析、整块页面内容缺失。列入 scanPackages 后

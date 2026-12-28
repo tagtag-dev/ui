@@ -75,8 +75,8 @@ const cacheKey = computed<string>(() => `${route.fullPath}-${props.reloadKey}`);
       mode="out-in"
       @before-enter="emit('beforeEnter')"
       @after-enter="emit('afterEnter')"
-      enter-active-class="transition-[opacity,transform] duration-200 ease-out-expo motion-reduce:transition-none"
-      leave-active-class="transition-opacity duration-150 ease-out motion-reduce:transition-none"
+      enter-active-class="transition-[opacity,transform] duration-normal ease-out-expo motion-reduce:transition-none"
+      leave-active-class="transition-opacity duration-fast ease-out-expo motion-reduce:transition-none"
       enter-from-class="translate-y-1.5 opacity-0"
       leave-to-class="opacity-0"
     >

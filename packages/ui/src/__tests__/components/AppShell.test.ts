@@ -345,7 +345,7 @@ describe("AppShell 顶栏、抽屉与侧栏事件", () => {
     );
 
     const mainInner = wrapper.find("main > div");
-    expect(mainInner.classes()).toContain("max-w-[1600px]");
+    expect(mainInner.classes()).toContain("max-w-400");
     expect(wrapper.text()).toContain("左页脚");
     expect(wrapper.text()).toContain("右页脚");
 

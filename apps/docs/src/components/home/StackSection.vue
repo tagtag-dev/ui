@@ -5,9 +5,9 @@ import { stack } from "./home-data";
 <template>
   <section class="border-b border-default bg-default/40" aria-label="技术栈">
     <div
-      class="mx-auto flex w-full max-w-[1500px] flex-wrap items-center justify-center gap-x-10 gap-y-4 px-4 py-8 sm:px-6 lg:px-8"
+      class="mx-auto flex w-full max-w-375 flex-wrap items-center justify-center gap-x-10 gap-y-4 px-4 py-8 sm:px-6 lg:px-8"
     >
-      <span class="text-10 font-semibold tracking-widest text-dimmed uppercase">Built on</span>
+      <span class="text-11 font-semibold tracking-widest text-dimmed uppercase">Built on</span>
       <div
         v-for="item in stack"
         :key="item.label"

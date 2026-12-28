@@ -123,7 +123,7 @@ function resetTheme(): void {
         <span class="relative inline-flex size-4 shrink-0">
           <UIcon
             name="i-lucide-palette"
-            class="size-4 transition-transform duration-300 group-hover:rotate-12 group-hover:scale-110"
+            class="size-4 transition-transform duration-slow group-hover:rotate-12 group-hover:scale-110"
           />
           <span
             class="absolute -right-1 -bottom-1 size-2.5 rounded-full ring-2 ring-bg"
@@ -147,7 +147,7 @@ function resetTheme(): void {
                 {{ uiConfig.theme.settings.custom }}
               </UBadge>
             </div>
-            <p class="mt-1 text-11 text-muted">{{ uiConfig.theme.settings.hint }}</p>
+            <p class="mt-1 text-12 text-muted">{{ uiConfig.theme.settings.hint }}</p>
           </div>
           <UButton
             :label="uiConfig.theme.settings.reset"
@@ -180,7 +180,7 @@ function resetTheme(): void {
           role="region"
           tabindex="0"
           :aria-label="uiConfig.theme.settings.panelLabel"
-          class="max-h-[min(30rem,calc(100vh-11rem))] overflow-y-auto px-4 pb-4 focus-visible:ring-2 focus-visible:ring-primary focus-visible:ring-inset focus-visible:outline-none"
+          class="max-h-[min(30rem,calc(100vh-11rem))] overflow-y-auto px-4 pb-4"
         >
           <ThemeAppearancePanel v-if="effectiveTab === 'theme'" />
           <ThemeInterfacePanel

@@ -64,7 +64,7 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
           <span>{{ title }}</span>
           <a
             :href="`#${anchorId}`"
-            class="-ml-0.5 inline-flex size-5 items-center justify-center rounded text-dimmed opacity-60 transition-colors hover:text-primary focus-visible:opacity-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40 md:opacity-0 group-hover/anchor:opacity-100"
+            class="-ml-0.5 inline-flex size-5 items-center justify-center rounded-sm text-dimmed opacity-60 transition-colors hover:text-primary focus-visible:opacity-100 md:opacity-0 group-hover/anchor:opacity-100"
             :class="copiedAnchor ? 'text-primary md:opacity-100' : ''"
             :aria-label="copiedAnchor ? '小节链接已复制' : `复制「${title}」小节链接`"
             :title="copiedAnchor ? '已复制链接' : '复制小节链接'"

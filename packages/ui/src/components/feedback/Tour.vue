@@ -83,12 +83,12 @@ defineSlots<{
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: "fixed inset-0 z-[80]",
+      root: "fixed inset-0 z-toast",
       overlay: "fixed inset-0",
-      mask: "fixed inset-0 bg-black/45",
+      mask: "fixed inset-0 bg-neutral-950/45",
       highlight:
-        "pointer-events-none fixed rounded-lg ring-2 ring-primary transition-[top,left,width,height] duration-150",
-      card: "fixed z-10 w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-default bg-default p-4 text-default shadow-xl",
+        "pointer-events-none fixed rounded-lg ring-2 ring-primary transition-[top,left,width,height] duration-fast",
+      card: "fixed z-10 w-80 max-w-[calc(100vw-1rem)] rounded-xl border border-default bg-default p-4 text-default shadow-pop",
       header: "flex items-start justify-between gap-3",
       title: "text-sm font-semibold text-default",
       description: "mt-1 text-xs leading-5 text-muted",
@@ -363,7 +363,7 @@ onBeforeUnmount(removeListeners);
           </div>
           <button
             type="button"
-            class="-mr-1 -mt-1 grid size-7 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+            class="-mr-1 -mt-1 grid size-7 shrink-0 place-items-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-default"
             :aria-label="uiConfig.tour.close"
             @click="close('action')"
           >
@@ -378,7 +378,7 @@ onBeforeUnmount(removeListeners);
             <button
               v-if="showSkip && total > 1"
               type="button"
-              class="text-xs text-muted transition-colors hover:text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+              class="text-xs text-muted transition-colors hover:text-default"
               @click="skip"
             >
               {{ skipLabel ?? uiConfig.tour.skip }}

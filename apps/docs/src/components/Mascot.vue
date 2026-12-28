@@ -508,7 +508,7 @@ onBeforeUnmount(clearTimers);
 .mascot--sit .mascot-leg {
   transform-box: fill-box;
   transform-origin: top center;
-  animation: mascot-leg-swing 3.8s ease-in-out infinite;
+  animation: mascot-leg-swing 3.8s var(--ease-in-out) infinite;
 }
 
 .mascot--sit .mascot-leg-right {
@@ -517,7 +517,7 @@ onBeforeUnmount(clearTimers);
 
 .mascot--perch .mascot-leg {
   transform-box: view-box;
-  animation: mascot-perch-swing 4.6s ease-in-out infinite;
+  animation: mascot-perch-swing 4.6s var(--ease-in-out) infinite;
 }
 
 .mascot--perch .mascot-leg-left {
@@ -530,12 +530,12 @@ onBeforeUnmount(clearTimers);
 }
 
 .mascot--walk {
-  animation: mascot-walk-bob 0.58s ease-in-out infinite;
+  animation: mascot-walk-bob 0.58s var(--ease-in-out) infinite;
 }
 
 .mascot--walk .mascot-leg {
   transform-box: view-box;
-  animation: mascot-step 0.58s ease-in-out infinite;
+  animation: mascot-step 0.58s var(--ease-in-out) infinite;
 }
 
 .mascot--walk .mascot-leg-left {
@@ -552,32 +552,32 @@ onBeforeUnmount(clearTimers);
 
 .mascot--walk .mascot-arm-left {
   transform-origin: 82px 86px;
-  animation: mascot-arm-swing 0.58s ease-in-out infinite;
+  animation: mascot-arm-swing 0.58s var(--ease-in-out) infinite;
 }
 
 .mascot--walk .mascot-arm-right {
   transform-origin: 158px 86px;
-  animation: mascot-arm-swing 0.58s ease-in-out infinite reverse;
+  animation: mascot-arm-swing 0.58s var(--ease-in-out) infinite reverse;
 }
 
 .mascot--peek {
-  animation: mascot-peek 4.5s ease-in-out infinite;
+  animation: mascot-peek 4.5s var(--ease-in-out) infinite;
 }
 
 .mascot--cheer {
-  animation: mascot-cheer 0.42s ease-in-out 3;
+  animation: mascot-cheer 0.42s var(--ease-in-out) 3;
 }
 
 .mascot--lost .mascot-arm-scratch {
   transform-box: fill-box;
   transform-origin: bottom left;
-  animation: mascot-scratch 2.6s ease-in-out infinite;
+  animation: mascot-scratch 2.6s var(--ease-in-out) infinite;
 }
 
 .mascot--lost .mascot-question {
   transform-box: fill-box;
   transform-origin: center;
-  animation: mascot-question 2.6s ease-in-out infinite;
+  animation: mascot-question 2.6s var(--ease-in-out) infinite;
 }
 
 @keyframes mascot-leg-swing {

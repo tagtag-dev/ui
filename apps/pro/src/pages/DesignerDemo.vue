@@ -273,9 +273,9 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
     <ProHeader />
 
     <main class="relative overflow-hidden">
-      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[440px]">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-110">
         <div
-          class="absolute top-[-220px] left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+          class="absolute -top-55 left-1/2 size-140 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
         />
         <div class="absolute top-16 right-[6%] size-48 rounded-full bg-info/10 blur-3xl" />
         <div class="absolute top-24 left-[8%] size-40 rounded-full bg-success/10 blur-3xl" />
@@ -287,13 +287,13 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
         >
           <div class="min-w-0">
             <span
-              class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-[11px] font-medium text-primary"
+              class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-11 font-medium text-primary"
             >
               <UIcon name="i-lucide-sparkles" class="size-3.5" />
               免费开源 · MIT License
             </span>
             <h1
-              class="mt-4 text-3xl font-semibold tracking-tight text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+              class="mt-4 text-3xl font-semibold tracking-tight text-balance text-highlighted sm:text-4xl lg:text-display-lg"
             >
               拖拽生成
               <span class="bg-linear-to-r from-primary to-info bg-clip-text text-transparent">
@@ -304,9 +304,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
               左侧搜索或拖入物料，先放分组 / 分栏 /
               标签页搭结构，再把字段拖进容器；右侧编辑栅格宽度、校验与显示条件。设计态产出纯
               JSON，运行态交给
-              <code
-                class="rounded bg-elevated px-1.5 py-0.5 font-mono text-[13px] text-highlighted"
-              >
+              <code class="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-13 text-highlighted">
                 SchemaForm
               </code>
               渲染，条件与校验被编译成函数，不存在第二套运行时。
@@ -327,7 +325,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
                 to="https://github.com/tagtag-dev/ui"
                 target="_blank"
               />
-              <span class="text-[11px] text-dimmed">无需安装 · 打开即用</span>
+              <span class="text-11 text-dimmed">无需安装 · 打开即用</span>
             </div>
           </div>
 
@@ -378,7 +376,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
           />
 
           <div
-            class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-default bg-elevated/30 px-3 py-2 text-[11px] text-dimmed"
+            class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-default bg-elevated/30 px-3 py-2 text-11 text-dimmed"
           >
             <span class="inline-flex items-center gap-1.5">
               <UIcon name="i-lucide-keyboard" class="size-3.5" />
@@ -443,13 +441,13 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
                 </li>
                 <li class="flex gap-2">
                   <UIcon name="i-lucide-circle-check" class="mt-0.5 size-4 shrink-0 text-primary" />
-                  声明式 <code class="font-mono text-[13px]">visible</code> /
-                  <code class="font-mono text-[13px]">disabled</code> 规则在渲染前编译为函数。
+                  声明式 <code class="font-mono text-13">visible</code> /
+                  <code class="font-mono text-13">disabled</code> 规则在渲染前编译为函数。
                 </li>
                 <li class="flex gap-2">
                   <UIcon name="i-lucide-circle-check" class="mt-0.5 size-4 shrink-0 text-primary" />
                   通过
-                  <code class="font-mono text-[13px]">registerWidget</code> 注册业务物料即可扩展。
+                  <code class="font-mono text-13">registerWidget</code> 注册业务物料即可扩展。
                 </li>
               </ul>
             </CodeCard>

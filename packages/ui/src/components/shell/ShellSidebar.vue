@@ -34,8 +34,8 @@ const emit = defineEmits<{
   <aside
     class="shell-aside @container/sidebar hidden shrink-0 flex-col border-r border-default/60 lg:flex"
     :class="[
-      fixed ? 'fixed inset-y-0 left-0 z-40' : 'relative',
-      resizing ? '' : 'transition-[width] duration-200',
+      fixed ? 'fixed inset-y-0 left-0 z-overlay' : 'relative',
+      resizing ? '' : 'transition-[width] duration-normal',
     ]"
     :style="{ width }"
   >
@@ -54,7 +54,7 @@ const emit = defineEmits<{
         </UTooltip>
         <span v-if="!collapsed" class="flex min-w-0 flex-1 flex-col leading-tight">
           <span class="truncate text-base font-bold text-highlighted">{{ brand.title }}</span>
-          <span class="truncate text-11 font-medium text-dimmed">{{ brand.subtitle }}</span>
+          <span class="truncate text-12 font-medium text-dimmed">{{ brand.subtitle }}</span>
         </span>
       </RouterLink>
     </div>
@@ -83,7 +83,7 @@ const emit = defineEmits<{
 
     <div
       v-if="!collapsed"
-      class="group/resizer absolute inset-y-0 right-0 z-50 w-2 cursor-col-resize touch-none select-none focus-visible:outline-none"
+      class="group/resizer absolute inset-y-0 right-0 z-sticky w-2 cursor-col-resize touch-none select-none"
       role="separator"
       aria-orientation="vertical"
       :aria-label="uiConfig.shell.resizeSidebar"

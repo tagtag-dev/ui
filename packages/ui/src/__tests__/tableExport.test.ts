@@ -1,13 +1,7 @@
 import { describe, expect, it, vi } from "vite-plus/test";
 import type { DataTableColumn } from "../ui";
-import {
-  buildCsv,
-  buildXlsx,
-  downloadCsv,
-  downloadXlsx,
-  toCsvCell,
-  zipStore,
-} from "../composables/useTableExport";
+import { buildCsv, downloadCsv, toCsvCell } from "../composables/useTableExport";
+import { buildXlsx, downloadXlsx, zipStore } from "../composables/tableXlsx";
 
 describe("toCsvCell", () => {
   it("空值输出空串", () => {

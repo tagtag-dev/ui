@@ -25,11 +25,8 @@ onBeforeUnmount(() => window.clearTimeout(timer));
 <template>
   <div class="flex min-h-dvh flex-col bg-default text-default">
     <header class="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5">
-      <RouterLink
-        to="/"
-        class="flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
-      >
-        <span class="grid size-8 place-items-center rounded-lg bg-primary text-white">
+      <RouterLink to="/" class="flex items-center gap-2.5 rounded-lg">
+        <span class="grid size-8 place-items-center rounded-lg bg-primary text-inverted">
           <BrandMark class="size-4" />
         </span>
         <span class="text-sm font-semibold tracking-tight text-highlighted">{{ SITE.name }}</span>
@@ -54,14 +51,14 @@ onBeforeUnmount(() => window.clearTimeout(timer));
         <template #icon>
           <button
             type="button"
-            class="group/404 grid size-28 place-items-center rounded-full bg-primary/5 ring-1 ring-primary/10 transition-colors hover:bg-primary/10 focus-visible:ring-2 focus-visible:ring-primary/50 focus-visible:outline-none"
+            class="group/404 grid size-28 place-items-center rounded-full bg-primary/5 ring-1 ring-primary/10 transition-colors hover:bg-primary/10"
             title="点我一下"
             aria-label="和 TAGTAG 吉祥物打个招呼"
             @click="poke"
           >
             <Mascot
               :pose="pose"
-              class="w-24 transition-transform duration-300 motion-safe:group-hover/404:-translate-y-0.5"
+              class="w-24 transition-transform duration-slow motion-safe:group-hover/404:-translate-y-0.5"
             />
           </button>
         </template>

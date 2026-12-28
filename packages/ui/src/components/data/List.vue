@@ -103,10 +103,10 @@ const resolvedUi = computed(() =>
       header: "border-b border-default px-4 py-3",
       list: "divide-y divide-default",
       item: [
-        "flex items-center gap-3 px-4 text-sm text-default outline-none transition-colors",
+        "flex items-center gap-3 px-4 text-sm text-default transition-colors",
         props.dense ? "py-2" : "py-3",
         props.selectable && !props.disabled
-          ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-primary/30"
+          ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated"
           : "",
         props.disabled ? "cursor-not-allowed opacity-60" : "",
       ],
@@ -201,8 +201,8 @@ function itemClass(item: unknown, index: number): ClassValue {
         >
           <div class="size-8 shrink-0 animate-pulse rounded-full bg-elevated" />
           <div class="flex-1 space-y-1.5">
-            <div class="h-3 w-1/3 animate-pulse rounded bg-elevated" />
-            <div class="h-2.5 w-1/2 animate-pulse rounded bg-elevated" />
+            <div class="h-3 w-1/3 animate-pulse rounded-sm bg-elevated" />
+            <div class="h-2.5 w-1/2 animate-pulse rounded-sm bg-elevated" />
           </div>
         </div>
       </slot>

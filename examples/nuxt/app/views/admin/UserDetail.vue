@@ -178,7 +178,7 @@ function confirmDelete(): void {
                   </span>
                   <span class="min-w-0">
                     <span class="block text-xs font-medium text-highlighted">账号状态</span>
-                    <span class="mt-0.5 block text-11 leading-relaxed text-dimmed">
+                    <span class="mt-0.5 block text-12 leading-relaxed text-dimmed">
                       {{ user.status === "active" ? "可正常登录与访问系统" : "已禁止登录该系统" }}
                     </span>
                   </span>
@@ -201,7 +201,7 @@ function confirmDelete(): void {
                   </span>
                   <span class="min-w-0">
                     <span class="block text-xs font-medium text-highlighted">双因素认证</span>
-                    <span class="mt-0.5 block text-11 leading-relaxed text-dimmed">
+                    <span class="mt-0.5 block text-12 leading-relaxed text-dimmed">
                       {{ user.mfa ? "登录时需要二次验证" : "尚未开启，建议引导开启" }}
                     </span>
                   </span>
@@ -225,7 +225,7 @@ function confirmDelete(): void {
                   </span>
                   <span class="min-w-0">
                     <span class="block text-xs font-medium text-highlighted">登录密码</span>
-                    <span class="mt-0.5 block text-11 leading-relaxed text-dimmed">
+                    <span class="mt-0.5 block text-12 leading-relaxed text-dimmed">
                       由用户通过邮箱自行重置
                     </span>
                   </span>

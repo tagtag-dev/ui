@@ -106,9 +106,9 @@ const resolvedItems = computed(() =>
 const sizeStyles = computed(() => {
   switch (props.size) {
     case "sm":
-      return { link: "gap-1.5 px-2 py-1 text-[13px]", icon: "size-4" };
+      return { link: "gap-1.5 px-2 py-1 text-13", icon: "size-4" };
     case "lg":
-      return { link: "gap-2 px-3 py-2 text-[15px]", icon: "size-5" };
+      return { link: "gap-2 px-3 py-2 text-15", icon: "size-5" };
     default:
       return { link: "gap-2 px-2.5 py-1.5 text-sm", icon: "size-4.5" };
   }
@@ -153,7 +153,7 @@ const resolvedUi = computed(() =>
         props.collapsed && isVertical.value ? "justify-center px-3" : "",
       ],
       linkLeadingIcon: sizeStyles.value.icon,
-      content: isVertical.value ? "rounded-xl border border-default bg-default shadow-lg" : "",
+      content: isVertical.value ? "rounded-xl border border-default bg-default shadow-pop" : "",
       viewport: ["empty:hidden", "rounded-xl border border-default bg-default shadow-none ring-0"],
       childList: isVertical.value ? "w-full" : "min-w-44",
       separator: "mx-2 my-1.5 h-px bg-default",

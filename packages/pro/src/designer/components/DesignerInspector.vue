@@ -113,17 +113,17 @@ watch(
         <p class="truncate text-sm font-semibold text-highlighted">
           {{ field.label || field.name || "未命名字段" }}
         </p>
-        <p class="truncate font-mono text-[10px] text-dimmed">{{ field.key }}</p>
+        <p class="truncate font-mono text-10 text-dimmed">{{ field.key }}</p>
       </div>
       <span
         v-if="isContainer"
-        class="rounded-md bg-primary/10 px-1.5 py-0.5 text-[10px] font-medium text-primary"
+        class="rounded-md bg-primary/10 px-1.5 py-0.5 text-10 font-medium text-primary"
       >
         {{ containerMeta?.label }}
       </span>
       <span
         v-else-if="field.required"
-        class="rounded-md bg-error/10 px-1.5 py-0.5 text-[10px] font-medium text-error"
+        class="rounded-md bg-error/10 px-1.5 py-0.5 text-10 font-medium text-error"
       >
         必填
       </span>
@@ -134,7 +134,7 @@ watch(
         v-for="tab in tabs"
         :key="tab.key"
         type="button"
-        class="flex flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-[11px] font-medium transition-all"
+        class="flex flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-11 font-medium transition"
         :class="
           activeTab === tab.key
             ? 'bg-default text-highlighted shadow-xs'
@@ -147,7 +147,7 @@ watch(
         {{ tab.label }}
         <span
           v-if="tab.key === 'logic' && activeConditionCount > 0"
-          class="flex size-3.5 items-center justify-center rounded-full bg-primary/15 text-[9px] font-semibold text-primary"
+          class="flex size-3.5 items-center justify-center rounded-full bg-primary/10 text-10 font-semibold text-primary"
         >
           {{ activeConditionCount }}
         </span>

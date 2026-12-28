@@ -111,13 +111,13 @@ function selectParent(): void {
 
 <template>
   <section class="space-y-3">
-    <div class="flex flex-wrap items-center gap-1.5 text-[11px] text-muted">
+    <div class="flex flex-wrap items-center gap-1.5 text-11 text-muted">
       <UIcon name="i-lucide-corner-down-right" class="size-3.5 text-dimmed" />
       位于
       <button
         v-if="parent"
         type="button"
-        class="rounded font-medium text-primary hover:underline"
+        class="rounded-sm font-medium text-primary hover:underline"
         @click="selectParent"
       >
         {{ parentLabel }}
@@ -127,13 +127,13 @@ function selectParent(): void {
     </div>
 
     <div v-if="parentTabs.length > 0">
-      <span class="text-[11px] font-medium text-muted">所属标签页</span>
+      <span class="text-11 font-medium text-muted">所属标签页</span>
       <div class="mt-1.5 flex flex-wrap gap-1">
         <button
           v-for="tab in parentTabs"
           :key="tab.key"
           type="button"
-          class="rounded-md border px-2 py-1 text-[11px] font-medium transition-colors"
+          class="rounded-md border px-2 py-1 text-11 font-medium transition-colors"
           :class="
             (field.tab ?? parentTabs[0]?.key) === tab.key
               ? 'border-primary/40 bg-primary/10 text-primary'
@@ -149,8 +149,8 @@ function selectParent(): void {
 
     <div>
       <div class="flex items-center justify-between">
-        <span class="text-[11px] font-medium text-muted">字段宽度</span>
-        <span class="text-[10px] text-dimmed">共 {{ FORM_GRID_COLUMNS }} 栅格</span>
+        <span class="text-11 font-medium text-muted">字段宽度</span>
+        <span class="text-10 text-dimmed">共 {{ FORM_GRID_COLUMNS }} 栅格</span>
       </div>
       <DesignerSpanPicker
         :model-value="currentSpan"
@@ -161,7 +161,7 @@ function selectParent(): void {
   </section>
 
   <section>
-    <p class="mb-2 text-[10px] font-semibold tracking-[0.1em] text-dimmed uppercase">基础属性</p>
+    <p class="mb-2 text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">基础属性</p>
     <SchemaForm :state="state" :fields="baseFields" :show-footer="false" @change="onChange" />
   </section>
 
@@ -172,7 +172,7 @@ function selectParent(): void {
   />
 
   <section v-if="extraFields.length > 0">
-    <p class="mb-2 text-[10px] font-semibold tracking-[0.1em] text-dimmed uppercase">控件属性</p>
+    <p class="mb-2 text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">控件属性</p>
     <SchemaForm
       :state="extraState"
       :fields="extraFields"

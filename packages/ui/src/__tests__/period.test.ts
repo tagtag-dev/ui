@@ -7,7 +7,6 @@ import {
   monthLabels,
   normalizePeriod,
   parsePeriod,
-  periodBounds,
 } from "../components/form/period";
 
 describe("parsePeriod", () => {
@@ -51,37 +50,6 @@ describe("formatPeriod / normalizePeriod", () => {
     expect(normalizePeriod("2026-12-22", "quarter")).toBe("2026-Q4");
     expect(normalizePeriod("2026-12-22", "year")).toBe("2026");
     expect(normalizePeriod("bad", "month")).toBe("");
-  });
-});
-
-describe("periodBounds", () => {
-  it("按月返回月初到月末（含闰年）", () => {
-    const feb = periodBounds({ year: 2024, month: 2 }, "month");
-    expect(feb.start).toEqual(new CalendarDate(2024, 2, 1));
-    expect(feb.end).toEqual(new CalendarDate(2024, 2, 29));
-
-    const dec = periodBounds({ year: 2026, month: 12 }, "month");
-    expect(dec.end).toEqual(new CalendarDate(2026, 12, 31));
-  });
-
-  it("按季返回季度首日与季末", () => {
-    const q2 = periodBounds({ year: 2026, quarter: 2 }, "quarter");
-    expect(q2.start).toEqual(new CalendarDate(2026, 4, 1));
-    expect(q2.end).toEqual(new CalendarDate(2026, 6, 30));
-
-    const q4 = periodBounds({ year: 2026, quarter: 4 }, "quarter");
-    expect(q4.start).toEqual(new CalendarDate(2026, 10, 1));
-    expect(q4.end).toEqual(new CalendarDate(2026, 12, 31));
-  });
-
-  it("按年返回整年、按日返回单日", () => {
-    const year = periodBounds({ year: 2026 }, "year");
-    expect(year.start).toEqual(new CalendarDate(2026, 1, 1));
-    expect(year.end).toEqual(new CalendarDate(2026, 12, 31));
-
-    const day = periodBounds({ year: 2026, month: 12, day: 22 }, "day");
-    expect(day.start).toEqual(new CalendarDate(2026, 12, 22));
-    expect(day.end).toEqual(day.start);
   });
 });
 

@@ -30,7 +30,7 @@ const props = withDefaults(
     icon?: string;
     size?: ControlSize;
     color?: ControlColor;
-    variant?: InputVariant;
+    variant?: Exclude<InputVariant, "none">;
     disabled?: boolean;
     loading?: boolean;
     block?: boolean;

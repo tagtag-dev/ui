@@ -25,13 +25,10 @@ const resourceLinks = [
 
 <template>
   <footer class="border-t border-default bg-elevated/20">
-    <div class="mx-auto w-full max-w-[1500px] px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
+    <div class="mx-auto w-full max-w-375 px-4 py-14 sm:px-6 sm:py-16 lg:px-8 lg:py-20">
       <div class="grid gap-10 md:grid-cols-2 md:gap-12 lg:grid-cols-[1.5fr_1fr_1fr_1fr]">
         <div class="max-w-sm">
-          <RouterLink
-            to="/"
-            class="inline-flex items-center gap-2.5 rounded-lg focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
-          >
+          <RouterLink to="/" class="inline-flex items-center gap-2.5 rounded-lg">
             <BrandTile />
             <span class="text-sm font-semibold text-highlighted">TAGTAG UI</span>
             <UBadge color="neutral" variant="soft" size="xs">{{ SITE.version }}</UBadge>
@@ -52,7 +49,7 @@ const resourceLinks = [
               :href="site.url"
               target="_blank"
               rel="noopener noreferrer"
-              class="inline-flex items-center gap-1.5 rounded-full border border-default bg-default px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+              class="inline-flex items-center gap-1.5 rounded-full border border-default bg-default px-3 py-1.5 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
             >
               <UIcon :name="site.icon" class="size-3.5 text-primary" />
               {{ site.label }}
@@ -68,7 +65,7 @@ const resourceLinks = [
           <ul class="mt-3 space-y-2">
             <li v-for="link in startLinks" :key="link.to">
               <RouterLink
-                class="rounded text-sm text-muted transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+                class="rounded-sm text-sm text-muted transition-colors hover:text-primary"
                 :to="link.to"
               >
                 {{ link.label }}
@@ -87,7 +84,7 @@ const resourceLinks = [
           <ul class="mt-3 space-y-2">
             <li v-for="link in componentLinks" :key="link.to">
               <RouterLink
-                class="rounded text-sm text-muted transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+                class="rounded-sm text-sm text-muted transition-colors hover:text-primary"
                 :to="link.to"
               >
                 {{ link.label }}
@@ -107,7 +104,7 @@ const resourceLinks = [
             <ul class="mt-3 space-y-2">
               <li v-for="link in resourceLinks" :key="link.to">
                 <RouterLink
-                  class="rounded text-sm text-muted transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+                  class="rounded-sm text-sm text-muted transition-colors hover:text-primary"
                   :to="link.to"
                 >
                   {{ link.label }}
@@ -119,7 +116,7 @@ const resourceLinks = [
             :href="SITE.repoUrl"
             target="_blank"
             rel="noopener noreferrer"
-            class="mt-2 inline-flex items-center gap-1.5 rounded text-sm text-muted transition-colors hover:text-primary focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:outline-none"
+            class="mt-2 inline-flex items-center gap-1.5 rounded-sm text-sm text-muted transition-colors hover:text-primary"
           >
             <UIcon name="i-lucide-github" class="size-3.5" />
             GitHub 源码

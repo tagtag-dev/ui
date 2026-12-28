@@ -156,7 +156,7 @@ const navActive = (to: string): boolean => to === "/admin/users";
       description="渲染 tagtag-mascot.svg 吉祥物，颜色跟随主色与明暗模式，可放进品牌砖或单独使用。"
     >
       <div class="flex items-center gap-4">
-        <span class="grid size-10 place-items-center rounded-xl bg-primary text-white">
+        <span class="grid size-10 place-items-center rounded-xl bg-primary text-inverted">
           <BrandMark class="size-5" />
         </span>
         <BrandMark class="size-8" />

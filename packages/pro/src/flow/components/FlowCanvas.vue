@@ -147,13 +147,13 @@ function nodeClass(node: FlowNode): string {
     case "issue":
       return "border-error/70 ring-2 ring-error/20";
     case "active":
-      return "border-primary ring-2 ring-primary/30 shadow-lg";
+      return "border-primary ring-2 ring-primary/30 shadow-card";
     case "completed":
       return "border-success/50 ring-1 ring-success/15";
     default:
       return isNodeSelected(node)
-        ? "border-primary ring-2 ring-primary/25 shadow-md"
-        : "border-default hover:border-primary/40 hover:shadow-md";
+        ? "border-primary ring-2 ring-primary/25 shadow-card"
+        : "border-default hover:border-primary/40 hover:shadow-card";
   }
 }
 
@@ -383,7 +383,7 @@ onBeforeUnmount(() => {
               :y="item.labelY + 0.5"
               text-anchor="middle"
               dominant-baseline="middle"
-              class="fill-current text-[10px] font-medium"
+              class="fill-current text-10 font-medium"
             >
               {{ item.text }}
             </text>
@@ -432,11 +432,11 @@ onBeforeUnmount(() => {
             <UIcon :name="definition(node.type)?.icon ?? 'i-lucide-square'" class="size-4" />
           </span>
           <div class="min-w-0">
-            <p class="truncate text-[9px] font-semibold tracking-[0.12em] text-dimmed uppercase">
+            <p class="truncate text-10 font-semibold tracking-[0.12em] text-dimmed uppercase">
               {{ definition(node.type)?.label }}
             </p>
             <p class="truncate text-xs font-semibold text-highlighted">{{ node.label }}</p>
-            <p class="truncate text-[10px] text-dimmed">
+            <p class="truncate text-10 text-dimmed">
               {{ node.description || definition(node.type)?.description }}
             </p>
           </div>
@@ -454,7 +454,7 @@ onBeforeUnmount(() => {
         <button
           v-if="hasFlowInput(node.type)"
           type="button"
-          class="absolute top-1/2 -left-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition-all hover:scale-110 hover:border-primary hover:bg-primary"
+          class="absolute top-1/2 -left-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition hover:scale-110 hover:border-primary hover:bg-primary"
           :class="
             connectingFrom
               ? 'border-primary ring-2 ring-primary/30'
@@ -468,7 +468,7 @@ onBeforeUnmount(() => {
         <button
           v-if="hasFlowOutput(node.type)"
           type="button"
-          class="absolute top-1/2 -right-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition-all hover:scale-110 hover:border-primary hover:bg-primary"
+          class="absolute top-1/2 -right-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition hover:scale-110 hover:border-primary hover:bg-primary"
           :class="
             connectingFrom === node.key
               ? 'border-primary bg-primary ring-2 ring-primary/30'
@@ -486,7 +486,7 @@ onBeforeUnmount(() => {
         class="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-4 text-center"
       >
         <span
-          class="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary/15 to-primary/5 text-primary ring-1 ring-primary/15"
+          class="flex size-14 items-center justify-center rounded-2xl bg-linear-to-br from-primary/10 to-primary/5 text-primary ring-1 ring-primary/15"
         >
           <UIcon name="i-lucide-workflow" class="size-6" />
         </span>
@@ -498,11 +498,11 @@ onBeforeUnmount(() => {
 
       <div
         v-if="connectingFrom"
-        class="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-max -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-[11px] font-medium text-inverted shadow-lg"
+        class="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-max -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-11 font-medium text-inverted shadow-pop"
       >
         <UIcon name="i-lucide-link" class="size-3.5" />
         点击目标节点左侧圆点完成连线
-        <span class="mx-0.5 h-3 w-px bg-white/30" />
+        <span class="mx-0.5 h-3 w-px bg-inverted/30" />
         Esc 取消
       </div>
     </div>

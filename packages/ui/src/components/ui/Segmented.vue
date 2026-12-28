@@ -51,7 +51,7 @@ const resolvedUi = computed(() =>
         props.block ? "flex w-full" : undefined,
       ],
       item: [
-        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium text-muted transition-colors outline-none focus-visible:ring-2 focus-visible:ring-primary/30 disabled:cursor-not-allowed disabled:opacity-50",
+        "inline-flex items-center justify-center gap-1.5 rounded-md font-medium text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50",
         props.block ? "flex-1" : undefined,
       ],
       active: "bg-default text-highlighted shadow-sm",

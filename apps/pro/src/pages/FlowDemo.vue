@@ -310,9 +310,9 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
     <ProHeader />
 
     <main class="relative overflow-hidden">
-      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-[440px]">
+      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-110">
         <div
-          class="absolute top-[-220px] left-1/2 size-[560px] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+          class="absolute -top-55 left-1/2 size-140 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
         />
         <div class="absolute top-16 right-[6%] size-48 rounded-full bg-warning/10 blur-3xl" />
         <div class="absolute top-24 left-[8%] size-40 rounded-full bg-info/10 blur-3xl" />
@@ -324,13 +324,13 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
         >
           <div class="min-w-0">
             <span
-              class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-[11px] font-medium text-primary"
+              class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-11 font-medium text-primary"
             >
               <UIcon name="i-lucide-sparkles" class="size-3.5" />
               免费开源 · MIT License
             </span>
             <h1
-              class="mt-4 text-3xl font-semibold tracking-tight text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+              class="mt-4 text-3xl font-semibold tracking-tight text-balance text-highlighted sm:text-4xl lg:text-display-lg"
             >
               拖拽编排
               <span class="bg-linear-to-r from-primary to-info bg-clip-text text-transparent">
@@ -358,7 +358,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
                 to="https://github.com/tagtag-dev/ui"
                 target="_blank"
               />
-              <span class="text-[11px] text-dimmed">无需安装 · 打开即用</span>
+              <span class="text-11 text-dimmed">无需安装 · 打开即用</span>
             </div>
           </div>
 
@@ -410,7 +410,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
           />
 
           <div
-            class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-default bg-elevated/30 px-3 py-2 text-[11px] text-dimmed"
+            class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-default bg-elevated/30 px-3 py-2 text-11 text-dimmed"
           >
             <span class="inline-flex items-center gap-1.5">
               <UIcon name="i-lucide-mouse-pointer-2" class="size-3.5" />
@@ -534,7 +534,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
                     />
                     <div class="min-w-0">
                       <p class="text-highlighted">{{ entry.message }}</p>
-                      <p class="text-[11px] text-dimmed">{{ formatTime(entry.at) }}</p>
+                      <p class="text-11 text-dimmed">{{ formatTime(entry.at) }}</p>
                     </div>
                   </li>
                 </ol>

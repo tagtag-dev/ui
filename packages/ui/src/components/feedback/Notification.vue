@@ -53,9 +53,9 @@ const POSITION_CLASS: Record<NotificationPosition, string> = {
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: "pointer-events-none fixed inset-0 z-[120] flex flex-col p-4",
+      root: "pointer-events-none fixed inset-0 z-tooltip flex flex-col p-4",
       list: "flex w-full max-w-sm flex-col gap-3",
-      item: "pointer-events-auto relative flex w-full items-start gap-3 rounded-xl border border-default bg-default p-4 shadow-lg",
+      item: "pointer-events-auto relative flex w-full items-start gap-3 rounded-xl border border-default bg-default p-4 shadow-pop",
       icon: "grid size-8 shrink-0 place-items-center rounded-lg",
       body: "min-w-0 flex-1",
       title: "text-sm font-semibold text-highlighted",

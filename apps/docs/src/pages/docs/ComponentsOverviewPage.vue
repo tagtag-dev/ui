@@ -40,25 +40,25 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
         v-for="category in COMPONENT_CATEGORIES"
         :key="category.key"
         :to="`/docs/components/${category.key}`"
-        class="group flex flex-col rounded-2xl border border-default bg-default p-6 transition-all hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none"
+        class="group flex flex-col rounded-2xl border border-default bg-default p-6 transition hover:border-primary/40 hover:shadow-pop"
       >
         <div class="flex items-start justify-between gap-3">
           <span class="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
             <UIcon :name="category.icon" class="size-5" />
           </span>
-          <span class="rounded-full border border-default px-2 py-0.5 text-10 text-dimmed">
+          <span class="rounded-full border border-default px-2 py-0.5 text-11 text-dimmed">
             {{ category.components.length }} 个
           </span>
         </div>
         <h2 class="mt-5 text-base font-semibold text-highlighted">{{ category.title }}</h2>
-        <p class="mt-2 flex-1 text-[15px] leading-7 text-pretty text-muted">
+        <p class="mt-2 flex-1 text-15 leading-7 text-pretty text-muted">
           {{ category.summary }}
         </p>
         <div class="mt-5 flex flex-wrap gap-1.5">
           <span
             v-for="name in category.components"
             :key="name"
-            class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-10 text-muted"
+            class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted"
           >
             {{ name }}
           </span>
@@ -75,7 +75,7 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
 
     <RouterLink
       to="/docs/i18n"
-      class="group mt-5 flex flex-col gap-5 rounded-2xl border border-default bg-default p-6 transition-all hover:border-primary/40 hover:shadow-xl hover:shadow-primary/5 focus-visible:ring-2 focus-visible:ring-primary/60 focus-visible:ring-offset-2 focus-visible:ring-offset-default focus-visible:outline-none sm:flex-row sm:items-center sm:p-7"
+      class="group mt-5 flex flex-col gap-5 rounded-2xl border border-default bg-default p-6 transition hover:border-primary/40 hover:shadow-pop sm:flex-row sm:items-center sm:p-7"
     >
       <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
         <UIcon name="i-lucide-languages" class="size-5" />
@@ -85,23 +85,23 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
           文案与本地化
           <UIcon
             name="i-lucide-arrow-right"
-            class="size-3.5 text-primary opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100"
+            class="size-3.5 text-primary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
           />
         </h2>
-        <p class="mt-2 text-[15px] leading-7 text-pretty text-muted">
+        <p class="mt-2 text-15 leading-7 text-pretty text-muted">
           组件文案集中在响应式 uiConfig，内置 zh-CN / en-US；
           <code class="font-mono text-xs">setUiLocale</code>
           切换后已挂载组件即时更新，也可按分区覆盖或传入自定义语言包。
         </p>
       </div>
       <div class="flex flex-wrap gap-1.5 sm:justify-end">
-        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-10 text-muted">
+        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted">
           setUiLocale
         </span>
-        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-10 text-muted"
+        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted"
           >uiConfig</span
         >
-        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-10 text-muted">
+        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted">
           zh-CN / en-US
         </span>
       </div>

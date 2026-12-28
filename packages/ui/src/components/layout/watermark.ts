@@ -4,6 +4,8 @@
  * <p>背景图与组件解耦，便于单测；SVG 中的文本与颜色都会做 XML 转义。
  */
 
+import { finiteOr } from "../../utils/number";
+
 export interface WatermarkOptions {
   text: string;
   /** 字号（px），默认 14。 */
@@ -30,11 +32,6 @@ export function escapeXml(text: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
-}
-
-/** 有限数值归一化，非法值回退默认。 */
-function finiteOr(value: number | undefined, fallback: number): number {
-  return value !== undefined && Number.isFinite(value) ? value : fallback;
 }
 
 /** 合并默认值；字号与间距做下限保护，避免生成非法或 0 尺寸画布。 */

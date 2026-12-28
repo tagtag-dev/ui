@@ -272,7 +272,7 @@ const related = [
         lang="vue"
         filename="AppShellDemo.vue"
       >
-        <div class="h-[32rem] overflow-hidden rounded-xl border border-default">
+        <div class="h-128 overflow-hidden rounded-xl border border-default">
           <AppShell
             class="h-full!"
             scroll="contained"
@@ -337,7 +337,7 @@ const related = [
         filename="BrandMarkDemo.vue"
       >
         <div class="flex items-center gap-4">
-          <span class="grid size-10 place-items-center rounded-xl bg-primary text-white">
+          <span class="grid size-10 place-items-center rounded-xl bg-primary text-inverted">
             <BrandMark class="size-5" />
           </span>
           <BrandMark class="size-8 text-primary" />

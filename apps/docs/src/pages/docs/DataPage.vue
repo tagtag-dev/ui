@@ -484,7 +484,7 @@ const related = [
         </Chart>
         <div
           v-else
-          class="h-[300px] w-full animate-pulse rounded-lg bg-elevated/60"
+          class="h-75 w-full animate-pulse rounded-lg bg-elevated/60"
           role="status"
           aria-label="图表加载中"
         />

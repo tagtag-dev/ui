@@ -42,7 +42,7 @@ function labelOf(field: DesignField): string {
     <template v-for="field in fields" :key="field.key">
       <button
         type="button"
-        class="flex w-full items-center gap-1.5 rounded-md py-1 pr-1.5 text-left text-[11px] transition-colors"
+        class="flex w-full items-center gap-1.5 rounded-md py-1 pr-1.5 text-left text-11 transition-colors"
         :class="
           selectedKey === field.key
             ? 'bg-primary/10 text-primary ring-1 ring-primary/20 ring-inset'
@@ -60,11 +60,11 @@ function labelOf(field: DesignField): string {
         <span v-if="field.required && !field.container" class="text-error">*</span>
         <span
           v-if="field.container"
-          class="ml-auto rounded bg-elevated px-1 text-[9px] font-medium text-dimmed"
+          class="ml-auto rounded-sm bg-elevated px-1 text-10 font-medium text-dimmed"
         >
           {{ field.children?.length ?? 0 }}
         </span>
-        <span v-else class="ml-auto shrink-0 font-mono text-[9px] text-dimmed">
+        <span v-else class="ml-auto shrink-0 font-mono text-10 text-dimmed">
           {{ field.widget }}
         </span>
       </button>

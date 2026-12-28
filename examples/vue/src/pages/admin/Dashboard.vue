@@ -191,7 +191,7 @@ const todos = [
                 />
               </div>
               <span
-                class="text-11"
+                class="text-12"
                 :class="index === trend.length - 1 ? 'font-medium text-default' : 'text-dimmed'"
               >
                 {{ point.day }}
@@ -199,7 +199,7 @@ const todos = [
             </div>
           </div>
 
-          <p class="mt-3 border-t border-default pt-3 text-11 text-dimmed">
+          <p class="mt-3 border-t border-default pt-3 text-12 text-dimmed">
             近 7 日累计 {{ trendTotal }} 次会话，单日峰值 {{ trendPeak }} 次。
           </p>
         </DataPanel>
@@ -222,7 +222,7 @@ const todos = [
             >
               <div class="min-w-0">
                 <p class="truncate text-sm text-default">{{ item.label }}</p>
-                <p class="truncate text-11 text-dimmed">{{ item.detail }}</p>
+                <p class="truncate text-12 text-dimmed">{{ item.detail }}</p>
               </div>
               <StatusDot :label="item.value" :tone="item.tone" />
             </li>
@@ -244,7 +244,7 @@ const todos = [
                 <UIcon :name="todo.icon" class="size-4 shrink-0 text-dimmed" />
                 <span class="min-w-0 text-left">
                   <span class="block truncate text-sm text-default">{{ todo.label }}</span>
-                  <span class="block truncate text-11 text-dimmed">{{ todo.hint }}</span>
+                  <span class="block truncate text-12 text-dimmed">{{ todo.hint }}</span>
                 </span>
               </span>
               <UBadge :color="todo.tone" variant="soft" size="sm">{{ todo.count }}</UBadge>

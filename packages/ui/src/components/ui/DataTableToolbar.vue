@@ -250,7 +250,7 @@ defineSlots<{
                   :key="column.key"
                   draggable="true"
                   data-slot="column-order-item"
-                  class="flex items-center gap-1 rounded px-1 py-1 text-sm hover:bg-elevated"
+                  class="flex items-center gap-1 rounded-sm px-1 py-1 text-sm hover:bg-elevated"
                   :class="
                     dragIndex !== null && dragIndex !== index && dragOverIndex === index
                       ? 'bg-primary/10'

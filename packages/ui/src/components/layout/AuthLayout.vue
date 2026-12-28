@@ -102,7 +102,12 @@ const resolvedUi = computed(() =>
           ? ["grid w-full flex-1", split.value.frame]
           : "relative flex w-full flex-1 items-center justify-center overflow-hidden p-4 sm:p-6",
       backdrop: "pointer-events-none absolute inset-0",
-      aside: ["relative hidden overflow-hidden bg-primary text-white", split.value.aside],
+      aside: [
+        // 品牌侧永远保持深色：直接用 Nuxt UI 的 primary 色阶做暗面板（950 底 + 浅色字），
+        // 不跟随 --ui-primary（暗色下会变浅色底）；亮/暗模式下对比度都稳定达 AA。
+        "relative hidden overflow-hidden bg-primary-950 text-primary-50",
+        split.value.aside,
+      ],
       asideLayer: "pointer-events-none absolute inset-0 overflow-hidden",
       brandInner: [
         "relative z-10 flex h-full flex-col justify-between gap-10 p-6 @lg:p-8",
@@ -110,30 +115,30 @@ const resolvedUi = computed(() =>
       ],
       brandHeader: "flex items-center justify-between gap-4",
       brandMark:
-        "grid size-10 shrink-0 place-items-center rounded-xl bg-white/10 text-white ring-1 ring-white/20 ring-inset backdrop-blur-sm",
-      brandName: "truncate text-[17px] font-semibold tracking-tight text-white",
-      brandTagline: "mt-0.5 text-10 uppercase tracking-[0.24em] text-white/45",
+        "grid size-10 shrink-0 place-items-center rounded-xl bg-primary-50/10 text-primary-50 ring-1 ring-primary-50/20 ring-inset backdrop-blur-sm",
+      brandName: "truncate text-lg font-semibold tracking-tight text-primary-50",
+      brandTagline: "mt-0.5 text-11 uppercase tracking-[0.24em] text-primary-300",
       brandEyebrow:
-        "inline-flex items-center gap-2.5 text-[11px] font-medium uppercase tracking-[0.28em] text-white/60",
+        "inline-flex items-center gap-2.5 text-11 font-medium uppercase tracking-[0.28em] text-primary-300",
       brandHeadline:
-        "text-[32px] font-bold leading-[1.12] tracking-[-0.025em] text-white @md:text-[36px] @4xl:text-[42px]",
-      brandDescription: "max-w-sm text-sm leading-relaxed text-white/65",
+        "text-display-sm font-bold leading-[1.12] tracking-[-0.025em] text-primary-50 @md:text-display @4xl:text-display-lg",
+      brandDescription: "max-w-sm text-sm leading-relaxed text-primary-200",
       brandFeatures: "mt-8 grid gap-x-6 gap-y-5 @md:grid-cols-2",
-      brandFeature: "border-t border-white/15 pt-3.5",
+      brandFeature: "border-t border-primary-50/15 pt-3.5",
       brandFeatureIcon:
-        "grid size-6 shrink-0 place-items-center rounded-md bg-white/10 text-white/85",
-      brandFeatureTitle: "flex items-center gap-2 text-[13px] font-semibold leading-5 text-white",
-      brandFeatureDescription: "mt-1.5 text-xs leading-relaxed text-white/55",
+        "grid size-6 shrink-0 place-items-center rounded-md bg-primary-50/10 text-primary-200",
+      brandFeatureTitle: "flex items-center gap-2 text-13 font-semibold leading-5 text-primary-50",
+      brandFeatureDescription: "mt-1.5 text-xs leading-relaxed text-primary-300",
       brandFooter:
-        "relative z-10 flex items-center justify-between gap-3 border-t border-white/10 pt-5 text-[11px] tracking-wide text-white/45",
+        "relative z-10 flex items-center justify-between gap-3 border-t border-primary-50/10 pt-5 text-11 tracking-wide text-primary-300",
       main:
         props.mode === "split"
           ? "relative flex items-center justify-center p-5 sm:p-8"
           : "relative flex w-full items-center justify-center",
       content: ["relative z-10 w-full", maxWidthClass.value],
-      card: "rounded-2xl border border-default bg-default p-6 shadow-sm sm:p-8",
+      card: "rounded-2xl border border-default bg-default p-6 shadow-card sm:p-8",
       header: "mb-8 space-y-2",
-      title: "text-2xl font-bold tracking-tight text-highlighted sm:text-[28px]",
+      title: "text-2xl font-bold tracking-tight text-highlighted sm:text-display-xs",
       description: "text-sm leading-relaxed text-muted",
       footer: "mt-8 text-center text-xs text-muted",
     },
@@ -156,30 +161,28 @@ const resolvedUi = computed(() =>
           class="absolute inset-0 bg-[radial-gradient(circle_at_50%_-10%,color-mix(in_oklab,var(--ui-primary)_12%,transparent),transparent_55%)]"
         />
         <div
-          class="absolute inset-0 opacity-[0.035] [background-image:linear-gradient(to_right,var(--ui-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--ui-border)_1px,transparent_1px)] [background-size:34px_34px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]"
+          class="absolute inset-0 opacity-5 [background-image:linear-gradient(to_right,var(--ui-border)_1px,transparent_1px),linear-gradient(to_bottom,var(--ui-border)_1px,transparent_1px)] [background-size:34px_34px] [mask-image:radial-gradient(ellipse_at_center,black,transparent_72%)]"
         />
       </div>
 
       <aside v-if="mode === 'split'" data-slot="aside" :class="resolvedUi.aside">
         <div aria-hidden="true" data-slot="aside-layer" :class="resolvedUi.asideLayer">
           <div
-            class="absolute inset-0 bg-[radial-gradient(130%_110%_at_0%_0%,rgba(255,255,255,0.26),transparent_48%)]"
+            class="absolute inset-0 bg-[radial-gradient(130%_110%_at_0%_0%,color-mix(in_oklab,var(--ui-color-primary-50)_26%,transparent),transparent_48%)]"
           />
           <div
-            class="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,rgba(0,0,0,0.34))]"
+            class="absolute inset-0 bg-[linear-gradient(180deg,transparent_52%,color-mix(in_oklab,var(--ui-color-primary-950)_55%,transparent))]"
           />
           <div
-            class="absolute right-6 top-7 size-28 opacity-40 [background-image:radial-gradient(rgba(255,255,255,0.65)_1.2px,transparent_1.2px)] [background-size:16px_16px] [mask-image:radial-gradient(circle_at_top_right,black,transparent_74%)]"
+            class="absolute right-6 top-7 size-28 opacity-40 [background-image:radial-gradient(color-mix(in_oklab,var(--ui-color-primary-50)_65%,transparent)_1.2px,transparent_1.2px)] [background-size:16px_16px] [mask-image:radial-gradient(circle_at_top_right,black,transparent_74%)]"
           />
           <div
-            class="absolute -bottom-52 -right-36 size-[30rem] rounded-full border-[32px] border-white/[0.06]"
+            class="absolute -bottom-52 -right-36 size-120 rounded-full border-[32px] border-primary-50/5"
           />
           <div
-            class="absolute -bottom-36 -right-20 size-[20rem] rounded-full border border-white/10"
+            class="absolute -bottom-36 -right-20 size-80 rounded-full border border-primary-50/10"
           />
-          <div
-            class="absolute -left-24 top-1/3 size-[22rem] rounded-full bg-white/[0.07] blur-3xl"
-          />
+          <div class="absolute -left-24 top-1/3 size-88 rounded-full bg-primary-50/10 blur-3xl" />
         </div>
 
         <div data-slot="brand-inner" :class="resolvedUi.brandInner">
@@ -203,7 +206,7 @@ const resolvedUi = computed(() =>
               <div v-if="brandEyebrow || brandHeadline || brandDescription" class="space-y-4">
                 <p v-if="brandEyebrow" data-slot="brand-eyebrow" :class="resolvedUi.brandEyebrow">
                   <span
-                    class="size-1.5 rounded-full bg-white/70 shadow-[0_0_10px_2px_rgba(255,255,255,0.35)]"
+                    class="size-1.5 rounded-full bg-primary-100 shadow-glow"
                     aria-hidden="true"
                   />
                   {{ brandEyebrow }}
@@ -258,7 +261,7 @@ const resolvedUi = computed(() =>
               <BrandMark
                 v-if="!brandEyebrow && !brandHeadline && !brandDescription && !features?.length"
                 aria-hidden="true"
-                class="pointer-events-none absolute -right-6 -bottom-8 size-60 opacity-[0.08]"
+                class="pointer-events-none absolute -right-6 -bottom-8 size-60 opacity-10"
               />
             </section>
 
@@ -266,7 +269,7 @@ const resolvedUi = computed(() =>
               <slot name="brand-footer">
                 <span>© {{ year }} {{ brand }}</span>
                 <span class="inline-flex items-center gap-1.5">
-                  <span class="size-1.5 rounded-full bg-white/60" aria-hidden="true" />
+                  <span class="size-1.5 rounded-full bg-primary-300" aria-hidden="true" />
                   安全连接
                 </span>
               </slot>

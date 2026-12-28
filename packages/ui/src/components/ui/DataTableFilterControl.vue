@@ -221,7 +221,7 @@ function forwardKeydown(event: KeyboardEvent): void {
     <template v-if="textValue" #trailing>
       <button
         type="button"
-        class="inline-flex size-4 items-center justify-center rounded text-dimmed transition-colors hover:text-highlighted"
+        class="inline-flex size-4 items-center justify-center rounded-sm text-dimmed transition-colors hover:text-highlighted"
         :aria-label="uiConfig.dataTable.clearFilter"
         @mousedown.prevent
         @click="setText('')"

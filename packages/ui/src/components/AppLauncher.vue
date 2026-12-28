@@ -97,7 +97,7 @@ watch(open, async (visible) => {
 
     <template #content>
       <div
-        class="w-[21rem] max-w-[calc(100dvw-1.5rem)]"
+        class="w-84 max-w-[calc(100dvw-1.5rem)]"
         role="dialog"
         aria-modal="false"
         :aria-label="uiConfig.shell.launcher"
@@ -119,7 +119,7 @@ watch(open, async (visible) => {
 
         <div class="max-h-80 overflow-y-auto">
           <div v-if="!searching && recentApps.length" class="pb-3">
-            <p class="mb-1.5 flex items-center gap-1.5 px-1.5 text-10 font-medium text-dimmed">
+            <p class="mb-1.5 flex items-center gap-1.5 px-1.5 text-11 font-medium text-dimmed">
               <UIcon name="i-lucide-history" class="size-3" />
               {{ uiConfig.shell.recent }}
             </p>
@@ -128,7 +128,7 @@ watch(open, async (visible) => {
                 v-for="app in recentApps"
                 :key="app.key"
                 type="button"
-                class="inline-flex items-center gap-1 rounded-full border border-default bg-elevated/40 py-1 pe-2.5 ps-1 text-11 text-default transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+                class="inline-flex items-center gap-1 rounded-full border border-default bg-elevated/40 py-1 pe-2.5 ps-1 text-12 text-default transition-colors hover:border-primary/40 hover:bg-primary/5 focus-inset"
                 @click="openApp(app.key)"
               >
                 <span
@@ -136,7 +136,7 @@ watch(open, async (visible) => {
                   :style="{ '--accent-h': hue(app.key) }"
                 >
                   <UIcon v-if="app.icon" :name="app.icon" class="size-2.5" />
-                  <span v-else class="text-9 font-medium leading-none">{{
+                  <span v-else class="text-11 font-medium leading-none">{{
                     app.label.slice(0, 1)
                   }}</span>
                 </span>
@@ -150,11 +150,9 @@ watch(open, async (visible) => {
               v-for="app in visibleApps"
               :key="app.key"
               type="button"
-              class="group relative flex w-full flex-col items-center gap-2 rounded-xl px-1.5 py-2.5 transition-colors focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-primary"
+              class="group relative flex w-full flex-col items-center gap-2 rounded-xl px-1.5 py-2.5 transition-colors focus-inset"
               :class="
-                app.key === activeKey
-                  ? 'bg-primary/[0.07] hover:bg-primary/[0.1]'
-                  : 'hover:bg-elevated'
+                app.key === activeKey ? 'bg-primary/5 hover:bg-primary/10' : 'hover:bg-elevated'
               "
               :style="{ '--accent-h': hue(app.key) }"
               :aria-current="app.key === activeKey ? 'true' : undefined"
@@ -163,7 +161,7 @@ watch(open, async (visible) => {
               @click="openApp(app.key)"
             >
               <span
-                class="accent-tile grid size-10 shrink-0 place-items-center rounded-xl transition-transform duration-200 group-hover:scale-105"
+                class="accent-tile grid size-10 shrink-0 place-items-center rounded-xl transition-transform duration-normal group-hover:scale-105"
               >
                 <UIcon v-if="app.icon" :name="app.icon" class="size-5" />
                 <span v-else class="text-sm font-medium leading-none">{{
@@ -171,7 +169,7 @@ watch(open, async (visible) => {
                 }}</span>
               </span>
               <span
-                class="w-full truncate text-center text-11 leading-tight"
+                class="w-full truncate text-center text-12 leading-tight"
                 :class="app.key === activeKey ? 'font-medium text-primary' : 'text-default'"
               >
                 {{ app.label }}
@@ -187,7 +185,7 @@ watch(open, async (visible) => {
           </div>
 
           <div v-else class="flex flex-col items-center gap-2 px-2 py-6 text-center">
-            <p class="text-11 text-dimmed">
+            <p class="text-12 text-dimmed">
               <template v-if="loading">{{ uiConfig.shell.loadingApps }}</template>
               <template v-else-if="searching">{{ uiConfig.shell.noMatchApp }}</template>
               <template v-else>{{ uiConfig.shell.noApps }}</template>
@@ -207,7 +205,7 @@ watch(open, async (visible) => {
         <div
           class="mt-3 flex items-center justify-between gap-2 border-t border-default/60 px-1.5 pt-2.5"
         >
-          <span class="text-10 tabular-nums text-dimmed">
+          <span class="text-11 tabular-nums text-dimmed">
             {{
               searching
                 ? countText(uiConfig.shell.matchedCount, visibleApps.length)

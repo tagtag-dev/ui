@@ -133,7 +133,7 @@ export default defineNuxtConfig({
             <div class="min-w-0">
               <div class="flex flex-wrap items-center gap-2">
                 <h3 class="text-sm font-semibold text-highlighted">{{ layer.title }}</h3>
-                <code class="rounded bg-elevated px-1.5 py-0.5 text-[11px] text-muted">
+                <code class="rounded-sm bg-elevated px-1.5 py-0.5 text-11 text-muted">
                   {{ layer.packages }}
                 </code>
               </div>
@@ -175,13 +175,14 @@ export default defineNuxtConfig({
       <h2 class="text-base font-semibold tracking-tight text-highlighted">主题令牌流转</h2>
       <p class="text-sm leading-relaxed text-muted">
         品牌色由
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTag</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTag</code>
         （或
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTagApp</code
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
+          >createTagTagApp</code
         >）/
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureUi</code> 写入
-        CSS 变量，组件只消费
-        <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">--ui-*</code>
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">configureUi</code>
+        写入 CSS 变量，组件只消费
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">--ui-*</code>
         语义令牌，应用和组件之间不需要共享调色板常量。
       </p>
       <CodeBlock :code="tokenFlow" lang="css" filename="entry.css" />

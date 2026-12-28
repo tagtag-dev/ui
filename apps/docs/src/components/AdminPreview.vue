@@ -86,17 +86,17 @@ function statToneClass(tone?: StatItem["tone"]): string {
 </script>
 
 <template>
-  <div class="relative mx-auto w-full max-w-[680px]">
+  <div class="relative mx-auto w-full max-w-170">
     <p class="sr-only">
       界面预览：TAGTAG Admin 数据看板，展示总用户、活跃会话、角色变更与异常告警指标，以及近 7
       日活跃趋势、最近动态和系统状态。
     </p>
     <div
-      class="pointer-events-none absolute -inset-4 rounded-[2rem] bg-primary/5 blur-2xl"
+      class="pointer-events-none absolute -inset-4 rounded-4xl bg-primary/5 blur-2xl"
       aria-hidden="true"
     />
     <div
-      class="relative overflow-hidden rounded-2xl border border-default bg-default shadow-xl docs-ring-glow"
+      class="relative overflow-hidden rounded-2xl border border-default bg-default shadow-pop docs-ring-glow"
       aria-hidden="true"
     >
       <div class="flex items-center gap-2 border-b border-default bg-elevated/30 px-3.5 py-2.5">
@@ -105,8 +105,8 @@ function statToneClass(tone?: StatItem["tone"]): string {
           <span class="size-2.5 rounded-full bg-warning/70" />
           <span class="size-2.5 rounded-full bg-success/70" />
         </span>
-        <span class="ml-1 font-mono text-[11px] text-dimmed">tagtag / admin</span>
-        <span class="ml-auto inline-flex items-center gap-1.5 text-[11px] text-muted">
+        <span class="ml-1 font-mono text-11 text-dimmed">tagtag / admin</span>
+        <span class="ml-auto inline-flex items-center gap-1.5 text-11 text-muted">
           <span class="size-1.5 rounded-full bg-success" />
           运行中
         </span>
@@ -117,24 +117,22 @@ function statToneClass(tone?: StatItem["tone"]): string {
           <div class="flex items-center gap-2 px-1.5 pb-2.5">
             <BrandTile size="sm" :lift="false" />
             <span class="min-w-0">
-              <span class="block truncate text-[12px] leading-tight font-semibold text-highlighted">
+              <span class="block truncate text-12 leading-tight font-semibold text-highlighted">
                 TAGTAG Admin
               </span>
-              <span class="block truncate text-[10px] leading-tight text-dimmed">
-                企业级管理后台
-              </span>
+              <span class="block truncate text-10 leading-tight text-dimmed"> 企业级管理后台 </span>
             </span>
           </div>
           <nav class="space-y-3">
             <div v-for="group in adminNav" :key="group.title">
-              <p class="px-1.5 pb-1 text-[10px] font-medium tracking-wide text-dimmed">
+              <p class="px-1.5 pb-1 text-10 font-medium tracking-wide text-dimmed">
                 {{ group.title }}
               </p>
               <div class="space-y-0.5">
                 <div
                   v-for="item in group.items"
                   :key="item.label"
-                  class="flex h-7 items-center gap-2 rounded-md px-1.5 text-[12px]"
+                  class="flex h-7 items-center gap-2 rounded-md px-1.5 text-12"
                   :class="item.active ? 'bg-primary/10 font-medium text-primary' : 'text-muted'"
                 >
                   <UIcon :name="item.icon" class="size-3.5 shrink-0" />
@@ -145,7 +143,7 @@ function statToneClass(tone?: StatItem["tone"]): string {
             </div>
           </nav>
           <div
-            class="mt-auto flex h-8 items-center gap-2 rounded-md border border-dashed border-default px-2 text-[11px] text-dimmed"
+            class="mt-auto flex h-8 items-center gap-2 rounded-md border border-dashed border-default px-2 text-11 text-dimmed"
           >
             <UIcon name="i-lucide-settings-2" class="size-3.5" />
             系统设置
@@ -155,14 +153,14 @@ function statToneClass(tone?: StatItem["tone"]): string {
         <div class="min-w-0">
           <div class="flex h-10 items-center gap-2 border-b border-default px-3">
             <UIcon name="i-lucide-panel-left" class="size-4 text-dimmed sm:hidden" />
-            <div class="flex items-center gap-1 text-[11px] text-dimmed">
+            <div class="flex items-center gap-1 text-11 text-dimmed">
               <span>概览</span>
               <UIcon name="i-lucide-chevron-right" class="size-3" />
               <span class="font-medium text-default">数据看板</span>
             </div>
             <div class="ml-auto flex items-center gap-2.5 text-dimmed">
               <span
-                class="hidden h-6 items-center gap-1.5 rounded-md border border-default px-2 text-[10px] md:inline-flex"
+                class="hidden h-6 items-center gap-1.5 rounded-md border border-default px-2 text-10 md:inline-flex"
               >
                 <UIcon name="i-lucide-search" class="size-3" />
                 搜索页面
@@ -176,11 +174,11 @@ function statToneClass(tone?: StatItem["tone"]): string {
               </span>
               <span class="flex items-center gap-1.5">
                 <span
-                  class="grid size-6 place-items-center rounded-full bg-primary/15 text-[10px] font-semibold text-primary"
+                  class="grid size-6 place-items-center rounded-full bg-primary/10 text-10 font-semibold text-primary"
                 >
                   管
                 </span>
-                <span class="hidden text-[11px] text-muted lg:inline">系统管理员</span>
+                <span class="hidden text-11 text-muted lg:inline">系统管理员</span>
               </span>
             </div>
           </div>
@@ -188,22 +186,22 @@ function statToneClass(tone?: StatItem["tone"]): string {
           <div class="space-y-3 p-3">
             <div class="flex items-start justify-between gap-3">
               <div class="min-w-0">
-                <p class="truncate text-[15px] leading-tight font-semibold text-highlighted">
+                <p class="truncate text-15 leading-tight font-semibold text-highlighted">
                   早上好，系统管理员
                 </p>
-                <p class="mt-1 truncate text-[11px] text-dimmed">
+                <p class="mt-1 truncate text-11 text-dimmed">
                   平台运营概览 · 今日 12 条待办 · 3 个流程待审批
                 </p>
               </div>
               <div class="hidden shrink-0 items-center gap-1.5 md:flex">
                 <span
-                  class="inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-[11px] font-medium text-white dark:bg-[var(--ui-color-primary-600)]"
+                  class="inline-flex h-7 items-center gap-1.5 rounded-md bg-primary px-2.5 text-11 font-medium text-inverted"
                 >
                   <UIcon name="i-lucide-user-plus" class="size-3.5" />
                   新增用户
                 </span>
                 <span
-                  class="inline-flex h-7 items-center gap-1.5 rounded-md bg-elevated px-2.5 text-[11px] text-default"
+                  class="inline-flex h-7 items-center gap-1.5 rounded-md bg-elevated px-2.5 text-11 text-default"
                 >
                   <UIcon name="i-lucide-shield" class="size-3.5" />
                   角色权限
@@ -224,11 +222,11 @@ function statToneClass(tone?: StatItem["tone"]): string {
                   <UIcon :name="stat.icon" class="size-4" />
                 </span>
                 <span class="min-w-0">
-                  <span class="block truncate text-[10px] leading-tight text-dimmed">
+                  <span class="block truncate text-10 leading-tight text-dimmed">
                     {{ stat.label }}
                   </span>
                   <span
-                    class="block truncate text-[16px] leading-tight font-semibold text-highlighted"
+                    class="block truncate text-base leading-tight font-semibold text-highlighted"
                   >
                     {{ stat.value }}
                   </span>
@@ -239,13 +237,13 @@ function statToneClass(tone?: StatItem["tone"]): string {
             <section class="rounded-lg border border-default">
               <div class="flex items-center justify-between px-3 py-2">
                 <div>
-                  <p class="text-[12px] font-medium text-highlighted">近 7 日活跃</p>
-                  <p class="text-[10px] text-dimmed">每日登录会话数</p>
+                  <p class="text-12 font-medium text-highlighted">近 7 日活跃</p>
+                  <p class="text-10 text-dimmed">每日登录会话数</p>
                 </div>
                 <div class="flex items-center gap-2">
-                  <span class="text-[10px] text-dimmed">日均 289</span>
+                  <span class="text-10 text-dimmed">日均 289</span>
                   <span
-                    class="rounded bg-success/10 px-1.5 py-0.5 text-[10px] font-medium text-success"
+                    class="rounded-sm bg-success/10 px-1.5 py-0.5 text-10 font-medium text-success"
                   >
                     +8.2%
                   </span>
@@ -257,7 +255,7 @@ function statToneClass(tone?: StatItem["tone"]): string {
                   :key="point.day"
                   class="flex min-w-0 flex-1 flex-col items-center gap-1.5"
                 >
-                  <div class="flex h-14 w-full items-end rounded bg-elevated/50 p-0.5">
+                  <div class="flex h-14 w-full items-end rounded-sm bg-elevated/50 p-0.5">
                     <div
                       class="w-full rounded-t-sm"
                       :class="index === adminTrend.length - 1 ? 'bg-primary' : 'bg-primary/25'"
@@ -265,7 +263,7 @@ function statToneClass(tone?: StatItem["tone"]): string {
                     />
                   </div>
                   <span
-                    class="text-[10px] leading-none"
+                    class="text-10 leading-none"
                     :class="
                       index === adminTrend.length - 1 ? 'font-medium text-default' : 'text-dimmed'
                     "
@@ -278,7 +276,7 @@ function statToneClass(tone?: StatItem["tone"]): string {
 
             <div class="hidden grid-cols-2 gap-2 sm:grid">
               <section class="rounded-lg border border-default">
-                <div class="px-3 py-2 text-[12px] font-medium text-highlighted">最近动态</div>
+                <div class="px-3 py-2 text-12 font-medium text-highlighted">最近动态</div>
                 <ul class="divide-y divide-default">
                   <li
                     v-for="item in adminActivity"
@@ -286,24 +284,24 @@ function statToneClass(tone?: StatItem["tone"]): string {
                     class="flex items-start gap-2 px-3 py-2"
                   >
                     <span
-                      class="mt-0.5 grid size-5 shrink-0 place-items-center rounded bg-primary/10 text-primary"
+                      class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-sm bg-primary/10 text-primary"
                     >
                       <UIcon :name="item.icon" class="size-3" />
                     </span>
                     <span class="min-w-0 flex-1">
-                      <span class="block truncate text-[11px] text-default">
+                      <span class="block truncate text-11 text-default">
                         {{ item.title }}
                       </span>
-                      <span class="block truncate text-[10px] text-dimmed">
+                      <span class="block truncate text-10 text-dimmed">
                         {{ item.description }}
                       </span>
                     </span>
-                    <span class="shrink-0 text-[10px] text-dimmed">{{ item.time }}</span>
+                    <span class="shrink-0 text-10 text-dimmed">{{ item.time }}</span>
                   </li>
                 </ul>
               </section>
               <section class="rounded-lg border border-default">
-                <div class="px-3 py-2 text-[12px] font-medium text-highlighted">系统状态</div>
+                <div class="px-3 py-2 text-12 font-medium text-highlighted">系统状态</div>
                 <ul class="divide-y divide-default">
                   <li
                     v-for="item in adminStatus"
@@ -311,14 +309,14 @@ function statToneClass(tone?: StatItem["tone"]): string {
                     class="flex items-center justify-between gap-2 px-3 py-2"
                   >
                     <span class="min-w-0">
-                      <span class="block truncate text-[11px] text-default">
+                      <span class="block truncate text-11 text-default">
                         {{ item.label }}
                       </span>
-                      <span class="block truncate text-[10px] text-dimmed">
+                      <span class="block truncate text-10 text-dimmed">
                         {{ item.detail }}
                       </span>
                     </span>
-                    <StatusDot :label="item.value" :tone="item.tone" class="text-[10px]" />
+                    <StatusDot :label="item.value" :tone="item.tone" class="text-10" />
                   </li>
                 </ul>
               </section>

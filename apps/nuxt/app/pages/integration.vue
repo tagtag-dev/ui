@@ -138,7 +138,8 @@ useHead({
       </DataPanel>
 
       <p class="text-xs text-muted">
-        该示例以 <code class="rounded bg-elevated px-1 py-0.5 font-mono text-11">ssr: false</code>
+        该示例以
+        <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-12">ssr: false</code>
         与 Nitro static 构建，产物是纯静态文件，可直接托管到任意 CDN 或对象存储。
       </p>
     </PageShell>

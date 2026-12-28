@@ -76,23 +76,21 @@ onBeforeUnmount(() => {
 
 <template>
   <section
-    class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
+    class="mx-auto w-full max-w-375 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28"
     aria-labelledby="quickstart-title"
   >
     <div class="grid items-center gap-12 lg:grid-cols-2 lg:gap-20">
       <div class="min-w-0">
-        <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
-          Quick start
-        </p>
+        <p class="text-13 font-extrabold tracking-[0.14em] text-primary uppercase">Quick start</p>
         <h2
           id="quickstart-title"
-          class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+          class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-display-lg"
         >
           接入只需四步，或一条命令生成
         </h2>
         <p class="mt-4 text-base leading-[1.8] text-pretty text-muted sm:text-lg">
           新项目用
-          <code class="rounded bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag init</code>
+          <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag init</code>
           直接得到可运行的 vue / nuxt 后台；已有工程按下面四步接入，不需要迁移设计体系。
         </p>
 
@@ -103,7 +101,7 @@ onBeforeUnmount(() => {
             >
               {{ index + 1 }}
             </span>
-            <span class="text-[15px] leading-7 text-pretty text-muted">{{ step }}</span>
+            <span class="text-15 leading-7 text-pretty text-muted">{{ step }}</span>
           </li>
         </ol>
 
@@ -139,7 +137,7 @@ onBeforeUnmount(() => {
         <Mascot
           :pose="codeCopied ? 'cheer' : 'peek'"
           :shades="theme.isDark"
-          class="pointer-events-none absolute bottom-full left-1/2 hidden w-[84px] -translate-x-1/2 translate-y-[19px] lg:block"
+          class="pointer-events-none absolute bottom-full left-1/2 hidden w-21 -translate-x-1/2 translate-y-[19px] lg:block"
         />
       </div>
     </div>

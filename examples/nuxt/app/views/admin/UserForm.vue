@@ -118,7 +118,7 @@ function handleSubmit(): void {
   >
     <template #meta>
       <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-11 text-muted"
+        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-12 text-muted"
       >
         <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
         {{ editing ? `正在编辑 · ${current?.id ?? "用户"}` : "创建后默认启用" }}
@@ -228,13 +228,13 @@ function handleSubmit(): void {
               <UIcon name="i-lucide-list-checks" class="size-4 text-primary" />
               信息完整度
             </p>
-            <span class="text-11 tabular-nums text-muted">
+            <span class="text-12 tabular-nums text-muted">
               {{ completedCount }}/{{ checklist.length }}
             </span>
           </div>
           <div class="mt-2.5 h-1.5 overflow-hidden rounded-full bg-elevated">
             <div
-              class="h-full rounded-full bg-primary transition-[width] duration-300"
+              class="h-full rounded-full bg-primary transition-[width] duration-slow"
               :style="{ width: `${completionPercent}%` }"
             />
           </div>
@@ -256,7 +256,7 @@ function handleSubmit(): void {
         </section>
 
         <p
-          class="rounded-xl border border-dashed border-default px-4 py-3 text-11 leading-relaxed text-dimmed"
+          class="rounded-xl border border-dashed border-default px-4 py-3 text-12 leading-relaxed text-dimmed"
         >
           保存后状态默认为「已启用」；登录密码由用户通过邮箱自行设置。
         </p>

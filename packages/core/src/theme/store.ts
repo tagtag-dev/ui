@@ -7,17 +7,26 @@ import { resolvePalette, type ThemeMode } from "./palettes";
 import { findPreset, FALLBACK_PRESET } from "./presets";
 import {
   BASE_BODY_FONT_SIZE,
+  DEFAULT_DENSITY,
+  DEFAULT_FONT_FAMILY,
   DEFAULT_FONT_SIZE,
   DEFAULT_SIDEBAR,
   applySidebarBg,
+  densityScale,
   isValidRadius,
+  normalizeDensity,
+  normalizeFontFamily,
   normalizeFontSize,
   normalizeRadius,
   normalizeSidebar,
   resolveDark,
+  sidebarVars,
+  type Density,
+  type FontFamily,
   type SidebarBg,
 } from "./options";
-import { applyTheme, installInlineGuard, type ThemeState } from "./engine";
+import { applyTheme, buildThemeCss, installInlineGuard, type ThemeState } from "./engine";
+import { writeThemeBootCache } from "./boot-cache";
 
 /* ===================== 持久化 ===================== */
 
@@ -29,6 +38,10 @@ export interface ThemeSettings {
   radius: number;
   /** 正文基准字号（px）。 */
   fontSize: number;
+  /** 界面密度：缩放间距基数 --spacing。 */
+  density: Density;
+  /** 全局字体族：sans / serif / mono。 */
+  fontFamily: FontFamily;
   sidebar: SidebarBg;
   /** 是否启用装饰性渐变（氛围光 / 侧栏 / 顶栏 / 导航选中）。 */
   gradients: boolean;
@@ -43,6 +56,8 @@ function defaultSettings(config: TagTagConfig): ThemeSettings {
     neutral: resolvePalette(config.colors.neutral) ? config.colors.neutral : preset.colors.neutral,
     radius: preset.radius,
     fontSize: DEFAULT_FONT_SIZE,
+    density: DEFAULT_DENSITY,
+    fontFamily: DEFAULT_FONT_FAMILY,
     sidebar: DEFAULT_SIDEBAR,
     gradients: true,
   };
@@ -67,6 +82,8 @@ function normalizeStored(
     neutral: typeof parsed.neutral === "string" ? parsed.neutral : base.neutral,
     radius: normalizeRadius(parsed.radius),
     fontSize: normalizeFontSize(parsed.fontSize),
+    density: normalizeDensity(parsed.density),
+    fontFamily: normalizeFontFamily(parsed.fontFamily),
     sidebar: normalizeSidebar(parsed.sidebar),
     gradients: parsed.gradients !== false,
   };
@@ -93,7 +110,7 @@ function stateForPreset(id: string): ThemeState {
 }
 
 /**
- * 全局主题：明暗模式、预设、主色、中性色、圆角、字号、侧栏背景。
+ * 全局主题：明暗模式、预设、主色、中性色、圆角、字号、密度、字体族、侧栏背景。
  * 通过覆盖 Nuxt UI 的 CSS 变量即时生效，无需重新构建。
  */
 export const useThemeStore = defineStore("tagtag-theme", () => {
@@ -143,6 +160,8 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
     () =>
       themedCustomized.value ||
       settings.value.fontSize !== DEFAULT_FONT_SIZE ||
+      settings.value.density !== DEFAULT_DENSITY ||
+      settings.value.fontFamily !== DEFAULT_FONT_FAMILY ||
       settings.value.sidebar !== DEFAULT_SIDEBAR ||
       !settings.value.gradients ||
       settings.value.mode !== "system",
@@ -157,18 +176,36 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
     root.classList.toggle("dark", dark);
     root.classList.toggle("light", !dark);
     root.classList.toggle("no-gradients", !settings.value.gradients);
-    applyTheme({
+    const state: ThemeState = {
       preset: settings.value.preset,
       primary: settings.value.primary,
       neutral: settings.value.neutral,
       radius: settings.value.radius,
-    });
+    };
+    const css = buildThemeCss(state);
+    applyTheme(state, css);
     // 字号：只写倍率（--text-* token 消费），root font-size 保持 16px —— 布局 rem 不缩放
-    root.style.setProperty(
-      "--ui-font-scale",
-      String(settings.value.fontSize / BASE_BODY_FONT_SIZE),
-    );
+    const fontScale = settings.value.fontSize / BASE_BODY_FONT_SIZE;
+    root.style.setProperty("--ui-font-scale", String(fontScale));
+    // 密度：缩放 Tailwind 间距基数，控件高度与留白一起变，字号不变
+    const density = densityScale(settings.value.density);
+    root.style.setProperty("--ui-density", String(density));
+    // 字体族：默认无衬线不挂属性，衬线 / 等宽经 data-font 切换 --ui-font-sans
+    if (settings.value.fontFamily === DEFAULT_FONT_FAMILY) {
+      if (root.dataset) delete root.dataset.font;
+    } else if (root.dataset) {
+      root.dataset.font = settings.value.fontFamily;
+    }
     applySidebarBg(settings.value.sidebar);
+    // 同步首屏缓存：下次加载时由内联脚本直接注入这份 CSS 与标量，避免先闪默认主题。
+    writeThemeBootCache(ctx.config.storagePrefix, {
+      css,
+      fontScale,
+      density,
+      fontFamily: settings.value.fontFamily,
+      sidebar: settings.value.sidebar,
+      vars: sidebarVars(settings.value.sidebar),
+    });
     // 首屏预置阶段结束：移除兜底背景，交由 --ui-bg 正常接管。
     delete root.dataset.themeBoot;
   }
@@ -200,6 +237,14 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
 
   function applyFontSize(px: number): void {
     settings.value.fontSize = normalizeFontSize(px);
+  }
+
+  function applyDensity(value: Density): void {
+    settings.value.density = normalizeDensity(value);
+  }
+
+  function applyFontFamily(value: FontFamily): void {
+    settings.value.fontFamily = normalizeFontFamily(value);
   }
 
   function applySidebar(value: SidebarBg): void {
@@ -266,6 +311,8 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
     applyNeutral,
     applyRadius,
     applyFontSize,
+    applyDensity,
+    applyFontFamily,
     applySidebar,
     applyGradients,
     setMode,

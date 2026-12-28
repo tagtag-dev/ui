@@ -120,7 +120,7 @@ function savePassword(): void {
           class="xl:sticky xl:top-4"
         >
           <div
-            class="overflow-hidden rounded-xl border border-default/60 bg-gradient-to-b from-elevated/70 to-elevated/20 p-4"
+            class="overflow-hidden rounded-xl border border-default/60 bg-linear-to-b from-elevated/70 to-elevated/20 p-4"
           >
             <div class="flex flex-col items-center text-center">
               <span class="relative rounded-full bg-default p-1 shadow-sm ring-1 ring-default/70">
@@ -171,7 +171,7 @@ function savePassword(): void {
           </dl>
 
           <p
-            class="mt-4 rounded-lg border border-default/60 bg-elevated/40 px-3 py-2 text-11 leading-relaxed text-dimmed"
+            class="mt-4 rounded-lg border border-default/60 bg-elevated/40 px-3 py-2 text-12 leading-relaxed text-dimmed"
           >
             资料修改只影响当前会话中的展示，不会同步到其他设备。
           </p>
@@ -179,7 +179,7 @@ function savePassword(): void {
 
         <DataPanel title="基本资料" description="修改后立即更新当前会话中的展示信息" padding="md">
           <template #actions>
-            <span class="inline-flex items-center gap-1 text-11 font-medium text-success">
+            <span class="inline-flex items-center gap-1 text-12 font-medium text-success">
               <UIcon name="i-lucide-circle-check" class="size-3.5" />
               即时生效
             </span>
@@ -327,7 +327,7 @@ function savePassword(): void {
       <div class="grid items-start gap-4 xl:grid-cols-2">
         <DataPanel title="外观模式" description="亮色、暗色或跟随系统" padding="md">
           <template #actions>
-            <span class="text-11 text-muted">{{ theme.currentPreset?.name ?? "自定义" }}</span>
+            <span class="text-12 text-muted">{{ theme.currentPreset?.name ?? "自定义" }}</span>
           </template>
           <div class="grid grid-cols-3 gap-1 rounded-xl bg-elevated/60 p-1">
             <UButton
@@ -344,7 +344,7 @@ function savePassword(): void {
               @click="theme.setMode(mode.value)"
             />
           </div>
-          <p class="mt-3 text-11 leading-relaxed text-dimmed">
+          <p class="mt-3 text-12 leading-relaxed text-dimmed">
             主题与配色可在系统设置中继续微调，修改会即时保存。
           </p>
         </DataPanel>
@@ -353,7 +353,7 @@ function savePassword(): void {
           <div class="flex items-center justify-between gap-4">
             <div class="min-w-0">
               <h3 class="text-sm font-medium text-highlighted">装饰渐变</h3>
-              <p class="text-11 leading-relaxed text-dimmed">关闭后氛围光、侧栏与顶栏改为纯色。</p>
+              <p class="text-12 leading-relaxed text-dimmed">关闭后氛围光、侧栏与顶栏改为纯色。</p>
             </div>
             <USwitch
               :model-value="theme.settings.gradients"
@@ -366,7 +366,7 @@ function savePassword(): void {
           <div class="mt-4 flex items-center justify-between gap-3 border-t border-default pt-4">
             <div class="min-w-0">
               <h3 class="text-sm font-medium text-highlighted">正文大小</h3>
-              <p class="text-11 text-dimmed">当前 {{ theme.settings.fontSize }}px</p>
+              <p class="text-12 text-dimmed">当前 {{ theme.settings.fontSize }}px</p>
             </div>
             <UButton
               to="/admin/settings"

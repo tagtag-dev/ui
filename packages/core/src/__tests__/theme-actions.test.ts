@@ -68,7 +68,28 @@ describe("useThemeStore · 应用主题", () => {
     expect(classList.toggle).toHaveBeenCalledWith("light", true);
     expect(classList.toggle).toHaveBeenCalledWith("no-gradients", false);
     expect(style.setProperty).toHaveBeenCalledWith("--ui-font-scale", "1");
+    expect(style.setProperty).toHaveBeenCalledWith("--ui-density", "1");
     expect("themeBoot" in dataset).toBe(false);
+    expect("font" in dataset).toBe(false);
+  });
+
+  it("密度与字体族写入 html 并进入缓存", async () => {
+    const store = setup();
+    store.applyDensity("compact");
+    store.applyFontFamily("serif");
+    await nextTick();
+    expect(store.settings.density).toBe("compact");
+    expect(store.settings.fontFamily).toBe("serif");
+    expect(style.setProperty).toHaveBeenCalledWith("--ui-density", "0.9");
+    expect(dataset.font).toBe("serif");
+    expect(JSON.parse(storage.get("tagtag:theme-boot") ?? "{}").fontFamily).toBe("serif");
+    expect(JSON.parse(storage.get("tagtag:theme-boot") ?? "{}").density).toBe(0.9);
+
+    store.applyFontFamily("sans");
+    await nextTick();
+    expect("font" in dataset).toBe(false);
+    store.applyDensity("bogus" as never);
+    expect(store.settings.density).toBe("default");
   });
 
   it("切换外观模式并写入存储", async () => {
@@ -179,6 +200,8 @@ describe("useThemeStore · 设置项", () => {
         mode: "dark",
         primary: "red",
         fontSize: 15,
+        density: "compact",
+        fontFamily: "mono",
         sidebar: "forest",
         gradients: false,
       }),
@@ -186,6 +209,8 @@ describe("useThemeStore · 设置项", () => {
     expect(store.settings.mode).toBe("dark");
     expect(store.settings.primary).toBe("red");
     expect(store.settings.fontSize).toBe(15);
+    expect(store.settings.density).toBe("compact");
+    expect(store.settings.fontFamily).toBe("mono");
     expect(store.settings.sidebar).toBe("forest");
     expect(store.settings.gradients).toBe(false);
   });

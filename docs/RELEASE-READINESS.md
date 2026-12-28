@@ -129,7 +129,7 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 | 0.0.4 | —          | 工程优化：Pro 开源、Changesets 接入、API 表自动生成、大组件拆分、体积与门禁加固                                                                                                                     | [release-notes/0.0.4](./release-notes/0.0.4/README.md) |
 | 0.0.3 | —          | CLI 五模板与跨平台修复                                                                                                                                                                              | [release-notes/0.0.3](./release-notes/0.0.3/README.md) |
 | 0.0.2 | —          | 公开 API 破坏性调整（BREAKING）                                                                                                                                                                     | [release-notes/0.0.2](./release-notes/0.0.2/README.md) |
-| 0.0.1 | —          | 首发（beta 标签验收后提升为 latest）                                                                                                                                                                | [release-notes/0.0.1](./release-notes/0.0.1/README.md) |
+| 0.0.1 | —          | 首发（beta 标签验收后提升为 latest）                                                                                                                                                                | [release-notes/0.0.1](./release-notes/0.0.1/)          |
 
 补充：`0.0.7` 收口了 `0.0.6` 之后在 `main` 上的缺陷修复（会话并发与登出竞态、消息总线异常逃逸、请求缓存生命周期、部门成环与数据一致性、CI dry-run 误触发等），并移除历史兼容门面与 Pro 许可证遗留。
 

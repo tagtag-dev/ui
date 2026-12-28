@@ -4,7 +4,7 @@
  * <p>`@tagjs/core` 的选项定义只负责取值与预览，不感知语言；UI 层按 value
  * 映射到 `uiConfig.theme`，未覆盖的项回退到 core 自带标签，保证向后兼容。
  */
-import type { SidebarBg, ThemeMode } from "@tagjs/core";
+import type { Density, FontFamily, SidebarBg, ThemeMode } from "@tagjs/core";
 import { PALETTE_LABELS } from "@tagjs/core";
 import { uiConfig } from "../../config";
 
@@ -58,6 +58,20 @@ export function fontSizeLabel(value: number): string {
   if (value === 15) return labels.fontSizeComfortable;
   if (value === 16) return labels.fontSizeLarge;
   return `${value}px`;
+}
+
+export function densityLabel(value: Density): string {
+  const labels = uiConfig.theme.interface;
+  if (value === "compact") return labels.densityCompact;
+  if (value === "comfortable") return labels.densityComfortable;
+  return labels.densityDefault;
+}
+
+export function fontFamilyLabel(value: FontFamily): string {
+  const labels = uiConfig.theme.interface;
+  if (value === "serif") return labels.fontSerif;
+  if (value === "mono") return labels.fontMono;
+  return labels.fontSans;
 }
 
 export function sidebarLabel(value: SidebarBg): string {

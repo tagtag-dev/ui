@@ -96,7 +96,7 @@ function handleSubmit(): void {
   >
     <template #meta>
       <span
-        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-11 text-muted"
+        class="inline-flex items-center gap-1.5 rounded-full border border-default bg-elevated/40 px-2.5 py-1 text-12 text-muted"
       >
         <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
         {{ editing ? `正在编辑 · ${current?.name ?? "角色"}` : "自定义角色" }}
@@ -178,13 +178,13 @@ function handleSubmit(): void {
 
           <dl class="mt-4 grid grid-cols-2 gap-2 border-t border-default/70 pt-4 text-center">
             <div class="rounded-xl bg-elevated/40 px-2 py-2.5">
-              <dt class="text-11 text-muted">成员数</dt>
+              <dt class="text-12 text-muted">成员数</dt>
               <dd class="mt-0.5 text-lg font-semibold tabular-nums text-highlighted">
                 {{ current?.members ?? 0 }}
               </dd>
             </div>
             <div class="rounded-xl bg-elevated/40 px-2 py-2.5">
-              <dt class="text-11 text-muted">初始权限</dt>
+              <dt class="text-12 text-muted">初始权限</dt>
               <dd class="mt-0.5 text-lg font-semibold tabular-nums text-primary">
                 {{ permissionCount }}
               </dd>
@@ -205,7 +205,7 @@ function handleSubmit(): void {
               :class="step.done ? 'text-default' : 'text-dimmed'"
             >
               <span
-                class="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full text-9 font-semibold tabular-nums"
+                class="mt-0.5 grid size-4.5 shrink-0 place-items-center rounded-full text-11 font-semibold tabular-nums"
                 :class="step.done ? 'bg-primary/10 text-primary' : 'bg-elevated text-dimmed'"
               >
                 {{ index + 1 }}
@@ -216,7 +216,7 @@ function handleSubmit(): void {
         </section>
 
         <p
-          class="rounded-xl border border-dashed border-default px-4 py-3 text-11 leading-relaxed text-dimmed"
+          class="rounded-xl border border-dashed border-default px-4 py-3 text-12 leading-relaxed text-dimmed"
         >
           内置角色拥有全部权限，不支持编辑；自定义角色可随时在列表页调整授权。
         </p>

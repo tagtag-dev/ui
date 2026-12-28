@@ -415,7 +415,7 @@ const affixed = ref(false);
       title="AuthLayout 品牌面 + 表单面"
       description="登录、注册、忘记密码、验证码四态共用同一实例，通过表单内入口点击联动切换；窄容器自动收敛为单列。"
     >
-      <div class="h-[40rem] overflow-hidden rounded-xl border border-default">
+      <div class="h-160 overflow-hidden rounded-xl border border-default">
         <AuthLayout mode="split" v-bind="authBrand" class="min-h-0! h-full">
           <div class="mb-7 space-y-2">
             <h3 class="text-2xl font-bold tracking-tight text-highlighted">
@@ -494,7 +494,7 @@ const affixed = ref(false);
       title="AuthLayout 居中单卡"
       description="轻量场景的单卡形态，背景保留轻微纹理与主色光晕。"
     >
-      <div class="h-[30rem] overflow-hidden rounded-xl border border-default">
+      <div class="h-120 overflow-hidden rounded-xl border border-default">
         <AuthLayout
           mode="centered"
           title="欢迎回来"

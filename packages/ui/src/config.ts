@@ -425,6 +425,16 @@ export interface UiConfig {
       fontSizeComfortable: string;
       fontSizeLarge: string;
       fontSizeHint: string;
+      densityTitle: string;
+      densityCompact: string;
+      densityDefault: string;
+      densityComfortable: string;
+      densityHint: string;
+      fontFamilyTitle: string;
+      fontSans: string;
+      fontSerif: string;
+      fontMono: string;
+      fontFamilyHint: string;
       visualTitle: string;
       gradient: string;
       solid: string;

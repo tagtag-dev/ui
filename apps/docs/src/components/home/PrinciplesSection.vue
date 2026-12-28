@@ -5,14 +5,12 @@ import { heroStats, principles } from "./home-data";
 
 <template>
   <section class="border-y border-default bg-default/60" aria-labelledby="principles-title">
-    <div class="mx-auto w-full max-w-[1500px] px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
+    <div class="mx-auto w-full max-w-375 px-4 py-16 sm:px-6 sm:py-20 lg:px-8 lg:py-28">
       <div class="max-w-3xl">
-        <p class="text-[13px] font-extrabold tracking-[0.14em] text-primary uppercase">
-          Principles
-        </p>
+        <p class="text-13 font-extrabold tracking-[0.14em] text-primary uppercase">Principles</p>
         <h2
           id="principles-title"
-          class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-[2.75rem] lg:leading-[1.1]"
+          class="mt-3 text-3xl font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-4xl lg:text-display-lg"
         >
           先解决企业后台的硬约束
         </h2>
@@ -34,7 +32,7 @@ import { heroStats, principles } from "./home-data";
             {{ stat.label }}
           </p>
           <p
-            class="mt-3 text-4xl leading-none font-semibold tracking-[-0.04em] text-highlighted tabular-nums sm:text-[3.25rem]"
+            class="mt-3 text-4xl leading-none font-semibold tracking-[-0.04em] text-highlighted tabular-nums sm:text-display-xl"
           >
             {{ stat.value }}
           </p>
@@ -51,7 +49,7 @@ import { heroStats, principles } from "./home-data";
             <UIcon :name="item.icon" class="size-4.5 text-primary" />
             <h3 class="text-base font-semibold text-highlighted">{{ item.title }}</h3>
           </div>
-          <p class="mt-2.5 text-[15px] leading-7 text-pretty text-muted">
+          <p class="mt-2.5 text-15 leading-7 text-pretty text-muted">
             {{ item.description }}
           </p>
         </div>

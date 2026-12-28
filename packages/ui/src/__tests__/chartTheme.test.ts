@@ -40,6 +40,16 @@ describe("buildChartTheme", () => {
     expect(theme.text).toBe("#333333");
   });
 
+  it("主题色带（series）排在静态兜底之前，且与语义色去重", () => {
+    const theme = buildChartTheme({
+      primary: "#111111",
+      series: ["#111111", "#222222", "#333333"],
+    });
+    expect(theme.color.slice(0, 3)).toEqual(["#111111", "#222222", "#333333"]);
+    expect(theme.color).toHaveLength(8);
+    expect(new Set(theme.color).size).toBe(theme.color.length);
+  });
+
   it("允许覆盖背景与边框", () => {
     const theme = buildChartTheme({
       mode: "dark",

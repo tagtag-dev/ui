@@ -1,11 +1,11 @@
-import { nextTick, onMounted, ref, watch, type Ref, type WatchSource } from "vue";
+import { nextTick, onMounted, onScopeDispose, ref, watch, type Ref, type WatchSource } from "vue";
 import type {
   DataTableDensity,
-  DataTableFilterScalar,
   DataTableFilterState,
   DataTableFilterValue,
   DataTablePinning,
 } from "../ui";
+import { isScalar } from "../components/ui/tableFiltering";
 
 interface PersistedTableState {
   density?: DataTableDensity;
@@ -41,10 +41,6 @@ function toBooleanRecord(value: unknown): Record<string, boolean> | undefined {
     return typeof entry[1] === "boolean";
   });
   return entries.length ? Object.fromEntries(entries) : undefined;
-}
-
-function isScalar(value: unknown): value is DataTableFilterScalar {
-  return typeof value === "string" || typeof value === "number" || typeof value === "boolean";
 }
 
 /** 校验单个持久化筛选值，丢弃损坏结构。 */
@@ -111,13 +107,60 @@ function toColumnSizing(value: unknown): Record<string, number> | undefined {
   return entries.length ? Object.fromEntries(entries) : undefined;
 }
 
+/** 合并连续变更（如拖拽列宽）后的写入延迟。 */
+const WRITE_DELAY = 150;
+
 /**
  * 把密度 / 列显隐 / 固定列 / 列顺序 / 列宽 / 列筛选持久化到 localStorage。
- * 挂载完成后才允许回写，避免初始默认值覆盖已有配置。
+ * 挂载完成后才允许回写，避免初始默认值覆盖已有配置；连续变更做防抖，
+ * 卸载或页面隐藏时立即落盘，避免丢失最后一次调整。
  */
 export function useTablePersistence(options: TablePersistenceOptions): void {
   const ready = ref(false);
   let suppress = false;
+  let writeTimer: ReturnType<typeof setTimeout> | null = null;
+  let pendingKey: string | undefined;
+
+  function writeState(key: string): void {
+    try {
+      const state: PersistedTableState = {
+        density: options.density.value,
+        columnVisibility: options.columnVisibility.value,
+        columnPinning: options.columnPinning.value,
+      };
+      if (options.columnOrder) state.columnOrder = options.columnOrder.value;
+      if (options.columnSizing) state.columnSizing = options.columnSizing.value;
+      if (options.columnFilters) state.columnFilters = options.columnFilters.value;
+      window.localStorage.setItem(key, JSON.stringify(state));
+    } catch {
+      void 0;
+    }
+  }
+
+  function flushWrite(): void {
+    if (writeTimer) clearTimeout(writeTimer);
+    writeTimer = null;
+    const key = pendingKey;
+    pendingKey = undefined;
+    if (key) writeState(key);
+  }
+
+  function scheduleWrite(): void {
+    const key = options.storageKey();
+    if (!key || !ready.value || suppress) return;
+    pendingKey = key;
+    if (writeTimer) clearTimeout(writeTimer);
+    writeTimer = setTimeout(() => {
+      writeTimer = null;
+      const target = pendingKey;
+      pendingKey = undefined;
+      if (target) writeState(target);
+    }, WRITE_DELAY);
+  }
+
+  function handlePageHide(): void {
+    flushWrite();
+  }
 
   function load(key: string | undefined): void {
     if (!key) return;
@@ -164,12 +207,20 @@ export function useTablePersistence(options: TablePersistenceOptions): void {
   onMounted(() => {
     load(options.storageKey());
     ready.value = true;
+    window.addEventListener("pagehide", handlePageHide);
+  });
+
+  onScopeDispose(() => {
+    if (typeof window === "undefined") return;
+    window.removeEventListener("pagehide", handlePageHide);
+    flushWrite();
   });
 
   watch(
     () => options.storageKey(),
     (key) => {
       if (!ready.value) return;
+      flushWrite();
       load(key);
     },
   );
@@ -179,25 +230,5 @@ export function useTablePersistence(options: TablePersistenceOptions): void {
   if (options.columnSizing) sources.push(options.columnSizing);
   if (options.columnFilters) sources.push(options.columnFilters);
 
-  watch(
-    sources,
-    () => {
-      const key = options.storageKey();
-      if (!key || !ready.value || suppress) return;
-      try {
-        const state: PersistedTableState = {
-          density: options.density.value,
-          columnVisibility: options.columnVisibility.value,
-          columnPinning: options.columnPinning.value,
-        };
-        if (options.columnOrder) state.columnOrder = options.columnOrder.value;
-        if (options.columnSizing) state.columnSizing = options.columnSizing.value;
-        if (options.columnFilters) state.columnFilters = options.columnFilters.value;
-        window.localStorage.setItem(key, JSON.stringify(state));
-      } catch {
-        void 0;
-      }
-    },
-    { deep: true },
-  );
+  watch(sources, scheduleWrite, { deep: true });
 }

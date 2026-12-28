@@ -1,5 +1,7 @@
 import { describe, expect, it } from "vite-plus/test";
 import {
+  densityLabel,
+  fontFamilyLabel,
   fontSizeLabel,
   modeLabel,
   paletteLabel,
@@ -62,6 +64,17 @@ describe("panel-labels", () => {
     expect(fontSizeLabel(15)).toBe(labels.fontSizeComfortable);
     expect(fontSizeLabel(16)).toBe(labels.fontSizeLarge);
     expect(fontSizeLabel(17)).toBe("17px");
+  });
+
+  it("densityLabel 与 fontFamilyLabel 覆盖三档", () => {
+    const labels = uiConfig.theme.interface;
+
+    expect(densityLabel("compact")).toBe(labels.densityCompact);
+    expect(densityLabel("default")).toBe(labels.densityDefault);
+    expect(densityLabel("comfortable")).toBe(labels.densityComfortable);
+    expect(fontFamilyLabel("sans")).toBe(labels.fontSans);
+    expect(fontFamilyLabel("serif")).toBe(labels.fontSerif);
+    expect(fontFamilyLabel("mono")).toBe(labels.fontMono);
   });
 
   it("sidebarLabel 覆盖五档并对未知值回退星河", () => {

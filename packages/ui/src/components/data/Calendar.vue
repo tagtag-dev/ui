@@ -86,11 +86,11 @@ const resolvedUi = computed(() =>
       title: "text-sm font-medium text-highlighted",
       nav: "flex items-center gap-1",
       navButton:
-        "grid size-7 place-items-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+        "grid size-7 place-items-center rounded-md text-muted transition-colors hover:bg-elevated hover:text-default",
       weekdays: "grid grid-cols-7 gap-1",
       weekday: "grid h-7 place-items-center text-xs font-medium text-dimmed",
       grid: "mt-1 grid grid-cols-7 gap-1",
-      cell: "grid h-8 place-items-center rounded-md text-sm text-default transition-colors hover:bg-elevated focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30",
+      cell: "grid h-8 place-items-center rounded-md text-sm text-default transition-colors hover:bg-elevated",
       outside: "text-dimmed/70",
       today: "font-semibold text-primary",
       selected: "bg-primary font-medium text-inverted hover:bg-primary",

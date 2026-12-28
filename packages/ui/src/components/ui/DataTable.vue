@@ -24,7 +24,6 @@ import UInput from "@nuxt/ui/components/Input.vue";
 import USelect from "@nuxt/ui/components/Select.vue";
 import {
   resolveUi,
-  type DataTableCanDropContext,
   type DataTableCellRenderContext,
   type DataTableColumn,
   type DataTableColumnGroup,
@@ -46,16 +45,19 @@ import type { DataTableProps } from "../../props";
 import { uiConfig } from "../../config";
 import { useFullscreen } from "../../composables/useFullscreen";
 import { useTablePersistence } from "../../composables/useTablePersistence";
-import { buildCsv, buildXlsx, downloadCsv, downloadXlsx } from "../../composables/useTableExport";
+import { buildCsv, downloadCsv } from "../../composables/useTableExport";
 import { useDataTableData } from "../../composables/useDataTableData";
 import { useDataTableEditing } from "../../composables/useDataTableEditing";
+import { useDataTableFilterBridge } from "../../composables/useDataTableFilterBridge";
 import { useDataTableHeader } from "../../composables/useDataTableHeader";
+import { useDataTableRowDrag } from "../../composables/useDataTableRowDrag";
+import { useDataTableTree, type ExpandableRowLike } from "../../composables/useDataTableTree";
 import EmptyState from "./EmptyState.vue";
 import LoadingSkeleton from "./LoadingSkeleton.vue";
 import Result from "../feedback/Result.vue";
 import TablePagination from "./TablePagination.vue";
 import DataTableToolbar from "./DataTableToolbar.vue";
-import { buildFilterSummary, filterStateToParams, normalizeFilterState } from "./tableFiltering";
+import { buildFilterSummary } from "./tableFiltering";
 import { DEFAULT_PAGE_SIZE_OPTIONS, pageOffset } from "./tablePaging";
 import {
   computeColumnSummary,
@@ -66,17 +68,23 @@ import {
   isDataTableColumnGroup,
   normalizeCellSpan,
   orderColumnTree,
-  reorderRows,
   resolveColumnCellValue,
   resolveRowIndent,
   rowCanExpand,
   rowDepth,
   rowIsExpanded,
   selectionColumn,
-  toggleRowExpanded,
   widthToSize,
   type CellSpan,
 } from "./dataTableModel";
+import {
+  alignJustifyClass,
+  cssWidthValue,
+  DEFAULT_COLUMN_SIZE,
+  isPinnedColumn,
+  resolveColumnBounds,
+  resolveColumnWidth,
+} from "./dataTableColumn";
 
 const page = defineModel<number>("page", { default: 1 });
 const pageSize = defineModel<number>("pageSize", { default: 10 });
@@ -302,93 +310,25 @@ const rowSelectionOptions = {
   },
 };
 
-interface ExpandableRowLike {
-  id?: string;
-  index?: number;
-  original?: unknown;
-  depth?: number;
-  subRows?: unknown[];
-  getCanExpand?: () => boolean;
-  getIsExpanded?: () => boolean;
-  toggleExpanded?: () => void;
-}
-
-interface LazyRowState {
-  status: "loading" | "error";
-  error?: unknown;
-}
-
-const lazyStates = ref<Record<string, LazyRowState>>({});
-/** 异步加载得到的子行按原始行对象缓存；`lazyVersion` 让读取它的响应式计算重新求值。 */
-const loadedChildren = new WeakMap<object, unknown[]>();
-const lazyVersion = ref(0);
-
-/** 统一子行解析：优先返回异步加载后的子行，其次读取 `getSubRows`。 */
-function resolveSubRows(row: Record<string, unknown>): unknown[] | undefined {
-  void lazyVersion.value;
-  if (row && typeof row === "object") {
-    const loaded = loadedChildren.get(row);
-    if (loaded !== undefined) return loaded;
-  }
-  return props.getSubRows?.(row);
-}
-
-function rowKeyOf(row: ExpandableRowLike | undefined): string {
-  if (!row) return "";
-  if (row.id !== undefined && row.id !== null && row.id !== "") return String(row.id);
-  if (typeof row.index === "number") return String(row.index);
-  return "";
-}
-
-function isLazyLeafRow(row: Record<string, unknown>): boolean {
-  void lazyVersion.value;
-  if (row && typeof row === "object" && loadedChildren.has(row)) {
-    return (loadedChildren.get(row)?.length ?? 0) === 0;
-  }
-  const native = props.getSubRows?.(row);
-  return Array.isArray(native) && native.length === 0;
-}
-
-function hasLoadedChildren(row: Record<string, unknown>): boolean {
-  void lazyVersion.value;
-  if (row && typeof row === "object" && loadedChildren.has(row)) {
-    return (loadedChildren.get(row)?.length ?? 0) > 0;
-  }
-  const native = props.getSubRows?.(row);
-  return Array.isArray(native) && native.length > 0;
-}
-
-/** 是否还需要通过 `loadChildren` 拉取子行：已加载子行或显式叶子节点不触发。 */
-function canLazyLoad(row: ExpandableRowLike | Record<string, unknown> | undefined): boolean {
-  if (typeof props.loadChildren !== "function" || !row || typeof row !== "object") return false;
-  const candidate = row as ExpandableRowLike;
-  if (Array.isArray(candidate.subRows) && candidate.subRows.length > 0) return false;
-  const original = candidate.original;
-  const target = original && typeof original === "object" ? original : row;
-  const record = target as Record<string, unknown>;
-  return !hasLoadedChildren(record) && !isLazyLeafRow(record);
-}
-
-/** 行是否可展开：`rowExpandable` 优先，其次 `expandable`，最后按子行 / 懒加载能力判断。 */
-function rowExpandableByConfig(row: unknown, hasChildren: boolean, lazy: boolean): boolean {
-  const option = props.rowExpandable;
-  if (typeof option === "function") return Boolean(option(row as Record<string, unknown>));
-  if (option !== undefined) return option;
-  if (props.expandable) return true;
-  return hasChildren || lazy;
-}
-
-const expandedOptions = {
-  getRowCanExpand: (row: ExpandableRowLike) => {
-    const original = row?.original;
-    const record =
-      original && typeof original === "object" ? (original as Record<string, unknown>) : undefined;
-    const hasChildren =
-      Boolean(Array.isArray(row?.subRows) && row.subRows.length > 0) ||
-      (record ? hasLoadedChildren(record) : false);
-    return rowExpandableByConfig(original, hasChildren, canLazyLoad(row));
-  },
-};
+let treeRows = (): unknown[] => [];
+let treeRowIdResolver = (): ((row: Record<string, unknown>) => string) | undefined => undefined;
+const {
+  lazyStates,
+  lazyVersion,
+  resolveSubRows,
+  rowKeyOf,
+  rowExpandableByConfig,
+  expandedOptions,
+  collectTreeEntries,
+  handleToggleExpand,
+  expandAll,
+  collapseAll,
+} = useDataTableTree({
+  props,
+  expanded,
+  rows: () => treeRows(),
+  rowIdResolver: () => treeRowIdResolver(),
+});
 
 useTablePersistence({
   storageKey: () => props.storageKey,
@@ -581,7 +521,13 @@ async function exportData(scopeOverride?: DataTableExportScope): Promise<void> {
     return;
   }
   if (format === "xlsx") {
-    downloadXlsx(buildXlsx(columns, rows, props.title || "Sheet1"), fileName);
+    exportingInternal.value = true;
+    try {
+      const { buildXlsx, downloadXlsx } = await import("../../composables/tableXlsx");
+      downloadXlsx(buildXlsx(columns, rows, props.title || "Sheet1"), fileName);
+    } finally {
+      exportingInternal.value = false;
+    }
   } else {
     downloadCsv(buildCsv(columns, rows), fileName);
   }
@@ -594,73 +540,12 @@ const { activeFilters, hasActiveFilters, clearColumnFilters, columnHeader } = us
   onFilterChange: (event) => emit("filterChange", event),
 });
 
-/* ---------- 服务端筛选桥接（防抖 + 同条件去重） ---------- */
-
-let filterTimer: ReturnType<typeof setTimeout> | null = null;
-let bridgePending = false;
-let lastAppliedSignature: string | null = null;
-
-function clearFilterTimer(): void {
-  if (filterTimer !== null) {
-    clearTimeout(filterTimer);
-    filterTimer = null;
-  }
-}
-
-function bridgedFilters(): DataTableFilterState {
-  return filterStateToParams(normalizeFilterState(visibleColumns.value, columnFilters.value));
-}
-
-function filterSignature(filters: DataTableFilterState): string {
-  return JSON.stringify(
-    Object.keys(filters)
-      .sort()
-      .map((key) => [key, filters[key]]),
-  );
-}
-
-function flushFilterBridge(): void {
-  const apply = props.applyFilters;
-  if (!apply) return;
-  clearFilterTimer();
-  bridgePending = false;
-  const filters = bridgedFilters();
-  lastAppliedSignature = filterSignature(filters);
-  void apply(filters);
-}
-
-watch(
+const { bridgedFilters } = useDataTableFilterBridge({
+  props,
+  visibleColumns,
   columnFilters,
-  () => {
-    if (!props.applyFilters) return;
-    const filters = bridgedFilters();
-    if (lastAppliedSignature !== null && filterSignature(filters) === lastAppliedSignature) {
-      clearFilterTimer();
-      bridgePending = false;
-      return;
-    }
-    bridgePending = true;
-    clearFilterTimer();
-    const delay = Number.isFinite(props.filterDebounce) ? Math.max(0, props.filterDebounce) : 300;
-    if (delay === 0) {
-      flushFilterBridge();
-      return;
-    }
-    filterTimer = setTimeout(flushFilterBridge, delay);
-  },
-  { deep: true, flush: "sync" },
-);
-
-watch(
   page,
-  () => {
-    if (!props.applyFilters || !bridgePending) return;
-    flushFilterBridge();
-  },
-  { flush: "sync" },
-);
-
-onBeforeUnmount(clearFilterTimer);
+});
 
 const activeFiltersText = computed(() =>
   buildFilterSummary(activeFilters.value, filteredTotal.value, {
@@ -712,90 +597,6 @@ interface TableCellContext {
 }
 
 const pageOffsetValue = computed(() => pageOffset(page.value, pageSize.value));
-
-const DEFAULT_COLUMN_SIZE = 150;
-
-/** 把列宽入参（像素数字或 CSS 长度）换算为像素值。 */
-function widthValueToPx(value: number | string | undefined): number | undefined {
-  if (typeof value === "number") {
-    return Number.isFinite(value) && value >= 0 ? Math.round(value) : undefined;
-  }
-  if (typeof value === "string") return widthToSize(value, widthToSizeOptions.value);
-  return undefined;
-}
-
-/** 解析列宽上下界；`maxWidth` 小于 `minWidth` 时以最小宽度为准。 */
-function resolveColumnBounds(column: DataTableColumn): { min?: number; max?: number } {
-  const min = widthValueToPx(column.minWidth);
-  let max = widthValueToPx(column.maxWidth);
-  if (min !== undefined && max !== undefined && max < min) max = min;
-  return { min, max };
-}
-
-function clampColumnSize(
-  size: number | undefined,
-  bounds: { min?: number; max?: number },
-): number | undefined {
-  if (size === undefined) return undefined;
-  let result = size;
-  if (bounds.min !== undefined) result = Math.max(bounds.min, result);
-  if (bounds.max !== undefined) result = Math.min(bounds.max, result);
-  return result;
-}
-
-function cssWidthValue(value: number | string): string {
-  return typeof value === "number" ? `${value}px` : value;
-}
-
-/** 列对齐 → flex 主轴对齐：包裹层改为 flex 后仍与列 `align` 保持一致。 */
-function alignJustifyClass(align?: DataTableColumn["align"]): string {
-  if (align === "right") return "justify-end";
-  if (align === "center") return "justify-center";
-  return "justify-start";
-}
-
-function isPinnedColumn(column: DataTableColumn): boolean {
-  if (column.pinned === "left" || column.pinned === "right") return true;
-  const pinning = effectivePinning.value;
-  return Boolean(pinning.left?.includes(column.key) || pinning.right?.includes(column.key));
-}
-
-/**
- * 解析列宽：固定列统一收敛成与 TanStack `size` 一致的像素宽度，
- * 避免 `%` / `vw` / `minmax` 等写法导致固定列偏移与实际宽度错位。
- */
-function resolveColumnWidth(
-  column: DataTableColumn,
-  sized: number | undefined,
-): { width?: string; size?: number } {
-  const rawWidth = sized !== undefined ? `${sized}px` : column.width;
-  const options = widthToSizeOptions.value;
-  const bounds = resolveColumnBounds(column);
-  const measured = sized !== undefined ? Math.round(sized) : widthToSize(rawWidth, options);
-  const clamped = clampColumnSize(measured, bounds);
-  if (isPinnedColumn(column) && rawWidth !== undefined) {
-    const size =
-      (sized !== undefined ? Math.round(sized) : widthToSize(rawWidth, options)) ??
-      DEFAULT_COLUMN_SIZE;
-    const bounded = clampColumnSize(size, bounds) ?? size;
-    return { width: `${bounded}px`, size: bounded };
-  }
-  const hasBounds = bounds.min !== undefined || bounds.max !== undefined;
-  const width =
-    sized !== undefined
-      ? clamped !== undefined
-        ? `${clamped}px`
-        : undefined
-      : rawWidth !== undefined && (!hasBounds || measured === undefined || clamped === measured)
-        ? rawWidth
-        : clamped !== undefined
-          ? `${clamped}px`
-          : rawWidth;
-  return {
-    ...(width ? { width } : {}),
-    ...(clamped !== undefined ? { size: clamped } : {}),
-  };
-}
 
 /** 列级或表格级 `spanMethod` 求值；异常或空返回回退 1x1。 */
 function resolveCellSpan(
@@ -877,7 +678,7 @@ const EllipsisCell = defineComponent({
               role: "tooltip",
               "data-slot": "cell-tooltip",
               class:
-                "pointer-events-none fixed z-50 max-w-xs break-words rounded bg-elevated px-2 py-1 text-xs text-highlighted shadow-md ring ring-default",
+                "pointer-events-none fixed z-tooltip max-w-xs break-words rounded-sm bg-elevated px-2 py-1 text-xs text-highlighted shadow-pop ring ring-default",
               style: {
                 left: `${position.value.left}px`,
                 top: `${position.value.top}px`,
@@ -944,155 +745,6 @@ const TableCellContent = defineComponent({
   },
 });
 
-interface TreeRowEntry {
-  row: Record<string, unknown>;
-  id: string;
-  hasChildren: boolean;
-  lazy: boolean;
-}
-
-/** 解析行在当前表格中的 id，与 TanStack 的 `getRowId` / 默认路径规则保持一致。 */
-function resolveRowId(row: Record<string, unknown>, index: number, parentId?: string): string {
-  const custom = getRowId.value;
-  if (custom) {
-    const id = custom(row);
-    if (id !== undefined && id !== null && id !== "") return String(id);
-  }
-  return parentId ? `${parentId}.${index}` : String(index);
-}
-
-/** 遍历当前页 / 当前筛选结果的树形行（含已异步加载的子行）。 */
-function collectTreeEntries(): TreeRowEntry[] {
-  const entries: TreeRowEntry[] = [];
-  const visit = (
-    row: unknown,
-    index: number,
-    parentId: string | undefined,
-    ancestors: Set<object>,
-  ): void => {
-    if (!row || typeof row !== "object") return;
-    const record = row as Record<string, unknown>;
-    if (ancestors.has(record)) return;
-    const id = resolveRowId(record, index, parentId);
-    const children = resolveSubRows(record);
-    const hasChildren = Array.isArray(children) && children.length > 0;
-    const lazy = typeof props.loadChildren === "function" && !hasChildren && !isLazyLeafRow(record);
-    entries.push({ row: record, id, hasChildren, lazy });
-    if (hasChildren) {
-      const nextAncestors = new Set(ancestors);
-      nextAncestors.add(record);
-      children.forEach((child, childIndex) => visit(child, childIndex, id, nextAncestors));
-    }
-  };
-  const rows = (tableData.value ?? []) as unknown[];
-  rows.forEach((row, index) => visit(row, index, undefined, new Set()));
-  return entries;
-}
-
-/** 异步加载某行子行：设置行级加载态，失败保留错误态供重试，返回是否得到子行。 */
-async function loadChildrenForRow(
-  original: Record<string, unknown> | undefined,
-  key: string,
-): Promise<boolean> {
-  const loader = props.loadChildren;
-  if (!loader || !original || typeof original !== "object" || !key) return false;
-  if (lazyStates.value[key]?.status === "loading") return false;
-  lazyStates.value = { ...lazyStates.value, [key]: { status: "loading" } };
-  try {
-    const result = await loader(original);
-    const children = Array.isArray(result) ? result : [];
-    loadedChildren.set(original, children);
-    lazyVersion.value += 1;
-    const next = { ...lazyStates.value };
-    delete next[key];
-    lazyStates.value = next;
-    return children.length > 0;
-  } catch (error) {
-    lazyStates.value = { ...lazyStates.value, [key]: { status: "error", error } };
-    return false;
-  }
-}
-
-/** 写入某行的展开状态；手风琴模式下只保留当前展开行。 */
-function applyExpanded(key: string, value: boolean): void {
-  if (!key) return;
-  if (props.expandStrategy === "accordion") {
-    expanded.value = value ? { [key]: true } : {};
-    return;
-  }
-  const current = expanded.value;
-  if (current === true) {
-    if (value) return;
-    const next: Record<string, boolean> = {};
-    for (const entry of collectTreeEntries()) {
-      if (rowExpandableByConfig(entry.row, entry.hasChildren, entry.lazy)) {
-        next[entry.id] = entry.id !== key;
-      }
-    }
-    expanded.value = next;
-    return;
-  }
-  if (current === false) {
-    expanded.value = value ? { [key]: true } : {};
-    return;
-  }
-  expanded.value = { ...current, [key]: value };
-}
-
-/** 点击展开控件：懒加载节点先拉取子行（失败可重试），再按策略更新展开态。 */
-async function handleToggleExpand(row: ExpandableRowLike | undefined): Promise<void> {
-  if (!row) return;
-  const key = rowKeyOf(row);
-  if (key && lazyStates.value[key]?.status === "loading") return;
-  const expandedNow = rowIsExpanded(row);
-  const original =
-    row.original && typeof row.original === "object"
-      ? (row.original as Record<string, unknown>)
-      : undefined;
-  if (!expandedNow && key && (lazyStates.value[key]?.status === "error" || canLazyLoad(row))) {
-    const ok = await loadChildrenForRow(original, key);
-    if (!ok) return;
-    applyExpanded(key, true);
-    return;
-  }
-  if (props.expandStrategy === "accordion") {
-    applyExpanded(key, !expandedNow);
-    return;
-  }
-  toggleRowExpanded(row);
-}
-
-/** 展开当前树形行中全部可展开节点；未加载的懒节点会并发拉取子行。 */
-async function expandAll(): Promise<void> {
-  const entries = collectTreeEntries();
-  const ids: string[] = [];
-  const pending: Promise<void>[] = [];
-  for (const entry of entries) {
-    if (!rowExpandableByConfig(entry.row, entry.hasChildren, entry.lazy)) continue;
-    if (entry.hasChildren) {
-      ids.push(entry.id);
-      continue;
-    }
-    if (entry.lazy) {
-      pending.push(
-        loadChildrenForRow(entry.row, entry.id).then((ok) => {
-          if (ok) ids.push(entry.id);
-        }),
-      );
-    }
-  }
-  if (pending.length) await Promise.all(pending);
-  if (!ids.length) return;
-  const next: Record<string, boolean> = {};
-  for (const id of ids) next[id] = true;
-  expanded.value = next;
-}
-
-/** 收起全部展开行。 */
-function collapseAll(): void {
-  expanded.value = {};
-}
-
 function renderExpandCell(cell: TableCellContext, column?: DataTableColumn): VNodeChild {
   const row = cell.row as ExpandableRowLike | undefined;
   const key = rowKeyOf(row);
@@ -1109,7 +761,8 @@ function renderExpandCell(cell: TableCellContext, column?: DataTableColumn): VNo
         {
           type: "button",
           disabled: true,
-          class: "relative grid size-5 shrink-0 cursor-wait place-items-center rounded text-muted",
+          class:
+            "relative grid size-5 shrink-0 cursor-wait place-items-center rounded-sm text-muted",
           "aria-label": uiConfig.dataTable.loadingChildren,
           "aria-busy": true,
           "data-slot": "expand-loading",
@@ -1123,7 +776,7 @@ function renderExpandCell(cell: TableCellContext, column?: DataTableColumn): VNo
           {
             type: "button",
             class:
-              "relative grid size-5 shrink-0 place-items-center rounded text-error transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated",
+              "relative grid size-5 shrink-0 place-items-center rounded-sm text-error transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated",
             "aria-label": uiConfig.dataTable.loadChildrenFailed,
             title: uiConfig.dataTable.loadChildrenFailed,
             "data-slot": "expand-retry",
@@ -1140,7 +793,7 @@ function renderExpandCell(cell: TableCellContext, column?: DataTableColumn): VNo
             {
               type: "button",
               class:
-                "relative grid size-5 shrink-0 place-items-center rounded text-muted transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated hover:text-default",
+                "relative grid size-5 shrink-0 place-items-center rounded-sm text-muted transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated hover:text-default",
               "aria-label": expanded ? uiConfig.dataTable.collapse : uiConfig.dataTable.expand,
               "aria-expanded": expanded,
               onClick: (event: MouseEvent) => {
@@ -1190,7 +843,7 @@ function renderDragHandle(cell: TableCellContext): VNodeChild {
       "data-slot": "drag-handle",
       "data-row-id": rowId,
       class:
-        "relative grid size-5 shrink-0 cursor-grab touch-none place-items-center rounded text-muted transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated hover:text-default active:cursor-grabbing",
+        "relative grid size-5 shrink-0 cursor-grab touch-none place-items-center rounded-sm text-muted transition after:absolute after:-inset-1 after:content-[''] hover:bg-elevated hover:text-default active:cursor-grabbing",
       "aria-label": uiConfig.dataTable.dragRow,
       title: uiConfig.dataTable.dragRow,
       onPointerdown: (event: PointerEvent) => startRowDrag(event, cell),
@@ -1207,7 +860,7 @@ function escapeColumnKey(key: string): string {
 
 /** 双击列宽手柄：按表头与单元格内容的最大宽度自适应，并收敛到列宽上下界。 */
 function autoFitColumn(column: DataTableColumn): void {
-  const bounds = resolveColumnBounds(column);
+  const bounds = resolveColumnBounds(column, widthToSizeOptions.value);
   let contentWidth = 0;
   const root = scrollEl.value;
   if (root) {
@@ -1332,7 +985,7 @@ const tableColumns = computed(() => {
     const key = column?.key ?? "__expand";
     const rawWidth = column?.width ?? "2.5rem";
     const size = widthToSize(rawWidth, widthToSizeOptions.value) ?? 40;
-    const pinned = Boolean(column && isPinnedColumn(column));
+    const pinned = Boolean(column && isPinnedColumn(column, effectivePinning.value));
     const width = pinned ? `${size}px` : rawWidth;
     const resizable = column ? isColumnResizable(column) : false;
     return {
@@ -1382,8 +1035,13 @@ const tableColumns = computed(() => {
 
     const resizable = isColumnResizable(column);
     const sized = columnSizing.value[column.key];
-    const bounds = resolveColumnBounds(column);
-    const { width: effectiveWidth, size: resolvedSize } = resolveColumnWidth(column, sized);
+    const bounds = resolveColumnBounds(column, widthToSizeOptions.value);
+    const { width: effectiveWidth, size: resolvedSize } = resolveColumnWidth(
+      column,
+      sized,
+      widthToSizeOptions.value,
+      effectivePinning.value,
+    );
     const styles: Record<string, string> = {};
     if (effectiveWidth) styles.width = effectiveWidth;
     if (column.minWidth !== undefined) styles.minWidth = cssWidthValue(column.minWidth);
@@ -1507,6 +1165,9 @@ const {
   resolveSubRows,
 });
 
+treeRows = () => (tableData.value ?? []) as unknown[];
+treeRowIdResolver = () => getRowId.value;
+
 /**
  * 传给表格的数据切片：异步加载子行后生成新数组引用，推动 TanStack 行模型重建，
  * 让 `getSubRows` 返回新加载的子行。
@@ -1626,75 +1287,6 @@ defineExpose({
   collapseAll,
 });
 
-/* ---------- 行拖拽排序 ---------- */
-
-const dragFrom = ref<number | null>(null);
-const dragOver = ref<number | null>(null);
-const dragFromId = ref<string | null>(null);
-const dragOverId = ref<string | null>(null);
-const dragDropState = ref<"idle" | "checking" | "allowed" | "disabled">("idle");
-
-interface DragSourceInfo {
-  id: string;
-  row: unknown;
-}
-
-interface DragRowElement {
-  el: HTMLElement;
-  id: string;
-  index: number;
-}
-
-interface DragTargetInfo {
-  from: number;
-  to: number;
-  context: DataTableCanDropContext;
-  rows: unknown[];
-  pending?: Promise<boolean>;
-}
-
-let dragSource: DragSourceInfo | null = null;
-let dragTarget: DragTargetInfo | null = null;
-let dragSession = 0;
-let dropCheckSequence = 0;
-let dropCheckCache = new Map<string, boolean | Promise<boolean>>();
-
-const tableMeta = computed(() => ({
-  class: {
-    tr: (row: { index: number; id?: string }) => {
-      const parts: string[] = [];
-      const isCurrent =
-        props.highlightCurrentRow &&
-        row.id !== undefined &&
-        String(currentRowKey.value) === String(row.id);
-      if (isCurrent) parts.push("bg-primary/10");
-      else if (props.stripe && row.index % 2 === 1) parts.push("bg-elevated/30");
-      if (props.hover) parts.push("hover:bg-elevated/40");
-      if (props.rowDraggable) {
-        parts.push("data-table-row");
-        const rowKey = row.id !== undefined && row.id !== null ? String(row.id) : String(row.index);
-        if (dragFromId.value !== null && dragFromId.value === rowKey) parts.push("opacity-40");
-        else if (dragFromId.value !== null && dragOverId.value === rowKey) {
-          if (dragDropState.value === "disabled") {
-            parts.push(
-              "bg-error/10",
-              "ring-1",
-              "ring-inset",
-              "ring-error/40",
-              "cursor-not-allowed",
-            );
-          } else if (dragDropState.value === "checking") {
-            parts.push("bg-primary/5", "animate-pulse", "cursor-wait");
-          } else {
-            parts.push("bg-primary/10");
-          }
-        }
-      }
-      return parts.join(" ");
-    },
-  },
-}));
-
 interface TableRowLike {
   id?: string;
   index?: number;
@@ -1713,247 +1305,14 @@ function onTableRowSelect(_event: Event, row: TableRowLike | undefined): void {
   });
 }
 
-/** 与 UTable 行主键保持一致的稳定 id：优先 `rowId`，其次全局路径主键，最后下标。 */
-function rowIdentity(row: unknown, fallbackIndex: number): string {
-  if (row && typeof row === "object") {
-    if (props.rowId) {
-      const value = (row as Record<string, unknown>)[props.rowId];
-      if (value !== undefined && value !== null && String(value) !== "") return String(value);
-    }
-    const resolver = getRowId.value;
-    if (resolver) {
-      const value = resolver(row as Record<string, unknown>);
-      if (value !== undefined && value !== null && String(value) !== "") return String(value);
-    }
-  }
-  return String(fallbackIndex);
-}
-
-function dragRowLookup(): Map<string, unknown> {
-  const map = new Map<string, unknown>();
-  const rows = (tableData.value ?? []) as unknown[];
-  rows.forEach((row, index) => map.set(rowIdentity(row, index), row));
-  return map;
-}
-
-function dragRowElements(): DragRowElement[] {
-  const root = scrollEl.value;
-  if (!root) return [];
-  return Array.from(root.querySelectorAll<HTMLElement>("tbody tr.data-table-row")).map(
-    (el, index) => {
-      const id =
-        el.querySelector<HTMLElement>('[data-slot="drag-handle"]')?.getAttribute("data-row-id") ||
-        String(index);
-      return { el, id, index };
-    },
-  );
-}
-
-function buildDropTarget(
-  fromIndex: number,
-  toIndex: number,
-  elements: DragRowElement[],
-  lookup: Map<string, unknown>,
-): DragTargetInfo | null {
-  if (!dragSource || fromIndex === toIndex) return null;
-  const anchor = elements[toIndex];
-  if (!anchor) return null;
-  const currentRows = (tableData.value ?? []) as unknown[];
-  const ordered = elements.map(
-    (entry, index) => lookup.get(entry.id) ?? currentRows[index] ?? entry.id,
-  );
-  const rows = reorderRows(ordered, fromIndex, toIndex);
-  if (rows === ordered) return null;
-  const targetRow = lookup.get(anchor.id) ?? ordered[toIndex];
-  const position = toIndex > fromIndex ? "after" : "before";
-  const context: DataTableCanDropContext = {
-    row: dragSource.row,
-    rowId: dragSource.id,
-    targetRow,
-    targetRowId: anchor.id,
-    position,
-    rows,
-    from: fromIndex,
-    to: toIndex,
-  };
-  return { from: fromIndex, to: toIndex, context, rows };
-}
-
-function applyDropTarget(target: DragTargetInfo | null): void {
-  const token = ++dropCheckSequence;
-  if (!target) {
-    dragTarget = null;
-    dragOverId.value = null;
-    dragDropState.value = "idle";
-    return;
-  }
-  dragTarget = target;
-  dragOverId.value = target.context.targetRowId;
-  const guard = props.canDrop;
-  if (!guard) {
-    dragDropState.value = "allowed";
-    return;
-  }
-  const key = `${target.context.rowId}->${target.context.targetRowId}:${target.context.position}`;
-  const cached = dropCheckCache.get(key);
-  if (cached instanceof Promise) {
-    target.pending = cached;
-    dragDropState.value = "checking";
-    cached.then((allowed) => {
-      if (token === dropCheckSequence) dragDropState.value = allowed ? "allowed" : "disabled";
-    });
-    return;
-  }
-  if (typeof cached === "boolean") {
-    dragDropState.value = cached ? "allowed" : "disabled";
-    return;
-  }
-  let outcome: boolean | Promise<boolean>;
-  try {
-    outcome = guard(target.context);
-  } catch {
-    outcome = false;
-  }
-  if (typeof outcome === "boolean") {
-    dropCheckCache.set(key, outcome);
-    dragDropState.value = outcome ? "allowed" : "disabled";
-    return;
-  }
-  dragDropState.value = "checking";
-  const promise = Promise.resolve(outcome)
-    .then((value) => Boolean(value))
-    .catch(() => false);
-  promise.then((allowed) => {
-    dropCheckCache.set(key, allowed);
-  });
-  dropCheckCache.set(key, promise);
-  target.pending = promise;
-  promise.then((allowed) => {
-    if (token === dropCheckSequence) dragDropState.value = allowed ? "allowed" : "disabled";
-  });
-}
-
-function onRowDragMove(event: PointerEvent): void {
-  const from = dragFrom.value;
-  if (from === null) return;
-  const elements = dragRowElements();
-  if (!elements.length) {
-    dragOver.value = from;
-    applyDropTarget(null);
-    return;
-  }
-  let target = elements.length - 1;
-  for (let index = 0; index < elements.length; index += 1) {
-    const rect = elements[index]!.el.getBoundingClientRect();
-    if (event.clientY < rect.top + rect.height / 2) {
-      target = index;
-      break;
-    }
-  }
-  dragOver.value = target;
-  if (target === from) {
-    applyDropTarget(null);
-    return;
-  }
-  applyDropTarget(buildDropTarget(from, target, elements, dragRowLookup()));
-}
-
-function removeRowDragListeners(): void {
-  if (typeof window !== "undefined") {
-    window.removeEventListener("pointermove", onRowDragMove);
-    window.removeEventListener("pointerup", finishRowDrag);
-    window.removeEventListener("pointercancel", stopRowDrag);
-  }
-}
-
-function resetRowDragState(): void {
-  dragFrom.value = null;
-  dragOver.value = null;
-  dragFromId.value = null;
-  dragOverId.value = null;
-  dragDropState.value = "idle";
-  dragSource = null;
-  dragTarget = null;
-  dropCheckCache = new Map();
-  dropCheckSequence += 1;
-}
-
-function stopRowDrag(): void {
-  removeRowDragListeners();
-  resetRowDragState();
-}
-
-async function finishRowDrag(): Promise<void> {
-  removeRowDragListeners();
-  const session = dragSession;
-  const from = dragFrom.value;
-  const to = dragOver.value;
-  const target = dragTarget;
-  if (
-    from === null ||
-    to === null ||
-    from === to ||
-    !target ||
-    target.from !== from ||
-    target.to !== to
-  ) {
-    if (session === dragSession) resetRowDragState();
-    return;
-  }
-  let allowed = dragDropState.value === "allowed";
-  if (dragDropState.value === "checking") {
-    try {
-      allowed = await (target.pending ?? Promise.resolve(false));
-    } catch {
-      allowed = false;
-    }
-  }
-  if (session !== dragSession) return;
-  const event: DataTableRowReorderEvent = {
-    rowId: target.context.rowId,
-    targetRowId: target.context.targetRowId,
-    position: target.context.position,
-    row: target.context.row,
-    targetRow: target.context.targetRow,
-    rows: target.rows,
-    from,
-    to,
-  };
-  resetRowDragState();
-  if (allowed) emit("rowReorder", event);
-}
-
-function startRowDrag(event: PointerEvent, cell: TableCellContext): void {
-  if (!props.rowDraggable || typeof window === "undefined") return;
-  if (event.button !== 0 && event.pointerType === "mouse") return;
-  const row = cell.row;
-  const handle = event.currentTarget as HTMLElement | null;
-  const tr = handle && typeof handle.closest === "function" ? handle.closest("tr") : null;
-  const elements = dragRowElements();
-  let fromIndex = tr ? elements.findIndex((entry) => entry.el === tr) : -1;
-  if (fromIndex < 0) fromIndex = typeof row?.index === "number" ? row.index : -1;
-  if (fromIndex < 0) return;
-  event.preventDefault();
-  event.stopPropagation();
-  const id = tableRowId(row) || handle?.getAttribute("data-row-id") || String(fromIndex);
-  const lookup = dragRowLookup();
-  const original = row?.original ?? lookup.get(id);
-  dragSession += 1;
-  dragSource = { id, row: original };
-  dragTarget = null;
-  dropCheckCache = new Map();
-  dropCheckSequence += 1;
-  dragDropState.value = "idle";
-  dragFromId.value = id;
-  dragOverId.value = null;
-  dragFrom.value = fromIndex;
-  dragOver.value = fromIndex;
-  window.addEventListener("pointermove", onRowDragMove);
-  window.addEventListener("pointerup", finishRowDrag);
-  window.addEventListener("pointercancel", stopRowDrag);
-}
-
-onBeforeUnmount(stopRowDrag);
+const { tableMeta, startRowDrag } = useDataTableRowDrag({
+  props,
+  scrollEl,
+  rows: () => (tableData.value ?? []) as unknown[],
+  rowIdResolver: () => getRowId.value,
+  currentRowKey,
+  onRowReorder: (event) => emit("rowReorder", event),
+});
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -1982,7 +1341,7 @@ const rootClass = computed(
           "overflow-hidden rounded-lg",
           props.bordered ? "border border-default bg-default" : "",
           isFullscreen.value
-            ? "fixed inset-0 z-50 flex flex-col rounded-none border-0 bg-default p-4"
+            ? "fixed inset-0 z-modal flex flex-col rounded-none border-0 bg-default p-4"
             : "",
         ],
       },

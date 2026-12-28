@@ -35,7 +35,7 @@ function leadingIcon(entry: PortalProcess, mode: "recent" | "quick"): string {
         v-for="entry in entries"
         :key="entry.key"
         type="button"
-        class="group inline-flex items-center gap-2 rounded-full border border-default bg-default py-1.5 pl-3 pr-2.5 text-sm transition-colors hover:border-primary/40 hover:bg-primary/5 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+        class="group inline-flex items-center gap-2 rounded-full border border-default bg-default py-1.5 pl-3 pr-2.5 text-sm transition-colors hover:border-primary/40 hover:bg-primary/5"
         @click="emit('start', entry)"
       >
         <UIcon
@@ -48,7 +48,7 @@ function leadingIcon(entry: PortalProcess, mode: "recent" | "quick"): string {
         </span>
         <span
           v-if="entry.myRunning"
-          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 text-10 font-medium text-primary tabular-nums"
+          class="inline-flex shrink-0 items-center gap-1 rounded-full bg-primary/10 px-1.5 text-11 font-medium text-primary tabular-nums"
         >
           {{ entry.myRunning }} 进行中
         </span>

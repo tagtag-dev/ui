@@ -259,7 +259,7 @@ function resetMenus(): void {
           />
         </div>
 
-        <div class="max-h-[32rem] overflow-auto p-2">
+        <div class="max-h-128 overflow-auto p-2">
           <Tree
             v-if="treeItems.length"
             :model-value="selectedKey"
@@ -356,7 +356,7 @@ function resetMenus(): void {
             </span>
             <div class="min-w-0">
               <p class="truncate text-sm font-medium text-highlighted">{{ current.title }}</p>
-              <p class="truncate text-11 text-dimmed">
+              <p class="truncate text-12 text-dimmed">
                 {{ current.type === "DIRECTORY" ? "导航目录" : "菜单项" }} ·
                 {{ current.path || "无独立路由" }}
               </p>
@@ -390,7 +390,7 @@ function resetMenus(): void {
                 <span class="block truncate text-sm font-medium text-highlighted">
                   {{ child.title }}
                 </span>
-                <span class="block truncate text-11 text-muted">
+                <span class="block truncate text-12 text-muted">
                   {{ child.type === "DIRECTORY" ? "目录" : child.path || "菜单" }}
                 </span>
               </span>

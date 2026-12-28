@@ -205,7 +205,7 @@ async function refresh(): Promise<void> {
             :tone="row.original.approved ? 'run' : 'ended'"
             variant="pill"
           />
-          <span v-if="row.original.comment" class="line-clamp-1 text-11 text-dimmed">
+          <span v-if="row.original.comment" class="line-clamp-1 text-12 text-dimmed">
             意见：{{ row.original.comment }}
           </span>
         </div>

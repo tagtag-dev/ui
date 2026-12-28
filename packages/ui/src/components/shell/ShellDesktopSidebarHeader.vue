@@ -42,7 +42,7 @@ defineSlots<{ "header-actions"?: () => unknown }>();
 
 <template>
   <header
-    class="shell-header sticky top-0 z-30 hidden h-14 shrink-0 items-center gap-2 px-3 lg:flex"
+    class="shell-header sticky top-0 z-sticky hidden h-14 shrink-0 items-center gap-2 px-3 lg:flex"
     :class="merged ? 'is-merged' : undefined"
   >
     <UTooltip

@@ -439,7 +439,7 @@ watch(
         data-slot="search-input"
         :placeholder="searchPlaceholder ?? uiConfig.tree.searchPlaceholder"
         :aria-label="uiConfig.tree.search"
-        class="w-full rounded-md border border-default bg-default py-1.5 pr-2.5 pl-8 text-sm text-highlighted outline-none placeholder:text-dimmed focus:border-primary focus:ring-2 focus:ring-primary/20"
+        class="w-full rounded-md border border-default bg-default py-1.5 pr-2.5 pl-8 text-sm text-highlighted placeholder:text-dimmed"
       />
     </div>
 
@@ -485,10 +485,10 @@ watch(
           v-else
           aria-hidden="true"
           data-slot="checkbox"
-          class="grid size-4 shrink-0 place-items-center rounded border transition-colors"
+          class="grid size-4 shrink-0 place-items-center rounded-sm border transition-colors"
           :class="
             slotProps.selected || slotProps.indeterminate
-              ? 'border-primary bg-primary text-white'
+              ? 'border-primary bg-primary text-inverted'
               : 'border-default bg-default'
           "
         >

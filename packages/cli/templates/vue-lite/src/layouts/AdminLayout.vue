@@ -52,7 +52,7 @@ const userMenu: DropdownMenuItem[] = [
         </span>
         <div class="min-w-0 leading-tight">
           <p class="truncate text-sm font-bold text-highlighted">{{ config.adminTitle }}</p>
-          <p class="truncate text-11 text-muted">{{ config.adminSubtitle }}</p>
+          <p class="truncate text-12 text-muted">{{ config.adminSubtitle }}</p>
         </div>
       </div>
 
@@ -85,7 +85,7 @@ const userMenu: DropdownMenuItem[] = [
       >
         <div class="min-w-0">
           <p class="truncate text-sm font-medium text-highlighted">{{ pageTitle }}</p>
-          <p class="hidden truncate text-11 text-muted sm:block">{{ config.adminSubtitle }}</p>
+          <p class="hidden truncate text-12 text-muted sm:block">{{ config.adminSubtitle }}</p>
         </div>
         <div class="flex shrink-0 items-center gap-1.5">
           <ThemeSettingsButton />

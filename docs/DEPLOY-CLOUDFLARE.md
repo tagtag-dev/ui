@@ -45,7 +45,7 @@ GitHub repo (tagtag-dev/ui)
 | ---------------- | ----- | ---------------------------------------------------------------- | -------------------------- |
 | `tagtag-vue`     | admin | `pnpm run build:libs && pnpm --filter @tagjs/admin build`        | `apps/admin/dist`          |
 | `tagtag-nuxt`    | nuxt  | `pnpm run build:libs && pnpm --filter @tagjs/nuxt-example build` | `apps/nuxt/.output/public` |
-| `tagtag-docs`    | docs  | `pnpm --filter @tagjs/docs build`（脚本已内置 `build:libs`）     | `apps/docs/dist`           |
+| `tagtag-docs`    | docs  | `pnpm run build:libs && pnpm --filter @tagjs/docs build`         | `apps/docs/dist`           |
 
 三个项目的**根目录都留空**（即仓库根）。产物目录不用填进控制台——部署命令执行的 `wrangler deploy` 会读 `wrangler.jsonc` 里的 `assets.directory`。
 
@@ -57,13 +57,13 @@ Dashboard → **Workers & Pages** → **创建** → **Worker** → **连接到 
 
 ### 2.1 设置构建与部署
 
-| 字段     | admin                                                     | nuxt                                                             | docs                                              |
-| -------- | --------------------------------------------------------- | ---------------------------------------------------------------- | ------------------------------------------------- |
-| 项目名称 | `tagtag-vue`                                              | `tagtag-nuxt`                                                    | `tagtag-docs`                                     |
-| 生产分支 | `main`                                                    | `main`                                                           | `main`                                            |
-| 根目录   | **留空**                                                  | **留空**                                                         | **留空**                                          |
-| 构建命令 | `pnpm run build:libs && pnpm --filter @tagjs/admin build` | `pnpm run build:libs && pnpm --filter @tagjs/nuxt-example build` | `pnpm --filter @tagjs/docs build`                 |
-| 部署命令 | `npx wrangler deploy -c apps/admin/wrangler.jsonc`        | `npx wrangler deploy -c apps/nuxt/wrangler.jsonc`                | `npx wrangler deploy -c apps/docs/wrangler.jsonc` |
+| 字段     | admin                                                     | nuxt                                                             | docs                                                     |
+| -------- | --------------------------------------------------------- | ---------------------------------------------------------------- | -------------------------------------------------------- |
+| 项目名称 | `tagtag-vue`                                              | `tagtag-nuxt`                                                    | `tagtag-docs`                                            |
+| 生产分支 | `main`                                                    | `main`                                                           | `main`                                                   |
+| 根目录   | **留空**                                                  | **留空**                                                         | **留空**                                                 |
+| 构建命令 | `pnpm run build:libs && pnpm --filter @tagjs/admin build` | `pnpm run build:libs && pnpm --filter @tagjs/nuxt-example build` | `pnpm run build:libs && pnpm --filter @tagjs/docs build` |
+| 部署命令 | `npx wrangler deploy -c apps/admin/wrangler.jsonc`        | `npx wrangler deploy -c apps/nuxt/wrangler.jsonc`                | `npx wrangler deploy -c apps/docs/wrangler.jsonc`        |
 
 三项关键说明：
 
@@ -81,7 +81,7 @@ Dashboard → **Workers & Pages** → **创建** → **Worker** → **连接到 
 
 - **必须先 `build:libs`**（admin / nuxt）。这两个应用以 production 模式构建时，`@tagjs/ui`、`@tagjs/core` 解析的是各自 `dist`；`vite.config.ts` / `nuxt.config.ts` 在加载阶段就要读 `@tagjs/ui/vite`，不先构建就是 `Cannot find module .../dist/index.js`。
 - **`--filter` 包名必须一字不差**：`@tagjs/admin`、`@tagjs/nuxt-example`、`@tagjs/docs`。写错时 pnpm 只打印 `No projects matched the filters in "<repo>"` 并以 **0** 退出，构建阶段显示成功，到部署阶段才报 `assets.directory ... does not exist`。
-- **docs 不需要手动加 `build:libs`**：它的 `build` 脚本是 `pnpm -w run build:libs && vp build`。
+- **docs 同样需要 `build:libs`**：它的 `build` 脚本只负责 `vp build` 与 sitemap 生成；本地可用根命令 `pnpm build:docs` 一步完成。
 
 ### 备用方案：根目录设为应用目录
 

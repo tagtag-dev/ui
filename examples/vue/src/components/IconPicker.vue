@@ -168,7 +168,7 @@ function clear(): void {
   <UPopover v-model:open="open" :content="{ align: 'start', side: 'bottom', sideOffset: 6 }">
     <button
       type="button"
-      class="flex w-full items-center gap-2.5 rounded-lg border border-default bg-default px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-elevated/40 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+      class="flex w-full items-center gap-2.5 rounded-lg border border-default bg-default px-2.5 py-2 text-left transition-colors hover:border-primary/40 hover:bg-elevated/40"
       :aria-label="currentName ? `选择图标，当前 ${currentName}` : '选择图标'"
     >
       <span
@@ -184,7 +184,7 @@ function clear(): void {
         >
           {{ currentName || "选择图标" }}
         </span>
-        <span class="block text-11 text-dimmed">
+        <span class="block text-12 text-dimmed">
           {{ currentName ? "点击更换图标" : "从图标库中选择" }}
         </span>
       </span>
@@ -207,7 +207,7 @@ function clear(): void {
         <div class="max-h-72 overflow-y-auto p-2">
           <div v-if="totalMatched" class="space-y-3">
             <section v-for="group in filteredGroups" :key="group.label">
-              <p class="px-1 pb-1.5 text-10 font-semibold uppercase tracking-[0.16em] text-dimmed">
+              <p class="px-1 pb-1.5 text-11 font-semibold uppercase tracking-[0.16em] text-dimmed">
                 {{ group.label }}
               </p>
               <div class="grid grid-cols-8 gap-1">
@@ -215,7 +215,7 @@ function clear(): void {
                   v-for="item in group.icons"
                   :key="item.icon"
                   type="button"
-                  class="group grid aspect-square place-items-center rounded-lg border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/40"
+                  class="group grid aspect-square place-items-center rounded-lg border transition-colors"
                   :class="
                     normalize(item.icon) === currentName
                       ? 'border-primary/50 bg-primary/10 text-primary'

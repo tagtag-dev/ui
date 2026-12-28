@@ -1,4 +1,5 @@
 import type { CropLayout, CropLayoutInput, FileCropOptions, FileUploadCrop } from "../../ui";
+import { finiteOr } from "../../utils/number";
 
 export interface ResolvedCropOptions {
   aspectRatio: number;
@@ -6,11 +7,6 @@ export interface ResolvedCropOptions {
   outputWidth?: number;
   outputHeight?: number;
   type?: string;
-}
-
-/** 有限数值归一化，非法值回退默认。 */
-function finiteOr(value: number | undefined, fallback: number): number {
-  return value !== undefined && Number.isFinite(value) ? value : fallback;
 }
 
 /** 归一化裁剪配置；关闭时返回 `undefined`。 */

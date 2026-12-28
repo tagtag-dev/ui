@@ -237,6 +237,4 @@ export function findPreset(id: string | null | undefined): ThemePreset | undefin
 
 export const FALLBACK_PRESET = findPreset(DEFAULT_PRESET_ID) as ThemePreset;
 
-export const DEFAULT_PRIMARY = FALLBACK_PRESET.colors.primary;
-export const DEFAULT_NEUTRAL = FALLBACK_PRESET.colors.neutral;
 export const DEFAULT_RADIUS = FALLBACK_PRESET.radius;

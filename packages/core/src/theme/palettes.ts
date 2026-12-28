@@ -1,3 +1,5 @@
+import { BASE_TOKENS, GALLERY_PRESETS, PRESETS } from "./presets";
+
 export type ThemeMode = "light" | "dark" | "system";
 
 export const SHADES = [50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950] as const;
@@ -549,11 +551,12 @@ function hexToOklch(hex: string): { l: number; c: number; h: number } | null {
 }
 
 function parseSeed(seed: string): { l: number; c: number; h: number } | null {
-  const oklch = /^oklch\(\s*([\d.]+)%?\s+([\d.]+)\s+([\d.]+)/i.exec(seed.trim());
+  const oklch = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+)\s+([\d.]+)/i.exec(seed.trim());
   if (oklch) {
-    const l = Number(oklch[1]) / 100;
-    const c = Number(oklch[2]);
-    const h = Number(oklch[3]);
+    // 带 % 的明度是百分比（`63.7%` → 0.637），不带 % 的已是 0–1 小数（`0.6`），不能一律除以 100。
+    const l = Number(oklch[1]) / (oklch[2] === "%" ? 100 : 1);
+    const c = Number(oklch[3]);
+    const h = Number(oklch[4]);
     // 形如 `oklch(. 0.2 10)` 的非法数字会让 Number 得到 NaN，进而污染整份色板。
     if (!Number.isFinite(l) || !Number.isFinite(c) || !Number.isFinite(h)) return null;
     return { l, c, h };
@@ -602,6 +605,165 @@ export function resolvePalette(name: string | undefined): Palette | undefined {
   return undefined;
 }
 
+/* ===================== 对比度计算（WCAG 2.x） ===================== */
+
+/** 亮色实心色块上的浅色文字（--ui-text-inverted light = #fafafa）。 */
+const LIGHT_INK = "#fafafa";
+const DARK_INK = "#09090b";
+/** AA 正文对比度门槛。 */
+const AA_NORMAL = 4.5;
+
+/**
+ * 所有内置预设实际使用的页面与卡片表面色。
+ *
+ * <p>语义色可能落在任意预设上，选档必须按最严苛的一张表面校验，
+ * 不能假设亮色就是纯白、暗色就是纯黑：亮色最严的是 ocean 的 `#f5f5f7`，
+ * 暗色最严的是 ocean 提升层的 `#242426`。
+ */
+function collectSurfaces(mode: "light" | "dark"): string[] {
+  const surfaces = new Set<string>();
+  const keys = ["--ui-bg", "--ui-bg-elevated"] as const;
+  for (const key of keys) {
+    const value = BASE_TOKENS[mode][key];
+    if (value) surfaces.add(value);
+  }
+  for (const preset of [...PRESETS, ...GALLERY_PRESETS]) {
+    for (const key of keys) {
+      const value = preset.tokens?.[mode]?.[key];
+      if (value) surfaces.add(value);
+    }
+  }
+  return [...surfaces].filter((color) => parseColorToLinearRgb(color) !== null);
+}
+
+/** OKLCH（L 0–1、C、H 角度）→ 线性 sRGB，超出色域就夹到 [0,1]。 */
+function oklchToLinearRgb(l: number, c: number, h: number): [number, number, number] {
+  const rad = (h * Math.PI) / 180;
+  const a = c * Math.cos(rad);
+  const b = c * Math.sin(rad);
+  const lRoot = l + 0.3963377774 * a + 0.2158037573 * b;
+  const mRoot = l - 0.1055613458 * a - 0.0638541728 * b;
+  const sRoot = l - 0.0894841775 * a - 1.291485548 * b;
+  const lc = lRoot ** 3;
+  const mc = mRoot ** 3;
+  const sc = sRoot ** 3;
+  const clamp = (value: number): number => Math.min(1, Math.max(0, value));
+  return [
+    clamp(4.0767416621 * lc - 3.3077115913 * mc + 0.2309699292 * sc),
+    clamp(-1.2684380046 * lc + 2.6097574011 * mc - 0.3413193965 * sc),
+    clamp(-0.0041960863 * lc - 0.7034186147 * mc + 1.707614701 * sc),
+  ];
+}
+
+function linearLuminance([r, g, b]: [number, number, number]): number {
+  return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+}
+
+/** 线性 sRGB → 编码值（0–1），用于复现浏览器的 sRGB alpha 合成。 */
+function toSrgb(channel: number): number {
+  return channel <= 0.0031308 ? channel * 12.92 : 1.055 * channel ** (1 / 2.4) - 0.055;
+}
+
+/** 解析 hex / oklch 为线性 sRGB 三通道；其它格式返回 null。 */
+function parseColorToLinearRgb(color: string): [number, number, number] | null {
+  const text = color.trim();
+  const hex = /^#([0-9a-f]{3}|[0-9a-f]{6})$/i.exec(text);
+  if (hex) {
+    let raw = hex[1];
+    if (raw.length === 3)
+      raw = raw
+        .split("")
+        .map((ch) => ch + ch)
+        .join("");
+    const channel = (offset: number): number =>
+      toLinear(parseInt(raw.slice(offset, offset + 2), 16) / 255);
+    return [channel(0), channel(2), channel(4)];
+  }
+  // Tailwind 的纯中性色写作 `oklch(98.5% 0 none)`，色相 / 彩度允许为 none。
+  const ok = /^oklch\(\s*([\d.]+)(%?)\s+([\d.]+|none)\s+([\d.]+|none)/i.exec(text);
+  if (!ok) return null;
+  const l = Number(ok[1]) / (ok[2] === "%" ? 100 : 1);
+  const c = ok[3].toLowerCase() === "none" ? 0 : Number(ok[3]);
+  const h = ok[4].toLowerCase() === "none" ? 0 : Number(ok[4]);
+  if (!Number.isFinite(l) || !Number.isFinite(c) || !Number.isFinite(h)) return null;
+  return oklchToLinearRgb(l, c, h);
+}
+
+/**
+ * 解析颜色的相对亮度（0–1）。支持色板里的 `oklch(...)` 与 hex 写法；
+ * 其它格式（`color-mix(...)` 等）返回 null，调用方自行跳过。
+ */
+export function relativeLuminance(color: string): number | null {
+  const rgb = parseColorToLinearRgb(color);
+  return rgb ? linearLuminance(rgb) : null;
+}
+
+/** 两种颜色之间的 WCAG 对比度；无法解析时返回 0（视为不达标）。 */
+export function contrastRatio(a: string, b: string): number {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  if (la === null || lb === null) return 0;
+  const [hi, lo] = la >= lb ? [la, lb] : [lb, la];
+  return (hi + 0.05) / (lo + 0.05);
+}
+
+const LIGHT_SURFACES = collectSurfaces("light");
+const DARK_SURFACES = collectSurfaces("dark");
+
+/**
+ * 同色 10% 浅底（`bg-<role>/10` = `color-mix(in oklab, color 10%, transparent)`）与文字的对比度。
+ *
+ * <p>叠在给定表面色上按 sRGB 通道做 alpha 合成，与浏览器渲染一致；不能拿线性亮度直接插值，
+ * 否则浅色相会虚高到 4.5 以上而实际不达标。
+ */
+export function contrastOnTint(color: string, surface: string): number {
+  const fg = parseColorToLinearRgb(color);
+  const bg = parseColorToLinearRgb(surface);
+  if (!fg || !bg) return 0;
+  const tint = fg.map((channel, index) =>
+    toLinear(toSrgb(bg[index]) * 0.9 + toSrgb(channel) * 0.1),
+  ) as [number, number, number];
+  const fgLum = linearLuminance(fg);
+  const tintLum = linearLuminance(tint);
+  return (Math.max(fgLum, tintLum) + 0.05) / (Math.min(fgLum, tintLum) + 0.05);
+}
+
+/**
+ * 按对比度挑选语义色档位，主色与状态色共用同一套 WCAG 判定。
+ *
+ * <p>亮色：实心色块上的浅色字、所有预设页面 / 卡片表面上的文字与同色 10% 浅底都要 ≥ 4.5:1，
+ * 从 600 起往深找第一档达标的；暗色：档位作为深色表面文字、实心底（配深色字）与同色浅底
+ * 都要 ≥ 4.5:1，从 400 起保持观感、不够再逐档提亮。表面色由预设实时汇总，
+ * 自定义 hex / oklch 品牌色走同一判定，不依赖人工名单。
+ */
+export function resolveContrastShade(palette: Palette, mode: "light" | "dark"): Shade {
+  const surfaces = mode === "light" ? LIGHT_SURFACES : DARK_SURFACES;
+  const shades: readonly Shade[] =
+    mode === "light" ? [600, 700, 800, 900, 950] : [400, 300, 200, 100, 50];
+  const ink = mode === "light" ? LIGHT_INK : DARK_INK;
+  for (const shade of shades) {
+    const value = palette[shade];
+    if (!value) continue;
+    if (contrastRatio(value, ink) < AA_NORMAL) continue;
+    const passes = surfaces.every(
+      (surface) =>
+        contrastRatio(value, surface) >= AA_NORMAL && contrastOnTint(value, surface) >= AA_NORMAL,
+    );
+    if (passes) return shade;
+  }
+  return mode === "light" ? 950 : 50;
+}
+
+/** 状态色角色 → 色板名（与 Nuxt UI 默认语义一致）。 */
+export const STATUS_PALETTES = {
+  success: "green",
+  info: "blue",
+  warning: "yellow",
+  error: "red",
+} as const;
+
+export type StatusRole = keyof typeof STATUS_PALETTES;
+
 /**
  * 主色是否为「纯黑白」。
  *
@@ -623,11 +785,18 @@ export function swatchColors(name: string | undefined): {
   return { light: palette[400], mid: palette[500], dark: palette[600] };
 }
 
-/** 浅色系主色（黄 / 青柠 / 琥珀）需要深色前景保证对比度。 */
-const LIGHT_PALETTES = new Set(["yellow", "lime", "amber"]);
-
+/**
+ * 主色色点是否足够浅、需要深色前景（勾选图标 / 徽标文字）。
+ *
+ * <p>按色点实际亮度计算，不再维护 yellow / lime / amber 手工名单：
+ * 白色前景在该色点上不足 3:1 即视为浅色系。
+ */
 export function isLightPalette(name: string | undefined): boolean {
-  return Boolean(name && LIGHT_PALETTES.has(name));
+  if (!name) return false;
+  const { mid, dark } = swatchColors(name);
+  const swatch = mid ?? dark;
+  if (!swatch) return false;
+  return contrastRatio("#ffffff", swatch) < 3;
 }
 
 /** 色点 / 徽标统一的渐变底色。 */
