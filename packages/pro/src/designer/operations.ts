@@ -304,10 +304,6 @@ function cloneBranch(
   const copy = cloneSchema(source);
   counter.value += 1;
   copy.key = `f${counter.value}`;
-  while (usedKeys.has(copy.key)) {
-    counter.value += 1;
-    copy.key = `f${counter.value}`;
-  }
   usedKeys.add(copy.key);
   copy.name = uniqueFieldName(
     `${source.name}_copy`,

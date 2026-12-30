@@ -109,3 +109,13 @@ describe("commonInspectorFields", () => {
     expect(names).toEqual(["label", "name", "placeholder", "help", "required", "span"]);
   });
 });
+
+describe("createWidgetRegistry 未知分组排序", () => {
+  it("两个未知分组之间按注册顺序稳定排列", () => {
+    const registry = createWidgetRegistry([
+      defineWidget({ widget: "c2", label: "C2", group: "zeta" }),
+      defineWidget({ widget: "c1", label: "C1", group: "alpha" }),
+    ]);
+    expect(registry.groups().map((group) => group.key)).toEqual(["zeta", "alpha"]);
+  });
+});

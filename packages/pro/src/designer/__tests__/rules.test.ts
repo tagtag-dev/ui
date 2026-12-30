@@ -126,3 +126,15 @@ describe("createFormState", () => {
     expect(state).toEqual({ name: "", enabled: false, tags: [], age: null });
   });
 });
+
+describe("toFormField maxLength 分支", () => {
+  it("超出上限时返回默认提示，可自定义消息", () => {
+    const compiled = toFormField(field({ rules: { maxLength: 3 } }));
+    expect(compiled.validate?.("abcd", {})).toBe("最多输入 3 个字符");
+    expect(compiled.validate?.("abc", {})).toBeUndefined();
+    expect(compiled.validate?.("", {})).toBeUndefined();
+
+    const custom = toFormField(field({ rules: { maxLength: 2, message: "太长" } }));
+    expect(custom.validate?.("abc", {})).toBe("太长");
+  });
+});

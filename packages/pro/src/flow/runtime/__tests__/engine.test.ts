@@ -265,3 +265,64 @@ describe("查询辅助", () => {
     expect(getCurrentNode({ ...started, currentNodeKey: null }, schema)).toBeUndefined();
   });
 });
+
+describe("service 节点执行失败", () => {
+  it("handler 抛错时记录 service-error 并令令牌等待", () => {
+    const schema: FlowSchemaV1 = {
+      version: 1,
+      id: "svc-fail",
+      nodes: [
+        { key: "s", type: "start", label: "开始", x: 0, y: 0 },
+        {
+          key: "svc",
+          type: "service",
+          label: "通知服务",
+          x: 100,
+          y: 0,
+          props: { handler: "boom" },
+        },
+        { key: "e", type: "end", label: "结束", x: 200, y: 0 },
+      ],
+      edges: [
+        { key: "e1", from: "s", to: "svc" },
+        { key: "e2", from: "svc", to: "e" },
+      ],
+    };
+    const instance = startFlowInstance(schema, {
+      now: 1000,
+      services: {
+        boom: () => {
+          throw new Error("下游超时");
+        },
+      },
+    });
+    expect(instance.status).toBe("running");
+    const issue = instance.issues.find((entry) => entry.code === "service-error");
+    expect(issue?.message).toContain("下游超时");
+    expect(instance.tokens.some((token) => token.status === "waiting")).toBe(true);
+    expect(instance.events.some((event) => event.type === "service-failed")).toBe(true);
+  });
+
+  it("handler 正常返回时继续推进并合并变量", () => {
+    const schema: FlowSchemaV1 = {
+      version: 1,
+      id: "svc-ok",
+      nodes: [
+        { key: "s", type: "start", label: "开始", x: 0, y: 0 },
+        { key: "svc", type: "service", label: "取数", x: 100, y: 0 },
+        { key: "e", type: "end", label: "结束", x: 200, y: 0 },
+      ],
+      edges: [
+        { key: "e1", from: "s", to: "svc" },
+        { key: "e2", from: "svc", to: "e" },
+      ],
+    };
+    const instance = startFlowInstance(schema, {
+      now: 1000,
+      services: { svc: () => ({ variables: { fetched: true }, message: "done" }) },
+    });
+    expect(instance.status).toBe("completed");
+    expect(instance.variables.fetched).toBe(true);
+    expect(instance.history.some((entry) => entry.message.includes("done"))).toBe(true);
+  });
+});

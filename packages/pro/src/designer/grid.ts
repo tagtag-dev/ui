@@ -57,7 +57,7 @@ function gcd(a: number, b: number): number {
     x = y;
     y = next;
   }
-  return x || 1;
+  return x;
 }
 
 /** 跨度的比例文案：整行、1/2、2/3 等最简分数。 */

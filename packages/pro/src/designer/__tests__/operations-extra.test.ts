@@ -10,8 +10,10 @@ import {
   childrenOf,
   createFormSchema,
   duplicateField,
+  duplicateFields,
   moveField,
   moveFieldTo,
+  moveFields,
   removeField,
   shiftField,
   uniqueFieldName,
@@ -155,5 +157,51 @@ describe("registry 额外分支", () => {
       span: 24,
     });
     defaultWidgetRegistry.unregister("custom-test");
+  });
+});
+
+describe("moveFields / duplicateFields 额外分支", () => {
+  function field(patch: Partial<DesignField> = {}): DesignField {
+    return { key: "x", name: "x", label: "X", widget: "input", ...patch };
+  }
+
+  it("moveFields 移动到原位时返回原 Schema 引用", () => {
+    const schema = createFormSchema({
+      id: "noop",
+      title: "",
+      fields: [field({ key: "f1", name: "a" }), field({ key: "f2", name: "b" })],
+    });
+    expect(moveFields(schema, ["f1", "f2"], 0)).toBe(schema);
+  });
+
+  it("duplicateFields 跨父级字段被拒绝并返回原 Schema", () => {
+    const schema = createFormSchema({
+      id: "dup",
+      title: "",
+      fields: [
+        field({ key: "f1", name: "a" }),
+        {
+          key: "g1",
+          name: "g1",
+          label: "容器",
+          widget: "group",
+          container: "group",
+          children: [field({ key: "c1", name: "c", widget: "input" })],
+        } as DesignField,
+      ],
+    });
+    expect(duplicateFields(schema, ["f1", "c1"])).toBe(schema);
+    expect(duplicateFields(schema, [])).toBe(schema);
+    expect(duplicateFields(schema, ["missing"])).toBe(schema);
+  });
+
+  it("duplicateFields 复制多字段时 key 递增且副本追加到末位", () => {
+    const schema = createFormSchema({
+      id: "dup2",
+      title: "",
+      fields: [field({ key: "f1", name: "a" }), field({ key: "f2", name: "b" })],
+    });
+    const next = duplicateFields(schema, ["f1", "f2"]);
+    expect(next.fields.map((item) => item.key)).toEqual(["f1", "f2", "f3", "f4"]);
   });
 });

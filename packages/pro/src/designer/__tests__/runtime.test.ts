@@ -66,3 +66,16 @@ describe("toSubmitData", () => {
     expect(data).toEqual({ kind: "overtime", readonly: "固定值" });
   });
 });
+
+describe("createRuntimeState 初始数据过滤", () => {
+  it("丢弃 Schema 中不存在字段的多余初始数据", () => {
+    const schema = createFormSchema({
+      id: "rt",
+      title: "",
+      fields: [{ key: "f1", name: "known", label: "K", widget: "input" } as DesignField],
+    });
+    const state = createRuntimeState(schema, { known: "ok", ghost: "dropped" });
+    expect(state.ghost).toBeUndefined();
+    expect(state.known).toBe("ok");
+  });
+});

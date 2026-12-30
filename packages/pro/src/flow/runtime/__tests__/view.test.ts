@@ -278,3 +278,27 @@ describe("运行态视图辅助", () => {
     expect(serializeFlowInstance(restored)).toEqual(serializeFlowInstance(started));
   });
 });
+
+describe("运行态视图边界分支", () => {
+  it("tokens 或 issues 缺失时按空集合处理", () => {
+    const schema = parallelSchema();
+    const started = startFlowInstance(schema, { id: "p2", now: 100 });
+    const overlay = buildFlowRuntimeOverlay({
+      ...started,
+      tokens: undefined,
+      issues: undefined,
+    } as unknown as FlowInstance);
+    expect(overlay.activeKeys).toEqual([]);
+    expect(overlay.issueKeys).toEqual([]);
+  });
+
+  it("批量完成时失败的任务收集错误信息而不中断", () => {
+    const schema = parallelSchema();
+    const started = startFlowInstance(schema, { id: "p3", now: 100 });
+    const { results } = batchCompleteFlowTasks(started, schema, ["t-missing", "t1"]);
+    expect(results[0]?.ok).toBe(false);
+    expect(typeof results[0]?.error).toBe("string");
+    // 失败不阻塞后续任务
+    expect(results[1]?.ok).toBe(true);
+  });
+});

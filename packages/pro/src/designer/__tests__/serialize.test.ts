@@ -58,3 +58,21 @@ describe("parseFormSchema", () => {
     expect(() => parseFormSchema({ version: 1, fields: [null] })).toThrow("格式无效");
   });
 });
+
+describe("parseFormSchema 版本守卫", () => {
+  it("拒绝非 1 版本：字符串、数字与其他类型", () => {
+    expect(() => parseFormSchema({ version: "2", id: "x", title: "", fields: [] })).toThrow(
+      "不支持的表单 Schema 版本：2",
+    );
+    expect(() => parseFormSchema({ version: 3, id: "x", title: "", fields: [] })).toThrow(
+      "不支持的表单 Schema 版本：3",
+    );
+    // null 经 `?? 1` 回落为版本 1，属于合法输入
+    expect(parseFormSchema({ version: null, id: "x", title: "", fields: [] })).toMatchObject({
+      version: 1,
+    });
+    expect(() =>
+      parseFormSchema({ version: { major: 2 }, id: "x", title: "", fields: [] }),
+    ).toThrow("不支持的表单 Schema 版本");
+  });
+});

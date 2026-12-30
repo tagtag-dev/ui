@@ -1,11 +1,11 @@
-import { createRenderer, defineComponent, ref } from "vue";
+import { createRenderer, defineComponent, ref, type Ref } from "vue";
 import { afterEach, describe, expect, it, vi } from "vite-plus/test";
 import type { useFormDesigner } from "../composables/useFormDesigner";
 import { isEditableTarget, useDesignerShortcuts } from "../composables/useDesignerShortcuts";
 
 type DesignerInstance = ReturnType<typeof useFormDesigner>;
 
-function makeDesigner() {
+function makeDesigner(extra: Partial<Record<string, unknown>> = {}) {
   return {
     select: vi.fn(),
     undo: vi.fn(),
@@ -13,6 +13,7 @@ function makeDesigner() {
     duplicate: vi.fn(),
     remove: vi.fn(),
     shift: vi.fn(),
+    ...extra,
   } as unknown as DesignerInstance;
 }
 
@@ -43,7 +44,11 @@ const renderer = createRenderer<object, object>({
   nextSibling: () => null,
 });
 
-function mountShortcuts(designer: DesignerInstance, blocked = () => false) {
+function mountShortcuts(
+  designer: DesignerInstance,
+  blocked = () => false,
+  selectedKeys?: Ref<string[]>,
+) {
   const listeners = new Map<string, (event: KeyboardEvent) => void>();
   const win = {
     addEventListener: vi.fn((type: string, handler: (event: KeyboardEvent) => void) =>
@@ -56,7 +61,7 @@ function mountShortcuts(designer: DesignerInstance, blocked = () => false) {
   const app = renderer.createApp(
     defineComponent({
       setup() {
-        useDesignerShortcuts({ designer, selectedKey, blocked });
+        useDesignerShortcuts({ designer, selectedKey, blocked, selectedKeys });
         return () => null;
       },
     }),
@@ -168,5 +173,51 @@ describe("useDesignerShortcuts", () => {
     expect(designer.duplicate).not.toHaveBeenCalled();
     expect(designer.remove).not.toHaveBeenCalled();
     expect(designer.shift).not.toHaveBeenCalled();
+  });
+
+  it("多选模式下整体复制、删除与上下移动", () => {
+    const designer = makeDesigner({
+      duplicateSelection: vi.fn(),
+      removeSelection: vi.fn(),
+      shiftSelection: vi.fn(),
+    });
+    const selectedKeys = ref(["field-1", "field-2"]);
+    const mounted = mountShortcuts(designer, () => false, selectedKeys);
+
+    mounted.press(keydown({ ctrlKey: true, key: "d" }));
+    expect(designer.duplicateSelection).toHaveBeenCalledTimes(1);
+
+    mounted.press(keydown({ key: "Delete" }));
+    expect(designer.removeSelection).toHaveBeenCalledTimes(1);
+
+    mounted.press(keydown({ key: "Backspace" }));
+    expect(designer.removeSelection).toHaveBeenCalledTimes(2);
+
+    mounted.press(keydown({ altKey: true, key: "ArrowUp" }));
+    expect(designer.shiftSelection).toHaveBeenCalledWith(-1);
+
+    mounted.press(keydown({ altKey: true, key: "ArrowDown" }));
+    expect(designer.shiftSelection).toHaveBeenCalledWith(1);
+
+    // 多选时不触发单选字段级快捷键
+    expect(designer.duplicate).not.toHaveBeenCalled();
+    expect(designer.remove).not.toHaveBeenCalled();
+    expect(designer.shift).not.toHaveBeenCalled();
+  });
+
+  it("多选模式下设计器缺少对应方法时安全跳过", () => {
+    const designer = makeDesigner();
+    const selectedKeys = ref(["field-1", "field-2"]);
+    const mounted = mountShortcuts(designer, () => false, selectedKeys);
+    const preventDefault = vi.fn();
+
+    mounted.press(keydown({ ctrlKey: true, key: "d", preventDefault }));
+    mounted.press(keydown({ key: "Delete" }));
+    mounted.press(keydown({ altKey: true, key: "ArrowUp" }));
+
+    expect(preventDefault).toHaveBeenCalledTimes(1);
+    expect(designer.duplicateSelection).toBeUndefined();
+    expect(designer.removeSelection).toBeUndefined();
+    expect(designer.shiftSelection).toBeUndefined();
   });
 });
