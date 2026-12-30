@@ -356,6 +356,12 @@ describe("init", () => {
 
     const html = readFileSync(join(dir, "index.html"), "utf8");
     assert.match(html, /<title>FullAdmin<\/title>/);
+    const envCode = readFileSync(join(dir, "src/config/env.ts"), "utf8");
+    assert.match(envCode, /titleSuffix: env\.VITE_APP_TITLE_SUFFIX \|\| "FullAdmin"/);
+    assert.match(envCode, /adminTitle: env\.VITE_APP_ADMIN_TITLE \|\| "FullAdmin"/);
+    const envExample = readFileSync(join(dir, ".env.example"), "utf8");
+    assert.match(envExample, /^VITE_APP_TITLE_SUFFIX=FullAdmin$/m);
+    assert.match(envExample, /^VITE_APP_ADMIN_TITLE=FullAdmin$/m);
 
     const build = readFileSync(join(dir, "build/config.ts"), "utf8");
     assert.match(build, /node_modules\/@tagjs\/ui\/src/);
@@ -408,6 +414,9 @@ describe("init", () => {
     const app = readFileSync(join(dir, "app/config/app.ts"), "utf8");
     assert.match(app, /APP_NAME = "full-nuxt"/);
     assert.match(app, /APP_STORAGE_PREFIX = "full-nuxt"/);
+    const envCode = readFileSync(join(dir, "app/config/env.ts"), "utf8");
+    assert.match(envCode, /titleSuffix: "FullNuxt"/);
+    assert.match(envCode, /adminTitle: "FullNuxt"/);
 
     const pkg = readJson(join(dir, "package.json"));
     assert.equal(pkg.name, "full-nuxt");

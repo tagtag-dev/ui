@@ -1,5 +1,15 @@
 # @tagjs/ui
 
+## 0.1.6
+
+### Patch Changes
+
+- 主题设置：修复侧栏背景预览缩略图不显示——`sidebarPreview()` 末尾纯色基底改由 `background` 简写写入（`background-image` 不接受色值），并提升渐变缩略图浓度；`ThemeSidebarPanel` 同步改为 `background` 绑定。
+- CLI：`tagtag example` 与完整模板初始化生成项目时，将界面顶栏标题与页签后缀（`adminTitle` / `titleSuffix`）以及 `.env.example` 默认值一并改写为项目名，不再残留 `TAGTAG ADMIN`；补充对应单元测试。
+- 文档：更新 CLI 完整示例使用指南中的项目说明与命名改写描述。
+- Updated dependencies []:
+  - @tagjs/core@0.1.6
+
 ## 0.1.5
 
 ### Patch Changes

@@ -38,15 +38,15 @@
 
 但现在已经是 AI 编程的天下，搭后台这件事早该换个姿势了：**让 AI 工具去跑腿，让脚手架去铺底，你负责拍板和喝咖啡。**
 
-今天这篇就带你实测一件很爽的事：用 `tagtag/ui` 的官方命令行工具 `@tagjs/cli`，生成**完整版管理后台实例**——注意，不是那种只有一个欢迎页的“极简 demo”，而是跟它官方仓库里 `apps/admin` 同源的那套完整应用：**登录页 + 员工工作台门户（`/portal`）+ 企业管理后台（`/admin`）+ 用户/角色/部门/菜单权限体系 + 多标签缓存 + 组件库示例 + 数据看板**。
+今天这篇就带你实测一件很爽的事：用 `tagtag/ui`（一套基于 Vue 3 / Nuxt 4 的开源后台方案，MIT 协议）的官方命令行工具 `@tagjs/cli`，生成**完整版管理后台实例**——注意，不是那种只有一个欢迎页的“极简 demo”，而是跟它官方仓库里 `apps/admin` 同源的那套完整应用：**登录页 + 员工工作台门户（`/portal`）+ 企业管理后台（`/admin`）+ 用户/角色/部门/菜单权限体系 + 多标签缓存 + 组件库示例 + 数据看板**。
 
 你可以让 AI 助手一句话帮你跑完，也可以不用 AI、自己手动敲两行命令，效果完全一样。
 
-> 先说明下速度这件事：这里说的“快”，指的是**脚手架把整套项目骨架铺好的那一下**——本地生成骨架只要零点几秒，从 GitHub 拉取完整示例与安装依赖则取决于你的网络和机器。后续的检查、启动交给 AI 自动执行，你泡杯咖啡回来，页面就已经能跑了，不用自己守着手敲十几条命令。
+> 先说明下速度这件事：这里说的“快”，指的是**脚手架把整套项目骨架铺好的那一下**——命令发起后，拉取完整示例与安装依赖的耗时取决于你的网络和机器。后续的检查、启动交给 AI 自动执行，你泡杯咖啡回来，页面就已经能跑了，不用自己守着手敲十几条命令。
 
-## 一、开工前的唯一门槛
+## 一、开工前准备：两件事 + 一个建议
 
-只有两件事：
+上手前只卡两件事：
 
 - Node.js 版本 **`>=22.22.3`**（用 `node -v` 瞄一眼，太低就去升一下）；
 - 一台装了 AI 编程助手的电脑（比如 WorkBuddy、Claude Code、Cursor 等**能帮你执行终端命令**的 AI 工具都行；不用 AI 直接开终端也完全可以）。
@@ -62,7 +62,7 @@
 
 1. 先确认当前 Node 版本 >= 22.22.3。
 2. 执行：pnpm dlx @tagjs/cli example vue my-console
-   （如果提示刚发布的版本因 pnpm minimumReleaseAge 限制解析不到 latest，就告诉我并换用具体版本号重试）
+   （如果因 pnpm minimumReleaseAge 限制拉不到最新版，告诉我并换用 npm 上最近的可用版本重试）
 3. 进入 my-console 目录，执行：pnpm dlx @tagjs/cli doctor .
 4. 运行：pnpm check
    它包含 vue-tsc --noEmit（含 .vue 单文件组件类型检查）和 vp check（格式与 lint 检查）。
@@ -91,7 +91,7 @@ pnpm dlx @tagjs/cli example vue my-console
 cd my-console && pnpm dev
 ```
 
-就这么两行。`example` 会按当前框架版本对应的发布标签从 GitHub 拉取完整源码，然后自动把项目名、应用标题、浏览器标签页标题（`<title>`）和本地存储前缀（`storagePrefix`）全部改写成 `my-console`——完全不用你自己上去改一堆硬编码字符串。
+就这么两行。`example` 会按当前框架版本对应的发布标签从 GitHub 拉取完整源码，然后自动把包名、应用名（`appName`）、界面顶部后台标题与页签标题后缀（`adminTitle` / `titleSuffix`）、浏览器标签页标题（`<title>`）和本地存储前缀（`storagePrefix`）全部按项目名改写——不用自己上去改一堆硬编码字符串。想换品牌主色或副标题，再到 `.env` 或「系统设置」里调即可。
 
 顺手附几个你可能用得上的手动参数：
 
@@ -99,7 +99,7 @@ cd my-console && pnpm dev
 - `--pm npm`：团队习惯用 npm / yarn / bun 就指定它，README 和安装命令也会跟着变。
 - `--ref main`：默认拉取与框架版本匹配的发布标签，想尝鲜主分支最新代码可以指定 `--ref`。
 
-> 【配图位置 2】放一张手动终端执行 `example vue` 生成文件列表 + `pnpm dev` 启动成功的截图。
+> 【配图位置 2】放一张手动终端执行 `example vue` 生成文件列表 + `pnpm dev` 启动成功的截图，有余力再补一张 `pnpm check` 全绿的终端图。
 
 ## 四、打开看一眼：这套完整实例里到底装了什么？
 
@@ -107,7 +107,7 @@ cd my-console && pnpm dev
 
 ### 1. 登录页：不用查文档就能进系统
 
-开发环境默认开启了演示模式（`VITE_DEMO=true` 时纯前端跑，不发任何后端接口请求）。登录页默认填好了 `admin / admin123`，你也可以直接点页面上的**「一键登录」**按钮，眨眼就进到 `/admin/dashboard` 数据看板。忘了输密码会有明确提示，请求失败也有错误兜底文案。
+完整示例默认开启演示模式（`VITE_DEMO=true` 时纯前端跑，不发任何后端接口请求；只有显式设为 `false` 才走真实接口）。登录页默认填好了 `admin / admin123`，你也可以直接点页面上的**「一键登录」**按钮，眨眼就进到 `/admin/dashboard` 数据看板。忘了输密码会有明确提示，请求失败也有错误兜底文案。
 
 ### 2. 企业后台 `/admin`：你想到的模块基本都在
 
@@ -142,7 +142,7 @@ cd my-console && pnpm dev
 1. **401 自动清会话，异常有兜底**：启动装配在 `src/bootstrap/` 里，`installErrorHandlers` 统一挂错误处理；`app.tagtag.unauthorized` 事件一触发就重置本地会话并跳回登录页。后端 token 过期返回 401 时，用户看到的是正常的重新登录页，而不是一个看似登录着、点什么都没反应的死页面。路由还分好了登录 / 门户 / 后台三层外壳加 `NotFound.vue` 404 兜底页。
 2. **多标签 KeepAlive：切走再切回，筛选和滚动位置还在**：路由里标了 `meta.keepAlive: true` 的页面（看板、用户、角色、门户列表等）会被标签页缓存。查了半天筛到第 3 页，点进详情再回来，筛选条件和滚动位置原样保留；关闭标签时缓存和滚动记忆一起清理，不留内存尾巴。
 3. **首屏不闪错色、多后台同域不串缓存**：HTML 阶段就注入了 `themeBoot` 首屏主题脚本，深色模式用户打开页面不会先被白屏闪一下眼睛；前面提到 CLI 会按目录名改写 `storagePrefix`，你在同一个域名下挂测试后台、预发后台，本地存储互不干扰。
-4. **缓存策略和安全响应头提前写好**：项目自带的 `public/_headers` 给带哈希指纹的 `/assets/*` 配好了 `Cache-Control: public, max-age=31536000, immutable`（一年强缓存，二次访问直接命中本地），也写好了 `X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN` 等基础安全头。支持 `_headers` 的静态托管平台（如 Cloudflare Pages、Netlify）上传即生效，用 Nginx 的话照抄这几行配置就行。
+4. **缓存策略和安全响应头提前写好**：项目自带的 `public/_headers` 给带哈希指纹的 `/assets/*` 配好了 `Cache-Control: public, max-age=31536000, immutable`（一年强缓存，二次访问直接命中本地），也写好了 `X-Content-Type-Options: nosniff`、`X-Frame-Options: SAMEORIGIN` 等基础安全头。支持 `_headers` 的静态托管平台（如 Cloudflare Pages、Netlify）上传即生效；用 Nginx 的话，把这几组响应头按同样规则配到对应 location 即可。
 5. **图标本地打包，内网/离线不怕图标全变方块**：构建期扫描源码里的 `i-lucide-*` 图标打进本地 bundle，运行时不向外部 Iconify 在线 API 发请求。部署到内网环境或者外网图标服务抽风时，你的菜单图标照样稳稳显示。
 
 > 【配图位置 5】放角色权限或用户管理页面截图（比如给角色勾选权限点的弹窗，展示权限颗粒度；仓库 `docs/screenshots/users-mint.webp` 可作为界面参考）。
@@ -194,7 +194,7 @@ pnpm dlx @tagjs/cli doctor
 本文用的是 `example vue`（Vue 3 + Vite+ 完整实例），另外两条路也顺手放这：
 
 - **想要同级别的 Nuxt 4 完整实例**：把 `vue` 换成 `nuxt` 就行——`pnpm dlx @tagjs/cli example nuxt my-nuxt-console`，与官方 `apps/nuxt` 同源，纯静态 SPA 产物，跑 `nuxt generate` 后直接丢静态服务器。
-- **只想要个五个模块的轻量起步壳**：用 `pnpm dlx @tagjs/cli init my-admin -t vue` 初始化轻量版即可；本文主推的 `example vue` 则是模块最全、拿来就能拆零件二次开发的完全体。
+- **只想要一个五模块的轻量起步壳**：用 `pnpm dlx @tagjs/cli init my-admin -t vue` 初始化轻量版即可；本文主推的 `example vue` 则是模块最全、拿来就能拆零件二次开发的完全体。
 
 ## 九、写在最后：AI 时代最爽的开发方式
 
@@ -204,7 +204,7 @@ pnpm dlx @tagjs/cli doctor
 
 `tagtag/ui` 采用 MIT 协议开源，商用和个人项目都能直接用。仓库和文档放在这，欢迎拉下来自己改、自己折腾，有问题去 GitHub Issues 交流技术细节：
 
-- 项目仓库：`https://github.com/tagtag-dev/ui`
-- 文档站点：`https://ui.tagtag.cn`
+- 项目仓库：[github.com/tagtag-dev/ui](https://github.com/tagtag-dev/ui)
+- 文档站点：[ui.tagtag.cn](https://ui.tagtag.cn)
 
 > 【作者个人实测补充区：发布前请在这里加 2～3 句你自己亲手跑完后的真实感受，比如生成花了多久、第一眼改了哪个配色（`VITE_PRIMARY_COLOR` 支持换主色）、或者你准备拿它做哪个内部系统。补了这段你的真实经历，文章在掘金和博客园的原创通过率会高很多。】

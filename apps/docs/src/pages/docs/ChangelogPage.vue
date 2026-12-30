@@ -20,9 +20,34 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: "0.1.5",
+    version: "0.1.6",
     date: "2026-12-30",
     latest: true,
+    summary:
+      "修复主题设置侧栏背景预览缩略图发白不显示的问题，提升预览渐变浓度；CLI 生成项目将顶栏标题与页签后缀一并改写为项目名。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.6",
+    groups: [
+      {
+        title: "主题设置",
+        icon: "i-lucide-sparkles",
+        items: [
+          "sidebarPreview() 末尾纯色基底改由 background 简写写入，ThemeSidebarPanel 同步改用 background 绑定，修复背景预览色块发白、渐变丢失。",
+          "提高缩略图渐变浓度（辉光 68% / 18%、线条 38% / 26%），48px 色块中可清晰区分全部侧栏背景预设。",
+        ],
+      },
+      {
+        title: "CLI 与文档",
+        icon: "i-lucide-terminal",
+        items: [
+          "tagtag example 与完整模板初始化同步改写 adminTitle / titleSuffix 及 .env.example 默认值，生成项目不再残留 TAGTAG ADMIN。",
+          "补充 Vue / Nuxt 两条生成路径的单元测试，并更新 CLI 完整示例使用指南文案。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.5",
+    date: "2026-12-30",
     summary:
       "文档站 Open Source 模块细节收口，Pro 演示站迁移至 Imperial Gold 黑金工程视觉并自托管 Geist 字体；修复 Core 路由守卫在首页自身无权限时的重定向死循环；CLI 轻量 Vue / Nuxt 后台模板补全菜单驱动侧栏、页面与按钮权限、共享 Pinia 演示数据、vue-tsc 类型检查与构建分包。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.5",

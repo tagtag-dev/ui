@@ -66,6 +66,7 @@ function patchConfig(kind, target, name) {
   const file = join(target, kind === "nuxt" ? "app/config/app.ts" : "src/config/app.ts");
   if (!existsSync(file)) return;
   const prefix = storagePrefix(name);
+  const display = JSON.stringify(displayName(name));
   let code = readFileSync(file, "utf8");
   if (kind === "nuxt") {
     code = code
@@ -83,6 +84,40 @@ function patchConfig(kind, target, name) {
       );
   }
   writeFileSync(file, code, "utf8");
+
+  // 界面顶部标题与页签后缀默认值也跟随项目名，避免生成后仍显示 TAGTAG ADMIN。
+  const envFile = join(target, kind === "nuxt" ? "app/config/env.ts" : "src/config/env.ts");
+  if (existsSync(envFile)) {
+    let envCode = readFileSync(envFile, "utf8");
+    if (kind === "nuxt") {
+      envCode = envCode
+        .replace(/titleSuffix: "TAGTAG ADMIN"/, `titleSuffix: ${display}`)
+        .replace(/adminTitle: "TAGTAG ADMIN"/, `adminTitle: ${display}`);
+    } else {
+      envCode = envCode
+        .replace(
+          /titleSuffix: env\.VITE_APP_TITLE_SUFFIX \|\| "TAGTAG ADMIN"/,
+          `titleSuffix: env.VITE_APP_TITLE_SUFFIX || ${display}`,
+        )
+        .replace(
+          /adminTitle: env\.VITE_APP_ADMIN_TITLE \|\| "TAGTAG ADMIN"/,
+          `adminTitle: env.VITE_APP_ADMIN_TITLE || ${display}`,
+        );
+    }
+    writeFileSync(envFile, envCode, "utf8");
+  }
+
+  const envExample = join(target, ".env.example");
+  if (kind === "vue" && existsSync(envExample)) {
+    let example = readFileSync(envExample, "utf8");
+    example = example
+      .replace(
+        /^VITE_APP_TITLE_SUFFIX=TAGTAG ADMIN$/m,
+        `VITE_APP_TITLE_SUFFIX=${displayName(name)}`,
+      )
+      .replace(/^VITE_APP_ADMIN_TITLE=TAGTAG ADMIN$/m, `VITE_APP_ADMIN_TITLE=${displayName(name)}`);
+    writeFileSync(envExample, example, "utf8");
+  }
 }
 
 function patchTitle(kind, target, name) {

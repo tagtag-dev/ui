@@ -4,8 +4,8 @@
 
 ## 1. 当前状态
 
-- **最新发布版本：`0.1.5`**（2026-12-30 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.5`；发布后 dist-tag `latest = 0.1.5`，并创建 `v0.1.5` tag 与 GitHub Release；Post-release 冒烟校验通过。
-- **本次发布内容**：文档站首页 Open Source 模块细节收口（详情区移至右侧、终端移动端折行、复制状态与逐包源码链接）；Pro 演示站整体迁移至 Imperial Gold 黑金工程视觉并自托管 Geist 字体；Core 修复首页自身权限不足时的路由重定向死循环；CLI 轻量 Vue / Nuxt 模板补全菜单驱动侧栏、页面 / 按钮权限、共享 Pinia 演示数据、`vue-tsc` 类型检查、Rolldown 运行库分包与 Nuxt Vite 8 兼容处理。
+- **最新发布版本：`0.1.6`**（2026-12-30 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.6`；发布后 dist-tag `latest = 0.1.6`，并创建 `v0.1.6` tag 与 GitHub Release；Post-release 冒烟校验通过。
+- **本次发布内容**：修复主题设置侧栏背景预览缩略图不显示（`sidebarPreview()` 与 `ThemeSidebarPanel` 改为 `background` 简写并提高渐变浓度）；CLI 生成完整示例与完整模板时同步改写 `adminTitle` / `titleSuffix` 及 `.env.example` 默认值，不再残留 `TAGTAG ADMIN`；更新 CLI 使用指南并补充单元测试。
 - 发布门禁已全部落地：格式与 lint/类型检查、单测与覆盖率、多应用构建、发布产物校验（publint / arethetypeswrong / tarball）、体积预算、文档覆盖、API 参考与示例快照一致性、E2E 与视觉回归。
 - 版本管理已接入 Changesets：四包固定同版本，`pnpm changeset` 记录变更、`pnpm version:packages` 升版并自动同步 CLI 的 `FRAMEWORK_VERSION` 与示例依赖。
 - 仓库地址：`https://github.com/tagtag-dev/ui`；npm scope `@tagjs` 与 Secret `NPM_TOKEN` 均已配置。
@@ -59,6 +59,16 @@
 | 体积预算   | 157 个 chunk / 196.1 KB（预算 204 KB），最大 chunk 9.7 KB（`DataTable.vue.js`，预算 13 KB）                                         |
 | 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.3）、`pnpm verify:size` 通过                          |
 | 构建与校验 | `pnpm check`（含 `check:tokens` / `check:changelog` / `check:snippets`）通过                                                        |
+
+0.1.6 的本地门禁实测（2026-12-30）：
+
+| 项目       | 结果                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 公开组件   | 99 个（`@tagjs/ui` 99 / `@tagjs/pro` 15），`docs:check` 分类 / API / 演示 / 发版文档覆盖通过，文档代码片段编译 5 文件 / 75 片段通过 |
+| 单测       | `pnpm test` 4/4 包全部通过（CLI 69 项，含 Vue / Nuxt 生成项目标题改写断言）                                                         |
+| 体积预算   | 157 个 chunk / 196.1 KB（预算 204 KB），最大 chunk 9.7 KB（`DataTable.vue.js`，预算 13 KB）                                         |
+| 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.6）、`pnpm verify:size` 通过                          |
+| 构建与校验 | `pnpm exec vp check --fix` 与 `pnpm check` 全部通过（0 错误 0 告警，含 `check:tokens` / `check:changelog` / `check:snippets`）      |
 
 0.1.5 的本地门禁实测（2026-12-30）：
 
@@ -139,6 +149,7 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 
 | 版本  | 日期       | 关键变更                                                                                                                                                                                                | 归档                                                   |
 | ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 0.1.6 | 2026-12-30 | 修复主题设置侧栏背景预览缩略图不显示并提高渐变浓度；CLI 生成项目同步改写 `adminTitle` / `titleSuffix` 与 `.env.example` 默认值，不再残留 `TAGTAG ADMIN`；更新 CLI 使用指南与单测                        | [release-notes/0.1.6](./release-notes/0.1.6/README.md) |
 | 0.1.5 | 2026-12-30 | 文档站 Open Source 模块收口；Pro 演示站迁移 Imperial Gold 黑金工程视觉与 Geist 字体；Core 修复首页权限路由死循环；CLI 轻量模板菜单侧栏、页面 / 按钮权限、共享 Pinia 状态、`vue-tsc` 与构建分包          | [release-notes/0.1.5](./release-notes/0.1.5/README.md) |
 | 0.1.4 | 2026-12-30 | Pro BPM：并行分支 / 汇聚、或签 / 会签 / 依次审批、待办认领 / 转办 / 委派 / 加签 / 撤回 / 超时 / 抄送已读、定义版本与 v2 快照、节点表单绑定与字段权限、移动端触摸适配；Pro 演示站 macOS 风格；文档页扩容 | [release-notes/0.1.4](./release-notes/0.1.4/README.md) |
 | 0.1.3 | 2026-12-28 | 设计令牌与 Nuxt UI 主题规范收口（语义色对比度自动选档、密度 / 字体族 / 高对比度、首屏缓存、官方 `ui` 配置覆写 29 个交互组件焦点环）；DataTable / 远程下拉拆分；令牌与 Changelog 门禁                    | [release-notes/0.1.3](./release-notes/0.1.3/README.md) |

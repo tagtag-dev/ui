@@ -56,7 +56,7 @@ function onWidthInput(value: number | number[] | undefined): void {
           <span
             class="relative block h-12 w-full overflow-hidden rounded-md ring-1 ring-default/80 ring-inset"
             :class="option.preview ? 'bg-elevated' : 'grid place-items-center bg-elevated'"
-            :style="option.preview ? { backgroundImage: option.preview } : undefined"
+            :style="option.preview ? { background: option.preview } : undefined"
           >
             <UIcon v-if="!option.preview" name="i-lucide-ban" class="size-4 text-dimmed" />
           </span>

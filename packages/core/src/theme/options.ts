@@ -89,7 +89,11 @@ export function sidebarVars(value: SidebarBg): Record<string, string> {
   };
 }
 
-/** 主题面板缩略图：与 main.css 的亮色合成公式同源，避免预览和实际效果漂移。 */
+/**
+ * 主题面板缩略图（供 `background` 简写使用）：沿用 main.css 的双层几何，
+ * 但刻意放大浓度——真实侧栏 4% / 7% 的薄染缩到 48px 色块里肉眼不可辨。
+ * 末尾纯色基底须通过 `background` 简写写入（`background-image` 不接受色值）。
+ */
 export function sidebarPreview(value: SidebarBg): string | null {
   if (value === "none") return null;
   const vars = sidebarVars(value);
@@ -97,8 +101,8 @@ export function sidebarPreview(value: SidebarBg): string | null {
   const line = vars["--sb-line"];
   if (!glow || !line) return null;
   return (
-    `radial-gradient(120% 80% at 0% 0%, color-mix(in oklab, ${glow} ${vars["--sb-glow-a-light"]}, transparent), transparent 62%), ` +
-    `linear-gradient(180deg, color-mix(in oklab, ${line} ${vars["--sb-line-a-light"]}, transparent), transparent 72%), #fafafa`
+    `radial-gradient(130% 95% at 0% 0%, color-mix(in oklab, ${glow} 68%, transparent), color-mix(in oklab, ${glow} 18%, transparent) 85%), ` +
+    `linear-gradient(180deg, color-mix(in oklab, ${line} 38%, transparent), color-mix(in oklab, ${glow} 26%, transparent)), #f8fafc`
   );
 }
 
