@@ -9,19 +9,21 @@
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    title?: string;
-    description?: string;
-    padding?: "none" | "sm" | "md";
-    /** 标题的语义层级，面板默认 h2；嵌套在页面标题下时按需降级。 */
-    level?: "h1" | "h2" | "h3";
-    /** 逐槽位覆写 `UCard`，写法与 Nuxt UI 一致。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { padding: "none", level: "h2" },
-);
+const {
+  padding = "none",
+  level = "h2",
+  ui,
+  class: klass,
+} = defineProps<{
+  title?: string;
+  description?: string;
+  padding?: "none" | "sm" | "md";
+  /** 标题的语义层级，面板默认 h2；嵌套在页面标题下时按需降级。 */
+  level?: "h1" | "h2" | "h3";
+  /** 逐槽位覆写 `UCard`，写法与 Nuxt UI 一致。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const BODY_PADDING = {
   none: "p-0 sm:p-0",
@@ -35,11 +37,11 @@ const resolvedUi = computed(() =>
       header: "px-4 py-2.5 sm:px-4",
       title: "truncate text-sm font-medium",
       description: "mt-0.5 truncate text-xs",
-      body: BODY_PADDING[props.padding],
+      body: BODY_PADDING[padding],
       footer: "px-4 py-2 sm:px-4",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

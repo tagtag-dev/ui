@@ -5,7 +5,7 @@ import DataTableFilterControl from "../../components/ui/DataTableFilterControl.v
 import DateInput from "../../components/form/DateInput.vue";
 import DateRangeInput from "../../components/form/DateRangeInput.vue";
 import { uiConfig } from "../../config";
-import type { DataTableColumn } from "../../ui";
+import type { DataTableColumn, DataTableFilterState } from "../../ui";
 import { mountComponent, settle } from "../helpers/mount";
 
 const textColumn: DataTableColumn = { key: "name", label: "姓名", filter: true };
@@ -28,7 +28,7 @@ const dateRangeColumn: DataTableColumn = {
 
 describe("DataTableFilterControl", () => {
   it("文本筛选渲染输入框并转发变更", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: textColumn, filters },
     });
@@ -70,7 +70,7 @@ describe("DataTableFilterControl", () => {
   });
 
   it("下拉筛选把「全部」哨兵转换为 null", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: selectColumn, filters },
     });
@@ -93,7 +93,7 @@ describe("DataTableFilterControl", () => {
   });
 
   it("数字区间分别更新两端并输出结构化区间", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: numberColumn, filters },
     });
@@ -101,17 +101,17 @@ describe("DataTableFilterControl", () => {
 
     await inputs()[0].setValue("10");
     await inputs()[0].trigger("blur");
-    filters.value = { age: "10~" };
+    filters.value = { age: { min: 10, max: null } };
     await settle(1);
 
     await inputs()[1].setValue("20");
     await inputs()[1].trigger("blur");
-    filters.value = { age: "10~20" };
+    filters.value = { age: { min: 10, max: 20 } };
     await settle(1);
 
     await inputs()[0].setValue("");
     await inputs()[0].trigger("blur");
-    filters.value = { age: "~20" };
+    filters.value = { age: { min: null, max: 20 } };
     await settle(1);
 
     await inputs()[1].setValue("");
@@ -126,7 +126,7 @@ describe("DataTableFilterControl", () => {
   });
 
   it("下拉多选输出去重后的结构化数组并在清空时抛出 null", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: { ...selectColumn, filter: "multiSelect" }, filters },
     });
@@ -142,7 +142,7 @@ describe("DataTableFilterControl", () => {
   });
 
   it("日期筛选渲染 DateInput 并转发字符串", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: dateColumn, filters },
     });
@@ -156,7 +156,7 @@ describe("DataTableFilterControl", () => {
   });
 
   it("日期区间筛选输出结构化起止值并在清空时抛出 null", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: dateRangeColumn, filters },
     });
@@ -176,7 +176,7 @@ describe("DataTableFilterControl", () => {
   });
 
   it("键盘事件携带当前列 key 上抛", async () => {
-    const filters = ref<Record<string, string>>({});
+    const filters = ref<DataTableFilterState>({});
     const wrapper = mountComponent(DataTableFilterControl, {
       props: { column: textColumn, filters },
     });

@@ -12,18 +12,16 @@ import { dismissNotification, notifications } from "./notification";
 
 type NotificationPosition = "top-right" | "top-left" | "bottom-right" | "bottom-left";
 
-const props = withDefaults(
-  defineProps<{
-    /** 通知堆叠方位，默认右上角。 */
-    position?: NotificationPosition;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    position: "top-right",
-    ui: undefined,
-  },
-);
+const {
+  position = "top-right",
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 通知堆叠方位，默认右上角。 */
+  position?: NotificationPosition;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const TONE_ICON: Record<NotificationTone, string> = {
   primary: "i-lucide-bell",
@@ -63,8 +61,8 @@ const resolvedUi = computed(() =>
       actions: "mt-2 flex flex-wrap items-center gap-2",
       close: "shrink-0",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 

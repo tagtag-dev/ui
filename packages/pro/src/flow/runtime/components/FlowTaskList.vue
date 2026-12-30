@@ -8,31 +8,29 @@ import { filterFlowTasks, type FlowTaskFilterStatus } from "../view";
 
 type TaskRow = FlowTask & { instanceId?: string };
 
-const props = withDefaults(
-  defineProps<{
-    tasks: readonly FlowTask[];
-    title?: string;
-    defaultStatus?: FlowTaskFilterStatus;
-    assignee?: string;
-    nodeKey?: string;
-    loading?: boolean;
-    error?: string;
-    selectable?: boolean;
-    showFilters?: boolean;
-    emptyText?: string;
-  }>(),
-  {
-    title: "待办任务",
-    defaultStatus: "open",
-    assignee: undefined,
-    nodeKey: undefined,
-    loading: false,
-    error: "",
-    selectable: true,
-    showFilters: true,
-    emptyText: "当前没有符合条件的任务",
-  },
-);
+const {
+  title = "待办任务",
+  defaultStatus = "open",
+  assignee,
+  nodeKey,
+  loading = false,
+  error = "",
+  selectable = true,
+  showFilters = true,
+  emptyText = "当前没有符合条件的任务",
+  tasks,
+} = defineProps<{
+  tasks: readonly FlowTask[];
+  title?: string;
+  defaultStatus?: FlowTaskFilterStatus;
+  assignee?: string;
+  nodeKey?: string;
+  loading?: boolean;
+  error?: string;
+  selectable?: boolean;
+  showFilters?: boolean;
+  emptyText?: string;
+}>();
 
 const emit = defineEmits<{
   action: [action: "approve" | "reject" | "claim", task: FlowTask];
@@ -40,7 +38,7 @@ const emit = defineEmits<{
   open: [task: FlowTask];
 }>();
 
-const status = ref<FlowTaskFilterStatus>(props.defaultStatus);
+const status = ref<FlowTaskFilterStatus>(defaultStatus);
 const keyword = ref("");
 const selectedKeys = ref<string[]>([]);
 
@@ -59,11 +57,11 @@ function rowKey(task: FlowTask): string {
 }
 
 const filtered = computed(() =>
-  filterFlowTasks(props.tasks as TaskRow[], {
+  filterFlowTasks(tasks as TaskRow[], {
     status: status.value,
     keyword: keyword.value,
-    assignee: props.assignee,
-    nodeKey: props.nodeKey,
+    assignee: assignee,
+    nodeKey: nodeKey,
   }),
 );
 
@@ -79,9 +77,9 @@ const someSelected = computed(
 );
 
 watch(
-  () => props.tasks,
+  () => tasks,
   () => {
-    const valid = new Set((props.tasks as TaskRow[]).map((task) => rowKey(task)));
+    const valid = new Set((tasks as TaskRow[]).map((task) => rowKey(task)));
     selectedKeys.value = selectedKeys.value.filter((key) => valid.has(key));
   },
 );

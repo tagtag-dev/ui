@@ -8,9 +8,7 @@ interface TocItem {
   label: string;
 }
 
-const props = withDefaults(defineProps<{ variant?: "aside" | "inline" }>(), {
-  variant: "aside",
-});
+const { variant = "aside" } = defineProps<{ variant?: "aside" | "inline" }>();
 
 const route = useRoute();
 const items = shallowRef<TocItem[]>([]);
@@ -118,7 +116,7 @@ watch(
 </script>
 
 <template>
-  <nav v-if="props.variant === 'aside' && items.length > 1" aria-label="本页目录">
+  <nav v-if="variant === 'aside' && items.length > 1" aria-label="本页目录">
     <p class="vz-label mb-3">On this page</p>
     <ul class="space-y-0.5 border-l border-default">
       <li v-for="item in items" :key="item.id">
@@ -140,7 +138,7 @@ watch(
   </nav>
 
   <details
-    v-else-if="props.variant === 'inline' && items.length > 1"
+    v-else-if="variant === 'inline' && items.length > 1"
     :open="open"
     class="group/toc rounded-none border border-default bg-default/60"
     @toggle="onToggle"

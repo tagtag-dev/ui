@@ -13,8 +13,22 @@ function schema(): FlowSchemaV1 {
     id: "leave-flow",
     nodes: [
       { key: "s", type: "start", label: "开始", x: 0, y: 0 },
-      { key: "m1", type: "approval", label: "主管审批", x: 200, y: 0, assignee: "manager" },
-      { key: "m2", type: "approval", label: "人事审批", x: 400, y: 0, assignee: "hr" },
+      {
+        key: "m1",
+        type: "approval",
+        label: "主管审批",
+        x: 200,
+        y: 0,
+        assignees: [{ type: "user", value: "manager" }],
+      },
+      {
+        key: "m2",
+        type: "approval",
+        label: "人事审批",
+        x: 400,
+        y: 0,
+        assignees: [{ type: "user", value: "hr" }],
+      },
       { key: "e", type: "end", label: "结束", x: 600, y: 0 },
     ],
     edges: [
@@ -105,9 +119,10 @@ describe("parseFlowInstance", () => {
   it("拒绝非法输入", () => {
     expect(() => parseFlowInstance("{")).toThrow("JSON 格式无效");
     expect(() => parseFlowInstance(null)).toThrow("必须是对象");
-    expect(() => parseFlowInstance({ version: 3 })).toThrow("仅支持 version 1 / 2");
-    expect(() => parseFlowInstance({ version: 1, status: "running" })).toThrow("缺少 id");
-    expect(() => parseFlowInstance({ version: 1, id: "f", schemaId: "s", status: "bad" })).toThrow(
+    expect(() => parseFlowInstance({ version: 3 })).toThrow("仅支持 version 2");
+    expect(() => parseFlowInstance({ version: 1 })).toThrow("仅支持 version 2");
+    expect(() => parseFlowInstance({ version: 2, status: "running" })).toThrow("缺少 id");
+    expect(() => parseFlowInstance({ version: 2, id: "f", schemaId: "s", status: "bad" })).toThrow(
       "状态无效",
     );
   });

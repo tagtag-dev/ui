@@ -4,22 +4,24 @@ import { computed } from "vue";
 import { uiConfig } from "../../config";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    rows?: number;
-    variant?: "stats" | "table" | "cards" | "detail" | "list";
-    /** 读屏播报的加载文案，默认取 i18n。 */
-    label?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { rows: 4, variant: "table", label: undefined, ui: undefined },
-);
+const {
+  rows = 4,
+  variant = "table",
+  label,
+  ui,
+  class: klass,
+} = defineProps<{
+  rows?: number;
+  variant?: "stats" | "table" | "cards" | "detail" | "list";
+  /** 读屏播报的加载文案，默认取 i18n。 */
+  label?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
-const resolvedUi = computed(() => resolveUi({ root: "" }, props.ui, props.class));
-const statusLabel = computed(() => props.label ?? uiConfig.skeleton.loading);
+const resolvedUi = computed(() => resolveUi({ root: "" }, ui, klass));
+const statusLabel = computed(() => label ?? uiConfig.skeleton.loading);
 const resolvedRows = computed(() => {
-  const rows = props.rows;
   if (!Number.isFinite(rows)) return 4;
   if (rows <= 0) return 0;
   return Math.min(200, Math.floor(rows));

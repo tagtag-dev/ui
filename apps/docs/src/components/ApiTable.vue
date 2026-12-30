@@ -1,16 +1,13 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    title?: string;
-    rows: {
-      prop: string;
-      type: string;
-      default?: string;
-      description: string;
-    }[];
-  }>(),
-  { title: "API" },
-);
+const { title = "API" } = defineProps<{
+  title?: string;
+  rows: {
+    prop: string;
+    type: string;
+    default?: string;
+    description: string;
+  }[];
+}>();
 </script>
 
 <template>

@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { computed } from "vue";
+import { computed, ref } from "vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
+import UInput from "@nuxt/ui/components/Input.vue";
 import { flowNodeToneClasses, getFlowNodeDefinitions } from "../registry";
 import type { FlowNodeType } from "../types";
 
@@ -9,6 +10,17 @@ const emit = defineEmits<{
 }>();
 
 const definitions = computed(() => getFlowNodeDefinitions({ paletteOnly: true }));
+const query = ref("");
+const filteredDefinitions = computed(() => {
+  const keyword = query.value.trim().toLowerCase();
+  if (!keyword) return definitions.value;
+  return definitions.value.filter(
+    (definition) =>
+      definition.label.toLowerCase().includes(keyword) ||
+      definition.type.toLowerCase().includes(keyword) ||
+      (definition.description ?? "").toLowerCase().includes(keyword),
+  );
+});
 
 function onDragStart(event: DragEvent, type: FlowNodeType): void {
   if (!event.dataTransfer) return;
@@ -28,16 +40,24 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
         </p>
       </div>
       <span class="rounded-full bg-default px-1.5 py-0.5 text-10 font-medium text-dimmed">
-        {{ definitions.length }}
+        {{ filteredDefinitions.length }}
       </span>
     </div>
+
+    <UInput
+      v-model="query"
+      icon="i-lucide-search"
+      placeholder="搜索节点"
+      size="sm"
+      class="w-full"
+    />
 
     <div
       class="flex min-h-0 flex-1 gap-1.5 overflow-x-auto pb-1 @min-[620px]:grid @min-[620px]:grid-cols-1 @min-[620px]:content-start @min-[620px]:gap-1 @min-[620px]:overflow-x-hidden @min-[620px]:overflow-y-auto @min-[620px]:pb-0 @min-[620px]:pr-0.5"
       data-flow-palette-list
     >
       <button
-        v-for="definition in definitions"
+        v-for="definition in filteredDefinitions"
         :key="definition.type"
         type="button"
         draggable="true"
@@ -63,6 +83,14 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
           class="size-3.5 shrink-0 text-dimmed opacity-0 transition-opacity group-hover:opacity-100"
         />
       </button>
+      <p
+        v-if="filteredDefinitions.length === 0"
+        class="flex w-full flex-col items-center gap-1.5 rounded-xl border border-dashed border-default px-3 py-6 text-center @min-[620px]:w-auto"
+      >
+        <UIcon name="i-lucide-search-x" class="size-5 text-dimmed" />
+        <span class="text-xs text-muted">没有匹配的节点</span>
+        <span class="text-11 text-dimmed">换个关键词试试</span>
+      </p>
     </div>
 
     <div class="space-y-1.5 rounded-xl bg-default/60 p-2.5">

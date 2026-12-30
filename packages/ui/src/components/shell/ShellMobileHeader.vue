@@ -5,9 +5,7 @@ import NotificationBell from "../NotificationBell.vue";
 import type { ShellBrand } from "./shell-types";
 import { uiConfig } from "../../config";
 
-withDefaults(defineProps<{ brand: ShellBrand; subtitle?: string; merged: boolean }>(), {
-  subtitle: "",
-});
+const { subtitle = "" } = defineProps<{ brand: ShellBrand; subtitle?: string; merged: boolean }>();
 
 const emit = defineEmits<{ search: []; menu: [] }>();
 

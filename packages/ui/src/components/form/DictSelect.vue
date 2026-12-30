@@ -20,44 +20,42 @@ import { resolveDict } from "./dict";
 
 const model = defineModel<unknown>();
 
-const props = withDefaults(
-  defineProps<{
-    /** 字典来源：选项数组或已注册的字典名。 */
-    dict: DictSource;
-    multiple?: boolean;
-    placeholder?: string;
-    /** 是否为带语义色的选项渲染圆点，默认 true。 */
-    showDot?: boolean;
-    /** 最大可选数量（`multiple` 时生效）。 */
-    max?: number;
-    disabled?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    multiple: false,
-    placeholder: undefined,
-    showDot: true,
-    max: undefined,
-    disabled: false,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  multiple = false,
+  placeholder,
+  showDot = true,
+  max,
+  disabled = false,
+  size = "md",
+  color,
+  variant,
+  ui,
+  dict,
+} = defineProps<{
+  /** 字典来源：选项数组或已注册的字典名。 */
+  dict: DictSource;
+  multiple?: boolean;
+  placeholder?: string;
+  /** 是否为带语义色的选项渲染圆点，默认 true。 */
+  showDot?: boolean;
+  /** 最大可选数量（`multiple` 时生效）。 */
+  max?: number;
+  disabled?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
-const options = computed(() => resolveDict(props.dict));
+const options = computed(() => resolveDict(dict));
 
 /**
  * `USelectMenu` 没有 `max` 属性，多选上限在这里裁剪，
  * 避免出现「声明了 max 但实际不生效」的情况。
  */
 const maxCount = computed(() => {
-  const max = props.max;
   if (max === undefined || !Number.isFinite(max) || max < 0) return undefined;
   return Math.floor(max);
 });
@@ -66,11 +64,11 @@ const boundModel = computed<string | number | boolean | (string | number | boole
   set: (value) => {
     const max = maxCount.value;
     model.value =
-      props.multiple && max !== undefined && Array.isArray(value) ? value.slice(0, max) : value;
+      multiple && max !== undefined && Array.isArray(value) ? value.slice(0, max) : value;
   },
 });
 /** `USelectMenu` 没有 root 槽位，根节点即 `base`，宽度等类名需走 `class` 透传。 */
-const resolvedUi = computed(() => resolveUi({}, props.ui));
+const resolvedUi = computed(() => resolveUi({}, ui));
 
 /** 语义色 → 字面量类名（避免 Tailwind 动态拼接漏产）。 */
 const DOT_CLASS: Record<string, string> = {
@@ -106,7 +104,7 @@ const hasDots = computed(() =>
     :color="color"
     :variant="variant"
     :ui="resolvedUi"
-    :class="props.class"
+    :class="klass"
   >
     <template v-if="$slots['item-leading'] || (showDot && hasDots)" #item-leading="slotProps">
       <slot name="item-leading" v-bind="slotProps">

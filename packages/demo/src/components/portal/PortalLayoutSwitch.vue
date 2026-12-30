@@ -2,9 +2,7 @@
 /** 用户端版式切换：侧栏导航 ↔ 顶栏导航。 */
 import type { PortalLayoutMode } from "@tagjs/ui";
 
-defineProps<{ modelValue: PortalLayoutMode }>();
-
-const emit = defineEmits<{ "update:modelValue": [value: PortalLayoutMode] }>();
+const modelValue = defineModel<PortalLayoutMode>({ required: true });
 
 const OPTIONS: { value: PortalLayoutMode; label: string; icon: string; hint: string }[] = [
   {
@@ -43,7 +41,7 @@ const OPTIONS: { value: PortalLayoutMode; label: string; icon: string; hint: str
             : 'text-muted hover:text-default'
         "
         :aria-pressed="modelValue === option.value"
-        @click="emit('update:modelValue', option.value)"
+        @click="modelValue = option.value"
       >
         <UIcon :name="option.icon" class="size-3.5" />
         <span class="hidden sm:inline">{{ option.label }}</span>

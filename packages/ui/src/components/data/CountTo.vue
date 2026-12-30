@@ -8,55 +8,51 @@
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { easeOutExpo, formatNumber, interpolate } from "./format";
 
-const props = withDefaults(
-  defineProps<{
-    value: number;
-    /** 动画起点，默认 0。 */
-    from?: number;
-    /** 动画时长（毫秒），默认 1200。 */
-    duration?: number;
-    precision?: number;
-    separator?: string;
-    prefix?: string;
-    suffix?: string;
-    animated?: boolean;
-  }>(),
-  {
-    from: 0,
-    duration: 1200,
-    precision: 0,
-    separator: ",",
-    prefix: "",
-    suffix: "",
-    animated: true,
-  },
-);
+const {
+  from = 0,
+  duration = 1200,
+  precision = 0,
+  separator = ",",
+  prefix = "",
+  suffix = "",
+  animated = true,
+  value,
+} = defineProps<{
+  value: number;
+  /** 动画起点，默认 0。 */
+  from?: number;
+  /** 动画时长（毫秒），默认 1200。 */
+  duration?: number;
+  precision?: number;
+  separator?: string;
+  prefix?: string;
+  suffix?: string;
+  animated?: boolean;
+}>();
 
-const display = ref(props.value);
+const display = ref(value);
 const text = computed(
-  () =>
-    `${props.prefix}${formatNumber(display.value, props.precision, props.separator)}${props.suffix}`,
+  () => `${prefix}${formatNumber(display.value, precision, separator)}${suffix}`,
 );
 
 let frame = 0;
 let startTime = 0;
 let startValue = 0;
-let target = props.value;
+let target = value;
 
 function stop(): void {
   if (frame) {
-    if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+    cancelAnimationFrame(frame);
     frame = 0;
   }
 }
 
 function prefersReducedMotion(): boolean {
-  if (typeof window === "undefined" || !window.matchMedia) return false;
+  if (typeof window === "undefined") return false;
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
 function normalizedDuration(): number {
-  const duration = props.duration;
   if (!Number.isFinite(duration)) return 1200;
   return Math.max(0, duration);
 }
@@ -75,7 +71,7 @@ function tick(now: number): void {
 
 function animateTo(value: number): void {
   stop();
-  if (!props.animated || typeof requestAnimationFrame === "undefined" || prefersReducedMotion()) {
+  if (!animated || prefersReducedMotion()) {
     display.value = value;
     return;
   }
@@ -85,38 +81,35 @@ function animateTo(value: number): void {
     display.value = value;
     return;
   }
-  startTime =
-    typeof performance !== "undefined" && typeof performance.now === "function"
-      ? performance.now()
-      : Date.now();
+  startTime = performance.now();
   frame = requestAnimationFrame(tick);
 }
 
 watch(
-  () => props.value,
+  () => value,
   (value) => animateTo(value),
 );
 
 watch(
-  () => props.animated,
+  () => animated,
   (animated) => {
     if (!animated) {
       stop();
-      display.value = props.value;
+      display.value = value;
     } else {
-      animateTo(props.value);
+      animateTo(value);
     }
   },
 );
 
 onMounted(() => {
-  if (!props.animated) {
-    display.value = props.value;
+  if (!animated) {
+    display.value = value;
     return;
   }
   // 首帧已渲染目标值（SSR / 水合），在浏览器绘制前退回起点再开始动画。
-  display.value = Number.isFinite(props.from) ? props.from : 0;
-  animateTo(props.value);
+  display.value = Number.isFinite(from) ? from : 0;
+  animateTo(value);
 });
 
 onBeforeUnmount(stop);

@@ -18,17 +18,15 @@ import {
 
 const columns = defineModel<KanbanColumn[]>("columns", { default: () => [] });
 
-const props = withDefaults(
-  defineProps<{
-    disabled?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    disabled: false,
-    ui: undefined,
-  },
-);
+const {
+  disabled = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  disabled?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   move: [event: KanbanMoveEvent];
@@ -56,8 +54,8 @@ const resolvedUi = computed(() =>
       empty:
         "rounded-md border border-dashed border-default px-3 py-6 text-center text-xs text-dimmed",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -70,7 +68,7 @@ function locate(itemId: string): { column: KanbanColumn; index: number } | null 
 }
 
 function onDragStart(column: KanbanColumn, item: KanbanItem, event: DragEvent): void {
-  if (props.disabled) {
+  if (disabled) {
     event.preventDefault();
     return;
   }
@@ -84,7 +82,7 @@ function onDragStart(column: KanbanColumn, item: KanbanItem, event: DragEvent): 
 
 function canDropInto(target: KanbanColumn): boolean {
   const state = dragging.value;
-  if (!state || props.disabled) return false;
+  if (!state || disabled) return false;
   if (target.id === state.from) return true;
   return target.limit === undefined || target.items.length < target.limit;
 }

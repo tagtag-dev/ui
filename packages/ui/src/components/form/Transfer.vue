@@ -17,26 +17,25 @@ import {
 
 const model = defineModel<TransferKey[]>({ default: () => [] });
 
-const props = withDefaults(
-  defineProps<{
-    items: TransferItem[];
-    /** 左右两栏标题，缺省读取 uiConfig。 */
-    titles?: [string, string];
-    searchable?: boolean;
-    disabled?: boolean;
-    /** 列表区域高度（CSS 值），默认 `16rem`。 */
-    height?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    titles: undefined,
-    searchable: true,
-    disabled: false,
-    height: "16rem",
-    ui: undefined,
-  },
-);
+const {
+  titles,
+  searchable = true,
+  disabled = false,
+  height = "16rem",
+  ui,
+  items,
+  class: klass,
+} = defineProps<{
+  items: TransferItem[];
+  /** 左右两栏标题，缺省读取 uiConfig。 */
+  titles?: [string, string];
+  searchable?: boolean;
+  disabled?: boolean;
+  /** 列表区域高度（CSS 值），默认 `16rem`。 */
+  height?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [value: TransferKey[]];
@@ -52,12 +51,12 @@ const keyText = (value: TransferKey): string => String(value);
 const selectedSet = computed(() => new Set((model.value ?? []).map(keyText)));
 
 const sourceItems = computed(() =>
-  props.items.filter((item) => !selectedSet.value.has(keyText(item.value))),
+  items.filter((item) => !selectedSet.value.has(keyText(item.value))),
 );
 
 const targetItems = computed(() =>
   (model.value ?? [])
-    .map((value) => props.items.find((item) => keyText(item.value) === keyText(value)))
+    .map((value) => items.find((item) => keyText(item.value) === keyText(value)))
     .filter((item): item is TransferItem => Boolean(item)),
 );
 
@@ -106,11 +105,11 @@ const targetAllChecked = computed(
     targetSelectable.value.every((item) => targetChecked.value.includes(keyText(item.value))),
 );
 
-const canMoveRight = computed(() => !props.disabled && sourceChecked.value.length > 0);
-const canMoveLeft = computed(() => !props.disabled && targetChecked.value.length > 0);
+const canMoveRight = computed(() => !disabled && sourceChecked.value.length > 0);
+const canMoveLeft = computed(() => !disabled && targetChecked.value.length > 0);
 
-const leftTitle = computed(() => props.titles?.[0] ?? uiConfig.transfer.sourceTitle);
-const rightTitle = computed(() => props.titles?.[1] ?? uiConfig.transfer.targetTitle);
+const leftTitle = computed(() => titles?.[0] ?? uiConfig.transfer.sourceTitle);
+const rightTitle = computed(() => titles?.[1] ?? uiConfig.transfer.targetTitle);
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -125,8 +124,8 @@ const resolvedUi = computed(() =>
       empty: "px-3 py-6 text-center text-xs text-dimmed",
       actions: "flex shrink-0 flex-col items-center justify-center gap-2",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -136,7 +135,7 @@ function isChecked(side: "source" | "target", value: TransferKey): boolean {
 }
 
 function toggle(side: "source" | "target", item: TransferItem): void {
-  if (props.disabled || item.disabled) return;
+  if (disabled || item.disabled) return;
   const key = keyText(item.value);
   const list = side === "source" ? sourceChecked : targetChecked;
   list.value = list.value.includes(key)
@@ -145,7 +144,7 @@ function toggle(side: "source" | "target", item: TransferItem): void {
 }
 
 function toggleAll(side: "source" | "target"): void {
-  if (props.disabled) return;
+  if (disabled) return;
   if (side === "source") {
     const all = sourceAllChecked.value;
     const keys = sourceSelectable.value.map((item) => keyText(item.value));

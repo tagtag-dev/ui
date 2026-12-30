@@ -15,17 +15,18 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useMenuStore, useTagTabsStore, type TagTabScope } from "@tagjs/core";
 
-const props = withDefaults(
-  defineProps<{
-    /** 变化时强制重挂当前路由组件（用于「刷新当前页」）。 */
-    reloadKey?: number;
-    /** 标签作用域：决定参与缓存的标签集合；缺省时仅缓存当前页。 */
-    scope?: TagTabScope;
-    /** 缓存上限，超出时按最近最少使用淘汰。 */
-    max?: number;
-  }>(),
-  { reloadKey: 0, scope: undefined, max: 20 },
-);
+const {
+  reloadKey = 0,
+  scope,
+  max = 20,
+} = defineProps<{
+  /** 变化时强制重挂当前路由组件（用于「刷新当前页」）。 */
+  reloadKey?: number;
+  /** 标签作用域：决定参与缓存的标签集合；缺省时仅缓存当前页。 */
+  scope?: TagTabScope;
+  /** 缓存上限，超出时按最近最少使用淘汰。 */
+  max?: number;
+}>();
 
 const emit = defineEmits<{
   beforeEnter: [];
@@ -39,7 +40,7 @@ const menu = useMenuStore();
 
 function keepAliveOf(path: string): boolean {
   const resolved = router.resolve(path);
-  const configured = (props.scope === "portal" ? menu.portalKeepAlive : menu.adminKeepAlive).get(
+  const configured = (scope === "portal" ? menu.portalKeepAlive : menu.adminKeepAlive).get(
     resolved.path,
   );
   if (configured !== undefined) return configured;
@@ -52,7 +53,7 @@ function keepAliveOf(path: string): boolean {
  */
 const include = computed<string[]>(() => {
   const names = new Set<string>();
-  const paths = props.scope ? tabs.tabsOf(props.scope).map((tab) => tab.path) : [route.fullPath];
+  const paths = scope ? tabs.tabsOf(scope).map((tab) => tab.path) : [route.fullPath];
 
   for (const path of paths) {
     if (!keepAliveOf(path)) continue;
@@ -66,7 +67,7 @@ const include = computed<string[]>(() => {
   return [...names];
 });
 
-const cacheKey = computed<string>(() => `${route.fullPath}-${props.reloadKey}`);
+const cacheKey = computed<string>(() => `${route.fullPath}-${reloadKey}`);
 </script>
 
 <template>

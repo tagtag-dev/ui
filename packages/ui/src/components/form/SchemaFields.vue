@@ -12,17 +12,20 @@ import { isFieldDisabled, isFieldVisible } from "./schema";
 import FormItem from "./FormItem.vue";
 import SchemaFieldControl from "./SchemaFieldControl.vue";
 
-const props = withDefaults(
-  defineProps<{
-    fields: FormFieldSchema[];
-    state: Record<string, unknown>;
-    columns?: number;
-    disabled?: boolean;
-    /** 宿主传入的自定义字段插槽，递归容器时继续透传。 */
-    hostSlots?: Record<string, Slot | undefined>;
-  }>(),
-  { columns: 1, disabled: false, hostSlots: undefined },
-);
+const {
+  columns = 1,
+  disabled = false,
+  hostSlots,
+  state,
+  fields,
+} = defineProps<{
+  fields: FormFieldSchema[];
+  state: Record<string, unknown>;
+  columns?: number;
+  disabled?: boolean;
+  /** 宿主传入的自定义字段插槽，递归容器时继续透传。 */
+  hostSlots?: Record<string, Slot | undefined>;
+}>();
 
 const emit = defineEmits<{
   change: [name: string, value: unknown, state: Record<string, unknown>];
@@ -30,13 +33,13 @@ const emit = defineEmits<{
 
 const ownSlots = useSlots();
 const slotMap = computed<Record<string, Slot | undefined>>(
-  () => props.hostSlots ?? (ownSlots as Record<string, Slot | undefined>),
+  () => hostSlots ?? (ownSlots as Record<string, Slot | undefined>),
 );
 
 const activeTabs = reactive<Record<string, string>>({});
 
 function visibleChildren(field: FormFieldSchema): FormFieldSchema[] {
-  return (field.children ?? []).filter((child) => isFieldVisible(child, props.state));
+  return (field.children ?? []).filter((child) => isFieldVisible(child, state));
 }
 
 function normalizeColumns(value: number | undefined): number {
@@ -44,7 +47,7 @@ function normalizeColumns(value: number | undefined): number {
 }
 
 function containerColumns(field: FormFieldSchema): number {
-  return normalizeColumns(field.columns ?? props.columns);
+  return normalizeColumns(field.columns ?? columns);
 }
 
 function columnsStyle(columns: number): Record<string, string> {
@@ -56,12 +59,12 @@ function containerStyle(field: FormFieldSchema): Record<string, string> {
 }
 
 function spanValue(field: FormFieldSchema): number {
-  const columns = normalizeColumns(props.columns);
-  if (field.span === "full") return columns;
+  const cols = normalizeColumns(columns);
+  if (field.span === "full") return cols;
   if (typeof field.span === "number" && Number.isFinite(field.span)) {
-    return Math.min(Math.max(Math.floor(field.span), 1), columns);
+    return Math.min(Math.max(Math.floor(field.span), 1), cols);
   }
-  return field.container ? columns : Math.min(1, columns);
+  return field.container ? cols : Math.min(1, cols);
 }
 
 function tabsOf(field: FormFieldSchema): Array<{ key: string; label: string }> {
@@ -82,13 +85,11 @@ function tabFields(field: FormFieldSchema): FormFieldSchema[] {
 }
 
 function setValue(field: FormFieldSchema, value: unknown): void {
-  props.state[field.name] = value;
-  emit("change", field.name, value, props.state);
+  state[field.name] = value;
+  emit("change", field.name, value, state);
 }
 
-const visibleFields = computed(() =>
-  props.fields.filter((field) => isFieldVisible(field, props.state)),
-);
+const visibleFields = computed(() => fields.filter((field) => isFieldVisible(field, state)));
 
 /**
  * 叶子字段渲染：优先使用宿主自定义插槽，否则回落到内置控件。
@@ -100,15 +101,15 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
   const field = p.field;
   const payload = {
     field,
-    value: props.state[field.name],
+    value: state[field.name],
     setValue: (value: unknown) => setValue(field, value),
   };
   const render = slotMap.value[`field-${field.name}`] ?? slotMap.value.field;
   if (render) return render(payload) ?? null;
   return h(SchemaFieldControl, {
     field,
-    state: props.state,
-    disabled: props.disabled || isFieldDisabled(field, props.state),
+    state: state,
+    disabled: disabled || isFieldDisabled(field, state),
     setValue: payload.setValue,
   });
 }

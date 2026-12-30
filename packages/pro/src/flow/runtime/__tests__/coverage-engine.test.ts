@@ -34,7 +34,7 @@ function simpleApproval(extra: Partial<FlowNode> = {}): FlowSchemaV1 {
     id: "simple",
     nodes: [
       node("s", "start"),
-      node("a", "approval", { assignee: "alice", ...extra }),
+      node("a", "approval", { assignees: [{ type: "user", value: "alice" }], ...extra }),
       node("e", "end"),
     ],
     edges: [edge("e1", "s", "a"), edge("e2", "a", "e")],
@@ -65,7 +65,11 @@ describe("表单、附件与抄送", () => {
           assignees: [{ type: "user", value: "watcher" }],
           formBinding: { formId: "form-cc" },
         }),
-        node("a", "approval", { assignee: "alice", formId: "form-a", dueInMinutes: 5 }),
+        node("a", "approval", {
+          assignees: [{ type: "user", value: "alice" }],
+          formId: "form-a",
+          dueInMinutes: 5,
+        }),
         node("e", "end"),
       ],
       edges: [edge("e1", "s", "cc"), edge("e2", "cc", "a"), edge("e3", "a", "e")],
@@ -181,8 +185,8 @@ describe("连线选择与并行边界", () => {
       nodes: [
         node("s", "start"),
         node("f", "fork"),
-        node("a", "approval", { assignee: "alice" }),
-        node("b", "approval", { assignee: "bob" }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
         node("j", "join"),
       ],
       edges: [
@@ -210,8 +214,8 @@ describe("引擎内部边界分支", () => {
       id: "loop",
       nodes: [
         node("s", "start"),
-        node("a", "approval", { assignee: "alice" }),
-        node("b", "approval", { assignee: "bob" }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
         node("e", "end"),
       ],
       edges: [edge("e1", "s", "a"), edge("e2", "a", "b"), edge("e3", "b", "e")],
@@ -339,7 +343,6 @@ describe("引擎内部边界分支", () => {
       ],
       approvalMode: "sequential",
       dueInMinutes: 5,
-      assignee: undefined,
     });
     const started = startFlowInstance(dueSchema, { now: 0 });
     const second = completeFlowTask(started, dueSchema, "t1", { operator: "alice", now: 10 });
@@ -409,7 +412,10 @@ describe("引擎内部边界分支", () => {
     const tokenSchema: FlowSchemaV1 = {
       version: 1,
       id: "token",
-      nodes: [node("a", "approval", { assignee: "alice" }), node("e", "end")],
+      nodes: [
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("e", "end"),
+      ],
       edges: [edge("e1", "a", "e")],
     };
     expect(() => addSignTask(noToken, tokenSchema, "t1", { to: "bob" })).toThrow("关联的执行令牌");

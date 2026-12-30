@@ -75,10 +75,7 @@ export function mergeTagTagConfig(target: TagTagConfig, patch: DeepPartial<TagTa
 
 /** 基于默认值生成一份独立配置对象（多实例上下文使用）。 */
 export function resolveTagTagConfig(patch?: DeepPartial<TagTagConfig>): TagTagConfig {
-  const config: TagTagConfig =
-    typeof structuredClone === "function"
-      ? structuredClone(DEFAULTS)
-      : (JSON.parse(JSON.stringify(DEFAULTS)) as TagTagConfig);
+  const config: TagTagConfig = structuredClone(DEFAULTS);
   if (patch) mergeTagTagConfig(config, patch);
   return config;
 }

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, watch } from "vue";
+import { computed, ref } from "vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import type { FormFieldSchema } from "@tagjs/ui/form";
@@ -48,6 +48,9 @@ const allTabs: Array<{ key: TabKey; label: string; icon: string }> = [
 ];
 
 const tabs = computed(() => (isContainer.value ? allTabs.slice(0, 1) : allTabs));
+const currentTab = computed<TabKey>(() =>
+  tabs.value.some((tab) => tab.key === activeTab.value) ? activeTab.value : "basic",
+);
 
 const typeIcon = computed(() => {
   switch (props.valueType) {
@@ -82,13 +85,6 @@ const activeConditionCount = computed(() => {
   if (field.disabled && typeof field.disabled === "object") count += 1;
   return count;
 });
-
-watch(
-  () => props.field?.key,
-  () => {
-    activeTab.value = "basic";
-  },
-);
 </script>
 
 <template>
@@ -136,11 +132,11 @@ watch(
         type="button"
         class="flex flex-1 items-center justify-center gap-1 rounded-md px-1.5 py-1 text-11 font-medium transition"
         :class="
-          activeTab === tab.key
+          currentTab === tab.key
             ? 'bg-default text-highlighted shadow-xs'
             : 'text-muted hover:text-highlighted'
         "
-        :aria-pressed="activeTab === tab.key"
+        :aria-pressed="currentTab === tab.key"
         @click="activeTab = tab.key"
       >
         <UIcon :name="tab.icon" class="size-3.5" />
@@ -155,7 +151,7 @@ watch(
     </div>
 
     <div class="mt-4 min-h-0 flex-1 space-y-5 overflow-y-auto pr-0.5">
-      <template v-if="activeTab === 'basic'">
+      <template v-if="currentTab === 'basic'">
         <DesignerContainerSection v-if="isContainer" :field="field" @patch="emitPatch" />
 
         <DesignerFieldSection
@@ -170,7 +166,7 @@ watch(
         />
       </template>
 
-      <template v-else-if="activeTab === 'rules'">
+      <template v-else-if="currentTab === 'rules'">
         <DesignerRulesPanel :field="field" :value-type="valueType" @patch="emitPatch" />
       </template>
 

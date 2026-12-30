@@ -56,7 +56,7 @@ describe("useDataTableHeader", () => {
     api.setColumnFilter("age", { min: "18", max: null });
     expect(changes).toHaveLength(1);
 
-    api.setColumnFilter("age", "10~20");
+    api.setColumnFilter("age", { min: 10, max: 20 });
     expect(columnFilters.value).toEqual({ age: { min: 10, max: 20 } });
 
     api.setColumnFilter("age", { invalid: true });

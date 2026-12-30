@@ -20,46 +20,44 @@ import { digitsOnly, formatChinaPhone } from "./phone";
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 国家/地区码，展示为 `+{countryCode}`，默认 `86`。 */
-    countryCode?: string;
-    /** 是否展示国家码前缀，默认 true。 */
-    showCountryCode?: boolean;
-    /** 最多保留的位数，默认 11。 */
-    maxlength?: number;
-    /** 失焦后是否按 3-4-4 分组展示，默认 true。 */
-    format?: boolean;
-    placeholder?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    readonly?: boolean;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    countryCode: "86",
-    showCountryCode: true,
-    maxlength: 11,
-    format: true,
-    placeholder: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    readonly: false,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  countryCode = "86",
+  showCountryCode = true,
+  maxlength = 11,
+  format = true,
+  placeholder,
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  readonly = false,
+  name,
+  id,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 国家/地区码，展示为 `+{countryCode}`，默认 `86`。 */
+  countryCode?: string;
+  /** 是否展示国家码前缀，默认 true。 */
+  showCountryCode?: boolean;
+  /** 最多保留的位数，默认 11。 */
+  maxlength?: number;
+  /** 失焦后是否按 3-4-4 分组展示，默认 true。 */
+  format?: boolean;
+  placeholder?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  readonly?: boolean;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const focused = ref(false);
-const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({}, ui, klass));
 
 /**
  * 国家码前缀内嵌在 `UInput` 的 leading 槽里，而 Nuxt UI 的 `ps-*` 只按图标宽度预留，
@@ -67,14 +65,14 @@ const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
  * 留出前缀宽度与一个呼吸间距；自定义 leading 或隐藏前缀时交还原生行为。
  */
 const slots = useSlots();
-const prefix = computed(() => `+${props.countryCode}`);
+const prefix = computed(() => `+${countryCode}`);
 const inputStyle = computed(() => {
-  if (!props.showCountryCode || slots.leading) return undefined;
+  if (!showCountryCode || slots.leading) return undefined;
   return { paddingInlineStart: `calc(${prefix.value.length}ch + 1.25rem)` };
 });
 
 function display(value: string | null | undefined): string {
-  return props.format ? formatChinaPhone(value) : digitsOnly(value, props.maxlength);
+  return format ? formatChinaPhone(value) : digitsOnly(value, maxlength);
 }
 
 const text = ref(display(model.value));
@@ -87,7 +85,7 @@ watch(
 );
 
 watch(
-  () => props.format,
+  () => format,
   () => {
     if (!focused.value) text.value = display(model.value);
   },
@@ -95,11 +93,11 @@ watch(
 
 function handleFocus(): void {
   focused.value = true;
-  text.value = digitsOnly(model.value, props.maxlength);
+  text.value = digitsOnly(model.value, maxlength);
 }
 
 function handleInput(value: string | number | null | undefined): void {
-  const next = digitsOnly(value, props.maxlength);
+  const next = digitsOnly(value, maxlength);
   text.value = next;
   model.value = next;
 }

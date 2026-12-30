@@ -16,6 +16,7 @@ import {
   ref,
   shallowRef,
   watch,
+  useTemplateRef,
 } from "vue";
 import {
   resolveUi,
@@ -43,67 +44,65 @@ defineOptions({ inheritAttrs: false });
 
 const model = defineModel<File | File[] | null>({ default: null });
 
-const props = withDefaults(
-  defineProps<{
-    accept?: string;
-    multiple?: boolean;
-    /** 单文件大小上限（字节）。 */
-    maxSize?: number;
-    /** 最大文件数；单选模式恒为 1。 */
-    maxFiles?: number;
-    dropzone?: boolean;
-    preview?: boolean;
-    fileDelete?: boolean | Record<string, unknown>;
-    disabled?: boolean;
-    label?: string;
-    description?: string;
-    /** 拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。 */
-    ariaLabel?: string;
-    icon?: string | boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: "area" | "button";
-    layout?: "grid" | "list";
-    position?: "inside" | "outside";
-    /** 允许粘贴文件（剪贴板图片/文件）上传，默认开启。 */
-    paste?: boolean;
-    /** 自定义上传执行器；传入后自动上传并展示进度与重试。 */
-    upload?: (
-      file: File,
-      context: { onProgress: (percent: number) => void; signal: AbortSignal },
-    ) => Promise<unknown>;
-    /** 传入 `upload` 后是否自动开始上传，默认开启。 */
-    autoUpload?: boolean;
-    /** 选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。 */
-    crop?: FileUploadCrop;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    accept: undefined,
-    multiple: false,
-    maxSize: undefined,
-    maxFiles: undefined,
-    dropzone: true,
-    preview: true,
-    fileDelete: true,
-    disabled: false,
-    label: undefined,
-    description: undefined,
-    ariaLabel: undefined,
-    icon: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    layout: "grid",
-    position: "outside",
-    paste: true,
-    upload: undefined,
-    autoUpload: true,
-    crop: undefined,
-    ui: undefined,
-  },
-);
+const {
+  accept,
+  multiple = false,
+  maxSize,
+  maxFiles,
+  dropzone = true,
+  preview = true,
+  fileDelete = true,
+  disabled = false,
+  label,
+  description,
+  ariaLabel,
+  icon = undefined,
+  size = "md",
+  color,
+  variant,
+  layout = "grid",
+  position = "outside",
+  paste = true,
+  upload,
+  autoUpload = true,
+  crop,
+  ui,
+  class: klass,
+} = defineProps<{
+  accept?: string;
+  multiple?: boolean;
+  /** 单文件大小上限（字节）。 */
+  maxSize?: number;
+  /** 最大文件数；单选模式恒为 1。 */
+  maxFiles?: number;
+  dropzone?: boolean;
+  preview?: boolean;
+  fileDelete?: boolean | Record<string, unknown>;
+  disabled?: boolean;
+  label?: string;
+  description?: string;
+  /** 拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。 */
+  ariaLabel?: string;
+  icon?: string | boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: "area" | "button";
+  layout?: "grid" | "list";
+  position?: "inside" | "outside";
+  /** 允许粘贴文件（剪贴板图片/文件）上传，默认开启。 */
+  paste?: boolean;
+  /** 自定义上传执行器；传入后自动上传并展示进度与重试。 */
+  upload?: (
+    file: File,
+    context: { onProgress: (percent: number) => void; signal: AbortSignal },
+  ) => Promise<unknown>;
+  /** 传入 `upload` 后是否自动开始上传，默认开启。 */
+  autoUpload?: boolean;
+  /** 选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。 */
+  crop?: FileUploadCrop;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   reject: [files: File[], reason: FileRejectReason];
@@ -139,7 +138,7 @@ defineSlots<{
   "file-trailing"?: FileSlot;
 }>();
 
-const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({}, ui, klass));
 const forwardedSlots = [
   "default",
   "leading",
@@ -156,10 +155,8 @@ const forwardedSlots = [
   "file-trailing",
 ] as const;
 
-const rootRef = ref<HTMLElement | null>(null);
-const dropzoneLabel = computed(
-  () => props.ariaLabel || props.label || uiConfig.fileUpload.uploadLabel,
-);
+const rootRef = useTemplateRef<HTMLElement | null>("rootRef");
+const dropzoneLabel = computed(() => ariaLabel || label || uiConfig.fileUpload.uploadLabel);
 
 function syncDropzoneLabel(): void {
   const dropzone = rootRef.value?.querySelector<HTMLElement>('[data-slot="base"]');
@@ -175,7 +172,7 @@ function toFiles(value: File | File[] | null | undefined): File[] {
 }
 
 function commit(files: File[]): void {
-  model.value = props.multiple ? files : (files[0] ?? null);
+  model.value = multiple ? files : (files[0] ?? null);
 }
 
 const {
@@ -183,8 +180,8 @@ const {
   syncTasks: syncUploadTasks,
   retry,
 } = useUploadTasks({
-  upload: () => props.upload,
-  autoUpload: () => props.autoUpload,
+  upload: () => upload,
+  autoUpload: () => autoUpload,
   events: {
     start: (file) => emit("upload-start", file),
     progress: (file, percent) => emit("upload-progress", file, percent),
@@ -221,19 +218,16 @@ watch(model, (value) => {
     return;
   }
 
-  const limit = props.maxFiles ?? (props.multiple ? undefined : 1);
+  const limit = maxFiles ?? (multiple ? undefined : 1);
   const { accepted, rejected, reason } = validateFiles(files, {
-    maxSize: props.maxSize,
+    maxSize: maxSize,
     maxFiles: limit,
-    accept: props.accept,
+    accept: accept,
   });
   if (rejected.length) {
     commit(accepted);
     emit("reject", rejected, reason ?? "size");
-    emit(
-      "error",
-      describeFileReject(reason, rejected, { maxSize: props.maxSize, maxFiles: limit }),
-    );
+    emit("error", describeFileReject(reason, rejected, { maxSize: maxSize, maxFiles: limit }));
     return;
   }
   syncTasks(value);
@@ -251,7 +245,7 @@ function handleChange(): void {
 }
 
 async function handlePaste(event: ClipboardEvent): Promise<void> {
-  if (!props.paste || props.disabled) return;
+  if (!paste || disabled) return;
   const pasted = Array.from(event.clipboardData?.files ?? []);
   if (!pasted.length) return;
   event.preventDefault();
@@ -270,13 +264,13 @@ async function handlePaste(event: ClipboardEvent): Promise<void> {
     }
   }
 
-  model.value = props.multiple ? [...current, ...results] : (results[0] ?? null);
+  model.value = multiple ? [...current, ...results] : (results[0] ?? null);
   await nextTick();
   emit("change", model.value);
   syncTasks(model.value);
 }
 
-const cropOptions = computed(() => resolveCropOptions(props.crop));
+const cropOptions = computed(() => resolveCropOptions(crop));
 const cropFrameWidth = 320;
 const cropOpen = ref(false);
 const cropFile = shallowRef<File | null>(null);
@@ -329,17 +323,11 @@ function isImageFile(file: File): boolean {
 }
 
 function revokeCropSrc(): void {
-  if (cropSrc.value && typeof URL !== "undefined" && typeof URL.revokeObjectURL === "function") {
-    URL.revokeObjectURL(cropSrc.value);
-  }
+  if (cropSrc.value) URL.revokeObjectURL(cropSrc.value);
   cropSrc.value = "";
 }
 
 async function openCropImage(file: File): Promise<void> {
-  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") {
-    cropError.value = uiConfig.fileUpload.cropFailed;
-    return;
-  }
   const token = ++cropLoadToken;
   cropImage.value = null;
   revokeCropSrc();
@@ -455,7 +443,7 @@ function handlePointerUp(event?: PointerEvent): void {
 }
 
 async function handleNativeUpdate(value: File | File[] | null | undefined): Promise<void> {
-  if (props.disabled) return;
+  if (disabled) return;
   if (!cropOptions.value) {
     model.value = value ?? null;
     return;
@@ -471,7 +459,7 @@ async function handleNativeUpdate(value: File | File[] | null | undefined): Prom
       results.push(file);
     }
   }
-  model.value = props.multiple ? results : (results[0] ?? null);
+  model.value = multiple ? results : (results[0] ?? null);
   emit("change", model.value);
 }
 </script>

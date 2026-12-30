@@ -54,6 +54,16 @@ function removeTab(key: string): void {
   tabDrafts.value = remaining.map((tab) => ({ ...tab }));
   emit("patch", { tabs: remaining, children }, "container:remove-tab");
 }
+
+function moveTab(index: number, delta: number): void {
+  const target = index + delta;
+  if (target < 0 || target >= tabDrafts.value.length) return;
+  const next = [...tabDrafts.value];
+  const [moved] = next.splice(index, 1);
+  if (!moved) return;
+  next.splice(target, 0, moved);
+  writeTabs(next, "container:tab-order");
+}
 </script>
 
 <template>
@@ -69,6 +79,24 @@ function removeTab(key: string): void {
         class="flex-1"
         placeholder="标签页名称"
         @update:model-value="(value: string | number) => renameTab(index, String(value ?? ''))"
+      />
+      <UButton
+        icon="i-lucide-arrow-up"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        aria-label="上移标签页"
+        :disabled="index === 0"
+        @click="moveTab(index, -1)"
+      />
+      <UButton
+        icon="i-lucide-arrow-down"
+        color="neutral"
+        variant="ghost"
+        size="xs"
+        aria-label="下移标签页"
+        :disabled="index === tabDrafts.length - 1"
+        @click="moveTab(index, 1)"
       />
       <UButton
         icon="i-lucide-x"

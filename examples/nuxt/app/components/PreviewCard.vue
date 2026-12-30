@@ -1,6 +1,6 @@
 <script setup lang="ts">
 /** 表单页右侧实时预览卡片：统一主题氛围底与轻量描边。 */
-withDefaults(defineProps<{ label?: string }>(), { label: "实时预览" });
+const { label = "实时预览" } = defineProps<{ label?: string }>();
 
 defineSlots<{
   extra?: () => unknown;

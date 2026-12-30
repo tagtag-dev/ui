@@ -3,14 +3,11 @@ import { computed } from "vue";
 
 type Tone = "info" | "success" | "warning" | "neutral";
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    tone?: Tone;
-    icon?: string;
-  }>(),
-  { tone: "info", icon: undefined },
-);
+const { tone = "info", icon } = defineProps<{
+  title: string;
+  tone?: Tone;
+  icon?: string;
+}>();
 
 const tones: Record<Tone, { box: string; label: string; icon: string }> = {
   info: {
@@ -35,8 +32,8 @@ const tones: Record<Tone, { box: string; label: string; icon: string }> = {
   },
 };
 
-const style = computed(() => tones[props.tone]);
-const iconName = computed(() => props.icon ?? style.value.icon);
+const style = computed(() => tones[tone]);
+const iconName = computed(() => icon ?? style.value.icon);
 </script>
 
 <template>

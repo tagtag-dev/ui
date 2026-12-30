@@ -17,29 +17,30 @@ interface FormApi {
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = withDefaults(defineProps<FormDrawerProps>(), {
-  subtitle: "",
-  description: "",
-  schema: undefined,
-  validate: undefined,
-  validateOn: undefined,
-  columns: 1,
-  size: "md",
-  tone: "primary",
-  side: "right",
-  submitLabel: undefined,
-  cancelLabel: undefined,
-  loading: false,
-  onSubmit: undefined,
-  closeOnSuccess: true,
-  beforeClose: undefined,
-  showFooter: true,
-  ui: undefined,
-  formUi: undefined,
-});
+const {
+  class: klass,
+  subtitle = "",
+  description = "",
+  schema,
+  validate,
+  validateOn,
+  columns = 1,
+  size = "md",
+  tone = "primary",
+  side = "right",
+  submitLabel,
+  cancelLabel,
+  loading = false,
+  onSubmit,
+  closeOnSuccess = true,
+  beforeClose,
+  showFooter = true,
+  ui,
+  formUi,
+} = defineProps<FormDrawerProps>();
 
-const submitText = computed(() => props.submitLabel ?? uiConfig.formDialog.submit);
-const cancelText = computed(() => props.cancelLabel ?? uiConfig.formDialog.cancel);
+const submitText = computed(() => submitLabel ?? uiConfig.formDialog.submit);
+const cancelText = computed(() => cancelLabel ?? uiConfig.formDialog.cancel);
 
 const emit = defineEmits<{
   submit: [event: unknown];
@@ -60,7 +61,7 @@ defineSlots<{
 const formRef = ref<FormApi | null>(null);
 const submitting = ref(false);
 const validating = ref(false);
-const busy = computed(() => props.loading || submitting.value || validating.value);
+const busy = computed(() => loading || submitting.value || validating.value);
 
 function submitForm(): void {
   if (busy.value) return;
@@ -80,7 +81,7 @@ function submitForm(): void {
 }
 
 async function handleSubmit(event: unknown): Promise<void> {
-  if (!props.onSubmit) {
+  if (!onSubmit) {
     emit("submit", event);
     return;
   }
@@ -88,9 +89,9 @@ async function handleSubmit(event: unknown): Promise<void> {
 
   submitting.value = true;
   try {
-    await props.onSubmit(event);
+    await onSubmit(event);
     emit("success");
-    if (props.closeOnSuccess) open.value = false;
+    if (closeOnSuccess) open.value = false;
   } catch (error) {
     emit("error", error);
   } finally {
@@ -119,7 +120,7 @@ function handleCancel(): void {
     :close-on-confirm="false"
     :before-close="beforeClose"
     :ui="ui"
-    :class="props.class"
+    :class="klass"
     @confirm="submitForm"
     @cancel="handleCancel"
   >

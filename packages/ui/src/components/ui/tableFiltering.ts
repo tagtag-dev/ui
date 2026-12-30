@@ -68,18 +68,10 @@ function toBound(value: unknown): number | null {
   return Number.isFinite(number) ? number : null;
 }
 
-/** 解析 `min~max` 形式的区间；缺省或非法值视为不限。 */
-export function parseNumberRange(query: string): DataTableNumberRangeFilter {
-  const [minText = "", maxText = ""] = query.split("~");
-  return { min: toBound(minText), max: toBound(maxText) };
-}
-
 function normalizeNumberFilter(value: unknown): DataTableNumberRangeFilter | undefined {
   let range: DataTableNumberRangeFilter;
   if (isNumberRangeFilter(value)) {
     range = { min: toBound(value.min), max: toBound(value.max) };
-  } else if (typeof value === "string") {
-    range = parseNumberRange(value);
   } else if (typeof value === "number" && Number.isFinite(value)) {
     range = { min: value, max: null };
   } else {
@@ -97,7 +89,6 @@ function normalizeScalarText(value: unknown): string | undefined {
 function normalizeMultiSelect(value: unknown): DataTableFilterScalar[] | undefined {
   let source: unknown[];
   if (Array.isArray(value)) source = value;
-  else if (typeof value === "string" && value.includes(",")) source = value.split(",");
   else if (isScalar(value)) source = [value];
   else source = [];
   const result: DataTableFilterScalar[] = [];
@@ -114,16 +105,9 @@ function normalizeMultiSelect(value: unknown): DataTableFilterScalar[] | undefin
 function normalizeDateRange(value: unknown): DataTableDateRangeFilter | undefined {
   let startRaw: unknown;
   let endRaw: unknown;
-  if (isDateRangeFilter(value)) {
-    startRaw = value.start;
-    endRaw = value.end;
-  } else if (typeof value === "string") {
-    const [start = "", end = ""] = value.split("~");
-    startRaw = start;
-    endRaw = end;
-  } else {
-    return undefined;
-  }
+  if (!isDateRangeFilter(value)) return undefined;
+  startRaw = value.start;
+  endRaw = value.end;
   const start = normalizeDateValue(startRaw);
   const end = normalizeDateValue(endRaw);
   if (!start && !end) return undefined;
@@ -133,8 +117,7 @@ function normalizeDateRange(value: unknown): DataTableDateRangeFilter | undefine
 /**
  * 按列声明归一化筛选值：
  * 文本 / 日期 / 单选归一为字符串；数字区间为 `{ min, max }`；
- * 日期区间为 `{ start, end }`；多选为去重后的字符串数组。
- * 旧版 `min~max`、`start~end` 字符串会在这里自动转换为结构化值。
+ * 日期区间为 `{ start, end }`；多选为去重后的标量数组。
  */
 export function normalizeFilterValue(
   column: DataTableColumn | undefined,
@@ -174,7 +157,7 @@ function normalizeGenericFilterValue(value: unknown): DataTableFilterValue {
 /** 归一化整份筛选状态，移除空值键。 */
 export function normalizeFilterState(
   columns: readonly DataTableColumn[],
-  filters: DataTableFilterState | Record<string, string> | null | undefined,
+  filters: DataTableFilterState | null | undefined,
 ): DataTableFilterState {
   if (!filters) return {};
   const byKey = new Map(columns.map((column) => [column.key, column]));
@@ -255,18 +238,14 @@ export function matchesMultiSelectFilter(
   return actual.some((item) => set.has(item));
 }
 
-function toNumberRange(query: string | DataTableFilterValue): DataTableNumberRangeFilter {
+function toNumberRange(query: DataTableFilterValue): DataTableNumberRangeFilter {
   if (isNumberRangeFilter(query)) return query;
-  if (typeof query === "string") return parseNumberRange(query);
   if (typeof query === "number" && Number.isFinite(query)) return { min: query, max: null };
   return { min: null, max: null };
 }
 
 /** 数字区间匹配；非数字单元格在设置区间后不保留。 */
-export function matchesNumberFilter(
-  value: unknown,
-  query: string | DataTableNumberRangeFilter | DataTableFilterValue,
-): boolean {
+export function matchesNumberFilter(value: unknown, query: DataTableFilterValue): boolean {
   const { min, max } = toNumberRange(query);
   if (min === null && max === null) return true;
   if (value === null || value === undefined || value === "") return false;
@@ -304,24 +283,15 @@ export function matchesDateFilter(value: unknown, query: string): boolean {
   return normalizeDateValue(value) === target;
 }
 
-function toDateRange(
-  query: string | DataTableDateRangeFilter | DataTableFilterValue,
-): DataTableDateRangeFilter {
+function toDateRange(query: DataTableFilterValue): DataTableDateRangeFilter {
   if (isDateRangeFilter(query)) {
     return { start: normalizeDateValue(query.start), end: normalizeDateValue(query.end) };
-  }
-  if (typeof query === "string") {
-    const [start = "", end = ""] = query.split("~");
-    return { start: normalizeDateValue(start), end: normalizeDateValue(end) };
   }
   return { start: "", end: "" };
 }
 
 /** 日期区间匹配：包含边界，任一端可留空；按 `YYYY-MM-DD` 字典序比较。 */
-export function matchesDateRangeFilter(
-  value: unknown,
-  query: string | DataTableDateRangeFilter | DataTableFilterValue,
-): boolean {
+export function matchesDateRangeFilter(value: unknown, query: DataTableFilterValue): boolean {
   const { start, end } = toDateRange(query);
   if (!start && !end) return true;
   const current = normalizeDateValue(value);
@@ -331,7 +301,7 @@ export function matchesDateRangeFilter(
   return true;
 }
 
-/** 判断单元格是否匹配单个列的筛选条件（兼容结构化值与旧字符串 DSL）。 */
+/** 判断单元格是否匹配单个列的筛选条件。 */
 export function matchesColumnFilter(
   column: DataTableColumn,
   value: unknown,
@@ -339,8 +309,8 @@ export function matchesColumnFilter(
 ): boolean {
   if (isFilterValueEmpty(query)) return true;
   if (typeof column.filterFn === "function") {
-    const legacy = typeof query === "string" ? query : serializeFilterValue(query);
-    return column.filterFn(value, legacy);
+    const queryText = typeof query === "string" ? query : serializeFilterValue(query);
+    return column.filterFn(value, queryText);
   }
   const normalized = normalizeFilterValue(column, query);
   if (isFilterValueEmpty(normalized)) return true;
@@ -373,7 +343,7 @@ export function matchesColumnFilter(
 export function applyColumnFilters<T>(
   rows: readonly T[],
   columns: readonly DataTableColumn[],
-  filters: DataTableFilterState | Record<string, string>,
+  filters: DataTableFilterState,
 ): T[] {
   const entries = Object.entries(filters ?? {}).filter(([, query]) => !isFilterValueEmpty(query));
   if (!entries.length) return rows as T[];
@@ -397,11 +367,11 @@ export function applyColumnFilters<T>(
   });
 }
 
-/* ---------- 旧字符串序列化适配层 ---------- */
+/* ---------- 筛选值序列化（自定义 filterFn 入参） ---------- */
 
 /**
- * 单个筛选值 → 旧字符串 DSL：
- * 数字区间 `min~max`，日期区间 `start~end`，多选以逗号连接，标量直接转字符串。
+ * 将结构化筛选值序列化为字符串，作为自定义 `column.filterFn` 的 `query` 入参：
+ * 数字区间为 `min~max`，日期区间为 `start~end`，多选以逗号连接，标量直接转字符串。
  */
 export function serializeFilterValue(value: unknown): string {
   if (isFilterValueEmpty(value)) return "";

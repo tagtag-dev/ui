@@ -5,7 +5,7 @@
  * <p>目标用 CSS 选择器或函数声明，缺省时卡片居中；空间不足会自动翻转方位。
  * 支持遮罩、键盘左右切换与 Esc 关闭、下一步异步守卫，文案可覆盖。
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch, useTemplateRef } from "vue";
 import {
   resolveUi,
   type ClassValue,
@@ -20,44 +20,43 @@ import { resolveTourPosition, TOUR_CARD_WIDTH, TOUR_FALLBACK_HEIGHT, type TourRe
 const open = defineModel<boolean>("open", { default: false });
 const current = defineModel<number>("current", { default: 0 });
 
-const props = withDefaults(
-  defineProps<{
-    /** 引导步骤列表。 */
-    steps: TourStep[];
-    /** 步骤未指定方位时的默认方位。 */
-    placement?: TourPlacement;
-    /** 是否显示遮罩。 */
-    mask?: boolean;
-    /** Esc 关闭。 */
-    closeOnEsc?: boolean;
-    /** 点击遮罩关闭。 */
-    closeOnOverlay?: boolean;
-    /** 打开 / 切换步骤时将目标滚动到可视区。 */
-    scrollIntoView?: boolean;
-    /** 显示「跳过」按钮。 */
-    showSkip?: boolean;
-    nextLabel?: string;
-    prevLabel?: string;
-    finishLabel?: string;
-    skipLabel?: string;
-    /** 逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    placement: "bottom",
-    mask: true,
-    closeOnEsc: true,
-    closeOnOverlay: true,
-    scrollIntoView: true,
-    showSkip: true,
-    nextLabel: undefined,
-    prevLabel: undefined,
-    finishLabel: undefined,
-    skipLabel: undefined,
-    ui: undefined,
-  },
-);
+const {
+  placement = "bottom",
+  mask = true,
+  closeOnEsc = true,
+  closeOnOverlay = true,
+  scrollIntoView = true,
+  showSkip = true,
+  nextLabel,
+  prevLabel,
+  finishLabel,
+  skipLabel,
+  ui,
+  class: klass,
+  steps,
+} = defineProps<{
+  /** 引导步骤列表。 */
+  steps: TourStep[];
+  /** 步骤未指定方位时的默认方位。 */
+  placement?: TourPlacement;
+  /** 是否显示遮罩。 */
+  mask?: boolean;
+  /** Esc 关闭。 */
+  closeOnEsc?: boolean;
+  /** 点击遮罩关闭。 */
+  closeOnOverlay?: boolean;
+  /** 打开 / 切换步骤时将目标滚动到可视区。 */
+  scrollIntoView?: boolean;
+  /** 显示「跳过」按钮。 */
+  showSkip?: boolean;
+  nextLabel?: string;
+  prevLabel?: string;
+  finishLabel?: string;
+  skipLabel?: string;
+  /** 逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [index: number, step: TourStep];
@@ -94,13 +93,13 @@ const resolvedUi = computed(() =>
       description: "mt-1 text-xs leading-5 text-muted",
       footer: "mt-4 flex items-center justify-between gap-3",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 const activeIndex = computed(() => {
-  const max = Math.max(0, props.steps.length - 1);
+  const max = Math.max(0, steps.length - 1);
   const currentIndex = current.value;
   const safeIndex =
     typeof currentIndex === "number" && Number.isFinite(currentIndex)
@@ -108,14 +107,14 @@ const activeIndex = computed(() => {
       : 0;
   return Math.min(Math.max(0, safeIndex), max);
 });
-const total = computed(() => props.steps.length);
-const step = computed<TourStep | null>(() => props.steps[activeIndex.value] ?? null);
-const isMasked = computed(() => step.value?.mask ?? props.mask);
+const total = computed(() => steps.length);
+const step = computed<TourStep | null>(() => steps[activeIndex.value] ?? null);
+const isMasked = computed(() => step.value?.mask ?? mask);
 
 const viewport = ref({ width: 1024, height: 768 });
 const targetRect = ref<TourRect | null>(null);
 const measuredHeight = ref(0);
-const cardRef = ref<HTMLElement | null>(null);
+const cardRef = useTemplateRef<HTMLElement | null>("cardRef");
 const busy = ref(false);
 let sessionToken = 0;
 
@@ -129,7 +128,7 @@ const position = computed(() =>
     target: targetRect.value,
     viewport: viewport.value,
     card: cardSize.value,
-    placement: step.value?.placement ?? props.placement,
+    placement: step.value?.placement ?? placement,
   }),
 );
 
@@ -178,12 +177,8 @@ function measure(scroll = false): void {
   }
   const element = resolveTarget();
   if (element) {
-    if (scroll && props.scrollIntoView && typeof element.scrollIntoView === "function") {
-      try {
-        element.scrollIntoView({ block: "nearest", inline: "nearest" });
-      } catch {
-        // 某些宿主环境不支持 scrollIntoView 选项，忽略即可。
-      }
+    if (scroll && scrollIntoView) {
+      element.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
     const rect = element.getBoundingClientRect();
     targetRect.value = {
@@ -213,7 +208,7 @@ function handleResize(): void {
 function handleKeydown(event: KeyboardEvent): void {
   if (!open.value) return;
   if (event.key === "Escape") {
-    if (!props.closeOnEsc) return;
+    if (!closeOnEsc) return;
     event.preventDefault();
     close("escape");
     return;
@@ -244,7 +239,7 @@ function goTo(index: number): void {
   const target = Math.min(Math.max(0, index), Math.max(0, total.value - 1));
   if (target === activeIndex.value) return;
   current.value = target;
-  const nextStep = props.steps[target];
+  const nextStep = steps[target];
   if (nextStep) emit("change", target, nextStep);
 }
 
@@ -293,7 +288,7 @@ function close(reason: TourCloseReason): void {
 }
 
 function handleOverlay(): void {
-  if (props.closeOnOverlay) close("overlay");
+  if (closeOnOverlay) close("overlay");
 }
 
 watch(
@@ -314,7 +309,7 @@ watch(
 );
 
 watch(
-  () => [activeIndex.value, props.steps] as const,
+  () => [activeIndex.value, steps] as const,
   () => {
     if (open.value) void syncPosition(true);
   },

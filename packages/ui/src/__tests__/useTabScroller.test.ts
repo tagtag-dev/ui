@@ -24,42 +24,6 @@ describe("useTabScroller", () => {
     vi.unstubAllGlobals();
   });
 
-  it("卸载时宿主缺少 cancelAnimationFrame 不抛错", () => {
-    let trigger: (() => void) | undefined;
-    class FakeResizeObserver {
-      constructor(callback: () => void) {
-        trigger = callback;
-      }
-      observe(): void {}
-      disconnect(): void {}
-    }
-    vi.stubGlobal("ResizeObserver", FakeResizeObserver);
-    vi.stubGlobal("requestAnimationFrame", () => 7);
-    vi.stubGlobal("cancelAnimationFrame", undefined);
-
-    const wrapper = mount(
-      defineComponent({
-        setup() {
-          const scroller = useTabScroller();
-          const el = document.createElement("div");
-          scroller.scrollerEl.value = el;
-          return () => null;
-        },
-      }),
-    );
-    trigger?.();
-
-    expect(() => wrapper.unmount()).not.toThrow();
-  });
-
-  it("scrollByStep 在宿主缺少 scrollBy 时安全跳过", () => {
-    const { scroller, el, wrapper } = mountScroller();
-    Object.defineProperty(el, "scrollBy", { configurable: true, value: undefined });
-
-    expect(() => scroller.scrollByStep(1)).not.toThrow();
-    wrapper.unmount();
-  });
-
   it("scrollByStep 按可视宽度步进", () => {
     const { scroller, el, wrapper } = mountScroller();
     const scrollBy = vi.fn();
@@ -68,17 +32,6 @@ describe("useTabScroller", () => {
     scroller.scrollByStep(-1);
 
     expect(scrollBy).toHaveBeenCalledWith({ left: -280, behavior: "smooth" });
-    wrapper.unmount();
-  });
-
-  it("revealActive 在宿主缺少 scrollIntoView 时安全跳过", () => {
-    const { scroller, el, wrapper } = mountScroller();
-    const target = document.createElement("button");
-    target.setAttribute("aria-current", "page");
-    Object.defineProperty(target, "scrollIntoView", { configurable: true, value: undefined });
-    el.appendChild(target);
-
-    expect(() => scroller.revealActive()).not.toThrow();
     wrapper.unmount();
   });
 

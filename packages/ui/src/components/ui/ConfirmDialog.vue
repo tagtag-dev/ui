@@ -5,31 +5,29 @@ import Dialog from "../feedback/Dialog.vue";
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    /** 标题下方副标题（留在 header），如操作对象名。 */
-    subtitle?: string;
-    description?: string;
-    confirmLabel?: string;
-    cancelLabel?: string;
-    danger?: boolean;
-    loading?: boolean;
-    /** 异步确认场景设为 false，由宿主在成功后自行关闭。 */
-    closeOnConfirm?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    subtitle: "",
-    description: "",
-    confirmLabel: undefined,
-    cancelLabel: undefined,
-    danger: false,
-    loading: false,
-    closeOnConfirm: true,
-  },
-);
+const {
+  class: klass,
+  subtitle = "",
+  description = "",
+  confirmLabel,
+  cancelLabel,
+  danger = false,
+  loading = false,
+  closeOnConfirm = true,
+} = defineProps<{
+  title: string;
+  /** 标题下方副标题（留在 header），如操作对象名。 */
+  subtitle?: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  danger?: boolean;
+  loading?: boolean;
+  /** 异步确认场景设为 false，由宿主在成功后自行关闭。 */
+  closeOnConfirm?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{ confirm: []; cancel: [] }>();
 </script>
@@ -47,7 +45,7 @@ const emit = defineEmits<{ confirm: []; cancel: [] }>();
     :loading="loading"
     :close-on-confirm="closeOnConfirm"
     :ui="ui"
-    :class="props.class"
+    :class="klass"
     @confirm="emit('confirm')"
     @cancel="emit('cancel')"
   />

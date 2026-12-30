@@ -5,10 +5,7 @@
  */
 import BrandMark from "./BrandMark.vue";
 
-withDefaults(defineProps<{ size?: "sm" | "md"; lift?: boolean }>(), {
-  size: "md",
-  lift: true,
-});
+const { size = "md", lift = true } = defineProps<{ size?: "sm" | "md"; lift?: boolean }>();
 </script>
 
 <template>

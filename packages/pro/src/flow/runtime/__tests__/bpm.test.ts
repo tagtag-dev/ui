@@ -33,8 +33,8 @@ function parallelSchema(): FlowSchemaV1 {
     nodes: [
       node("s", "start"),
       node("f", "fork"),
-      node("a", "approval", { assignee: "alice" }),
-      node("b", "approval", { assignee: "bob" }),
+      node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+      node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
       node("j", "join"),
       node("e", "end"),
     ],
@@ -76,8 +76,8 @@ describe("并行分支与汇聚", () => {
       nodes: [
         node("s", "start"),
         node("f", "fork"),
-        node("a", "approval", { assignee: "alice" }),
-        node("b", "approval", { assignee: "bob" }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
         node("j", "join"),
         node("e", "end"),
       ],
@@ -168,8 +168,8 @@ describe("驳回保留历史与表单数据", () => {
       id: "reject",
       nodes: [
         node("s", "start"),
-        node("a", "approval", { assignee: "alice" }),
-        node("b", "approval", { assignee: "bob" }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
         node("e", "end"),
       ],
       edges: [edge("e1", "s", "a"), edge("e2", "a", "b"), edge("e3", "b", "e")],
@@ -343,8 +343,8 @@ describe("任务协作", () => {
       id: "misc",
       nodes: [
         node("s", "start"),
-        node("cc", "cc", { assignee: "watcher" }),
-        node("a", "approval", { assignee: "alice", dueInMinutes: 5 }),
+        node("cc", "cc", { assignees: [{ type: "user", value: "watcher" }] }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }], dueInMinutes: 5 }),
         node("e", "end"),
       ],
       edges: [edge("e1", "s", "cc"), edge("e2", "cc", "a"), edge("e3", "a", "e")],
@@ -379,7 +379,7 @@ describe("任务协作", () => {
   });
 });
 
-describe("实例快照 v2 与 v1 迁移", () => {
+describe("实例快照 v2", () => {
   it("v2 往返保留令牌、抄送、节点数据与事件", () => {
     const schema = parallelSchema();
     const started = startFlowInstance(schema, { id: "snap", initiator: "u1", now: 100 });
@@ -395,35 +395,5 @@ describe("实例快照 v2 与 v1 迁移", () => {
     expect(restored.tokens).toHaveLength(2);
     expect(restored.nodeData.a).toHaveLength(1);
     expect(restored.events.length).toBeGreaterThan(0);
-  });
-
-  it("v1 快照迁移为单个令牌", () => {
-    const legacy = {
-      version: 1,
-      id: "old",
-      schemaId: "s",
-      status: "running",
-      currentNodeKey: "a",
-      completedNodeKeys: ["s"],
-      variables: { x: 1 },
-      tasks: [
-        {
-          key: "t1",
-          nodeKey: "a",
-          label: "审批",
-          status: "pending",
-          createdAt: 1,
-          assignee: "alice",
-        },
-      ],
-      history: [{ at: 1, type: "start", message: "启动" }],
-      issues: [],
-      startedAt: 1,
-      updatedAt: 1,
-    };
-    const instance = parseFlowInstance(legacy);
-    expect(instance.tokens).toEqual([{ id: "tk1", nodeKey: "a", attempt: 1, status: "waiting" }]);
-    expect(instance.ccs).toEqual([]);
-    expect(instance.revision).toBe(0);
   });
 });

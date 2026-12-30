@@ -15,31 +15,29 @@ import {
 
 const model = defineModel<string | number>();
 
-const props = withDefaults(
-  defineProps<{
-    items: SegmentedItem[];
-    size?: ControlSize;
-    /** 撑满容器宽度，各段等分。 */
-    block?: boolean;
-    disabled?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    size: "md",
-    block: false,
-    disabled: false,
-    ui: undefined,
-  },
-);
+const {
+  size = "md",
+  block = false,
+  disabled = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  items: SegmentedItem[];
+  size?: ControlSize;
+  /** 撑满容器宽度，各段等分。 */
+  block?: boolean;
+  disabled?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [value: string | number];
 }>();
 
 const sizeClass = computed(() => {
-  if (props.size === "sm") return "h-7 px-2 text-xs";
-  if (props.size === "lg") return "h-10 px-3.5 text-sm";
+  if (size === "sm") return "h-7 px-2 text-xs";
+  if (size === "lg") return "h-10 px-3.5 text-sm";
   return "h-8 px-3 text-sm";
 });
 
@@ -48,21 +46,21 @@ const resolvedUi = computed(() =>
     {
       root: [
         "inline-flex items-center gap-0.5 rounded-lg bg-elevated p-0.5",
-        props.block ? "flex w-full" : undefined,
+        block ? "flex w-full" : undefined,
       ],
       item: [
         "inline-flex items-center justify-center gap-1.5 rounded-md font-medium text-muted transition-colors disabled:cursor-not-allowed disabled:opacity-50",
-        props.block ? "flex-1" : undefined,
+        block ? "flex-1" : undefined,
       ],
       active: "bg-default text-highlighted shadow-sm",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 function select(item: SegmentedItem): void {
-  if (props.disabled || item.disabled) return;
+  if (disabled || item.disabled) return;
   if (model.value === item.value) return;
   model.value = item.value;
   emit("change", item.value);

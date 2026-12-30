@@ -4,26 +4,27 @@ import { hueFromString, type TagTagModule } from "@tagjs/core";
 import { uiConfig } from "../config";
 import { floatingControlClass } from "../ui";
 
-const props = withDefaults(
-  defineProps<{
-    app?: TagTagModule;
-    activeKey?: string;
-    variant?: "drawer" | "header";
-  }>(),
-  { variant: "header" },
-);
+const {
+  variant = "header",
+  app,
+  activeKey,
+} = defineProps<{
+  app?: TagTagModule;
+  activeKey?: string;
+  variant?: "drawer" | "header";
+}>();
 
-const appLabel = computed(() => props.app?.label ?? "");
-const hue = computed(() => String(hueFromString(props.app?.key ?? props.activeKey ?? "shell")));
+const appLabel = computed(() => app?.label ?? "");
+const hue = computed(() => String(hueFromString(app?.key ?? activeKey ?? "shell")));
 const initial = computed(() => appLabel.value.slice(0, 1));
-const label = computed(() => props.app?.label ?? uiConfig.shell.launcher);
+const label = computed(() => app?.label ?? uiConfig.shell.launcher);
 const title = computed(() =>
-  props.app
+  app
     ? `${uiConfig.shell.launcher} · ${uiConfig.shell.currentApp}：${appLabel.value}`
     : uiConfig.shell.launcher,
 );
 const ariaLabel = computed(() =>
-  props.app
+  app
     ? `${uiConfig.shell.openLauncher}，${uiConfig.shell.currentApp}：${appLabel.value}`
     : uiConfig.shell.openLauncher,
 );

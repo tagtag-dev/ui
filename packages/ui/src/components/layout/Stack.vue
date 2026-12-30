@@ -17,31 +17,29 @@ import {
 } from "../../ui";
 import { gapClass, stackAlignClass, stackJustifyClass } from "./spacing";
 
-const props = withDefaults(
-  defineProps<{
-    direction?: StackDirection;
-    gap?: SpaceSize;
-    align?: StackAlign;
-    justify?: StackJustify;
-    wrap?: boolean;
-    /** 渲染为 `inline-flex` 而非 `flex`。 */
-    inline?: boolean;
-    /** 渲染标签。 */
-    as?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    direction: "vertical",
-    gap: 4,
-    align: "stretch",
-    justify: "start",
-    wrap: false,
-    inline: false,
-    as: "div",
-    ui: undefined,
-  },
-);
+const {
+  direction = "vertical",
+  gap = 4,
+  align = "stretch",
+  justify = "start",
+  wrap = false,
+  inline = false,
+  as = "div",
+  ui,
+  class: klass,
+} = defineProps<{
+  direction?: StackDirection;
+  gap?: SpaceSize;
+  align?: StackAlign;
+  justify?: StackJustify;
+  wrap?: boolean;
+  /** 渲染为 `inline-flex` 而非 `flex`。 */
+  inline?: boolean;
+  /** 渲染标签。 */
+  as?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 defineSlots<{
   /** 堆叠内容。 */
@@ -52,16 +50,16 @@ const resolvedUi = computed(() =>
   resolveUi(
     {
       root: [
-        props.inline ? "inline-flex" : "flex",
-        props.direction === "vertical" ? "flex-col" : "flex-row",
-        gapClass(props.gap),
-        stackAlignClass(props.align),
-        stackJustifyClass(props.justify),
-        props.wrap ? "flex-wrap" : "flex-nowrap",
+        inline ? "inline-flex" : "flex",
+        direction === "vertical" ? "flex-col" : "flex-row",
+        gapClass(gap),
+        stackAlignClass(align),
+        stackJustifyClass(justify),
+        wrap ? "flex-wrap" : "flex-nowrap",
       ],
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

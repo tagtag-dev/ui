@@ -10,28 +10,26 @@ import { uiConfig } from "../../config";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import Result from "./Result.vue";
 
-const props = withDefaults(
-  defineProps<{
-    title?: string;
-    description?: string;
-    /** 显示错误堆栈，便于开发排查。 */
-    showDetails?: boolean;
-    /** 显示「刷新页面」按钮。 */
-    showReload?: boolean;
-    /** 变化时自动重置错误状态（如路由参数）。 */
-    resetKey?: unknown;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    title: "",
-    description: "",
-    showDetails: false,
-    showReload: true,
-    resetKey: undefined,
-    ui: undefined,
-  },
-);
+const {
+  title = "",
+  description = "",
+  showDetails = false,
+  showReload = true,
+  resetKey,
+  ui,
+  class: klass,
+} = defineProps<{
+  title?: string;
+  description?: string;
+  /** 显示错误堆栈，便于开发排查。 */
+  showDetails?: boolean;
+  /** 显示「刷新页面」按钮。 */
+  showReload?: boolean;
+  /** 变化时自动重置错误状态（如路由参数）。 */
+  resetKey?: unknown;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   error: [error: unknown, info: string];
@@ -64,13 +62,13 @@ function reload(): void {
 }
 
 watch(
-  () => props.resetKey,
+  () => resetKey,
   () => {
     if (error.value) reset();
   },
 );
 
-const fallbackDescription = computed(() => props.description || error.value?.message || "");
+const fallbackDescription = computed(() => description || error.value?.message || "");
 const detail = computed(() => error.value?.stack || info.value);
 
 const resolvedUi = computed(() =>
@@ -81,8 +79,8 @@ const resolvedUi = computed(() =>
       detail:
         "mt-4 w-full overflow-auto rounded-lg border border-default bg-elevated p-3 text-left font-mono text-xs leading-relaxed text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

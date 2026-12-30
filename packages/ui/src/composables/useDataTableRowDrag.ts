@@ -322,8 +322,6 @@ export function useDataTableRowDrag(options: {
       row: target.context.row,
       targetRow: target.context.targetRow,
       rows: target.rows,
-      from,
-      to,
     };
     resetRowDragState();
     if (allowed) onRowReorder(event);

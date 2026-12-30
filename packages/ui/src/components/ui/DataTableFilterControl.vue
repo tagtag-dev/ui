@@ -25,7 +25,7 @@ const ALL_FILTER_VALUE = "__tagtag_all__";
 
 const props = defineProps<{
   column: DataTableColumn;
-  filters: Ref<DataTableFilterState> | Ref<Record<string, string>>;
+  filters: Ref<DataTableFilterState>;
 }>();
 
 const emit = defineEmits<{
@@ -34,9 +34,7 @@ const emit = defineEmits<{
 }>();
 
 const key = computed(() => props.column.key);
-const rawValue = computed<DataTableFilterValue | string>(
-  () => props.filters.value[key.value] as DataTableFilterValue | string,
-);
+const rawValue = computed<DataTableFilterValue>(() => props.filters.value[key.value]);
 const normalizedValue = computed(() => normalizeFilterValue(props.column, rawValue.value));
 const kind = computed(() => resolveFilterKind(props.column));
 const multiple = computed(() => isMultipleSelectFilter(props.column));

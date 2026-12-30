@@ -4,7 +4,7 @@ import { parseFlowInstance } from "../serialize";
 describe("parseFlowInstance 额外分支", () => {
   it("保留完整任务字段并过滤非法条目", () => {
     const raw = {
-      version: 1,
+      version: 2,
       id: " f1 ",
       schemaId: " s1 ",
       status: "running",
@@ -80,11 +80,11 @@ describe("parseFlowInstance 额外分支", () => {
   });
 
   it("缺少 schemaId 或 id 为空白时拒绝", () => {
-    expect(() => parseFlowInstance({ version: 1, id: "f", status: "running" })).toThrow(
+    expect(() => parseFlowInstance({ version: 2, id: "f", status: "running" })).toThrow(
       "缺少 id 或 schemaId",
     );
     expect(() =>
-      parseFlowInstance({ version: 1, id: " ", schemaId: "s", status: "running" }),
+      parseFlowInstance({ version: 2, id: " ", schemaId: "s", status: "running" }),
     ).toThrow("缺少 id 或 schemaId");
   });
 });

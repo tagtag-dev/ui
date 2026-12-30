@@ -55,7 +55,7 @@ export function menuDescendants(items: MenuItem[], id: string): Set<string> {
 }
 
 function sortByOrder(list: MenuItem[]): MenuItem[] {
-  return [...list].sort((a, b) => a.order - b.order || a.id.localeCompare(b.id));
+  return list.toSorted((a, b) => a.order - b.order || a.id.localeCompare(b.id));
 }
 
 function iconOf(path: string): string {
@@ -128,11 +128,6 @@ export function buildMenuNavigation(
     if (root.type === "menu") {
       const link = toLink(root);
       if (link) entries.push({ kind: "link", key: root.id, item: link });
-      // 兼容历史数据里菜单下再挂菜单的情况：子页面追加为同级链接。
-      const extra = childrenOf(root.id).flatMap((child) => collectLinks(child, new Set([root.id])));
-      for (const item of extra) {
-        entries.push({ kind: "link", key: `${root.id}-${item.to}`, item });
-      }
     } else if (root.type === "directory") {
       const itemsInGroup = childrenOf(root.id).flatMap((child) =>
         collectLinks(child, new Set([root.id])),

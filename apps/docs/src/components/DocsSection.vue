@@ -2,17 +2,14 @@
 import { computed } from "vue";
 import { slugify } from "@/lib/slug";
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    description?: string;
-    /** 覆盖默认的标题锚点。 */
-    id?: string;
-  }>(),
-  { description: undefined, id: undefined },
-);
+const { description, id, title } = defineProps<{
+  title: string;
+  description?: string;
+  /** 覆盖默认的标题锚点。 */
+  id?: string;
+}>();
 
-const anchorId = computed(() => props.id ?? slugify(props.title));
+const anchorId = computed(() => id ?? slugify(title));
 </script>
 
 <template>

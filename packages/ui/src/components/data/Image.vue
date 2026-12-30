@@ -9,38 +9,36 @@ import { computed, ref, watch } from "vue";
 import { resolveUi, type ClassValue, type ImageFit, type UIProp } from "../../ui";
 import ImagePreview from "./ImagePreview.vue";
 
-const props = withDefaults(
-  defineProps<{
-    src?: string;
-    alt?: string;
-    /** 对应 `object-fit`。 */
-    fit?: ImageFit;
-    /** 容器宽度：数字按 px，字符串原样作为 CSS 值。 */
-    width?: number | string;
-    /** 容器高度：数字按 px，字符串原样作为 CSS 值。 */
-    height?: number | string;
-    radius?: "none" | "sm" | "md" | "lg" | "full";
-    lazy?: boolean;
-    /** 点击是否打开灯箱预览。 */
-    preview?: boolean;
-    /** 加载中的占位图地址。 */
-    placeholder?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    src: "",
-    alt: "",
-    fit: "cover",
-    width: undefined,
-    height: undefined,
-    radius: "md",
-    lazy: true,
-    preview: false,
-    placeholder: undefined,
-    ui: undefined,
-  },
-);
+const {
+  src = "",
+  alt = "",
+  fit = "cover",
+  width,
+  height,
+  radius = "md",
+  lazy = true,
+  preview = false,
+  placeholder,
+  ui,
+  class: klass,
+} = defineProps<{
+  src?: string;
+  alt?: string;
+  /** 对应 `object-fit`。 */
+  fit?: ImageFit;
+  /** 容器宽度：数字按 px，字符串原样作为 CSS 值。 */
+  width?: number | string;
+  /** 容器高度：数字按 px，字符串原样作为 CSS 值。 */
+  height?: number | string;
+  radius?: "none" | "sm" | "md" | "lg" | "full";
+  lazy?: boolean;
+  /** 点击是否打开灯箱预览。 */
+  preview?: boolean;
+  /** 加载中的占位图地址。 */
+  placeholder?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   load: [event: Event];
@@ -52,9 +50,9 @@ const status = ref<"loading" | "loaded" | "error">("loading");
 const previewOpen = ref(false);
 
 watch(
-  () => props.src,
+  () => src,
   () => {
-    status.value = props.src ? "loading" : "error";
+    status.value = src ? "loading" : "error";
   },
   { immediate: true },
 );
@@ -84,11 +82,11 @@ function sizeValue(value: number | string | undefined): string | undefined {
 }
 
 const rootStyle = computed(() => ({
-  width: sizeValue(props.width),
-  height: sizeValue(props.height),
-  backgroundImage: props.placeholder ? `url(${props.placeholder})` : undefined,
-  backgroundSize: props.placeholder ? "cover" : undefined,
-  backgroundPosition: props.placeholder ? "center" : undefined,
+  width: sizeValue(width),
+  height: sizeValue(height),
+  backgroundImage: placeholder ? `url(${placeholder})` : undefined,
+  backgroundSize: placeholder ? "cover" : undefined,
+  backgroundPosition: placeholder ? "center" : undefined,
 }));
 
 const resolvedUi = computed(() =>
@@ -96,15 +94,15 @@ const resolvedUi = computed(() =>
     {
       root: [
         "relative overflow-hidden bg-elevated",
-        RADIUS_CLASS[props.radius],
-        props.preview ? "cursor-zoom-in" : "",
+        RADIUS_CLASS[radius],
+        preview ? "cursor-zoom-in" : "",
       ],
-      image: ["size-full", FIT_CLASS[props.fit]],
+      image: ["size-full", FIT_CLASS[fit]],
       loading: "absolute inset-0 flex items-center justify-center",
       error: "absolute inset-0 flex items-center justify-center text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -119,7 +117,7 @@ function handleError(event: Event): void {
 }
 
 function handleClick(): void {
-  if (!props.preview || status.value === "error") return;
+  if (!preview || status.value === "error") return;
   previewOpen.value = true;
   emit("preview");
 }

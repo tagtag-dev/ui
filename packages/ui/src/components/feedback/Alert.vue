@@ -8,35 +8,33 @@
 import { computed, ref, watch } from "vue";
 import { resolveUi, type ClassValue, type DialogTone, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    title?: string;
-    description?: string;
-    tone?: DialogTone;
-    variant?: "solid" | "outline" | "soft" | "subtle";
-    /** 覆盖默认图标。 */
-    icon?: string;
-    /** 是否显示图标（默认显示）。 */
-    showIcon?: boolean;
-    /** 显示关闭按钮。 */
-    closable?: boolean;
-    orientation?: "vertical" | "horizontal";
-    /** 逐槽位覆写 `UAlert`。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    title: "",
-    description: "",
-    tone: "info",
-    variant: "soft",
-    icon: undefined,
-    showIcon: true,
-    closable: false,
-    orientation: "vertical",
-    ui: undefined,
-  },
-);
+const {
+  title = "",
+  description = "",
+  tone = "info",
+  variant = "soft",
+  icon,
+  showIcon = true,
+  closable = false,
+  orientation = "vertical",
+  ui,
+  class: klass,
+} = defineProps<{
+  title?: string;
+  description?: string;
+  tone?: DialogTone;
+  variant?: "solid" | "outline" | "soft" | "subtle";
+  /** 覆盖默认图标。 */
+  icon?: string;
+  /** 是否显示图标（默认显示）。 */
+  showIcon?: boolean;
+  /** 显示关闭按钮。 */
+  closable?: boolean;
+  orientation?: "vertical" | "horizontal";
+  /** 逐槽位覆写 `UAlert`。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -51,7 +49,7 @@ const TONE_ICON: Record<DialogTone, string> = {
 
 const dismissed = ref(false);
 const resolvedIcon = computed(() =>
-  props.showIcon ? (props.icon ?? TONE_ICON[props.tone] ?? TONE_ICON.info) : undefined,
+  showIcon ? (icon ?? TONE_ICON[tone] ?? TONE_ICON.info) : undefined,
 );
 const resolvedUi = computed(() =>
   resolveUi(
@@ -59,13 +57,13 @@ const resolvedUi = computed(() =>
       description: "opacity-100",
       close: "relative after:absolute after:-inset-1 after:content-['']",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 watch(
-  () => [props.title, props.description],
+  () => [title, description],
   () => {
     dismissed.value = false;
   },

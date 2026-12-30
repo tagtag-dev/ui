@@ -23,16 +23,11 @@ function flush(): void {
 
 function bump(): void {
   if (frame) return;
-  if (typeof requestAnimationFrame === "function") {
-    frame = requestAnimationFrame(flush);
-  } else {
-    frame = setTimeout(flush, 0) as unknown as number;
-  }
+  frame = requestAnimationFrame(flush);
 }
 
 function start(): void {
-  if (observer || typeof document === "undefined" || typeof MutationObserver === "undefined")
-    return;
+  if (observer || typeof document === "undefined") return;
   observer = new MutationObserver(bump);
   observer.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
   observer.observe(document.head, { subtree: true, childList: true, characterData: true });
@@ -42,8 +37,7 @@ function stop(): void {
   observer?.disconnect();
   observer = undefined;
   if (!frame) return;
-  if (typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
-  else clearTimeout(frame);
+  cancelAnimationFrame(frame);
   frame = 0;
 }
 

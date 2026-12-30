@@ -120,12 +120,6 @@ describe("useThemeStore · 应用主题", () => {
     expect(store.isDark).toBe(true);
     expect(store.resolvedMode).toBe("dark");
   });
-
-  it("宿主缺少 matchMedia 时回落亮色且不抛错", () => {
-    const store = setup({ matchMedia: false });
-    expect(store.isDark).toBe(false);
-    expect(store.resolvedMode).toBe("light");
-  });
 });
 
 describe("useThemeStore · 设置项", () => {

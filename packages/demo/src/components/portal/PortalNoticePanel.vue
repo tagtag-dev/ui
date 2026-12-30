@@ -3,7 +3,7 @@
 import { EmptyState, LoadingSkeleton } from "@tagjs/ui";
 import type { PortalNotice } from "../../data/portal";
 
-withDefaults(defineProps<{ notices: PortalNotice[]; loading?: boolean }>(), { loading: false });
+const { loading = false } = defineProps<{ notices: PortalNotice[]; loading?: boolean }>();
 
 const emit = defineEmits<{ open: [notice: PortalNotice] }>();
 </script>

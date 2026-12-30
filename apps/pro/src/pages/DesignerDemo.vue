@@ -6,6 +6,7 @@ import {
   builtInWidgets,
   createFormSchema,
   leafFields,
+  parseFormSchema,
   serializeFormSchemaToString,
   toSubmitData,
   validateFormSchema,
@@ -153,9 +154,29 @@ const sampleSchema = createFormSchema({
   ],
 });
 
+const DRAFT_STORAGE_KEY = "tagjs-pro-form-draft";
+
+function readDraft(): FormSchemaV1 | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? parseFormSchema(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(schema: FormSchemaV1): void {
+  try {
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, serializeFormSchemaToString(schema));
+  } catch {
+    // 隐私模式下 localStorage 不可写，忽略即可。
+  }
+}
+
 const resetKey = shallowRef(0);
-const latest = shallowRef<FormSchemaV1>(sampleSchema);
-const schemaJson = shallowRef(serializeFormSchemaToString(sampleSchema));
+const initialSchema = shallowRef<FormSchemaV1>(readDraft() ?? sampleSchema);
+const latest = shallowRef<FormSchemaV1>(initialSchema.value);
+const schemaJson = shallowRef(serializeFormSchemaToString(initialSchema.value));
 const runtimeMessage = shallowRef("");
 
 const runtimeInitialState: Record<string, unknown> = {
@@ -249,6 +270,7 @@ const stats = computed(() => [
 function onChange(schema: FormSchemaV1): void {
   latest.value = schema;
   schemaJson.value = serializeFormSchemaToString(schema);
+  writeDraft(schema);
 }
 
 function onExport(json: string): void {
@@ -256,7 +278,13 @@ function onExport(json: string): void {
 }
 
 function reset(): void {
+  try {
+    window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // 忽略隐私模式下的存储异常。
+  }
   resetKey.value += 1;
+  initialSchema.value = sampleSchema;
   latest.value = sampleSchema;
   schemaJson.value = serializeFormSchemaToString(sampleSchema);
   runtimeState.value = { ...runtimeInitialState };
@@ -299,7 +327,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
   >
     <main id="deck-main" class="relative">
       <!-- 01 封面 -->
-      <SlideSection :index="1" eyebrow="FORM DESIGNER" title="企业级表单设计器" cover wide>
+      <SlideSection :index="1" eyebrow="FORM DESIGNER" title="企业级表单设计器" cover>
         <div class="pt-1 lg:pt-3">
           <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div class="min-w-0 lg:col-span-5">
@@ -368,7 +396,6 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
         eyebrow="LIVE PLAYGROUND"
         title="在线设计器"
         description="内置分栏、标签页与折叠面板示例，支持条件显隐、必填与长度校验。"
-        tone="info"
         wide
       >
         <template #actions>
@@ -394,11 +421,12 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
           </UBadge>
           <UButton
             icon="i-lucide-rotate-ccw"
-            label="重置示例"
+            label="重置为示例"
             color="neutral"
             variant="outline"
             size="sm"
             class="rounded-none"
+            title="清除本地草稿并恢复示例设计稿"
             @click="reset"
           />
         </template>
@@ -406,7 +434,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
         <FormDesigner
           :key="resetKey"
           class="pro-deck-designer"
-          :initial-schema="sampleSchema"
+          :initial-schema="initialSchema"
           @change="onChange"
           @export="onExport"
         />
@@ -445,7 +473,6 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
         eyebrow="RUNTIME ENGINE"
         title="运行态渲染"
         description="与设计器共享同一份 Schema，左侧填写表单，右侧实时核对提交的可见字段与联动规则。"
-        tone="success"
         wide
       >
         <template #actions>
@@ -547,7 +574,6 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
         eyebrow="DEVELOPER EXPERIENCE"
         title="导出产物与快速接入"
         description="纯 JSON 协议，前后端通用；五分钟即可嵌入现有 Vue 3 工程。"
-        tone="warning"
         wide
       >
         <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">

@@ -11,33 +11,31 @@ import { uiConfig } from "../../config";
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = withDefaults(
-  defineProps<{
-    src?: string;
-    alt?: string;
-    minScale?: number;
-    maxScale?: number;
-    zoomStep?: number;
-    rotateStep?: number;
-    /** 是否提供下载按钮。 */
-    downloadable?: boolean;
-    /** 点击遮罩是否关闭。 */
-    closeOnOverlay?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    src: "",
-    alt: "",
-    minScale: 0.5,
-    maxScale: 4,
-    zoomStep: 0.25,
-    rotateStep: 90,
-    downloadable: true,
-    closeOnOverlay: true,
-    ui: undefined,
-  },
-);
+const {
+  src = "",
+  alt = "",
+  minScale = 0.5,
+  maxScale = 4,
+  zoomStep = 0.25,
+  rotateStep = 90,
+  downloadable = true,
+  closeOnOverlay = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  src?: string;
+  alt?: string;
+  minScale?: number;
+  maxScale?: number;
+  zoomStep?: number;
+  rotateStep?: number;
+  /** 是否提供下载按钮。 */
+  downloadable?: boolean;
+  /** 点击遮罩是否关闭。 */
+  closeOnOverlay?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{ close: [] }>();
 
@@ -45,14 +43,12 @@ const scale = ref(1);
 const rotation = ref(0);
 
 const scaleBounds = computed(() => {
-  const min = Number.isFinite(props.minScale) && props.minScale > 0 ? props.minScale : 0.5;
-  const max = Number.isFinite(props.maxScale) && props.maxScale > 0 ? props.maxScale : 4;
+  const min = Number.isFinite(minScale) && minScale > 0 ? minScale : 0.5;
+  const max = Number.isFinite(maxScale) && maxScale > 0 ? maxScale : 4;
   return { min: Math.min(min, max), max: Math.max(min, max) };
 });
-const zoomStepValue = computed(() =>
-  Number.isFinite(props.zoomStep) && props.zoomStep > 0 ? props.zoomStep : 0.25,
-);
-const rotateStepValue = computed(() => (Number.isFinite(props.rotateStep) ? props.rotateStep : 90));
+const zoomStepValue = computed(() => (Number.isFinite(zoomStep) && zoomStep > 0 ? zoomStep : 0.25));
+const rotateStepValue = computed(() => (Number.isFinite(rotateStep) ? rotateStep : 90));
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -64,8 +60,8 @@ const resolvedUi = computed(() =>
       image:
         "max-h-full max-w-full select-none object-contain transition-transform duration-normal",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -94,7 +90,7 @@ function close(): void {
 }
 
 function handleOverlay(): void {
-  if (props.closeOnOverlay) close();
+  if (closeOnOverlay) close();
 }
 
 function handleKeydown(event: KeyboardEvent): void {
@@ -102,10 +98,10 @@ function handleKeydown(event: KeyboardEvent): void {
 }
 
 function download(): void {
-  if (!props.src || typeof document === "undefined") return;
+  if (!src || typeof document === "undefined") return;
   const link = document.createElement("a");
-  link.href = props.src;
-  link.download = props.alt || "image";
+  link.href = src;
+  link.download = alt || "image";
   link.rel = "noopener";
   document.body.appendChild(link);
   link.click();

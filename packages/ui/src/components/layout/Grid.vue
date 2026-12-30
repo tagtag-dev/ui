@@ -16,33 +16,31 @@ import {
 } from "../../ui";
 import { colGapClass, gapClass, gridAlignClass, gridColumnsClass, rowGapClass } from "./spacing";
 
-const props = withDefaults(
-  defineProps<{
-    columns?: GridColumns;
-    sm?: GridColumns;
-    md?: GridColumns;
-    lg?: GridColumns;
-    gap?: SpaceSize;
-    colGap?: SpaceSize;
-    rowGap?: SpaceSize;
-    align?: GridAlign;
-    as?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    columns: 1,
-    sm: undefined,
-    md: undefined,
-    lg: undefined,
-    gap: 4,
-    colGap: undefined,
-    rowGap: undefined,
-    align: "stretch",
-    as: "div",
-    ui: undefined,
-  },
-);
+const {
+  columns = 1,
+  sm,
+  md,
+  lg,
+  gap = 4,
+  colGap,
+  rowGap,
+  align = "stretch",
+  as = "div",
+  ui,
+  class: klass,
+} = defineProps<{
+  columns?: GridColumns;
+  sm?: GridColumns;
+  md?: GridColumns;
+  lg?: GridColumns;
+  gap?: SpaceSize;
+  colGap?: SpaceSize;
+  rowGap?: SpaceSize;
+  align?: GridAlign;
+  as?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 defineSlots<{
   /** 栅格单元。 */
@@ -54,18 +52,18 @@ const resolvedUi = computed(() =>
     {
       root: [
         "grid",
-        gridColumnsClass(props.columns),
-        props.sm !== undefined && gridColumnsClass(props.sm, "sm:"),
-        props.md !== undefined && gridColumnsClass(props.md, "md:"),
-        props.lg !== undefined && gridColumnsClass(props.lg, "lg:"),
-        gapClass(props.gap),
-        props.colGap !== undefined && colGapClass(props.colGap),
-        props.rowGap !== undefined && rowGapClass(props.rowGap),
-        gridAlignClass(props.align),
+        gridColumnsClass(columns),
+        sm !== undefined && gridColumnsClass(sm, "sm:"),
+        md !== undefined && gridColumnsClass(md, "md:"),
+        lg !== undefined && gridColumnsClass(lg, "lg:"),
+        gapClass(gap),
+        colGap !== undefined && colGapClass(colGap),
+        rowGap !== undefined && rowGapClass(rowGap),
+        gridAlignClass(align),
       ],
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

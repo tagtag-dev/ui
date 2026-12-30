@@ -4,33 +4,28 @@ import { copyText } from "@/lib/clipboard";
 import { codeWrap as wrap } from "@/lib/code-wrap";
 import { isNuxtMode } from "@/composables/useDocsMode";
 
-const props = withDefaults(
-  defineProps<{
-    code?: string;
-    /** Nuxt 模式下的代码变体；缺省时沿用 `code`。 */
-    codeNuxt?: string;
-    lang?: string;
-    filename?: string;
-    /** Nuxt 模式下的文件名；缺省时沿用 `filename`。 */
-    filenameNuxt?: string;
-    /** 去掉顶部条，直接展示代码。 */
-    bare?: boolean;
-  }>(),
-  {
-    code: "",
-    codeNuxt: undefined,
-    lang: "ts",
-    filename: undefined,
-    filenameNuxt: undefined,
-    bare: false,
-  },
-);
+const {
+  code = "",
+  codeNuxt,
+  lang = "ts",
+  filename,
+  filenameNuxt,
+  bare = false,
+} = defineProps<{
+  code?: string;
+  /** Nuxt 模式下的代码变体；缺省时沿用 `code`。 */
+  codeNuxt?: string;
+  lang?: string;
+  filename?: string;
+  /** Nuxt 模式下的文件名；缺省时沿用 `filename`。 */
+  filenameNuxt?: string;
+  /** 去掉顶部条，直接展示代码。 */
+  bare?: boolean;
+}>();
 
-const nuxtActive = computed(() => isNuxtMode.value && props.codeNuxt !== undefined);
-const activeCode = computed(() => (nuxtActive.value ? (props.codeNuxt ?? "") : props.code));
-const activeFilename = computed(() =>
-  nuxtActive.value ? (props.filenameNuxt ?? props.filename) : props.filename,
-);
+const nuxtActive = computed(() => isNuxtMode.value && codeNuxt !== undefined);
+const activeCode = computed(() => (nuxtActive.value ? (codeNuxt ?? "") : code));
+const activeFilename = computed(() => (nuxtActive.value ? (filenameNuxt ?? filename) : filename));
 
 type CopyState = "idle" | "copied" | "failed";
 
@@ -39,7 +34,7 @@ const emit = defineEmits<{ copied: [ok: boolean] }>();
 const copyState = ref<CopyState>("idle");
 const html = shallowRef("");
 const highlighted = ref(false);
-const label = computed(() => activeFilename.value ?? props.lang.toUpperCase());
+const label = computed(() => activeFilename.value ?? lang.toUpperCase());
 const copyIcon = computed(() =>
   copyState.value === "copied"
     ? "i-lucide-check"
@@ -71,7 +66,7 @@ async function render(): Promise<void> {
   const current = ++requestId;
   try {
     const { highlightCode } = await import("@/lib/highlight");
-    const result = await highlightCode(source, props.lang);
+    const result = await highlightCode(source, lang);
     if (current !== requestId) return;
     html.value = result;
     highlighted.value = true;
@@ -83,7 +78,7 @@ async function render(): Promise<void> {
 }
 
 onMounted(render);
-watch(() => [activeCode.value, props.lang], render);
+watch(() => [activeCode.value, lang], render);
 
 async function copyCode(): Promise<void> {
   if (!activeCode.value) return;

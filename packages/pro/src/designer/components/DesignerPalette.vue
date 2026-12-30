@@ -6,6 +6,7 @@ import type { WidgetDefinition } from "../registry";
 
 const props = defineProps<{
   groups: Array<{ key: string; label: string; widgets: WidgetDefinition[] }>;
+  hint?: string;
 }>();
 
 const emit = defineEmits<{
@@ -120,7 +121,7 @@ function onDragStart(event: DragEvent, widget: string): void {
       class="flex items-start gap-1.5 rounded-lg bg-elevated/50 px-2 py-1.5 text-11 leading-4 text-dimmed"
     >
       <UIcon name="i-lucide-info" class="mt-0.5 size-3 shrink-0" />
-      拖到画布任意位置；点击会加入选中的容器，未选容器则加到末尾。
+      拖到画布任意位置；{{ hint ?? "点击会追加到表单末尾。" }}
     </p>
   </div>
 </template>

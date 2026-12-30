@@ -300,28 +300,6 @@ describe("v2 快照完整字段解析", () => {
     expect(finished.revision).toBe(0);
   });
 
-  it("v1 快照无当前节点时保留空令牌与默认变量", () => {
-    const legacy = parseFlowInstance({
-      version: 1,
-      id: "old",
-      schemaId: "s",
-      status: "completed",
-      currentNodeKey: " ",
-      variables: "bad",
-      tasks: [],
-      history: "bad",
-      issues: "bad",
-    });
-    expect(legacy.tokens).toEqual([]);
-    expect(legacy.variables).toEqual({});
-    expect(legacy.tasks).toEqual([]);
-    expect(legacy.history).toEqual([]);
-    expect(legacy.issues).toEqual([]);
-    expect(legacy.ccs).toEqual([]);
-    expect(legacy.events).toEqual([]);
-    expect(legacy.completedNodeKeys).toEqual([]);
-  });
-
   it("序列化缺省字段的实例输出稳定", () => {
     const instance: FlowInstance = {
       id: "f",

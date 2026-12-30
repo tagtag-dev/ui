@@ -25,33 +25,31 @@ import {
 
 const model = defineModel<CalendarDate | null>({ default: null });
 
-const props = withDefaults(
-  defineProps<{
-    /** 区域语言，用于月份与星期文案。 */
-    locale?: string;
-    /** 一周起始：0 = 周日，1 = 周一。 */
-    firstDayOfWeek?: number;
-    /** 可选最早日期。 */
-    min?: CalendarDate;
-    /** 可选最晚日期。 */
-    max?: CalendarDate;
-    /** 自定义禁用规则。 */
-    disabledDate?: (date: CalendarDate) => boolean;
-    /** 是否展示「今天」快捷按钮。 */
-    showToday?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    locale: "zh-CN",
-    firstDayOfWeek: 1,
-    min: undefined,
-    max: undefined,
-    disabledDate: undefined,
-    showToday: true,
-    ui: undefined,
-  },
-);
+const {
+  locale = "zh-CN",
+  firstDayOfWeek = 1,
+  min,
+  max,
+  disabledDate,
+  showToday = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 区域语言，用于月份与星期文案。 */
+  locale?: string;
+  /** 一周起始：0 = 周日，1 = 周一。 */
+  firstDayOfWeek?: number;
+  /** 可选最早日期。 */
+  min?: CalendarDate;
+  /** 可选最晚日期。 */
+  max?: CalendarDate;
+  /** 自定义禁用规则。 */
+  disabledDate?: (date: CalendarDate) => boolean;
+  /** 是否展示「今天」快捷按钮。 */
+  showToday?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [date: CalendarDate];
@@ -68,14 +66,14 @@ watch(selectedDate, (date) => {
   if (date) viewDate.value = startOfMonth(date);
 });
 
-const days = computed(() => buildCalendarDays(viewDate.value, props.firstDayOfWeek));
-const weekdays = computed(() => calendarWeekdays(props.locale, props.firstDayOfWeek));
-const title = computed(() => formatCalendarMonth(viewDate.value, props.locale));
+const days = computed(() => buildCalendarDays(viewDate.value, firstDayOfWeek));
+const weekdays = computed(() => calendarWeekdays(locale, firstDayOfWeek));
+const title = computed(() => formatCalendarMonth(viewDate.value, locale));
 
 const disabledOptions = computed(() => ({
-  min: props.min,
-  max: props.max,
-  disabledDate: props.disabledDate,
+  min: min,
+  max: max,
+  disabledDate: disabledDate,
 }));
 
 const resolvedUi = computed(() =>
@@ -96,8 +94,8 @@ const resolvedUi = computed(() =>
       selected: "bg-primary font-medium text-inverted hover:bg-primary",
       disabled: "cursor-not-allowed opacity-40 hover:bg-transparent",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 

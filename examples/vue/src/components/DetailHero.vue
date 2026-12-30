@@ -1,15 +1,12 @@
 <script setup lang="ts">
 /** 详情页头部主视觉：图标 / 头像、标题、状态徽标与操作区统一收口。 */
-withDefaults(
-  defineProps<{
-    eyebrow?: string;
-    title: string;
-    description?: string;
-    icon?: string;
-    hue?: number;
-  }>(),
-  { hue: 243 },
-);
+const { hue = 243 } = defineProps<{
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  icon?: string;
+  hue?: number;
+}>();
 
 defineSlots<{
   visual?: () => unknown;

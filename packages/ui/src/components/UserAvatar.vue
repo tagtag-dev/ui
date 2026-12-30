@@ -7,29 +7,32 @@ import { computed, ref, watch } from "vue";
 import { hueFromString } from "@tagjs/core";
 import { uiConfig } from "../config";
 
-const props = withDefaults(
-  defineProps<{
-    id?: string | null;
-    name?: string | null;
-    /** 头像图片地址；加载失败时自动回退到首字。 */
-    src?: string | null;
-    size?: "sm" | "md" | "lg";
-    labelled?: boolean;
-  }>(),
-  { id: "", name: "", src: "", size: "md", labelled: false },
-);
+const {
+  id = "",
+  name = "",
+  src = "",
+  size = "md",
+  labelled = false,
+} = defineProps<{
+  id?: string | null;
+  name?: string | null;
+  /** 头像图片地址；加载失败时自动回退到首字。 */
+  src?: string | null;
+  size?: "sm" | "md" | "lg";
+  labelled?: boolean;
+}>();
 
-const initial = computed(() => (props.name || props.id || "?").trim().charAt(0).toUpperCase());
-const hue = computed(() => String(hueFromString(props.id || props.name || "")));
+const initial = computed(() => (name || id || "?").trim().charAt(0).toUpperCase());
+const hue = computed(() => String(hueFromString(id || name || "")));
 
 const failed = ref(false);
 watch(
-  () => props.src,
+  () => src,
   () => {
     failed.value = false;
   },
 );
-const showImage = computed(() => Boolean(props.src) && !failed.value);
+const showImage = computed(() => Boolean(src) && !failed.value);
 
 const sizeClass = computed(
   () =>
@@ -37,7 +40,7 @@ const sizeClass = computed(
       sm: "size-7 text-12",
       md: "size-8 text-xs",
       lg: "size-9 text-sm",
-    })[props.size],
+    })[size],
 );
 </script>
 
@@ -52,7 +55,7 @@ const sizeClass = computed(
   >
     <img
       v-if="showImage"
-      :src="props.src ?? undefined"
+      :src="src ?? undefined"
       alt=""
       class="size-full object-cover"
       @error="failed = true"

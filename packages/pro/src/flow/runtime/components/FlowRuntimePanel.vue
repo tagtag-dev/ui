@@ -13,26 +13,25 @@ import FlowProgress from "./FlowProgress.vue";
 import FlowTaskList from "./FlowTaskList.vue";
 import FlowTimeline from "./FlowTimeline.vue";
 
-const props = withDefaults(
-  defineProps<{
-    instance: FlowInstance;
-    schema: FlowSchemaV1;
-    /** 表单 Schema 字典：键为表单 id。 */
-    formSchemas?: Record<string, FormSchemaV1>;
-    loading?: boolean;
-    error?: string;
-    /** 单任务操作时透传给引擎的操作人。 */
-    operator?: string;
-    title?: string;
-  }>(),
-  {
-    formSchemas: () => ({}),
-    loading: false,
-    error: "",
-    operator: undefined,
-    title: "流程实例",
-  },
-);
+const {
+  formSchemas = {},
+  loading = false,
+  error = "",
+  operator,
+  title = "流程实例",
+  instance,
+  schema,
+} = defineProps<{
+  instance: FlowInstance;
+  schema: FlowSchemaV1;
+  /** 表单 Schema 字典：键为表单 id。 */
+  formSchemas?: Record<string, FormSchemaV1>;
+  loading?: boolean;
+  error?: string;
+  /** 单任务操作时透传给引擎的操作人。 */
+  operator?: string;
+  title?: string;
+}>();
 
 const emit = defineEmits<{
   complete: [taskKey: string, options: CompleteTaskOptions];
@@ -45,8 +44,8 @@ const emit = defineEmits<{
 }>();
 
 const selectedKey = ref("");
-const summary = computed(() => summarizeFlowInstance(props.instance));
-const pendingTasks = computed(() => getPendingTasks(props.instance));
+const summary = computed(() => summarizeFlowInstance(instance));
+const pendingTasks = computed(() => getPendingTasks(instance));
 
 watch(
   pendingTasks,
@@ -63,44 +62,42 @@ watch(
 const selectedTask = computed<FlowTask | null>(() => {
   if (!selectedKey.value) return null;
   return (
-    props.instance.tasks.find((task) => task.key === selectedKey.value) ??
-    pendingTasks.value[0] ??
-    null
+    instance.tasks.find((task) => task.key === selectedKey.value) ?? pendingTasks.value[0] ?? null
   );
 });
 
 const selectedNode = computed(() =>
   selectedTask.value
-    ? props.schema.nodes.find((node) => node.key === selectedTask.value?.nodeKey)
+    ? schema.nodes.find((node) => node.key === selectedTask.value?.nodeKey)
     : undefined,
 );
 
 const selectedFormSchema = computed<FormSchemaV1 | null>(() => {
   const formId = resolveFlowNodeFormId(selectedNode.value);
   if (!formId) return null;
-  return props.formSchemas[formId] ?? null;
+  return formSchemas[formId] ?? null;
 });
 
 const activeLabels = computed(() =>
   summary.value.activeNodeKeys.map(
-    (key) => props.schema.nodes.find((node) => node.key === key)?.label ?? key,
+    (key) => schema.nodes.find((node) => node.key === key)?.label ?? key,
   ),
 );
 
 const statusMeta = computed(() => {
-  if (props.instance.status === "completed") {
+  if (instance.status === "completed") {
     return { label: "已完成", color: "success" as const };
   }
-  if (props.instance.status === "cancelled") {
+  if (instance.status === "cancelled") {
     return { label: "已取消", color: "warning" as const };
   }
   return { label: "进行中", color: "primary" as const };
 });
 
-const variablesJson = computed(() => JSON.stringify(props.instance.variables ?? {}, null, 2));
+const variablesJson = computed(() => JSON.stringify(instance.variables ?? {}, null, 2));
 
 function operatorPart(): Pick<CompleteTaskOptions, "operator"> {
-  return props.operator ? { operator: props.operator } : {};
+  return operator ? { operator: operator } : {};
 }
 
 function onTaskAction(action: "approve" | "reject" | "claim", task: FlowTask): void {

@@ -56,7 +56,8 @@ function setGuides(value: boolean): void {
         </span>
       </div>
       <p class="text-11 leading-5 text-muted">
-        页面与容器都按 24 栅格排布。选中字段后设置宽度：整行、1/2、1/3、1/4，或拖动滑杆精确到 1–24。
+        页面与容器都按 24 栅格排布。拖拽画布中字段或容器右缘调整宽度并自动吸附 1–24
+        栅格；双击手柄恢复整行，拖动中按 Esc 取消。
       </p>
       <div class="grid grid-cols-3 gap-1 text-center text-10 text-dimmed">
         <span class="rounded-md bg-default px-1.5 py-1">{{ fieldCount ?? 0 }} 个字段</span>
@@ -82,7 +83,8 @@ function setGuides(value: boolean): void {
     <div class="mt-auto space-y-2 rounded-xl bg-elevated/50 p-3 text-left">
       <p class="text-11 font-medium text-muted">布局小贴士</p>
       <p class="text-11 leading-5 text-muted">
-        顶层与容器内部共用同一套 24 栅格，字段宽度按比例分配，例如 12 即占半行。
+        顶层与容器内部共用同一套 24 栅格，字段宽度按比例分配，例如 12 即占半行；拖拽时按 Esc
+        取消，手柄上可用 ← / → 微调。
       </p>
       <p class="text-11 leading-5 text-muted">
         窄屏下自动回退为单列，可先在预览里切到「手机」确认效果。

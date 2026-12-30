@@ -15,37 +15,35 @@ import {
 import { uiConfig } from "../../config";
 import { buildDiffSplitRows, computeLineDiff, diffStats } from "./diff";
 
-const props = withDefaults(
-  defineProps<{
-    /** 变更前文本。 */
-    before?: string;
-    /** 变更后文本。 */
-    after?: string;
-    /** 统一视图（单列）或并排视图（左右两列）。 */
-    mode?: "unified" | "split";
-    /** 顶部标题，通常为文件名。 */
-    title?: string;
-    showLineNumbers?: boolean;
-    showStats?: boolean;
-    emptyText?: string;
-    /** 内容区最大高度（数字按 px 处理），超出滚动。 */
-    maxHeight?: string | number;
-    /** 逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    before: "",
-    after: "",
-    mode: "unified",
-    title: "",
-    showLineNumbers: true,
-    showStats: true,
-    emptyText: undefined,
-    maxHeight: undefined,
-    ui: undefined,
-  },
-);
+const {
+  before = "",
+  after = "",
+  mode = "unified",
+  title = "",
+  showLineNumbers = true,
+  showStats = true,
+  emptyText,
+  maxHeight,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 变更前文本。 */
+  before?: string;
+  /** 变更后文本。 */
+  after?: string;
+  /** 统一视图（单列）或并排视图（左右两列）。 */
+  mode?: "unified" | "split";
+  /** 顶部标题，通常为文件名。 */
+  title?: string;
+  showLineNumbers?: boolean;
+  showStats?: boolean;
+  emptyText?: string;
+  /** 内容区最大高度（数字按 px 处理），超出滚动。 */
+  maxHeight?: string | number;
+  /** 逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 defineSlots<{
   header?: (props: {
@@ -76,8 +74,8 @@ const resolvedUi = computed(() =>
       splitRow: "grid grid-cols-2 divide-x divide-default",
       splitCell: "flex min-w-0",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -99,19 +97,19 @@ const KIND_TEXT: Record<DiffLineKind, string> = {
   remove: "-",
 };
 
-const lines = computed(() => computeLineDiff(props.before, props.after));
+const lines = computed(() => computeLineDiff(before, after));
 const stats = computed(() => diffStats(lines.value));
 const rows = computed<DiffSplitRow[]>(() => buildDiffSplitRows(lines.value));
 const isEmpty = computed(() => lines.value.length === 0);
 
 const bodyStyle = computed(() => {
-  if (props.maxHeight === undefined) return undefined;
-  if (typeof props.maxHeight === "number") {
-    return Number.isFinite(props.maxHeight) && props.maxHeight > 0
-      ? { maxHeight: `${props.maxHeight}px` }
+  if (maxHeight === undefined) return undefined;
+  if (typeof maxHeight === "number") {
+    return Number.isFinite(maxHeight) && maxHeight > 0
+      ? { maxHeight: `${maxHeight}px` }
       : undefined;
   }
-  return props.maxHeight ? { maxHeight: props.maxHeight } : undefined;
+  return maxHeight ? { maxHeight: maxHeight } : undefined;
 });
 </script>
 

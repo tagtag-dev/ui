@@ -9,41 +9,27 @@ import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { buildWatermarkDataUrl, resolveWatermarkOptions } from "./watermark";
 
-const props = withDefaults(
-  defineProps<{
-    /** 水印文本。 */
-    text: string;
-    fontSize?: number;
-    color?: string;
-    opacity?: number;
-    rotate?: number;
-    gapX?: number;
-    gapY?: number;
-    position?: "absolute" | "fixed";
-    zIndex?: number;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    fontSize: 14,
-    color: "#000000",
-    opacity: 0.08,
-    rotate: -22,
-    gapX: 160,
-    gapY: 160,
-    position: "absolute",
-    zIndex: 10,
-    ui: undefined,
-  },
-);
-
+const props = defineProps<{
+  /** 水印文本。 */
+  text: string;
+  fontSize?: number;
+  color?: string;
+  opacity?: number;
+  rotate?: number;
+  gapX?: number;
+  gapY?: number;
+  position?: "absolute" | "fixed";
+  zIndex?: number;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 const resolvedUi = computed(() =>
   resolveUi({ root: "pointer-events-none inset-0 select-none" }, props.ui, props.class),
 );
 
 const resolved = computed(() => resolveWatermarkOptions(props));
 const style = computed(() => ({
-  position: props.position,
+  position: props.position ?? "absolute",
   zIndex: Number.isFinite(props.zIndex) ? props.zIndex : 10,
   backgroundImage: `url("${buildWatermarkDataUrl(resolved.value)}")`,
   backgroundRepeat: "repeat",

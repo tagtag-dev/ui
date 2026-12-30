@@ -19,64 +19,62 @@ import { clampNumber, formatAmount, parseAmount, plainNumber, roundTo } from "./
 
 const model = defineModel<number | null>({ default: null });
 
-const props = withDefaults(
-  defineProps<{
-    /** 小数位，默认 2。 */
-    precision?: number;
-    min?: number;
-    max?: number;
-    /** 是否允许负数；为 false 时下限自动收敛到 0。 */
-    allowNegative?: boolean;
-    /** 币种符号；传空字符串可隐藏。 */
-    currency?: string;
-    placeholder?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    readonly?: boolean;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    precision: 2,
-    min: undefined,
-    max: undefined,
-    allowNegative: true,
-    currency: "¥",
-    placeholder: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    readonly: false,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  precision = 2,
+  min,
+  max,
+  allowNegative = true,
+  currency = "¥",
+  placeholder,
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  readonly = false,
+  name,
+  id,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 小数位，默认 2。 */
+  precision?: number;
+  min?: number;
+  max?: number;
+  /** 是否允许负数；为 false 时下限自动收敛到 0。 */
+  allowNegative?: boolean;
+  /** 币种符号；传空字符串可隐藏。 */
+  currency?: string;
+  placeholder?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  readonly?: boolean;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const focused = ref(false);
-const text = ref(formatAmount(model.value, props.precision));
+const text = ref(formatAmount(model.value, precision));
 
-const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({}, ui, klass));
 const lowerBound = computed(() => {
-  const min = props.min !== undefined && Number.isFinite(props.min) ? props.min : undefined;
-  if (props.allowNegative) return min;
-  return min === undefined ? 0 : Math.max(min, 0);
+  const bound = min !== undefined && Number.isFinite(min) ? min : undefined;
+  if (allowNegative) return bound;
+  return bound === undefined ? 0 : Math.max(bound, 0);
 });
 
 watch(
   () => model.value,
   (value) => {
-    if (!focused.value) text.value = formatAmount(value, props.precision);
+    if (!focused.value) text.value = formatAmount(value, precision);
   },
 );
 
 watch(
-  () => props.precision,
+  () => precision,
   (precision) => {
     if (!focused.value) text.value = formatAmount(model.value, precision);
   },
@@ -101,9 +99,9 @@ function handleBlur(): void {
     model.value = null;
     return;
   }
-  const next = roundTo(clampNumber(parsed, lowerBound.value, props.max), props.precision);
+  const next = roundTo(clampNumber(parsed, lowerBound.value, max), precision);
   model.value = next;
-  text.value = formatAmount(next, props.precision);
+  text.value = formatAmount(next, precision);
 }
 </script>
 

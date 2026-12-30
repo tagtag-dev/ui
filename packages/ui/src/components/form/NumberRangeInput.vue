@@ -20,39 +20,37 @@ import { emptyNumberRange, normalizeRange, toNullableNumber } from "./number";
 
 const model = defineModel<NumberRange>({ default: () => emptyNumberRange() });
 
-const props = withDefaults(
-  defineProps<{
-    separator?: string;
-    minPlaceholder?: string;
-    maxPlaceholder?: string;
-    /** 数值下限（不是区间左端）。 */
-    min?: number;
-    /** 数值上限（不是区间右端）。 */
-    max?: number;
-    step?: number;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    name?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    separator: "~",
-    minPlaceholder: undefined,
-    maxPlaceholder: undefined,
-    min: undefined,
-    max: undefined,
-    step: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    name: undefined,
-    ui: undefined,
-  },
-);
+const {
+  separator = "~",
+  minPlaceholder,
+  maxPlaceholder,
+  min,
+  max,
+  step,
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  name,
+  ui,
+  class: klass,
+} = defineProps<{
+  separator?: string;
+  minPlaceholder?: string;
+  maxPlaceholder?: string;
+  /** 数值下限（不是区间左端）。 */
+  min?: number;
+  /** 数值上限（不是区间右端）。 */
+  max?: number;
+  step?: number;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  name?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -61,14 +59,14 @@ const resolvedUi = computed(() =>
       field: "min-w-0 flex-1",
       separator: "shrink-0 text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 const range = computed(() => normalizeRange(model.value));
-const minPlaceholderText = computed(() => props.minPlaceholder ?? uiConfig.form.minPlaceholder);
-const maxPlaceholderText = computed(() => props.maxPlaceholder ?? uiConfig.form.maxPlaceholder);
+const minPlaceholderText = computed(() => minPlaceholder ?? uiConfig.form.minPlaceholder);
+const maxPlaceholderText = computed(() => maxPlaceholder ?? uiConfig.form.maxPlaceholder);
 
 function setMin(value: string | number | null | undefined): void {
   model.value = { ...range.value, min: toNullableNumber(value) };

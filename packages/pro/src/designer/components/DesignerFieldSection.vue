@@ -4,8 +4,8 @@ import UIcon from "@nuxt/ui/components/Icon.vue";
 import type { FormFieldSchema } from "@tagjs/ui/form";
 import { SchemaForm } from "@tagjs/ui/form";
 import { FORM_GRID_COLUMNS, type DesignField, type WidgetValueType } from "../types";
+import { normalizeSpanValue, spanFractionLabel } from "../grid";
 import DesignerOptionsEditor from "./DesignerOptionsEditor.vue";
-import DesignerSpanPicker from "./DesignerSpanPicker.vue";
 
 const props = defineProps<{
   field: DesignField;
@@ -88,17 +88,9 @@ const currentTabLabel = computed(() => {
   return parentTabs.value.find((tab) => tab.key === field.tab)?.label ?? field.tab;
 });
 
-const currentSpan = computed(() => {
-  const span = props.field.span;
-  if (typeof span === "number" && Number.isFinite(span)) {
-    return Math.min(Math.max(Math.round(span), 1), FORM_GRID_COLUMNS);
-  }
-  return FORM_GRID_COLUMNS;
-});
-
-function setSpan(span: number): void {
-  emit("patch", { span }, "span");
-}
+const currentSpan = computed(() => normalizeSpanValue(props.field.span));
+const spanFraction = computed(() => spanFractionLabel(currentSpan.value));
+const spanRatio = computed(() => Math.round((currentSpan.value / FORM_GRID_COLUMNS) * 100));
 
 function setTab(key: string): void {
   emit("patch", { tab: key }, "tab");
@@ -147,16 +139,20 @@ function selectParent(): void {
       </div>
     </div>
 
-    <div>
-      <div class="flex items-center justify-between">
+    <div class="rounded-xl border border-default/70 bg-elevated/30 px-2.5 py-2">
+      <div class="flex items-center justify-between gap-2">
         <span class="text-11 font-medium text-muted">字段宽度</span>
-        <span class="text-10 text-dimmed">共 {{ FORM_GRID_COLUMNS }} 栅格</span>
+        <span class="font-mono text-11 font-medium text-highlighted">
+          {{ currentSpan }}/{{ FORM_GRID_COLUMNS }}
+          <span class="ml-1 font-sans font-normal text-muted"
+            >· {{ spanFraction }} · {{ spanRatio }}%</span
+          >
+        </span>
       </div>
-      <DesignerSpanPicker
-        :model-value="currentSpan"
-        group-label="字段宽度栅格"
-        @update:model-value="setSpan"
-      />
+      <p class="mt-1.5 flex items-start gap-1 text-10 leading-4 text-dimmed">
+        <UIcon name="i-lucide-move-horizontal" class="mt-0.5 size-3 shrink-0" />
+        <span>拖拽字段右缘调整（双击还原整行），手柄聚焦可用 ←/→ 微调，Esc 取消。</span>
+      </p>
     </div>
   </section>
 

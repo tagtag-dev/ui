@@ -3,29 +3,27 @@
  * 应用启动器 —— 点击触发行、在锚点处浮出九宫格面板（对标 Google 应用切换）。
  * 最近使用由调用方传入，组件自身不落盘。
  */
-import { computed, nextTick, ref, watch } from "vue";
+import { computed, nextTick, ref, watch, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { hueFromString, type TagTagModule } from "@tagjs/core";
 import { uiConfig } from "../config";
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = withDefaults(
-  defineProps<{
-    apps: TagTagModule[];
-    activeKey: string;
-    recentApps?: TagTagModule[];
-    switchTo?: { label: string; icon: string; to: string };
-    browseApps?: { label: string; to: string };
-    loading?: boolean;
-  }>(),
-  {
-    recentApps: () => [],
-    switchTo: undefined,
-    browseApps: undefined,
-    loading: false,
-  },
-);
+const {
+  recentApps = [],
+  switchTo,
+  browseApps,
+  loading = false,
+  apps,
+} = defineProps<{
+  apps: TagTagModule[];
+  activeKey: string;
+  recentApps?: TagTagModule[];
+  switchTo?: { label: string; icon: string; to: string };
+  browseApps?: { label: string; to: string };
+  loading?: boolean;
+}>();
 
 const emit = defineEmits<{ select: [key: string] }>();
 
@@ -37,17 +35,17 @@ defineSlots<{
 const router = useRouter();
 
 const keyword = ref("");
-const searchBox = ref<HTMLElement | null>(null);
+const searchBox = useTemplateRef<HTMLElement | null>("searchBox");
 
 const queried = computed(() => {
   const q = keyword.value.trim().toLowerCase();
-  if (!q) return props.apps;
-  return props.apps.filter(
+  if (!q) return apps;
+  return apps.filter(
     (m) => m.label.toLowerCase().includes(q) || (m.description ?? "").toLowerCase().includes(q),
   );
 });
 const searching = computed(() => keyword.value.trim().length > 0);
-const visibleApps = computed(() => (searching.value ? queried.value : props.apps));
+const visibleApps = computed(() => (searching.value ? queried.value : apps));
 
 function hue(key: string): string {
   return String(hueFromString(key));
@@ -68,9 +66,9 @@ function openFirstResult(): void {
 }
 
 function goSwitch(): void {
-  if (!props.switchTo) return;
+  if (!switchTo) return;
   open.value = false;
-  void router.push(props.switchTo.to);
+  void router.push(switchTo.to);
 }
 
 function goTo(to: string): void {

@@ -3,15 +3,12 @@
 import { LoadingSkeleton } from "@tagjs/ui";
 import type { PortalProcess } from "../../data/portal";
 
-withDefaults(
-  defineProps<{
-    entries: PortalProcess[];
-    mode: "recent" | "quick";
-    variant?: "list" | "chips";
-    loading?: boolean;
-  }>(),
-  { variant: "list", loading: false },
-);
+const { variant = "list", loading = false } = defineProps<{
+  entries: PortalProcess[];
+  mode: "recent" | "quick";
+  variant?: "list" | "chips";
+  loading?: boolean;
+}>();
 
 const emit = defineEmits<{ start: [entry: PortalProcess] }>();
 

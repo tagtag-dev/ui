@@ -47,10 +47,6 @@ export function useTabScroller() {
 
   function scheduleEdgeUpdate(): void {
     if (edgeRaf) return;
-    if (typeof requestAnimationFrame === "undefined") {
-      void settleEdgeMasks();
-      return;
-    }
     edgeRaf = requestAnimationFrame(() => {
       edgeRaf = 0;
       void settleEdgeMasks();
@@ -66,7 +62,7 @@ export function useTabScroller() {
 
   function scrollByStep(direction: -1 | 1): void {
     const el = scrollerEl.value;
-    if (!el || typeof el.scrollBy !== "function") return;
+    if (!el) return;
     el.scrollBy({
       left: direction * Math.max(160, Math.round(el.clientWidth * 0.7)),
       behavior: "smooth",
@@ -75,13 +71,13 @@ export function useTabScroller() {
 
   function revealActive(): void {
     const target = scrollerEl.value?.querySelector<HTMLElement>('[aria-current="page"]');
-    if (!target || typeof target.scrollIntoView !== "function") return;
+    if (!target) return;
     target.scrollIntoView({ block: "nearest", inline: "nearest", behavior: "smooth" });
   }
 
   onMounted(() => {
     const el = scrollerEl.value;
-    if (el && typeof ResizeObserver !== "undefined") {
+    if (el) {
       resizeObserver = new ResizeObserver(scheduleEdgeUpdate);
       resizeObserver.observe(el);
       if (trackEl.value) resizeObserver.observe(trackEl.value);
@@ -91,7 +87,7 @@ export function useTabScroller() {
   onBeforeUnmount(() => {
     resizeObserver?.disconnect();
     resizeObserver = null;
-    if (edgeRaf && typeof cancelAnimationFrame === "function") cancelAnimationFrame(edgeRaf);
+    if (edgeRaf) cancelAnimationFrame(edgeRaf);
     edgeRaf = 0;
   });
 

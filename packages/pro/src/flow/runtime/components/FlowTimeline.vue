@@ -3,23 +3,20 @@ import { computed } from "vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import type { FlowHistoryEntry, FlowInstance } from "../types";
 
-const props = withDefaults(
-  defineProps<{
-    instance?: FlowInstance | null;
-    entries?: FlowHistoryEntry[];
-    title?: string;
-    /** 倒序展示（最新在最上）。 */
-    reverse?: boolean;
-    limit?: number;
-  }>(),
-  {
-    instance: null,
-    entries: undefined,
-    title: "审批时间线",
-    reverse: false,
-    limit: undefined,
-  },
-);
+const {
+  instance = null,
+  entries,
+  title = "审批时间线",
+  reverse = false,
+  limit,
+} = defineProps<{
+  instance?: FlowInstance | null;
+  entries?: FlowHistoryEntry[];
+  title?: string;
+  /** 倒序展示（最新在最上）。 */
+  reverse?: boolean;
+  limit?: number;
+}>();
 
 const ICONS: Record<FlowHistoryEntry["type"], string> = {
   start: "i-lucide-play",
@@ -60,9 +57,9 @@ const TONES: Record<FlowHistoryEntry["type"], string> = {
 };
 
 const list = computed(() => {
-  const source = props.entries ?? props.instance?.history ?? [];
-  const ordered = props.reverse ? [...source].reverse() : source;
-  return props.limit !== undefined ? ordered.slice(0, props.limit) : ordered;
+  const source = entries ?? instance?.history ?? [];
+  const ordered = reverse ? [...source].reverse() : source;
+  return limit !== undefined ? ordered.slice(0, limit) : ordered;
 });
 
 function formatTime(at: number): string {

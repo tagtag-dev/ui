@@ -133,9 +133,7 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
 
   function systemPrefersDark(): boolean {
     return (
-      typeof window !== "undefined" &&
-      typeof window.matchMedia === "function" &&
-      window.matchMedia("(prefers-color-scheme: dark)").matches
+      typeof window !== "undefined" && window.matchMedia("(prefers-color-scheme: dark)").matches
     );
   }
 
@@ -282,12 +280,12 @@ export const useThemeStore = defineStore("tagtag-theme", () => {
   const onSystemThemeChange = (event: MediaQueryListEvent): void => {
     systemDark.value = event.matches;
   };
-  if (typeof window !== "undefined" && typeof window.matchMedia === "function") {
+  if (typeof window !== "undefined") {
     media = window.matchMedia("(prefers-color-scheme: dark)");
-    media.addEventListener?.("change", onSystemThemeChange);
+    media.addEventListener("change", onSystemThemeChange);
   }
   onScopeDispose(() => {
-    media?.removeEventListener?.("change", onSystemThemeChange);
+    media?.removeEventListener("change", onSystemThemeChange);
     persisted.dispose();
   });
 

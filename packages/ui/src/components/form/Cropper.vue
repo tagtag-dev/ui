@@ -26,63 +26,61 @@ import {
   type ResolvedCropOptions,
 } from "./crop";
 
-const props = withDefaults(
-  defineProps<{
-    /** 图片地址：URL、data URL 或 blob URL。 */
-    src?: string;
-    /** 图片替代文本，默认使用组件标题。 */
-    alt?: string;
-    /** 裁剪框宽高比（宽 / 高），默认 1。 */
-    aspectRatio?: number;
-    /** 输出宽度（像素）；缺省按选区原始像素。 */
-    outputWidth?: number;
-    /** 输出高度（像素）；缺省按宽度与比例推导。 */
-    outputHeight?: number;
-    /** 输出质量（0–1），默认 0.92。 */
-    quality?: number;
-    /** 输出 MIME 类型，默认 `image/png`。 */
-    type?: string;
-    /** 裁剪框显示宽度（像素），高度按宽高比推导，默认 320。 */
-    frameWidth?: number;
-    /** 最小缩放倍数，默认 1。 */
-    minZoom?: number;
-    /** 最大缩放倍数，默认 3。 */
-    maxZoom?: number;
-    /** 缩放滑块步进，默认 0.05。 */
-    zoomStep?: number;
-    disabled?: boolean;
-    /** 是否显示缩放滑块与重置 / 确认按钮，默认开启。 */
-    showControls?: boolean;
-    zoomLabel?: string;
-    resetLabel?: string;
-    confirmLabel?: string;
-    /** 覆盖加载失败与导出失败的提示文案。 */
-    errorText?: string;
-    /** 逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    src: undefined,
-    alt: undefined,
-    aspectRatio: 1,
-    outputWidth: undefined,
-    outputHeight: undefined,
-    quality: 0.92,
-    type: undefined,
-    frameWidth: 320,
-    minZoom: 1,
-    maxZoom: 3,
-    zoomStep: 0.05,
-    disabled: false,
-    showControls: true,
-    zoomLabel: undefined,
-    resetLabel: undefined,
-    confirmLabel: undefined,
-    errorText: undefined,
-    ui: undefined,
-  },
-);
+const {
+  src,
+  alt,
+  aspectRatio = 1,
+  outputWidth,
+  outputHeight,
+  quality = 0.92,
+  type,
+  frameWidth: frameWidthProp = 320,
+  minZoom = 1,
+  maxZoom = 3,
+  zoomStep = 0.05,
+  disabled = false,
+  showControls = true,
+  zoomLabel,
+  resetLabel,
+  confirmLabel,
+  errorText,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 图片地址：URL、data URL 或 blob URL。 */
+  src?: string;
+  /** 图片替代文本，默认使用组件标题。 */
+  alt?: string;
+  /** 裁剪框宽高比（宽 / 高），默认 1。 */
+  aspectRatio?: number;
+  /** 输出宽度（像素）；缺省按选区原始像素。 */
+  outputWidth?: number;
+  /** 输出高度（像素）；缺省按宽度与比例推导。 */
+  outputHeight?: number;
+  /** 输出质量（0–1），默认 0.92。 */
+  quality?: number;
+  /** 输出 MIME 类型，默认 `image/png`。 */
+  type?: string;
+  /** 裁剪框显示宽度（像素），高度按宽高比推导，默认 320。 */
+  frameWidth?: number;
+  /** 最小缩放倍数，默认 1。 */
+  minZoom?: number;
+  /** 最大缩放倍数，默认 3。 */
+  maxZoom?: number;
+  /** 缩放滑块步进，默认 0.05。 */
+  zoomStep?: number;
+  disabled?: boolean;
+  /** 是否显示缩放滑块与重置 / 确认按钮，默认开启。 */
+  showControls?: boolean;
+  zoomLabel?: string;
+  resetLabel?: string;
+  confirmLabel?: string;
+  /** 覆盖加载失败与导出失败的提示文案。 */
+  errorText?: string;
+  /** 逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   /** 图片加载完成。 */
@@ -121,8 +119,8 @@ const resolvedUi = computed(() =>
       actions: "flex shrink-0 items-center gap-2",
       error: "text-xs text-error",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -136,23 +134,23 @@ const DEFAULT_OPTIONS: ResolvedCropOptions = {
 
 const options = computed<ResolvedCropOptions>(() => {
   const input: FileCropOptions = {
-    aspectRatio: props.aspectRatio,
-    quality: props.quality,
-    outputWidth: props.outputWidth,
-    outputHeight: props.outputHeight,
-    type: props.type,
+    aspectRatio: aspectRatio,
+    quality: quality,
+    outputWidth: outputWidth,
+    outputHeight: outputHeight,
+    type: type,
   };
   return resolveCropOptions(input) ?? DEFAULT_OPTIONS;
 });
 
-const frameWidth = computed(() => Math.max(1, Math.round(finiteOr(props.frameWidth, 320))));
+const frameWidth = computed(() => Math.max(1, Math.round(finiteOr(frameWidthProp, 320))));
 const frameHeight = computed(() =>
   Math.max(1, Math.round(frameWidth.value / options.value.aspectRatio)),
 );
-const zoomMin = computed(() => Math.max(1, finiteOr(props.minZoom, 1)));
-const zoomMax = computed(() => Math.max(zoomMin.value, finiteOr(props.maxZoom, 3)));
+const zoomMin = computed(() => Math.max(1, finiteOr(minZoom, 1)));
+const zoomMax = computed(() => Math.max(zoomMin.value, finiteOr(maxZoom, 3)));
 const zoomStepValue = computed(() => {
-  const step = finiteOr(props.zoomStep, 0.05);
+  const step = finiteOr(zoomStep, 0.05);
   return step > 0 ? step : 0.05;
 });
 
@@ -204,7 +202,7 @@ watch(cropLayout, (layout) => {
 });
 
 function errorMessage(fallback: string): string {
-  return props.errorText ?? fallback;
+  return errorText ?? fallback;
 }
 
 function centerCurrent(zoomValue: number): void {
@@ -252,7 +250,7 @@ async function loadSource(src: string | undefined): Promise<void> {
 }
 
 watch(
-  () => props.src,
+  () => src,
   (src) => {
     void loadSource(src);
   },
@@ -260,14 +258,14 @@ watch(
 );
 
 function reset(): void {
-  if (props.disabled) return;
+  if (disabled) return;
   zoom.value = zoomMin.value;
   centerCurrent(zoomMin.value);
   emit("reset");
 }
 
 async function confirm(): Promise<CropImageOutput | null> {
-  if (props.disabled || busy.value) return null;
+  if (disabled || busy.value) return null;
   const current = image.value;
   const layout = cropLayout.value;
   if (!current || !layout) return null;
@@ -301,7 +299,7 @@ interface DragState {
 let dragState: DragState | null = null;
 
 function handlePointerDown(event: PointerEvent): void {
-  if (props.disabled || !image.value || dragState) return;
+  if (disabled || !image.value || dragState) return;
   dragState = {
     pointerId: event.pointerId,
     x: event.clientX,

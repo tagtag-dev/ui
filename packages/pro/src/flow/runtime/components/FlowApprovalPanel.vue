@@ -10,27 +10,25 @@ import type { FlowAttachment, FlowOutcome, FlowTask } from "../types";
 import type { FlowSchemaV1 } from "../../types";
 import { findFlowRejectTargets, toFlowFormBinding } from "../view";
 
-const props = withDefaults(
-  defineProps<{
-    task?: FlowTask | null;
-    schema: FlowSchemaV1;
-    formSchema?: FormSchemaV1 | null;
-    loading?: boolean;
-    error?: string;
-    disabled?: boolean;
-    showActions?: boolean;
-    submitLabel?: string;
-  }>(),
-  {
-    task: null,
-    formSchema: null,
-    loading: false,
-    error: "",
-    disabled: false,
-    showActions: true,
-    submitLabel: "通过并提交",
-  },
-);
+const {
+  task = null,
+  formSchema = null,
+  loading = false,
+  error = "",
+  disabled = false,
+  showActions = true,
+  submitLabel = "通过并提交",
+  schema,
+} = defineProps<{
+  task?: FlowTask | null;
+  schema: FlowSchemaV1;
+  formSchema?: FormSchemaV1 | null;
+  loading?: boolean;
+  error?: string;
+  disabled?: boolean;
+  showActions?: boolean;
+  submitLabel?: string;
+}>();
 
 const emit = defineEmits<{
   submit: [
@@ -56,23 +54,21 @@ const validationError = ref("");
 const formState = ref<Record<string, unknown>>({});
 
 const node = computed(() =>
-  props.task ? props.schema.nodes.find((item) => item.key === props.task?.nodeKey) : undefined,
+  task ? schema.nodes.find((item) => item.key === task?.nodeKey) : undefined,
 );
 const binding = computed(() => toFlowFormBinding(node.value));
-const rejectTargets = computed(() =>
-  props.task ? findFlowRejectTargets(props.schema, props.task.nodeKey) : [],
-);
-const isOpen = computed(() => props.task?.status === "pending" || props.task?.status === "claimed");
-const busy = computed(() => props.loading || props.disabled);
+const rejectTargets = computed(() => (task ? findFlowRejectTargets(schema, task.nodeKey) : []));
+const isOpen = computed(() => task?.status === "pending" || task?.status === "claimed");
+const busy = computed(() => loading || disabled);
 
 watch(
-  () => [props.task?.key, props.task?.attempt],
+  () => [task?.key, task?.attempt],
   () => {
     comment.value = "";
     target.value = "";
     rejectTarget.value = "";
     validationError.value = "";
-    formState.value = { ...props.task?.formData };
+    formState.value = { ...task?.formData };
   },
 );
 
@@ -90,7 +86,6 @@ function ownerLabel(task: FlowTask): string {
 }
 
 function emitSubmit(outcome: FlowOutcome, formData?: Record<string, unknown>): void {
-  const task = props.task;
   if (!task) return;
   const text = comment.value.trim();
   const payload: {
@@ -129,15 +124,15 @@ function reject(): void {
 }
 
 function claim(): void {
-  if (!props.task) return;
-  emit("claim", props.task.key);
+  if (!task) return;
+  emit("claim", task.key);
 }
 
 function forward(kind: "transfer" | "delegate" | "addSign"): void {
-  if (!props.task) return;
+  if (!task) return;
   const to = target.value.trim();
   if (!to) return;
-  const payload = { taskKey: props.task.key, to };
+  const payload = { taskKey: task.key, to };
   if (kind === "transfer") emit("transfer", payload);
   else if (kind === "delegate") emit("delegate", payload);
   else emit("addSign", payload);

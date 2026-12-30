@@ -3,16 +3,17 @@ import type { ShellNavSection } from "../types";
 import { uiConfig } from "../config";
 import ShellNavItems from "./ShellNavItems.vue";
 
-withDefaults(
-  defineProps<{
-    sections: ShellNavSection[];
-    active: (to: string) => boolean;
-    collapsed?: boolean;
-    variant?: "sidebar" | "drawer";
-    ariaLabel?: string;
-  }>(),
-  { collapsed: false, variant: "sidebar", ariaLabel: undefined },
-);
+const {
+  collapsed = false,
+  variant = "sidebar",
+  ariaLabel,
+} = defineProps<{
+  sections: ShellNavSection[];
+  active: (to: string) => boolean;
+  collapsed?: boolean;
+  variant?: "sidebar" | "drawer";
+  ariaLabel?: string;
+}>();
 
 const emit = defineEmits<{ navigate: [to: string] }>();
 </script>

@@ -24,7 +24,14 @@ function schema(): FlowSchemaV1 {
     title: "请假流程",
     nodes: [
       { key: "s", type: "start", label: "开始", x: 0, y: 0 },
-      { key: "a", type: "approval", label: "审批", x: 100, y: 0, assignee: "alice" },
+      {
+        key: "a",
+        type: "approval",
+        label: "审批",
+        x: 100,
+        y: 0,
+        assignees: [{ type: "user", value: "alice" }],
+      },
       { key: "e", type: "end", label: "结束", x: 200, y: 0 },
     ],
     edges: [

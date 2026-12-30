@@ -17,16 +17,18 @@ import {
 
 type CategoryFilter = "all" | NotificationCategory;
 
-const props = withDefaults(
-  defineProps<{
-    size?: "sm" | "md";
-    grow?: boolean;
-    items?: NotificationInput[];
-    /** 覆盖分类页签文案（默认中文，接入 i18n 时传入）。 */
-    categoryLabels?: Partial<Record<CategoryFilter, string>>;
-  }>(),
-  { size: "md", grow: false, items: undefined, categoryLabels: () => ({}) },
-);
+const {
+  size = "md",
+  grow = false,
+  items,
+  categoryLabels = {},
+} = defineProps<{
+  size?: "sm" | "md";
+  grow?: boolean;
+  items?: NotificationInput[];
+  /** 覆盖分类页签文案（默认中文，接入 i18n 时传入）。 */
+  categoryLabels?: Partial<Record<CategoryFilter, string>>;
+}>();
 
 const store = useNotificationStore();
 const { t } = useI18n();
@@ -34,13 +36,13 @@ const { t } = useI18n();
 const activeCategory = ref<CategoryFilter>("all");
 
 function labelOf(category: CategoryFilter): string {
-  return props.categoryLabels[category] ?? t(`notification.category.${category}`);
+  return categoryLabels[category] ?? t(`notification.category.${category}`);
 }
 
 onMounted(() => {
-  if (!props.items?.length) return;
+  if (!items?.length) return;
   if (store.items.length > 0) return;
-  store.addMany(props.items);
+  store.addMany(items);
 });
 
 const unread = computed(() => store.unreadCount);

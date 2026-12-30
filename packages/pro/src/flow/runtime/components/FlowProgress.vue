@@ -1,46 +1,44 @@
 <script setup lang="ts">
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, watch, useTemplateRef } from "vue";
 import FlowCanvas from "../../components/FlowCanvas.vue";
 import type { FlowInstance } from "../types";
 import type { FlowRuntimeOverlay, FlowSchemaV1 } from "../../types";
 import { buildFlowRuntimeOverlay } from "../view";
 
-const props = withDefaults(
-  defineProps<{
-    schema: FlowSchemaV1;
-    instance?: FlowInstance | null;
-    runtime?: FlowRuntimeOverlay;
-    height?: string;
-    /** 挂载与实例切换时自动适应画布，默认开启。 */
-    autoFit?: boolean;
-  }>(),
-  {
-    instance: null,
-    runtime: undefined,
-    height: "420px",
-    autoFit: true,
-  },
-);
+const {
+  instance = null,
+  runtime,
+  height = "420px",
+  autoFit = true,
+  schema,
+} = defineProps<{
+  schema: FlowSchemaV1;
+  instance?: FlowInstance | null;
+  runtime?: FlowRuntimeOverlay;
+  height?: string;
+  /** 挂载与实例切换时自动适应画布，默认开启。 */
+  autoFit?: boolean;
+}>();
 
-const canvas = ref<InstanceType<typeof FlowCanvas> | null>(null);
+const canvas = useTemplateRef<InstanceType<typeof FlowCanvas> | null>("canvas");
 
 const overlay = computed<FlowRuntimeOverlay | undefined>(() => {
-  if (props.runtime) return props.runtime;
-  return props.instance ? buildFlowRuntimeOverlay(props.instance) : undefined;
+  if (runtime) return runtime;
+  return instance ? buildFlowRuntimeOverlay(instance) : undefined;
 });
 
 function fit(): void {
-  if (!props.autoFit) return;
+  if (!autoFit) return;
   nextTick(() => canvas.value?.fitView());
 }
 
 onMounted(fit);
-watch(() => props.schema, fit);
-watch(() => props.instance?.id, fit);
+watch(() => schema, fit);
+watch(() => instance?.id, fit);
 watch(
-  () => props.instance?.updatedAt,
+  () => instance?.updatedAt,
   () => {
-    if (props.autoFit) nextTick(() => canvas.value?.fitView());
+    if (autoFit) nextTick(() => canvas.value?.fitView());
   },
 );
 </script>

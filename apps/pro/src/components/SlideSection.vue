@@ -2,44 +2,41 @@
 import { computed, inject } from "vue";
 import { proDeckKey } from "./deck";
 
-const props = withDefaults(
-  defineProps<{
-    /** 当前幻灯片页码（从 1 开始）。 */
-    index: number;
-    /** 顶部小标签，例如 LIVE PLAYGROUND。 */
-    eyebrow: string;
-    /** 标题；也可用 #title 插槽覆盖。 */
-    title: string;
-    description?: string;
-    /** 封面页不渲染默认标题头，由页面自定义左右 Hero 版式。 */
-    cover?: boolean;
-    /** 兼容保留的色调参数（黑金商务风统一使用主色点缀）。 */
-    tone?: "primary" | "info" | "success" | "warning";
-    /** 兼容保留：版心已统一为 docs 的 90rem。 */
-    wide?: boolean;
-  }>(),
-  { description: "", cover: false, tone: "primary", wide: false },
-);
+const {
+  description = "",
+  cover = false,
+  index,
+} = defineProps<{
+  /** 当前幻灯片页码（从 1 开始）。 */
+  index: number;
+  /** 顶部小标签，例如 LIVE PLAYGROUND。 */
+  eyebrow: string;
+  /** 标题；也可用 #title 插槽覆盖。 */
+  title: string;
+  description?: string;
+  /** 封面页不渲染默认标题头，由页面自定义左右 Hero 版式。 */
+  cover?: boolean;
+}>();
 
 const ctx = inject(proDeckKey, null);
 
 const total = computed(() => ctx?.total.value ?? 0);
-const pageNumber = computed(() => String(props.index).padStart(2, "0"));
+const pageNumber = computed(() => String(index).padStart(2, "0"));
 const pageLabel = computed(() => {
   return total.value > 0
     ? `${pageNumber.value} / ${String(total.value).padStart(2, "0")}`
     : pageNumber.value;
 });
 const label = computed(() => ctx?.label ?? "");
-const hasPrev = computed(() => props.index > 1);
-const hasNext = computed(() => total.value > 0 && props.index < total.value);
+const hasPrev = computed(() => index > 1);
+const hasNext = computed(() => total.value > 0 && index < total.value);
 
 function prev(): void {
-  ctx?.goTo(props.index - 2);
+  ctx?.goTo(index - 2);
 }
 
 function next(): void {
-  ctx?.goTo(props.index);
+  ctx?.goTo(index);
 }
 </script>
 

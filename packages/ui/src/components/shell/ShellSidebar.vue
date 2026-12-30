@@ -7,21 +7,18 @@ import type { ShellBrand, ShellNav } from "./shell-types";
 import type { ShellUserConfig } from "../../types";
 import { uiConfig } from "../../config";
 
-withDefaults(
-  defineProps<{
-    brand: ShellBrand;
-    nav: ShellNav;
-    user: ShellUserConfig;
-    collapsed: boolean;
-    width: string;
-    widthPx: number;
-    minWidth: number;
-    maxWidth?: number;
-    resizing: boolean;
-    fixed: boolean;
-  }>(),
-  { maxWidth: undefined },
-);
+const { maxWidth } = defineProps<{
+  brand: ShellBrand;
+  nav: ShellNav;
+  user: ShellUserConfig;
+  collapsed: boolean;
+  width: string;
+  widthPx: number;
+  minWidth: number;
+  maxWidth?: number;
+  resizing: boolean;
+  fixed: boolean;
+}>();
 
 const emit = defineEmits<{
   resizeStart: [event: PointerEvent];

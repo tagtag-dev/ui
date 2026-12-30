@@ -1,12 +1,6 @@
 /** 浏览器端 Blob 下载：创建临时锚点、触发点击并在下一宏任务释放 URL。 */
 export function triggerDownload(blob: Blob, fileName: string): void {
-  if (
-    typeof document === "undefined" ||
-    typeof URL === "undefined" ||
-    typeof URL.createObjectURL !== "function"
-  ) {
-    return;
-  }
+  if (typeof document === "undefined") return;
   const url = URL.createObjectURL(blob);
   const anchor = document.createElement("a");
   anchor.href = url;

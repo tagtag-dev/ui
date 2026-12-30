@@ -20,41 +20,39 @@ defineOptions({ inheritAttrs: false });
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    placeholder?: string;
-    disabled?: boolean;
-    readonly?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    name?: string;
-    id?: string;
-    autocomplete?: string;
-    maxlength?: number;
-    /** 显示密码强度条，默认 false。 */
-    showStrength?: boolean;
-    /** 隐藏明文切换按钮。 */
-    hideToggle?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    placeholder: undefined,
-    disabled: false,
-    readonly: false,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    name: undefined,
-    id: undefined,
-    autocomplete: undefined,
-    maxlength: undefined,
-    showStrength: false,
-    hideToggle: false,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  placeholder,
+  disabled = false,
+  readonly = false,
+  size = "md",
+  color,
+  variant,
+  name,
+  id,
+  autocomplete,
+  maxlength,
+  showStrength = false,
+  hideToggle = false,
+  ui,
+} = defineProps<{
+  placeholder?: string;
+  disabled?: boolean;
+  readonly?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  name?: string;
+  id?: string;
+  autocomplete?: string;
+  maxlength?: number;
+  /** 显示密码强度条，默认 false。 */
+  showStrength?: boolean;
+  /** 隐藏明文切换按钮。 */
+  hideToggle?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   toggle: [visible: boolean];
@@ -110,7 +108,7 @@ function setValue(value: string | number | undefined): void {
 }
 
 function toggle(): void {
-  if (props.disabled) return;
+  if (disabled) return;
   visible.value = !visible.value;
   emit("toggle", visible.value);
 }
@@ -120,7 +118,7 @@ function toggle(): void {
   <div
     data-slot="root"
     class="w-full"
-    :class="[props.class, showStrength && strength.strength ? 'space-y-1.5' : undefined]"
+    :class="[klass, showStrength && strength.strength ? 'space-y-1.5' : undefined]"
   >
     <UInput
       :id="id"
@@ -135,7 +133,7 @@ function toggle(): void {
       :size="size"
       :color="color"
       :variant="variant"
-      :ui="props.ui"
+      :ui="ui"
       class="w-full"
       v-bind="$attrs"
       @update:model-value="setValue"

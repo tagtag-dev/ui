@@ -11,54 +11,52 @@ import { computed } from "vue";
 import { resolveUi, type AuthFeature, type ClassValue, type UIProp } from "../../ui";
 import BrandMark from "../BrandMark.vue";
 
-const props = withDefaults(
-  defineProps<{
-    /** split = 品牌面 + 表单面；centered = 单卡居中。 */
-    mode?: "split" | "centered";
-    /** 品牌名，用于默认品牌面板与页脚。 */
-    brand?: string;
-    /** 品牌名下方的一行小字。 */
-    tagline?: string;
-    /** 品牌面眉题。 */
-    brandEyebrow?: string;
-    /** 品牌面主标题（纯视觉，不占用页面的 h1）。 */
-    brandHeadline?: string;
-    /** 品牌面说明。 */
-    brandDescription?: string;
-    /** 品牌面能力列表。 */
-    features?: AuthFeature[];
-    /** 品牌区出现的容器宽度阈值：md ≈ 42rem，lg ≈ 56rem，xl ≈ 64rem。 */
-    splitAt?: "md" | "lg" | "xl";
-    title?: string;
-    description?: string;
-    /** 表单区最大宽度。 */
-    maxWidth?: "sm" | "md" | "lg" | "xl";
-    /** 居中模式下是否渲染卡片外壳。 */
-    card?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    mode: "split",
-    brand: undefined,
-    tagline: undefined,
-    brandEyebrow: undefined,
-    brandHeadline: undefined,
-    brandDescription: undefined,
-    features: undefined,
-    splitAt: "md",
-    title: undefined,
-    description: undefined,
-    maxWidth: "sm",
-    card: true,
-    ui: undefined,
-  },
-);
+const {
+  mode = "split",
+  brand,
+  tagline,
+  brandEyebrow,
+  brandHeadline,
+  brandDescription,
+  features,
+  splitAt = "md",
+  title,
+  description,
+  maxWidth = "sm",
+  card = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** split = 品牌面 + 表单面；centered = 单卡居中。 */
+  mode?: "split" | "centered";
+  /** 品牌名，用于默认品牌面板与页脚。 */
+  brand?: string;
+  /** 品牌名下方的一行小字。 */
+  tagline?: string;
+  /** 品牌面眉题。 */
+  brandEyebrow?: string;
+  /** 品牌面主标题（纯视觉，不占用页面的 h1）。 */
+  brandHeadline?: string;
+  /** 品牌面说明。 */
+  brandDescription?: string;
+  /** 品牌面能力列表。 */
+  features?: AuthFeature[];
+  /** 品牌区出现的容器宽度阈值：md ≈ 42rem，lg ≈ 56rem，xl ≈ 64rem。 */
+  splitAt?: "md" | "lg" | "xl";
+  title?: string;
+  description?: string;
+  /** 表单区最大宽度。 */
+  maxWidth?: "sm" | "md" | "lg" | "xl";
+  /** 居中模式下是否渲染卡片外壳。 */
+  card?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const year = new Date().getFullYear();
 
 const maxWidthClass = computed(() => {
-  switch (props.maxWidth) {
+  switch (maxWidth) {
     case "md":
       return "max-w-md";
     case "lg":
@@ -71,7 +69,7 @@ const maxWidthClass = computed(() => {
 });
 
 const split = computed(() => {
-  switch (props.splitAt) {
+  switch (splitAt) {
     case "lg":
       return {
         frame: "@4xl:grid-cols-[1.05fr_1fr]",
@@ -98,7 +96,7 @@ const resolvedUi = computed(() =>
     {
       root: "@container relative flex min-h-dvh bg-default",
       frame:
-        props.mode === "split"
+        mode === "split"
           ? ["grid w-full flex-1", split.value.frame]
           : "relative flex w-full flex-1 items-center justify-center overflow-hidden p-4 sm:p-6",
       backdrop: "pointer-events-none absolute inset-0",
@@ -132,7 +130,7 @@ const resolvedUi = computed(() =>
       brandFooter:
         "relative z-10 flex items-center justify-between gap-3 border-t border-primary-50/10 pt-5 text-11 tracking-wide text-primary-300",
       main:
-        props.mode === "split"
+        mode === "split"
           ? "relative flex items-center justify-center p-5 sm:p-8"
           : "relative flex w-full items-center justify-center",
       content: ["relative z-10 w-full", maxWidthClass.value],
@@ -142,8 +140,8 @@ const resolvedUi = computed(() =>
       description: "text-sm leading-relaxed text-muted",
       footer: "mt-8 text-center text-xs text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

@@ -47,17 +47,6 @@ describe("BackTop", () => {
     expect(scrollTo).toHaveBeenCalledWith({ top: 0, behavior: "smooth" });
   });
 
-  it("容器缺少 scrollTo 时点击回顶不抛错", async () => {
-    const container = makeContainer(240);
-    container.scrollTo = undefined as unknown as typeof container.scrollTo;
-    const wrapper = mountComponent(BackTop, {
-      props: { target: container, threshold: 100 },
-    });
-    await settle(1);
-
-    await expect(wrapper.get("button").trigger("click")).resolves.toBeUndefined();
-  });
-
   it("target 变化后重新绑定滚动容器", async () => {
     const first = makeContainer(0);
     const second = makeContainer(300);

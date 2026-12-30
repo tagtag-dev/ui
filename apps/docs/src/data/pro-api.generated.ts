@@ -50,78 +50,67 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "binding",
         "type": "FormBinding",
         "optional": true,
-        "description": "节点 / 场景表单绑定：只读模式与字段访问权限。",
-        "default": "undefined"
+        "description": "节点 / 场景表单绑定：只读模式与字段访问权限。"
       },
       {
         "name": "initialState",
         "type": "Record<string, unknown>",
         "optional": true,
-        "description": "覆盖默认值的初始数据（例如编辑已有记录）。",
-        "default": "undefined"
+        "description": "覆盖默认值的初始数据（例如编辑已有记录）。"
       },
       {
         "name": "columns",
         "type": "number",
         "optional": true,
-        "description": "覆盖 Schema 的列数（默认 24 栅格）。",
-        "default": "undefined"
+        "description": "覆盖 Schema 的列数（默认 24 栅格）。"
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "showFooter",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "showReset",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示重置按钮（复用表单的取消位）。",
-        "default": "false"
+        "description": "是否显示重置按钮（复用表单的取消位）。"
       },
       {
         "name": "submitLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"提交\""
+        "description": ""
       },
       {
         "name": "resetLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"重置\""
+        "description": ""
       }
     ],
     "emits": [
@@ -169,7 +158,19 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "description": ""
       },
       {
+        "name": "selectedKeys",
+        "type": "string[]",
+        "optional": true,
+        "description": ""
+      },
+      {
         "name": "addTargetKey",
+        "type": "string | null",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "insertAfterKey",
         "type": "string | null",
         "optional": true,
         "description": ""
@@ -214,7 +215,7 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
     "emits": [
       {
         "name": "select",
-        "type": "[key: string]",
+        "type": "[key: string, additive?: boolean]",
         "optional": false,
         "description": ""
       },
@@ -265,6 +266,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "type": "[key: string, tab: string]",
         "optional": false,
         "description": ""
+      },
+      {
+        "name": "resize-span",
+        "type": "[key: string, span: number, coalesce: boolean]",
+        "optional": false,
+        "description": ""
       }
     ],
     "slots": []
@@ -277,6 +284,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "groups",
         "type": "Array<{ key: string; label: string; widgets: WidgetDefinition[] }>",
         "optional": false,
+        "description": ""
+      },
+      {
+        "name": "hint",
+        "type": "string",
+        "optional": true,
         "description": ""
       }
     ],
@@ -517,29 +530,25 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "runtime",
         "type": "FlowRuntimeOverlay",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "只读进度图模式：禁用编辑交互，仅保留缩放 / 平移 / 适应画布。",
-        "default": "false"
+        "description": "只读进度图模式：禁用编辑交互，仅保留缩放 / 平移 / 适应画布。"
       },
       {
         "name": "snapToGrid",
         "type": "boolean",
         "optional": true,
-        "description": "拖拽时是否吸附 8px 网格，默认开启。",
-        "default": "true"
+        "description": "拖拽时是否吸附 8px 网格，默认开启。"
       },
       {
         "name": "height",
         "type": "string",
         "optional": true,
-        "description": "画布视口高度，支持任意 CSS 长度。",
-        "default": "\"560px\""
+        "description": "画布视口高度，支持任意 CSS 长度。"
       }
     ],
     "emits": [
@@ -721,29 +730,25 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "instance",
         "type": "FlowInstance | null",
         "optional": true,
-        "description": "",
-        "default": "null"
+        "description": ""
       },
       {
         "name": "runtime",
         "type": "FlowRuntimeOverlay",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "height",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"420px\""
+        "description": ""
       },
       {
         "name": "autoFit",
         "type": "boolean",
         "optional": true,
-        "description": "挂载与实例切换时自动适应画布，默认开启。",
-        "default": "true"
+        "description": "挂载与实例切换时自动适应画布，默认开启。"
       }
     ],
     "emits": [],
@@ -763,64 +768,55 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"待办任务\""
+        "description": ""
       },
       {
         "name": "defaultStatus",
         "type": "FlowTaskFilterStatus",
         "optional": true,
-        "description": "",
-        "default": "\"open\""
+        "description": ""
       },
       {
         "name": "assignee",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "nodeKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "error",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "selectable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "showFilters",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "emptyText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"当前没有符合条件的任务\""
+        "description": ""
       }
     ],
     "emits": [
@@ -853,8 +849,7 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "task",
         "type": "FlowTask | null",
         "optional": true,
-        "description": "",
-        "default": "null"
+        "description": ""
       },
       {
         "name": "schema",
@@ -866,43 +861,37 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "formSchema",
         "type": "FormSchemaV1 | null",
         "optional": true,
-        "description": "",
-        "default": "null"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "error",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "showActions",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "submitLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"通过并提交\""
+        "description": ""
       }
     ],
     "emits": [
@@ -947,36 +936,31 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "instance",
         "type": "FlowInstance | null",
         "optional": true,
-        "description": "",
-        "default": "null"
+        "description": ""
       },
       {
         "name": "entries",
         "type": "FlowHistoryEntry[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"审批时间线\""
+        "description": ""
       },
       {
         "name": "reverse",
         "type": "boolean",
         "optional": true,
-        "description": "倒序展示（最新在最上）。",
-        "default": "false"
+        "description": "倒序展示（最新在最上）。"
       },
       {
         "name": "limit",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       }
     ],
     "emits": [],
@@ -1002,36 +986,31 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "formSchemas",
         "type": "Record<string, FormSchemaV1>",
         "optional": true,
-        "description": "表单 Schema 字典：键为表单 id。",
-        "default": "() => ({})"
+        "description": "表单 Schema 字典：键为表单 id。"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "error",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "operator",
         "type": "string",
         "optional": true,
-        "description": "单任务操作时透传给引擎的操作人。",
-        "default": "undefined"
+        "description": "单任务操作时透传给引擎的操作人。"
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"流程实例\""
+        "description": ""
       }
     ],
     "emits": [

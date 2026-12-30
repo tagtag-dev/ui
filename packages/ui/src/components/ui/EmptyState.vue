@@ -5,24 +5,26 @@
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    description?: string;
-    icon?: string;
-    actionLabel?: string;
-    inline?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { icon: "i-lucide-inbox", inline: false },
-);
+const {
+  icon = "i-lucide-inbox",
+  inline = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  title: string;
+  description?: string;
+  icon?: string;
+  actionLabel?: string;
+  inline?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{ action: [] }>();
 
 const resolvedUi = computed(() =>
   resolveUi(
-    props.inline
+    inline
       ? {
           root: "flex flex-wrap items-center justify-center gap-x-2 gap-y-1 px-4 py-10 text-center",
           title: "text-sm text-muted",
@@ -33,8 +35,8 @@ const resolvedUi = computed(() =>
           title: "text-sm font-medium",
           description: "mt-1 text-xs leading-relaxed",
         },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

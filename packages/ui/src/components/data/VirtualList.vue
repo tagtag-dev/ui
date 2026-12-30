@@ -5,59 +5,58 @@
  * <p>适合日志、消息、长清单等大数据量场景；提供受控选中、三态、
  * 插槽自定义，并通过 `scrollToIndex` 暴露滚动定位。
  */
-import { computed, nextTick, onBeforeUnmount, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, ref, watch, useTemplateRef } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 import { createVirtualWindow, resolveListKey, selectionKeys, type ListKey } from "./list";
 
 const model = defineModel<unknown>();
 
-const props = withDefaults(
-  defineProps<{
-    items: readonly unknown[];
-    /** 固定行高（像素），默认 44。 */
-    itemHeight?: number;
-    /** 视口高度：数字按 px，字符串原样作为 CSS 值。 */
-    height?: number | string;
-    /** 视口上下额外渲染的条目数，默认 3。 */
-    overscan?: number;
-    /** 列表项主键：字段路径或函数；缺省用索引。 */
-    itemKey?: ListKey;
-    loading?: boolean;
-    loadingText?: string;
-    error?: string | Error | boolean | null;
-    errorText?: string;
-    retryable?: boolean;
-    retryText?: string;
-    emptyText?: string;
-    emptyDescription?: string;
-    emptyIcon?: string;
-    selectable?: boolean;
-    multiple?: boolean;
-    disabled?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    itemHeight: 44,
-    height: 320,
-    overscan: 3,
-    itemKey: undefined,
-    loading: false,
-    loadingText: undefined,
-    error: null,
-    errorText: undefined,
-    retryable: true,
-    retryText: undefined,
-    emptyText: undefined,
-    emptyDescription: undefined,
-    emptyIcon: "i-lucide-inbox",
-    selectable: false,
-    multiple: false,
-    disabled: false,
-    ui: undefined,
-  },
-);
+const {
+  itemHeight = 44,
+  height = 320,
+  overscan = 3,
+  itemKey,
+  loading = false,
+  loadingText,
+  error = null,
+  errorText,
+  retryable = true,
+  retryText,
+  emptyText,
+  emptyDescription,
+  emptyIcon = "i-lucide-inbox",
+  selectable = false,
+  multiple = false,
+  disabled = false,
+  ui,
+  class: klass,
+  items,
+} = defineProps<{
+  items: readonly unknown[];
+  /** 固定行高（像素），默认 44。 */
+  itemHeight?: number;
+  /** 视口高度：数字按 px，字符串原样作为 CSS 值。 */
+  height?: number | string;
+  /** 视口上下额外渲染的条目数，默认 3。 */
+  overscan?: number;
+  /** 列表项主键：字段路径或函数；缺省用索引。 */
+  itemKey?: ListKey;
+  loading?: boolean;
+  loadingText?: string;
+  error?: string | Error | boolean | null;
+  errorText?: string;
+  retryable?: boolean;
+  retryText?: string;
+  emptyText?: string;
+  emptyDescription?: string;
+  emptyIcon?: string;
+  selectable?: boolean;
+  multiple?: boolean;
+  disabled?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   select: [item: unknown, index: number];
@@ -80,7 +79,7 @@ defineSlots<{
   empty?: () => unknown;
 }>();
 
-const viewport = ref<HTMLElement | null>(null);
+const viewport = useTemplateRef<HTMLElement | null>("viewport");
 const scrollTop = ref(0);
 const measuredHeight = ref(0);
 let observer: ResizeObserver | undefined;
@@ -93,27 +92,21 @@ function bindViewport(el: HTMLElement | null): void {
     measuredHeight.value = 0;
     return;
   }
-  if (typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(measure);
-    observer.observe(el);
-  }
+  observer = new ResizeObserver(measure);
+  observer.observe(el);
   measure();
 }
 
 const fallbackHeight = computed(() =>
-  typeof props.height === "number" && Number.isFinite(props.height) && props.height > 0
-    ? props.height
-    : 320,
+  typeof height === "number" && Number.isFinite(height) && height > 0 ? height : 320,
 );
 
 const cssHeight = computed(() =>
-  typeof props.height === "number" ? `${fallbackHeight.value}px` : props.height,
+  typeof height === "number" ? `${fallbackHeight.value}px` : height,
 );
 
 /** 行高：非有限数回退 44，避免 NaN 传染到总高度与偏移。 */
-const rowHeight = computed(() =>
-  Number.isFinite(props.itemHeight) && props.itemHeight > 0 ? props.itemHeight : 44,
-);
+const rowHeight = computed(() => (Number.isFinite(itemHeight) && itemHeight > 0 ? itemHeight : 44));
 
 const viewportHeight = computed(() =>
   measuredHeight.value > 0 ? measuredHeight.value : fallbackHeight.value,
@@ -132,39 +125,37 @@ const resolvedUi = computed(() =>
       viewport: "relative overflow-y-auto overscroll-contain",
       item: [
         "flex items-center gap-3 px-4 text-sm text-default transition-colors",
-        props.selectable && !props.disabled
-          ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated"
-          : "",
-        props.disabled ? "cursor-not-allowed opacity-60" : "",
+        selectable && !disabled ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated" : "",
+        disabled ? "cursor-not-allowed opacity-60" : "",
       ],
       loading: "flex flex-col gap-2 p-4",
       error: "flex flex-col items-center gap-3 px-4 py-10 text-center",
       empty: "flex flex-col items-center gap-1.5 px-4 py-10 text-center",
       footer: "border-t border-default px-4 py-3 text-xs text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
-const selectedKeys = computed(() => selectionKeys(model.value, props.multiple));
+const selectedKeys = computed(() => selectionKeys(model.value, multiple));
 
 const errorMessage = computed(() => {
-  if (!props.error) return "";
-  if (typeof props.error === "string") return props.error;
-  if (props.error instanceof Error) return props.error.message || uiConfig.list.error;
+  if (!error) return "";
+  if (typeof error === "string") return error;
+  if (error instanceof Error) return error.message || uiConfig.list.error;
   return uiConfig.list.error;
 });
 
-const errorVisible = computed(() => Boolean(props.error));
+const errorVisible = computed(() => Boolean(error));
 
 const virtualWindow = computed(() =>
   createVirtualWindow({
     scrollTop: scrollTop.value,
     viewportHeight: viewportHeight.value,
     itemHeight: rowHeight.value,
-    total: props.items.length,
-    overscan: props.overscan,
+    total: items.length,
+    overscan: overscan,
   }),
 );
 
@@ -172,11 +163,11 @@ const visibleRows = computed(() => {
   const rows: Array<{ index: number; item: unknown; key: string | number; top: number }> = [];
   const { start, end } = virtualWindow.value;
   for (let index = start; index < end; index += 1) {
-    const item = props.items[index];
+    const item = items[index];
     rows.push({
       index,
       item,
-      key: resolveListKey(item, index, props.itemKey),
+      key: resolveListKey(item, index, itemKey),
       top: index * rowHeight.value,
     });
   }
@@ -184,13 +175,13 @@ const visibleRows = computed(() => {
 });
 
 function isSelected(item: unknown, index: number): boolean {
-  return selectedKeys.value.includes(resolveListKey(item, index, props.itemKey));
+  return selectedKeys.value.includes(resolveListKey(item, index, itemKey));
 }
 
 function handleSelect(item: unknown, index: number): void {
-  if (!props.selectable || props.disabled) return;
-  const key = resolveListKey(item, index, props.itemKey);
-  if (props.multiple) {
+  if (!selectable || disabled) return;
+  const key = resolveListKey(item, index, itemKey);
+  if (multiple) {
     const next = [...selectedKeys.value];
     const position = next.indexOf(key);
     if (position >= 0) next.splice(position, 1);
@@ -221,8 +212,8 @@ function clampScroll(): void {
 /** 滚动到指定下标；`align` 缺省时仅在条目不在视口内时滚动。 */
 function scrollToIndex(index: number, align: "auto" | "start" | "center" | "end" = "auto"): void {
   const element = viewport.value;
-  if (!element || !props.items.length || !Number.isFinite(index)) return;
-  const target = Math.max(0, Math.min(props.items.length - 1, Math.floor(index)));
+  if (!element || !items.length || !Number.isFinite(index)) return;
+  const target = Math.max(0, Math.min(items.length - 1, Math.floor(index)));
   const height = viewportHeight.value;
   const itemHeight = rowHeight.value;
   const top = target * itemHeight;
@@ -232,7 +223,7 @@ function scrollToIndex(index: number, align: "auto" | "start" | "center" | "end"
   else if (align === "end") next = top + itemHeight - height;
   else if (top < element.scrollTop) next = top;
   else if (top + itemHeight > element.scrollTop + height) next = top + itemHeight - height;
-  const max = Math.max(0, props.items.length * itemHeight - height);
+  const max = Math.max(0, items.length * itemHeight - height);
   next = Math.max(0, Math.min(max, next));
   element.scrollTop = next;
   scrollTop.value = next;
@@ -254,12 +245,12 @@ onBeforeUnmount(() => {
   observer = undefined;
 });
 
-watch([() => props.items.length, () => props.itemHeight, () => props.height], () => {
+watch([() => items.length, () => itemHeight, () => height], () => {
   void nextTick(clampScroll);
 });
 
 watch(
-  () => props.loading,
+  () => loading,
   (value) => {
     if (!value) void nextTick(measure);
   },

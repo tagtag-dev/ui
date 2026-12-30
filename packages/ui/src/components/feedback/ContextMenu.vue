@@ -11,20 +11,19 @@ import type { ClassValue, ControlSize, UIProp } from "../../ui";
 
 const open = defineModel<boolean>("open");
 
-const props = withDefaults(
-  defineProps<{
-    items: ContextMenuItem[];
-    disabled?: boolean;
-    size?: ControlSize;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    disabled: false,
-    size: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  disabled = false,
+  size,
+  ui,
+  items,
+} = defineProps<{
+  items: ContextMenuItem[];
+  disabled?: boolean;
+  size?: ControlSize;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   select: [item: ContextMenuItem];
@@ -49,7 +48,7 @@ function wrapItems(items: ContextMenuItem[]): ContextMenuItem[] {
   });
 }
 
-const wrappedItems = computed(() => wrapItems(props.items));
+const wrappedItems = computed(() => wrapItems(items));
 </script>
 
 <template>
@@ -58,8 +57,8 @@ const wrappedItems = computed(() => wrapItems(props.items));
     :items="wrappedItems"
     :disabled="disabled"
     :size="size"
-    :ui="props.ui"
-    :class="props.class"
+    :ui="ui"
+    :class="klass"
   >
     <slot />
     <template v-for="name in forwardedSlots" :key="name" #[name]="slotProps">

@@ -2,16 +2,18 @@
 import { ref } from "vue";
 import type { TagTagNavItem } from "@tagjs/core";
 
-const props = withDefaults(
-  defineProps<{
-    items: TagTagNavItem[];
-    active: (to: string) => boolean;
-    collapsed?: boolean;
-    variant?: "sidebar" | "drawer";
-    depth?: number;
-  }>(),
-  { collapsed: false, variant: "sidebar", depth: 0 },
-);
+const {
+  collapsed = false,
+  variant = "sidebar",
+  depth = 0,
+  active,
+} = defineProps<{
+  items: TagTagNavItem[];
+  active: (to: string) => boolean;
+  collapsed?: boolean;
+  variant?: "sidebar" | "drawer";
+  depth?: number;
+}>();
 
 const emit = defineEmits<{ navigate: [to: string] }>();
 
@@ -23,7 +25,7 @@ function badgeText(badge: number): string {
 
 function hasActive(item: TagTagNavItem): boolean {
   return (item.children ?? []).some((child) =>
-    child.children?.length ? hasActive(child) : child.to ? props.active(child.to) : false,
+    child.children?.length ? hasActive(child) : child.to ? active(child.to) : false,
   );
 }
 

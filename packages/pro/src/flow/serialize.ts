@@ -112,8 +112,6 @@ export function parseFlowSchema(input: unknown): FlowSchemaV1 {
     if (x !== undefined) node.x = x;
     const y = numberOrUndefined(item.y);
     if (y !== undefined) node.y = y;
-    const assignee = text(item.assignee);
-    if (assignee) node.assignee = assignee;
     const assignees = parseAssignees(item.assignees);
     if (assignees) node.assignees = assignees;
     if (

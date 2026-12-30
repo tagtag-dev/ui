@@ -39,8 +39,7 @@ const error = ref("");
 const demoLoading = ref(false);
 const capsLock = ref(false);
 
-const props = withDefaults(defineProps<{ appVersion?: string }>(), { appVersion: "0.0.0" });
-const appVersion = props.appVersion;
+const { appVersion = "0.0.0" } = defineProps<{ appVersion?: string }>();
 const year = new Date().getFullYear();
 
 const currentMode = computed(

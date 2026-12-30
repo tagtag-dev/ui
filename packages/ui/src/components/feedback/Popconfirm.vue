@@ -12,58 +12,56 @@ import { dialogTone } from "./dialog-shared";
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = withDefaults(
-  defineProps<{
-    title?: string;
-    description?: string;
-    confirmLabel?: string;
-    cancelLabel?: string;
-    tone?: DialogTone;
-    danger?: boolean;
-    loading?: boolean;
-    /** 气泡相对触发元素的位置。 */
-    placement?: "top" | "right" | "bottom" | "left";
-    /** 点击确定后自动关闭；异步确认设为 false。 */
-    closeOnConfirm?: boolean;
-    /** 逐槽位覆写 `UPopover`。 */
-    ui?: UIProp;
-    /** 合并到触发元素（`UPopover` 的 `class` 语义落在 trigger）。 */
-    class?: ClassValue;
-  }>(),
-  {
-    title: "",
-    description: "",
-    confirmLabel: undefined,
-    cancelLabel: undefined,
-    tone: "primary",
-    danger: false,
-    loading: false,
-    placement: "top",
-    closeOnConfirm: true,
-    ui: undefined,
-  },
-);
+const {
+  title = "",
+  description = "",
+  confirmLabel,
+  cancelLabel,
+  tone = "primary",
+  danger = false,
+  loading = false,
+  placement = "top",
+  closeOnConfirm = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  title?: string;
+  description?: string;
+  confirmLabel?: string;
+  cancelLabel?: string;
+  tone?: DialogTone;
+  danger?: boolean;
+  loading?: boolean;
+  /** 气泡相对触发元素的位置。 */
+  placement?: "top" | "right" | "bottom" | "left";
+  /** 点击确定后自动关闭；异步确认设为 false。 */
+  closeOnConfirm?: boolean;
+  /** 逐槽位覆写 `UPopover`。 */
+  ui?: UIProp;
+  /** 合并到触发元素（`UPopover` 的 `class` 语义落在 trigger）。 */
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   confirm: [];
   cancel: [];
 }>();
 
-const resolvedTone = computed<DialogTone>(() => dialogTone(props.danger, props.tone));
-const confirmText = computed(() => props.confirmLabel ?? uiConfig.common.confirm);
-const cancelText = computed(() => props.cancelLabel ?? uiConfig.common.cancel);
+const resolvedTone = computed<DialogTone>(() => dialogTone(danger, tone));
+const confirmText = computed(() => confirmLabel ?? uiConfig.common.confirm);
+const cancelText = computed(() => cancelLabel ?? uiConfig.common.cancel);
 
 /** `UPopover` 没有 root 槽位：`ui.root` 与 `class` 一起落到触发元素。 */
 const popoverUi = computed(() => {
-  const { root: _root, ...rest } = props.ui ?? {};
+  const { root: _root, ...rest } = ui ?? {};
   return rest;
 });
-const triggerClass = computed(() => [props.class, props.ui?.root]);
+const triggerClass = computed(() => [klass, ui?.root]);
 
 function handleConfirm(): void {
-  if (props.loading) return;
+  if (loading) return;
   emit("confirm");
-  if (props.closeOnConfirm) open.value = false;
+  if (closeOnConfirm) open.value = false;
 }
 
 function handleCancel(): void {

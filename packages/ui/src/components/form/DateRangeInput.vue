@@ -19,37 +19,35 @@ import DateInput from "./DateInput.vue";
 
 const model = defineModel<DateRange>({ default: () => ({ start: "", end: "" }) });
 
-const props = withDefaults(
-  defineProps<{
-    /** 日期粒度：日 / 月 / 季 / 年；两端共用。 */
-    granularity?: DateGranularity;
-    /** 可选最早日期（左端与右端共用）。 */
-    min?: string | Date;
-    /** 可选最晚日期（左端与右端共用）。 */
-    max?: string | Date;
-    separator?: string;
-    /** 快捷区间按钮。 */
-    presets?: DateRangePreset[];
-    size?: ControlSize;
-    disabled?: boolean;
-    readonly?: boolean;
-    clearable?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    granularity: "day",
-    min: undefined,
-    max: undefined,
-    separator: "~",
-    presets: undefined,
-    size: "md",
-    disabled: false,
-    readonly: false,
-    clearable: true,
-    ui: undefined,
-  },
-);
+const {
+  granularity = "day",
+  min,
+  max,
+  separator = "~",
+  presets,
+  size = "md",
+  disabled = false,
+  readonly = false,
+  clearable = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 日期粒度：日 / 月 / 季 / 年；两端共用。 */
+  granularity?: DateGranularity;
+  /** 可选最早日期（左端与右端共用）。 */
+  min?: string | Date;
+  /** 可选最晚日期（左端与右端共用）。 */
+  max?: string | Date;
+  separator?: string;
+  /** 快捷区间按钮。 */
+  presets?: DateRangePreset[];
+  size?: ControlSize;
+  disabled?: boolean;
+  readonly?: boolean;
+  clearable?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -60,8 +58,8 @@ const resolvedUi = computed(() =>
       separator: "hidden shrink-0 text-muted sm:inline",
       presets: "flex flex-wrap items-center gap-1.5",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -70,8 +68,8 @@ const range = computed<DateRange>(() => ({
   end: typeof model.value?.end === "string" ? model.value.end : "",
 }));
 
-const startMax = computed(() => range.value.end || props.max);
-const endMin = computed(() => range.value.start || props.min);
+const startMax = computed(() => range.value.end || max);
+const endMin = computed(() => range.value.start || min);
 
 const startLabel = computed(() => uiConfig.form.startDate);
 const endLabel = computed(() => uiConfig.form.endDate);
@@ -85,7 +83,7 @@ function setEnd(value: string): void {
 }
 
 function applyPreset(preset: DateRangePreset): void {
-  if (props.disabled || props.readonly) return;
+  if (disabled || readonly) return;
   model.value = { start: preset.start, end: preset.end };
 }
 

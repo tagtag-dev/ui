@@ -39,14 +39,14 @@ export function useShellScroll(options: {
 
   function writeScrollTop(top: number): void {
     if (options.scroll() === "document") {
-      if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+      if (typeof window !== "undefined") {
         window.scrollTo(0, top);
       }
       return;
     }
     const section = scrollSection();
     if (section) section.scrollTop = top;
-    else if (typeof window !== "undefined" && typeof window.scrollTo === "function") {
+    else if (typeof window !== "undefined") {
       window.scrollTo(0, top);
     }
   }

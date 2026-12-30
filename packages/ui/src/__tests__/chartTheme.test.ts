@@ -219,10 +219,4 @@ describe("readChartTokens · DOM", () => {
 
     expect(readChartTokens(probe).primary).toBe("#123456");
   });
-
-  it("缺少 getComputedStyle 时返回空对象", () => {
-    globalThis.getComputedStyle = undefined as unknown as typeof globalThis.getComputedStyle;
-
-    expect(readChartTokens(document.body)).toEqual({});
-  });
 });

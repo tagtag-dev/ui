@@ -96,6 +96,13 @@ const columnVisibility = defineModel<Record<string, boolean>>("columnVisibility"
 });
 const density = defineModel<DataTableDensity>("density", { default: "default" });
 const expanded = defineModel<DataTableExpanded>("expanded", { default: () => ({}) });
+/** TanStack 展开状态不含布尔 false；false（全部收起）映射为空表对象。 */
+const tableExpanded = computed<true | Record<string, boolean>>({
+  get: () => (expanded.value === false ? {} : expanded.value),
+  set: (value) => {
+    expanded.value = value ?? {};
+  },
+});
 const sorting = defineModel<DataTableSort[]>("sorting", { default: () => [] });
 const columnPinning = defineModel<DataTablePinning>("columnPinning", { default: () => ({}) });
 const columnFilters = defineModel<DataTableFilterState>("columnFilters", {
@@ -174,7 +181,6 @@ const props = withDefaults(defineProps<DataTableProps>(), {
   spanMethod: undefined,
   ui: undefined,
 });
-
 const emit = defineEmits<{
   retry: [];
   /** 点击工具栏刷新入口（或调用 `refresh()`）时触发，可直接绑定 `useServerTable` 的 `reload`。 */
@@ -361,6 +367,14 @@ const hasTree = computed(
   () => typeof props.getSubRows === "function" || typeof props.loadChildren === "function",
 );
 const effectiveGetSubRows = computed(() => (hasTree.value ? resolveSubRows : undefined));
+const tableGetRowId = computed(() => {
+  const fn = getRowId.value;
+  return fn ? (row: unknown) => fn(row as Record<string, unknown>) : undefined;
+});
+const tableGetSubRows = computed(() => {
+  const fn = effectiveGetSubRows.value;
+  return fn ? (row: unknown) => fn(row as Record<string, unknown>) : undefined;
+});
 const expandControlsVisible = computed(() => props.showExpandControls ?? hasTree.value);
 const hasSelectionSchema = computed(() =>
   visibleColumns.value.some((column) => column.type === "selection"),
@@ -409,7 +423,6 @@ function observeBodyWidth(el: HTMLElement | null): void {
     return;
   }
   bodyWidth.value = el.clientWidth;
-  if (typeof ResizeObserver === "undefined") return;
   bodyResizeObserver = new ResizeObserver((entries) => {
     bodyWidth.value = entries[0]?.contentRect.width ?? el.clientWidth;
   });
@@ -854,8 +867,7 @@ function renderDragHandle(cell: TableCellContext): VNodeChild {
 }
 
 function escapeColumnKey(key: string): string {
-  if (typeof CSS !== "undefined" && typeof CSS.escape === "function") return CSS.escape(key);
-  return key.replace(/["\\]/g, "\\$&");
+  return CSS.escape(key);
 }
 
 /** 双击列宽手柄：按表头与单元格内容的最大宽度自适应，并收敛到列宽上下界。 */
@@ -1468,13 +1480,13 @@ const rootClass = computed(
       <div ref="scrollEl" data-slot="body" :class="bodyClass" :style="bodyStyle">
         <UTable
           v-model:row-selection="rowSelection"
-          v-model:expanded="expanded"
+          v-model:expanded="tableExpanded"
           v-model:sorting="sorting"
           v-model:column-sizing="columnSizing"
           :data="tableDisplayData"
           :columns="tableColumns"
-          :get-row-id="getRowId"
-          :get-sub-rows="effectiveGetSubRows"
+          :get-row-id="tableGetRowId"
+          :get-sub-rows="tableGetSubRows"
           :row-selection-options="rowSelectionOptions"
           :expanded-options="expandedOptions"
           :loading="showLoadingSkeleton"
@@ -1490,7 +1502,9 @@ const rootClass = computed(
           :on-select="onTableRowSelect"
           :sorting-options="manualSorting ? { manualSorting: true } : undefined"
           :ui="resolvedUi"
-          @update:column-pinning="(value: DataTablePinning) => (pinnedState = value)"
+          @update:column-pinning="
+            (value: DataTablePinning | undefined) => (pinnedState = value ?? {})
+          "
         >
           <template v-for="name in forwardedSlots" :key="name" #[name]="slotProps">
             <slot :name="name" v-bind="slotProps ?? {}" />

@@ -53,7 +53,6 @@ describe("节点操作", () => {
     const schema = createFlowSchema({ nodes: [node("n1", "start")] });
     const created = createFlowNode("approval", schema, { x: 120, y: 80 });
     expect(created).toMatchObject({ key: "n2", type: "approval", label: "审批", x: 120, y: 80 });
-    expect(created).toHaveProperty("assignee", "");
   });
 
   it("删除节点会级联删除相连的连线", () => {

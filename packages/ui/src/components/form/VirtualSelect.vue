@@ -22,52 +22,50 @@ type VirtualSelectLoader = (query: string) => Promise<unknown[]> | unknown[];
 
 const model = defineModel<unknown>();
 
-const props = withDefaults(
-  defineProps<{
-    /** 静态选项。 */
-    items?: unknown[];
-    /** 远程加载器：入参为搜索词，返回选项数组。 */
-    loader?: VirtualSelectLoader;
-    labelKey?: string;
-    valueKey?: string;
-    by?: string | ((a: unknown, b: unknown) => boolean);
-    multiple?: boolean;
-    placeholder?: string;
-    /** 防抖毫秒数，默认 300。 */
-    debounce?: number;
-    /** 触发远程搜索的最少字符数，默认 0。 */
-    minChars?: number;
-    immediate?: boolean;
-    /** 虚拟滚动配置，默认开启。 */
-    virtualize?: boolean | Record<string, unknown>;
-    disabled?: boolean;
-    loading?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    items: () => [],
-    loader: undefined,
-    labelKey: "label",
-    valueKey: "value",
-    by: undefined,
-    multiple: false,
-    placeholder: undefined,
-    debounce: 300,
-    minChars: 0,
-    immediate: true,
-    virtualize: true,
-    disabled: false,
-    loading: false,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  items = [],
+  loader,
+  labelKey = "label",
+  valueKey = "value",
+  by,
+  multiple = false,
+  placeholder,
+  debounce = 300,
+  minChars = 0,
+  immediate = true,
+  virtualize = true,
+  disabled = false,
+  loading = false,
+  size = "md",
+  color,
+  variant,
+  ui,
+} = defineProps<{
+  /** 静态选项。 */
+  items?: unknown[];
+  /** 远程加载器：入参为搜索词，返回选项数组。 */
+  loader?: VirtualSelectLoader;
+  labelKey?: string;
+  valueKey?: string;
+  by?: string | ((a: unknown, b: unknown) => boolean);
+  multiple?: boolean;
+  placeholder?: string;
+  /** 防抖毫秒数，默认 300。 */
+  debounce?: number;
+  /** 触发远程搜索的最少字符数，默认 0。 */
+  minChars?: number;
+  immediate?: boolean;
+  /** 虚拟滚动配置，默认开启。 */
+  virtualize?: boolean | Record<string, unknown>;
+  disabled?: boolean;
+  loading?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   search: [query: string];
@@ -83,17 +81,17 @@ const {
   refresh,
 } = useRemoteOptions({
   query,
-  loader: () => props.loader,
-  items: () => props.items,
-  debounce: () => props.debounce,
-  minChars: () => props.minChars,
-  immediate: () => props.immediate,
+  loader: () => loader,
+  items: () => items,
+  debounce: () => debounce,
+  minChars: () => minChars,
+  immediate: () => immediate,
   onSearch: (value) => emit("search", value),
   onLoad: (items) => emit("load", items),
   onError: (error) => emit("error", error),
 });
-const busy = computed(() => props.loading || internalLoading.value);
-const resolvedUi = computed(() => resolveUi({}, props.ui));
+const busy = computed(() => loading || internalLoading.value);
+const resolvedUi = computed(() => resolveUi({}, ui));
 
 defineExpose({ refresh, options });
 </script>
@@ -102,7 +100,7 @@ defineExpose({ refresh, options });
   <USelectMenu
     v-model="model"
     v-model:search-term="query"
-    :items="(props.loader ? options : props.items) as SelectMenuItem[]"
+    :items="(loader ? options : items) as SelectMenuItem[]"
     :multiple="multiple"
     :placeholder="placeholder ?? uiConfig.form.selectPlaceholder"
     :label-key="labelKey"
@@ -114,9 +112,9 @@ defineExpose({ refresh, options });
     :size="size"
     :color="color"
     :variant="variant"
-    :ignore-filter="!!props.loader"
+    :ignore-filter="!!loader"
     :ui="resolvedUi"
-    :class="props.class"
+    :class="klass"
     @update:open="handleOpen"
   >
     <template v-if="$slots.leading" #leading>

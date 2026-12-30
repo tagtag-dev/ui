@@ -104,10 +104,34 @@ describe("useFlowDesigner", () => {
     expect(JSON.parse(json).version).toBe(1);
   });
 
-  it("nudgeSelection 每次按键单独记一步历史", () => {
-    const designer = useFlowDesigner({ schema: sample() });
+  it("nudgeSelection 连续微调合并为一步历史", () => {
+    let clock = 0;
+    const designer = useFlowDesigner({
+      schema: sample(),
+      now: () => clock,
+      editWindowMs: 700,
+    });
+    designer.selectNode("n2");
+    for (let i = 0; i < 10; i += 1) {
+      designer.nudgeSelection(8, -8);
+      clock += 50;
+    }
+    expect(designer.nodes.value.find((node) => node.key === "n2")!.x).toBe(280);
+    designer.undo();
+    expect(designer.nodes.value.find((node) => node.key === "n2")!.x).toBe(200);
+    expect(designer.nodes.value.find((node) => node.key === "n2")!.y).toBe(0);
+  });
+
+  it("nudgeSelection 超过合并窗口后单独记一步历史", () => {
+    let clock = 0;
+    const designer = useFlowDesigner({
+      schema: sample(),
+      now: () => clock,
+      editWindowMs: 500,
+    });
     designer.selectNode("n2");
     designer.nudgeSelection(20, 0);
+    clock = 1000;
     designer.nudgeSelection(20, 0);
     designer.undo();
     expect(designer.nodes.value.find((node) => node.key === "n2")!.x).toBe(220);

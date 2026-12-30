@@ -13,34 +13,33 @@ import { clampPage, pageCount } from "./tablePaging";
 const page = defineModel<number>("page", { default: 1 });
 const pageSize = defineModel<number>("pageSize", { default: 10 });
 
-const props = withDefaults(
-  defineProps<{
-    total: number;
-    unitLabel?: string;
-    /** 提供后显示每页条数选择器。 */
-    pageSizes?: number[];
-    showTotal?: boolean;
-    showRange?: boolean;
-    /** 简洁模式：只显示上一页 / 页码文本 / 下一页。 */
-    simple?: boolean;
-    disabled?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    unitLabel: undefined,
-    pageSizes: undefined,
-    showTotal: true,
-    showRange: true,
-    simple: false,
-    disabled: false,
-    ui: undefined,
-  },
-);
+const {
+  unitLabel,
+  pageSizes,
+  showTotal = true,
+  showRange = true,
+  simple = false,
+  disabled = false,
+  ui,
+  total,
+  class: klass,
+} = defineProps<{
+  total: number;
+  unitLabel?: string;
+  /** 提供后显示每页条数选择器。 */
+  pageSizes?: number[];
+  showTotal?: boolean;
+  showRange?: boolean;
+  /** 简洁模式：只显示上一页 / 页码文本 / 下一页。 */
+  simple?: boolean;
+  disabled?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const safeTotal = computed(() => {
-  const total = Math.trunc(props.total);
-  return Number.isFinite(props.total) && total > 0 ? total : 0;
+  const t = Math.trunc(total);
+  return Number.isFinite(t) && t > 0 ? t : 0;
 });
 
 const safePage = computed(() => {
@@ -63,7 +62,7 @@ const rangeText = computed(() => {
   if (from > total) return "";
   const to = Math.min(safePage.value * size, total);
   const { rangePrefix, rangeDash } = uiConfig.pagination;
-  const unit = props.unitLabel ?? uiConfig.pagination.unit;
+  const unit = unitLabel ?? uiConfig.pagination.unit;
   return `${rangePrefix} ${from}${rangeDash}${to} ${unit}`;
 });
 
@@ -85,18 +84,20 @@ function setPageSize(value: number | string): void {
 }
 
 function step(delta: number): void {
-  if (props.disabled) return;
+  if (disabled) return;
   const next = Math.min(totalPages.value, Math.max(1, safePage.value + delta));
   if (next !== page.value) page.value = next;
 }
 
 const resolvedUi = computed(() =>
-  resolveUi(
-    { root: "flex flex-wrap items-center justify-between gap-x-4 gap-y-2" },
-    props.ui,
-    props.class,
-  ),
+  resolveUi({ root: "flex flex-wrap items-center justify-between gap-x-4 gap-y-2" }, ui, klass),
 );
+const slotMap = (value: ClassValue): UIProp | undefined =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as UIProp)
+    : undefined;
+const selectUi = computed(() => slotMap(ui?.select));
+const paginationUi = computed(() => slotMap(ui?.pagination));
 </script>
 
 <template>
@@ -115,7 +116,7 @@ const resolvedUi = computed(() =>
         :model-value="pageSize"
         :items="pageSizes.map((n) => ({ label: `${n} ${uiConfig.pagination.perPage}`, value: n }))"
         :disabled="disabled"
-        :ui="resolvedUi.select"
+        :ui="selectUi"
         size="xs"
         class="w-24"
         :aria-label="uiConfig.pagination.perPageLabel"
@@ -151,7 +152,7 @@ const resolvedUi = computed(() =>
       :total="safeTotal"
       :items-per-page="safePageSize"
       :disabled="disabled"
-      :ui="resolvedUi.pagination"
+      :ui="paginationUi"
       color="neutral"
       variant="soft"
       size="sm"

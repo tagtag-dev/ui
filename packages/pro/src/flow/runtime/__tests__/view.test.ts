@@ -39,8 +39,8 @@ function parallelSchema(): FlowSchemaV1 {
     nodes: [
       node("s", "start"),
       node("f", "fork"),
-      node("a", "approval", { assignee: "alice" }),
-      node("b", "approval", { assignee: "bob" }),
+      node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+      node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
       node("j", "join"),
       node("e", "end"),
     ],

@@ -5,7 +5,7 @@
  * <p>保留原语的值模型、线性推进与上下步事件；补充 `ui` / `class` 收敛
  * 以及 indicator / wrapper / title / description / content 插槽转发。
  */
-import { computed, nextTick, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onMounted, watch, useTemplateRef } from "vue";
 import {
   resolveUi,
   type ClassValue,
@@ -17,38 +17,37 @@ import {
 
 const model = defineModel<string | number>();
 
-const props = withDefaults(
-  defineProps<{
-    items: StepItem[];
-    size?: ControlSize;
-    color?: ControlColor;
-    orientation?: "horizontal" | "vertical";
-    valueKey?: string;
-    /** 是否必须按顺序推进，默认开启。 */
-    linear?: boolean;
-    disabled?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    size: "md",
-    color: "primary",
-    orientation: "horizontal",
-    valueKey: "value",
-    linear: true,
-    disabled: false,
-    ui: undefined,
-  },
-);
+const {
+  size = "md",
+  color = "primary",
+  orientation = "horizontal",
+  valueKey = "value",
+  linear = true,
+  disabled = false,
+  ui,
+  class: klass,
+  items,
+} = defineProps<{
+  items: StepItem[];
+  size?: ControlSize;
+  color?: ControlColor;
+  orientation?: "horizontal" | "vertical";
+  valueKey?: string;
+  /** 是否必须按顺序推进，默认开启。 */
+  linear?: boolean;
+  disabled?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   next: [item: StepItem];
   prev: [item: StepItem];
 }>();
 
-const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({}, ui, klass));
 
-const root = ref<{ $el?: unknown } | null>(null);
+const root = useTemplateRef<{ $el?: unknown } | null>("root");
 
 /**
  * 上游 Stepper 的触发器只用 `aria-labelledby` 指向标题，可见描述不在可访问名
@@ -59,7 +58,7 @@ function syncTriggerLabels(): void {
   const host = root.value?.$el;
   if (!(host instanceof HTMLElement)) return;
   host.querySelectorAll<HTMLElement>('[data-slot="trigger"]').forEach((trigger, index) => {
-    const item = props.items[index];
+    const item = items[index];
     if (!item) return;
     const label = [String(index + 1), item.title, item.description].filter(Boolean).join(" ");
     if (!label) return;
@@ -73,7 +72,7 @@ function scheduleSync(): void {
 }
 
 onMounted(scheduleSync);
-watch(() => props.items, scheduleSync, { deep: true });
+watch(() => items, scheduleSync, { deep: true });
 </script>
 
 <template>

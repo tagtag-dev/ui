@@ -12,33 +12,32 @@ import { flattenTreeNodes, type FlatTreeNode } from "../data/tree";
 
 const model = defineModel<TransferKey[]>({ default: () => [] });
 
-const props = withDefaults(
-  defineProps<{
-    /** 树形数据源。 */
-    items: TreeNode[];
-    /** 节点标签字段，默认 `label`。 */
-    labelKey?: string;
-    /** 自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。 */
-    getKey?: (node: TreeNode) => TransferKey;
-    /** 左右两栏标题，缺省读取 uiConfig。 */
-    titles?: [string, string];
-    searchable?: boolean;
-    disabled?: boolean;
-    /** 列表区域高度（CSS 值），默认 `16rem`。 */
-    height?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    labelKey: "label",
-    getKey: undefined,
-    titles: undefined,
-    searchable: true,
-    disabled: false,
-    height: "16rem",
-    ui: undefined,
-  },
-);
+const {
+  labelKey = "label",
+  getKey,
+  titles,
+  searchable = true,
+  disabled = false,
+  height = "16rem",
+  ui,
+  items,
+  class: klass,
+} = defineProps<{
+  /** 树形数据源。 */
+  items: TreeNode[];
+  /** 节点标签字段，默认 `label`。 */
+  labelKey?: string;
+  /** 自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。 */
+  getKey?: (node: TreeNode) => TransferKey;
+  /** 左右两栏标题，缺省读取 uiConfig。 */
+  titles?: [string, string];
+  searchable?: boolean;
+  disabled?: boolean;
+  /** 列表区域高度（CSS 值），默认 `16rem`。 */
+  height?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [value: TransferKey[]];
@@ -50,17 +49,17 @@ const sourceChecked = ref<string[]>([]);
 const targetChecked = ref<string[]>([]);
 
 function keyOf(node: TreeNode): string {
-  if (props.getKey) return String(props.getKey(node));
-  const candidate = node.value ?? node.key ?? node.id ?? node[props.labelKey] ?? node.label ?? "";
+  if (getKey) return String(getKey(node));
+  const candidate = node.value ?? node.key ?? node.id ?? node[labelKey] ?? node.label ?? "";
   return String(candidate);
 }
 
 function labelOf(node: TreeNode): string {
-  const label = node[props.labelKey] ?? node.label ?? keyOf(node);
+  const label = node[labelKey] ?? node.label ?? keyOf(node);
   return String(label ?? "");
 }
 
-const entries = computed<FlatTreeNode[]>(() => flattenTreeNodes(props.items, keyOf));
+const entries = computed<FlatTreeNode[]>(() => flattenTreeNodes(items, keyOf));
 
 const entryMap = computed(() => {
   const map = new Map<string, FlatTreeNode>();
@@ -165,11 +164,11 @@ const targetAllChecked = computed(
     targetSelectable.value.every((entry) => targetChecked.value.includes(entry.key)),
 );
 
-const canMoveRight = computed(() => !props.disabled && sourceChecked.value.length > 0);
-const canMoveLeft = computed(() => !props.disabled && targetChecked.value.length > 0);
+const canMoveRight = computed(() => !disabled && sourceChecked.value.length > 0);
+const canMoveLeft = computed(() => !disabled && targetChecked.value.length > 0);
 
-const leftTitle = computed(() => props.titles?.[0] ?? uiConfig.transfer.sourceTitle);
-const rightTitle = computed(() => props.titles?.[1] ?? uiConfig.transfer.targetTitle);
+const leftTitle = computed(() => titles?.[0] ?? uiConfig.transfer.sourceTitle);
+const rightTitle = computed(() => titles?.[1] ?? uiConfig.transfer.targetTitle);
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -184,8 +183,8 @@ const resolvedUi = computed(() =>
       empty: "px-3 py-6 text-center text-xs text-dimmed",
       actions: "flex shrink-0 flex-col items-center justify-center gap-2",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -195,7 +194,7 @@ function isChecked(side: "source" | "target", key: string): boolean {
 }
 
 function toggle(side: "source" | "target", entry: FlatTreeNode): void {
-  if (props.disabled || entry.node.disabled) return;
+  if (disabled || entry.node.disabled) return;
   const keys = selectableSubtree(entry.key);
   const list = side === "source" ? sourceChecked : targetChecked;
   const allChecked = keys.every((key) => list.value.includes(key));
@@ -205,7 +204,7 @@ function toggle(side: "source" | "target", entry: FlatTreeNode): void {
 }
 
 function toggleAll(side: "source" | "target"): void {
-  if (props.disabled) return;
+  if (disabled) return;
   const entriesForSide = side === "source" ? sourceSelectable.value : targetSelectable.value;
   const keys = entriesForSide.map((entry) => entry.key);
   const list = side === "source" ? sourceChecked : targetChecked;

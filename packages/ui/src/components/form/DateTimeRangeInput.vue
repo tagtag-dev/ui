@@ -19,37 +19,35 @@ import DateTimeInput from "./DateTimeInput.vue";
 
 const model = defineModel<DateRange>({ default: () => ({ start: "", end: "" }) });
 
-const props = withDefaults(
-  defineProps<{
-    /** 可选最早时刻（两端共用）。 */
-    min?: string | Date;
-    /** 可选最晚时刻（两端共用）。 */
-    max?: string | Date;
-    separator?: string;
-    /** 时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 */
-    format?: "iso" | "space";
-    /** 快捷区间按钮。 */
-    presets?: DateRangePreset[];
-    size?: ControlSize;
-    disabled?: boolean;
-    readonly?: boolean;
-    clearable?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    min: undefined,
-    max: undefined,
-    separator: "~",
-    format: "iso",
-    presets: undefined,
-    size: "md",
-    disabled: false,
-    readonly: false,
-    clearable: true,
-    ui: undefined,
-  },
-);
+const {
+  min,
+  max,
+  separator = "~",
+  format = "iso",
+  presets,
+  size = "md",
+  disabled = false,
+  readonly = false,
+  clearable = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 可选最早时刻（两端共用）。 */
+  min?: string | Date;
+  /** 可选最晚时刻（两端共用）。 */
+  max?: string | Date;
+  separator?: string;
+  /** 时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 */
+  format?: "iso" | "space";
+  /** 快捷区间按钮。 */
+  presets?: DateRangePreset[];
+  size?: ControlSize;
+  disabled?: boolean;
+  readonly?: boolean;
+  clearable?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -60,8 +58,8 @@ const resolvedUi = computed(() =>
       separator: "hidden shrink-0 text-muted sm:inline",
       presets: "flex flex-wrap items-center gap-1.5",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -70,8 +68,8 @@ const range = computed<DateRange>(() => ({
   end: typeof model.value?.end === "string" ? model.value.end : "",
 }));
 
-const startMax = computed(() => range.value.end || props.max);
-const endMin = computed(() => range.value.start || props.min);
+const startMax = computed(() => range.value.end || max);
+const endMin = computed(() => range.value.start || min);
 
 const startLabel = computed(() => uiConfig.form.startDateTime);
 const endLabel = computed(() => uiConfig.form.endDateTime);
@@ -85,7 +83,7 @@ function setEnd(value: string): void {
 }
 
 function applyPreset(preset: DateRangePreset): void {
-  if (props.disabled || props.readonly) return;
+  if (disabled || readonly) return;
   model.value = { start: preset.start, end: preset.end };
 }
 

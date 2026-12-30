@@ -6,13 +6,16 @@ import {
   cloneSchema,
   createFormSchema,
   duplicateField,
+  duplicateFields,
   findField,
   findParent,
   flattenFields,
   leafFields,
   moveField,
+  moveFields,
   moveFieldTo,
   removeField,
+  removeFields,
   shiftField,
   updateField,
   validateFormSchema,
@@ -57,7 +60,14 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   const now = options.now ?? Date.now;
 
   const schema = ref<FormSchemaV1>(createFormSchema(options.schema));
-  const selectedKey = ref<string | null>(schema.value.fields[0]?.key ?? null);
+  const initialKey = schema.value.fields[0]?.key;
+  const selectedKeys = ref<string[]>(initialKey ? [initialKey] : []);
+  const selectedKey = computed<string | null>({
+    get: () => selectedKeys.value[0] ?? null,
+    set: (key) => {
+      selectedKeys.value = key ? [key] : [];
+    },
+  });
   const mode = ref<"design" | "preview">("design");
   const dragPayload = ref<DesignerDragPayload | null>(null);
   const dropIndex = ref<number | null>(null);
@@ -76,6 +86,11 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   const widgetGroups = computed(() => registry.groups());
   const selectedField = computed<DesignField | null>(() =>
     selectedKey.value ? (findField(schema.value.fields, selectedKey.value) ?? null) : null,
+  );
+  const selectedFields = computed<DesignField[]>(() =>
+    selectedKeys.value
+      .map((key) => findField(schema.value.fields, key))
+      .filter((field): field is DesignField => Boolean(field)),
   );
   const selectedParent = computed<DesignField | null>(() =>
     selectedKey.value ? findParent(schema.value.fields, selectedKey.value) : null,
@@ -115,14 +130,46 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     }
     schema.value = next;
     previewState.value = createFormState(next.fields);
-    if (selectedKey.value && !findField(next.fields, selectedKey.value)) {
-      selectedKey.value = null;
+    if (selectedKeys.value.length > 0) {
+      const existing = selectedKeys.value.filter((key) => findField(next.fields, key));
+      if (existing.length !== selectedKeys.value.length) selectedKeys.value = existing;
     }
     notify();
   }
 
+  /** 查找节点的直接父级 key；顶层返回 null。 */
+  function parentKeyOf(key: string): string | null {
+    return findParent(schema.value.fields, key)?.key ?? null;
+  }
+
   function select(key: string | null): void {
-    selectedKey.value = key;
+    selectedKeys.value = key ? [key] : [];
+  }
+
+  /** 加选 / 取消加选：仅允许同一父级下的多选，跨父级时改为单选。 */
+  function toggleSelection(key: string): void {
+    if (!findField(schema.value.fields, key)) return;
+    const current = selectedKeys.value.filter((item) => findField(schema.value.fields, item));
+    if (current.includes(key)) {
+      selectedKeys.value = current.filter((item) => item !== key);
+      return;
+    }
+    if (current.length > 0 && parentKeyOf(key) !== parentKeyOf(current[0]!)) {
+      selectedKeys.value = [key];
+      return;
+    }
+    selectedKeys.value = [...current, key];
+  }
+
+  /** 批量选择：只保留与首个 key 同父级的节点。 */
+  function selectMany(keys: string[]): void {
+    const unique = [...new Set(keys)].filter((key) => findField(schema.value.fields, key));
+    if (unique.length === 0) {
+      selectedKeys.value = [];
+      return;
+    }
+    const baseParent = parentKeyOf(unique[0]!);
+    selectedKeys.value = unique.filter((key) => parentKeyOf(key) === baseParent);
   }
 
   function add(
@@ -209,6 +256,83 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     if (next) selectedKey.value = next.key;
   }
 
+  /** 批量删除选中项；整批合并为一步撤销。 */
+  function removeSelection(): void {
+    const keys = [...selectedKeys.value];
+    if (keys.length === 0) return;
+    if (keys.length === 1) {
+      remove(keys[0]!);
+      return;
+    }
+    const first = keys[0]!;
+    const parent = findParent(schema.value.fields, first);
+    const siblings = parent?.children ?? schema.value.fields;
+    const index = siblings.findIndex((field) => field.key === first);
+    breakEdit();
+    const next = removeFields(schema.value, keys);
+    selectedKeys.value = [];
+    setSchema(next);
+    const nextParent = parent ? findField(next.fields, parent.key) : null;
+    const nextSiblings = nextParent ? (nextParent.children ?? []) : next.fields;
+    const fallback =
+      nextSiblings[Math.min(Math.max(index, 0), nextSiblings.length - 1)] ?? nextParent;
+    selectedKeys.value = fallback ? [fallback.key] : [];
+  }
+
+  /** 批量复制选中项并整体插入到最后一个选中项之后。 */
+  function duplicateSelection(): void {
+    const keys = [...selectedKeys.value];
+    if (keys.length === 0) return;
+    if (keys.length === 1) {
+      duplicate(keys[0]!);
+      return;
+    }
+    const before = new Set(flattenFields(schema.value.fields).map((field) => field.key));
+    breakEdit();
+    const next = duplicateFields(schema.value, keys);
+    if (next === schema.value) return;
+    setSchema(next);
+    const created = flattenFields(next.fields)
+      .map((field) => field.key)
+      .filter((key) => !before.has(key));
+    if (created.length > 0) selectedKeys.value = created;
+  }
+
+  /** 拖拽多选整体排序（同父级）。 */
+  function moveMany(keys: string[], toIndex: number): void {
+    const unique = [...new Set(keys)];
+    if (unique.length === 0) return;
+    if (unique.length === 1) {
+      move(unique[0]!, toIndex);
+      return;
+    }
+    breakEdit();
+    const next = moveFields(schema.value, unique, toIndex);
+    if (next !== schema.value) setSchema(next);
+    selectedKeys.value = unique;
+  }
+
+  /** 多选整体上移 / 下移一个位置。 */
+  function shiftSelection(delta: number): void {
+    const keys = [...selectedKeys.value];
+    if (keys.length <= 1) return;
+    const first = keys[0]!;
+    const parent = findParent(schema.value.fields, first);
+    const siblings = parent?.children ?? schema.value.fields;
+    const indices = keys
+      .map((key) => siblings.findIndex((field) => field.key === key))
+      .filter((index) => index >= 0);
+    if (indices.length === 0) return;
+    const min = Math.min(...indices);
+    const max = Math.max(...indices);
+    if (delta < 0 && min <= 0) return;
+    if (delta > 0 && max >= siblings.length - 1) return;
+    breakEdit();
+    const next = moveFields(schema.value, keys, delta < 0 ? min - 1 : max + 2);
+    if (next !== schema.value) setSchema(next);
+    selectedKeys.value = keys;
+  }
+
   function setTitle(title: string): void {
     if ((schema.value.title ?? "") === title) return;
     breakEdit();
@@ -227,7 +351,8 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
   }
 
   function restoreSelection(fields: DesignField[]): void {
-    if (selectedKey.value && !findField(fields, selectedKey.value)) selectedKey.value = null;
+    const existing = selectedKeys.value.filter((key) => findField(fields, key));
+    if (existing.length !== selectedKeys.value.length) selectedKeys.value = existing;
   }
 
   function undo(): void {
@@ -324,7 +449,9 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     widgets,
     widgetGroups,
     selectedKey,
+    selectedKeys,
     selectedField,
+    selectedFields,
     selectedParent,
     selectedSiblings,
     selectedDefinition,
@@ -339,9 +466,15 @@ export function useFormDesigner(options: UseFormDesignerOptions = {}) {
     previewFields,
     previewState,
     select,
+    toggleSelection,
+    selectMany,
     add,
     update,
     remove,
+    removeSelection,
+    duplicateSelection,
+    moveMany,
+    shiftSelection,
     move,
     moveTo,
     shift,

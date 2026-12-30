@@ -8,28 +8,25 @@
 import { computed } from "vue";
 import { matchAccess, useAuthStore, type AccessBinding, type AccessMode } from "@tagjs/core";
 
-const props = withDefaults(
-  defineProps<{
-    permission?: string | readonly string[];
-    role?: string | readonly string[];
-    mode?: AccessMode;
-    /** 反转判定：不具备权限时渲染默认插槽。 */
-    reverse?: boolean;
-  }>(),
-  {
-    permission: undefined,
-    role: undefined,
-    mode: "any",
-    reverse: false,
-  },
-);
+const {
+  permission,
+  role,
+  mode = "any",
+  reverse = false,
+} = defineProps<{
+  permission?: string | readonly string[];
+  role?: string | readonly string[];
+  mode?: AccessMode;
+  /** 反转判定：不具备权限时渲染默认插槽。 */
+  reverse?: boolean;
+}>();
 
 const auth = useAuthStore();
 
 const allowed = computed(() => {
-  const rule: AccessBinding = { permission: props.permission, role: props.role };
-  const matched = matchAccess(auth, rule, props.mode);
-  return props.reverse ? !matched : matched;
+  const rule: AccessBinding = { permission: permission, role: role };
+  const matched = matchAccess(auth, rule, mode);
+  return reverse ? !matched : matched;
 });
 </script>
 

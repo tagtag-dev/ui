@@ -44,7 +44,9 @@ const {
   containerCount,
   widgetGroups,
   selectedKey,
+  selectedKeys,
   selectedField,
+  selectedFields,
   selectedParent,
   selectedDefinition,
   inspectorFields,
@@ -92,12 +94,30 @@ const addTargetKey = computed(() => {
   if (!current) return null;
   return current.container ? current.key : (selectedParent.value?.key ?? null);
 });
+/** 选中普通字段时，点击物料会插到该字段之后。 */
+const insertAfterKey = computed(() => {
+  const current = selectedField.value;
+  return current && !current.container ? current.key : null;
+});
+const paletteHint = computed(() => {
+  const current = selectedField.value;
+  if (!current) return "点击会追加到表单末尾。";
+  if (current.container) {
+    const label = current.label || current.name || "未命名容器";
+    return `点击会加入选中的容器「${label}」。`;
+  }
+  const label = current.label || current.name || "未命名字段";
+  return `点击会插入到选中字段「${label}」之后。`;
+});
 const shortcuts: Array<{ label: string; keys: string }> = [
   { label: "撤销 / 重做", keys: "⌘/Ctrl + Z / ⇧⌘/Ctrl + Z" },
   { label: "复制字段", keys: "⌘/Ctrl + D" },
   { label: "删除字段", keys: "Delete / Backspace" },
   { label: "取消选择", keys: "Escape" },
+  { label: "多选字段", keys: "Shift / ⌘ / Ctrl + 点击（同父级）" },
   { label: "调整顺序", keys: "Alt + ↑ / Alt + ↓" },
+  { label: "调整列宽（拖拽中 Esc 取消）", keys: "拖拽右缘 / 手柄 ← →" },
+  { label: "恢复整行宽", keys: "双击右缘手柄" },
 ];
 
 function onPaletteDragStart(widget: string): void {
@@ -144,6 +164,11 @@ function onIssueClick(key?: string): void {
   if (key) selectAndReveal(key);
 }
 
+function onCanvasSelect(key: string, additive = false): void {
+  if (additive) designer.toggleSelection(key);
+  else designer.select(key);
+}
+
 function onCanvasDragStart(payload: DesignerDragPayload): void {
   designer.startDrag(payload);
 }
@@ -172,7 +197,19 @@ function onDropAt(target: DesignerDropTarget): void {
     const created = designer.add(payload.widget, target.index, target.parentKey);
     if (created) applyDropTab(created.key, target);
   } else {
+    const keys = payload.keys && payload.keys.length > 1 ? payload.keys : [payload.key];
     const sourceParentKey = findParent(schema.value.fields, payload.key)?.key ?? null;
+    if (keys.length > 1) {
+      const allSameParent = keys.every(
+        (key) => (findParent(schema.value.fields, key)?.key ?? null) === target.parentKey,
+      );
+      if (allSameParent) {
+        designer.moveMany(keys, target.index);
+        for (const key of keys) applyDropTab(key, target);
+      }
+      designer.endDrag();
+      return;
+    }
     const siblings = designer.siblingsOf(payload.key);
     const current = siblings.findIndex((field) => field.key === payload.key);
     const sameParent = sourceParentKey === target.parentKey;
@@ -182,6 +219,10 @@ function onDropAt(target: DesignerDropTarget): void {
     applyDropTab(payload.key, target);
   }
   designer.endDrag();
+}
+
+function onResizeSpan(key: string, span: number, coalesce: boolean): void {
+  designer.update(key, { span }, coalesce ? `${key}:span` : null);
 }
 
 function onInspectorUpdate(patch: Partial<Omit<DesignField, "key">>, tag?: string): void {
@@ -278,6 +319,7 @@ function handleImport(): void {
 useDesignerShortcuts({
   designer,
   selectedKey,
+  selectedKeys,
   blocked: () => importOpen.value || shortcutsOpen.value,
 });
 
@@ -422,6 +464,10 @@ defineExpose({ designer });
         <UIcon name="i-lucide-hand-pointer" class="size-3.5" />
         点击字段编辑属性
       </span>
+      <span class="hidden items-center gap-1.5 sm:inline-flex">
+        <UIcon name="i-lucide-move-horizontal" class="size-3.5" />
+        拖动组件右缘调列宽
+      </span>
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-undo-2" class="size-3.5" />
         <kbd class="rounded-sm border border-default bg-default px-1 font-mono text-10 text-muted">
@@ -497,6 +543,7 @@ defineExpose({ designer });
           <DesignerPalette
             v-if="sideTab === 'widgets'"
             :groups="widgetGroups"
+            :hint="paletteHint"
             @add="onPaletteAdd"
             @drag-start="onPaletteDragStart"
             @drag-end="designer.endDrag"
@@ -532,14 +579,16 @@ defineExpose({ designer });
         <DesignerCanvas
           :fields="fields"
           :selected-key="mode === 'design' ? selectedKey : null"
+          :selected-keys="mode === 'design' ? selectedKeys : []"
           :add-target-key="addTargetKey"
+          :insert-after-key="mode === 'design' ? insertAfterKey : null"
           :show-guides="showGuides"
           :drop-target="dropTarget"
           :mode="mode"
           :preview-fields="previewFields"
           :preview-state="previewState"
           :active-tabs="activeTabs"
-          @select="designer.select"
+          @select="onCanvasSelect"
           @remove="designer.remove"
           @duplicate="designer.duplicate"
           @shift="designer.shift"
@@ -549,6 +598,7 @@ defineExpose({ designer });
           @drop-index="onDropIndex"
           @drop-at="onDropAt"
           @tab-change="onTabChange"
+          @resize-span="onResizeSpan"
         />
       </section>
 
@@ -556,7 +606,70 @@ defineExpose({ designer });
         v-if="mode === 'design'"
         class="min-h-0 min-w-0 overflow-hidden border-t border-default/60 bg-elevated/20 p-3 @min-[620px]:border-t-0 @min-[620px]:border-l"
       >
+        <div
+          v-if="selectedKeys.length > 1"
+          class="flex h-full flex-col rounded-2xl border border-primary/30 bg-elevated/20 p-3"
+          data-batch-selection
+        >
+          <div class="flex items-start gap-2.5">
+            <span
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/15"
+            >
+              <UIcon name="i-lucide-layers" class="size-4" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-highlighted">
+                已选 {{ selectedKeys.length }} 项
+              </p>
+              <p class="truncate text-10 text-dimmed">同父级批量操作</p>
+            </div>
+          </div>
+
+          <div class="mt-4 min-h-0 flex-1 space-y-1.5 overflow-y-auto pr-0.5">
+            <div
+              v-for="field in selectedFields"
+              :key="field.key"
+              class="flex items-center gap-2 rounded-lg bg-default/60 px-2.5 py-1.5 text-11"
+            >
+              <UIcon
+                :name="field.container ? 'i-lucide-layout-panel-top' : 'i-lucide-square-pen'"
+                class="size-3.5 shrink-0 text-dimmed"
+              />
+              <span class="min-w-0 flex-1 truncate text-muted">
+                {{ field.label || field.name || "未命名字段" }}
+              </span>
+              <span class="shrink-0 font-mono text-10 text-dimmed">{{ field.key }}</span>
+            </div>
+            <p class="flex items-start gap-1 pt-1 text-10 leading-4 text-dimmed">
+              <UIcon name="i-lucide-info" class="mt-0.5 size-3 shrink-0" />
+              拖动任一选中项可整体排序；Shift / ⌘ / Ctrl + 点击继续加减选，只能选择同一容器内节点。
+            </p>
+          </div>
+
+          <div class="mt-3 grid grid-cols-2 gap-1.5 border-t border-default/70 pt-3">
+            <UButton
+              icon="i-lucide-copy"
+              label="复制所选"
+              color="neutral"
+              variant="soft"
+              size="xs"
+              block
+              @click="designer.duplicateSelection()"
+            />
+            <UButton
+              icon="i-lucide-trash-2"
+              label="删除所选"
+              color="error"
+              variant="soft"
+              size="xs"
+              block
+              @click="designer.removeSelection()"
+            />
+          </div>
+        </div>
+
         <DesignerInspector
+          v-else
           :field="selectedField"
           :fields="inspectorFields"
           :title="schema.title"

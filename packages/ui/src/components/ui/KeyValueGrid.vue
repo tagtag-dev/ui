@@ -13,36 +13,38 @@ import {
 } from "../../ui";
 import Descriptions from "../data/Descriptions.vue";
 
-const props = withDefaults(
-  defineProps<{
-    items: KeyValueItem[];
-    columns?: 1 | 2 | 3;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { columns: 2 },
-);
+const {
+  class: klass,
+  columns = 2,
+  items: itemsProp,
+  ui,
+} = defineProps<{
+  items: KeyValueItem[];
+  columns?: 1 | 2 | 3;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const slots = useSlots();
 
 const items = computed<DescriptionsItem[]>(() =>
-  props.items.map((item) => ({
+  itemsProp.map((item) => ({
     key: item.label,
     label: item.label,
     value: item.value,
     mono: item.mono,
-    span: item.span ? props.columns : undefined,
+    span: item.span ? columns : undefined,
   })),
 );
 
 /** 只转发具名插槽；`default` 在此无渲染位置。 */
 const slotNames = computed(() => Object.keys(slots).filter((name) => name !== "default"));
 
-const resolvedUi = computed(() => resolveUi({}, props.ui));
+const resolvedUi = computed(() => resolveUi({}, ui));
 </script>
 
 <template>
-  <Descriptions :items="items" :columns="columns" :ui="resolvedUi" :class="props.class">
+  <Descriptions :items="items" :columns="columns" :ui="resolvedUi" :class="klass">
     <template v-for="name in slotNames" :key="name" #[name]="slotProps">
       <slot :name="name" v-bind="slotProps ?? {}" />
     </template>

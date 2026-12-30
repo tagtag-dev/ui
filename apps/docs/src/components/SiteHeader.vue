@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, shallowRef, watch, useTemplateRef } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { BrandTile, Drawer, ShellNavList, ShellSearchPanel } from "@tagjs/ui";
 import { useThemeStore } from "@tagjs/core";
@@ -22,7 +22,7 @@ const theme = useThemeStore();
 const searchOpen = shallowRef(false);
 const navOpen = shallowRef(false);
 const announceOpen = shallowRef(true);
-const headerRoot = ref<HTMLElement | null>(null);
+const headerRoot = useTemplateRef<HTMLElement | null>("headerRoot");
 let headerResizeObserver: ResizeObserver | undefined;
 
 /** 把吸顶头实际高度同步到 CSS 变量，侧栏、吸顶筛选条与锚点跳转共用同一偏移。 */
@@ -68,7 +68,7 @@ watch(
 
 /** 顶栏 Mega Menu（对齐 voidzero.dev）：悬停即开、320ms 延迟关闭防闪断、点击切换、Esc/外点关闭。 */
 const examplesOpen = shallowRef(false);
-const examplesTrigger = ref<HTMLButtonElement | null>(null);
+const examplesTrigger = useTemplateRef<HTMLButtonElement | null>("examplesTrigger");
 let examplesCloseTimer: ReturnType<typeof setTimeout> | undefined;
 
 function clearExamplesTimer(): void {

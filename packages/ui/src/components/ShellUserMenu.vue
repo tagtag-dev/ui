@@ -13,41 +13,40 @@ import { uiConfig } from "../config";
 import type { ShellUserPanelItem } from "../types";
 import UserAvatar from "./UserAvatar.vue";
 
-const props = withDefaults(
-  defineProps<{
-    items: DropdownMenuItem[];
-    name: string;
-    username?: string;
-    email?: string;
-    role: string;
-    collapsed?: boolean;
-    ariaLabel?: string;
-    /** 菜单 / 账户面板。 */
-    variant?: "menu" | "panel";
-    /** 面板模式快捷入口。 */
-    panelItems?: ShellUserPanelItem[];
-    /** 面板模式底部退出项。 */
-    logout?: ShellUserPanelItem;
-    /** 面板模式底部品牌文案。 */
-    footer?: string;
-    /** 紧凑触发：只显示头像与姓名，适合顶栏。 */
-    compact?: boolean;
-    /** 面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。 */
-    side?: "top" | "bottom";
-  }>(),
-  {
-    username: undefined,
-    email: undefined,
-    collapsed: false,
-    ariaLabel: undefined,
-    variant: "menu",
-    panelItems: () => [],
-    logout: undefined,
-    footer: "",
-    compact: false,
-    side: "top",
-  },
-);
+const {
+  username,
+  email,
+  collapsed = false,
+  ariaLabel,
+  variant = "menu",
+  panelItems = [],
+  logout,
+  footer = "",
+  compact = false,
+  side = "top",
+  name,
+  role,
+} = defineProps<{
+  items: DropdownMenuItem[];
+  name: string;
+  username?: string;
+  email?: string;
+  role: string;
+  collapsed?: boolean;
+  ariaLabel?: string;
+  /** 菜单 / 账户面板。 */
+  variant?: "menu" | "panel";
+  /** 面板模式快捷入口。 */
+  panelItems?: ShellUserPanelItem[];
+  /** 面板模式底部退出项。 */
+  logout?: ShellUserPanelItem;
+  /** 面板模式底部品牌文案。 */
+  footer?: string;
+  /** 紧凑触发：只显示头像与姓名，适合顶栏。 */
+  compact?: boolean;
+  /** 面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。 */
+  side?: "top" | "bottom";
+}>();
 
 const open = ref(false);
 
@@ -56,13 +55,13 @@ const open = ref(false);
  * 与可见文本不一致触发 WCAG 2.5.3；自定义 `aria-label` 仅在显式传入时生效。
  */
 const screenReaderLabel = computed(() => {
-  if (props.ariaLabel) return "";
-  if (props.collapsed) return `${uiConfig.shell.userMenu}：${props.name} ${props.role}`;
+  if (ariaLabel) return "";
+  if (collapsed) return `${uiConfig.shell.userMenu}：${name} ${role}`;
   return `${uiConfig.shell.userMenu}：`;
 });
 
-const panelAlign = computed(() => (props.compact ? "end" : "start"));
-const subtitle = computed(() => props.email || props.username || props.role);
+const panelAlign = computed(() => (compact ? "end" : "start"));
+const subtitle = computed(() => email || username || role);
 
 function selectPanelItem(item: ShellUserPanelItem): void {
   if (item.disabled) return;
@@ -85,7 +84,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
       :size="compact ? 'sm' : undefined"
       class="group gap-2"
       :class="[collapsed ? 'px-1.5' : '', compact ? 'gap-1.5 ps-1 pe-2' : '']"
-      :aria-label="props.ariaLabel"
+      :aria-label="ariaLabel"
       :aria-expanded="open"
     >
       <template #leading>
@@ -216,7 +215,7 @@ function selectPanelItem(item: ShellUserPanelItem): void {
       block
       class="group gap-2"
       :class="collapsed ? 'px-1.5' : ''"
-      :aria-label="props.ariaLabel"
+      :aria-label="ariaLabel"
     >
       <template #leading>
         <span v-if="screenReaderLabel" class="sr-only">{{ screenReaderLabel }}</span>

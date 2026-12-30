@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, useId, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useId, watch, useTemplateRef } from "vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import {
   FLOW_EDGE_GAP,
@@ -14,6 +14,7 @@ import {
   hasFlowInput,
   hasFlowOutput,
 } from "../registry";
+import { flowConnectBlockReason } from "../operations";
 import {
   FLOW_DEFAULT_VIEWPORT,
   FLOW_GRID_SIZE,
@@ -43,25 +44,24 @@ import type {
   FlowSelection,
 } from "../types";
 
-const props = withDefaults(
-  defineProps<{
-    schema: FlowSchemaV1;
-    selection: FlowSelection;
-    runtime?: FlowRuntimeOverlay;
-    /** 只读进度图模式：禁用编辑交互，仅保留缩放 / 平移 / 适应画布。 */
-    readonly?: boolean;
-    /** 拖拽时是否吸附 8px 网格，默认开启。 */
-    snapToGrid?: boolean;
-    /** 画布视口高度，支持任意 CSS 长度。 */
-    height?: string;
-  }>(),
-  {
-    runtime: undefined,
-    readonly: false,
-    snapToGrid: true,
-    height: "560px",
-  },
-);
+const {
+  runtime,
+  readonly = false,
+  snapToGrid = true,
+  height = "560px",
+  schema,
+  selection,
+} = defineProps<{
+  schema: FlowSchemaV1;
+  selection: FlowSelection;
+  runtime?: FlowRuntimeOverlay;
+  /** 只读进度图模式：禁用编辑交互，仅保留缩放 / 平移 / 适应画布。 */
+  readonly?: boolean;
+  /** 拖拽时是否吸附 8px 网格，默认开启。 */
+  snapToGrid?: boolean;
+  /** 画布视口高度，支持任意 CSS 长度。 */
+  height?: string;
+}>();
 
 const emit = defineEmits<{
   "select-node": [key: string];
@@ -77,8 +77,9 @@ const emit = defineEmits<{
   "view-change": [view: FlowViewport];
 }>();
 
-const viewport = ref<HTMLElement | null>(null);
+const viewport = useTemplateRef<HTMLElement | null>("viewport");
 const connectingFrom = ref<string | null>(null);
+const connectMessage = ref("");
 const cursor = ref<FlowPoint | null>(null);
 const view = ref<FlowViewport>({ ...FLOW_DEFAULT_VIEWPORT });
 const guides = ref<FlowGuide[]>([]);
@@ -146,7 +147,7 @@ function finiteCoord(value: number): number {
 const planeSize = computed(() => {
   let maxX = 0;
   let maxY = 0;
-  for (const node of props.schema.nodes) {
+  for (const node of schema.nodes) {
     maxX = Math.max(maxX, finiteCoord(node.x) + FLOW_NODE_WIDTH);
     maxY = Math.max(maxY, finiteCoord(node.y) + FLOW_NODE_HEIGHT);
   }
@@ -166,7 +167,7 @@ const planeStyle = computed(() => ({
 const zoomLabel = computed(() => `${Math.round(view.value.zoom * 100)}%`);
 
 const renderedEdges = computed(() =>
-  props.schema.edges.flatMap((edge) => {
+  schema.edges.flatMap((edge) => {
     const from = nodeByKey(edge.from);
     const to = nodeByKey(edge.to);
     if (!from || !to) return [];
@@ -198,7 +199,7 @@ const connectPreview = computed(() => {
 });
 
 function nodeByKey(key: string): FlowNode | null {
-  return props.schema.nodes.find((node) => node.key === key) ?? null;
+  return schema.nodes.find((node) => node.key === key) ?? null;
 }
 
 function definition(type: FlowNodeType) {
@@ -206,7 +207,7 @@ function definition(type: FlowNodeType) {
 }
 
 function selectionNodeKeys(): string[] {
-  const current = props.selection;
+  const current = selection;
   if (!current) return [];
   if (current.kind === "node") return [current.key];
   if (current.kind === "nodes") return current.keys;
@@ -218,18 +219,41 @@ function isNodeSelected(node: FlowNode): boolean {
 }
 
 function isEdgeSelected(key: string): boolean {
-  return props.selection?.kind === "edge" && props.selection.key === key;
+  return selection?.kind === "edge" && selection.key === key;
 }
 
 type NodeRuntimeState = "active" | "completed" | "issue" | "idle";
 
 function nodeRuntimeState(node: FlowNode): NodeRuntimeState {
-  const overlay = props.runtime;
+  const overlay = runtime;
   if (!overlay) return "idle";
   if (overlay.issueKeys?.includes(node.key)) return "issue";
   if (overlay.activeKey === node.key || overlay.activeKeys?.includes(node.key)) return "active";
   if (overlay.completedKeys?.includes(node.key)) return "completed";
   return "idle";
+}
+
+type ConnectState = "idle" | "source" | "valid" | "invalid";
+
+function connectionState(node: FlowNode): ConnectState {
+  const from = connectingFrom.value;
+  if (!from) return "idle";
+  if (from === node.key) return "source";
+  if (!hasFlowInput(node.type)) return "invalid";
+  return flowConnectBlockReason(schema, from, node.key) ? "invalid" : "valid";
+}
+
+function connectStateClass(node: FlowNode): string {
+  switch (connectionState(node)) {
+    case "source":
+      return "border-primary ring-2 ring-primary/40 shadow-card";
+    case "valid":
+      return "border-primary ring-2 ring-primary/25 shadow-card";
+    case "invalid":
+      return "opacity-40";
+    default:
+      return "";
+  }
 }
 
 function nodeClass(node: FlowNode): string {
@@ -260,7 +284,7 @@ function stateTone(state: NodeRuntimeState): string {
 }
 
 function edgeWalked(edge: FlowEdge): boolean {
-  const overlay = props.runtime;
+  const overlay = runtime;
   if (!overlay) return false;
   return (
     (overlay.completedKeys?.includes(edge.from) ?? false) &&
@@ -320,7 +344,7 @@ function resetView(): void {
 
 function fitView(): void {
   const size = viewportSize();
-  setView(fitFlowViewport(props.schema, size.width, size.height));
+  setView(fitFlowViewport(schema, size.width, size.height));
 }
 
 function focusNode(key: string, zoom?: number): void {
@@ -404,13 +428,7 @@ function endPan(event?: PointerEvent): void {
   window.removeEventListener("pointermove", onPanMove);
   window.removeEventListener("pointerup", endPan);
   window.removeEventListener("pointercancel", endPan);
-  if (
-    event?.type === "pointerup" &&
-    state.touch &&
-    state.clearOnTap &&
-    !state.moved &&
-    !props.readonly
-  ) {
+  if (event?.type === "pointerup" && state.touch && state.clearOnTap && !state.moved && !readonly) {
     emit("clear");
   }
 }
@@ -516,7 +534,7 @@ function endMarquee(event?: PointerEvent): void {
   window.removeEventListener("pointercancel", endMarquee);
   const width = Math.abs(state.currentX - state.startX);
   const height = Math.abs(state.currentY - state.startY);
-  if (props.readonly) return;
+  if (readonly) return;
   if (width < 4 && height < 4) {
     if (!state.additive) emit("clear");
     return;
@@ -529,7 +547,7 @@ function endMarquee(event?: PointerEvent): void {
     width: Math.abs(b.x - a.x),
     height: Math.abs(b.y - a.y),
   };
-  const hits = props.schema.nodes
+  const hits = schema.nodes
     .filter((node) =>
       flowRectsIntersect(rect, {
         x: finiteCoord(node.x),
@@ -554,15 +572,26 @@ function onViewportPointerDown(event: PointerEvent): void {
     startPan(event, event.pointerType === "touch");
     return;
   }
-  if (props.readonly || event.button !== 0) return;
+  if (connectingFrom.value && event.button === 0) {
+    event.preventDefault();
+    cancelConnect();
+    return;
+  }
+  if (readonly || event.button !== 0) return;
   const target = event.target as Element | null;
   if (target?.closest("[data-flow-node], [data-flow-edge], [data-flow-control], button")) return;
   event.preventDefault();
   startMarquee(event);
 }
 
+function onViewportDblClick(event: MouseEvent): void {
+  const target = event.target as Element | null;
+  if (target?.closest("[data-flow-node], [data-flow-edge], [data-flow-control], button")) return;
+  resetView();
+}
+
 function startDrag(event: PointerEvent, node: FlowNode): void {
-  if (props.readonly || event.button !== 0 || connectingFrom.value || drag.value) return;
+  if (readonly || event.button !== 0 || connectingFrom.value || drag.value) return;
   event.preventDefault();
   if (event.shiftKey || event.metaKey || event.ctrlKey) {
     emit("toggle-node", node.key);
@@ -597,7 +626,7 @@ function onDragMove(event: PointerEvent): void {
   const primary = state.origins[state.key]!;
   const rawX = primary.x + (event.clientX - state.startX) / zoom;
   const rawY = primary.y + (event.clientY - state.startY) / zoom;
-  const others = props.schema.nodes
+  const others = schema.nodes
     .filter((node) => !(node.key in state.origins))
     .map((node) => ({
       x: finiteCoord(node.x),
@@ -609,7 +638,7 @@ function onDragMove(event: PointerEvent): void {
     { x: rawX, y: rawY, width: FLOW_NODE_WIDTH, height: FLOW_NODE_HEIGHT },
     others,
     {
-      grid: props.snapToGrid ? FLOW_GRID_SIZE : null,
+      grid: snapToGrid ? FLOW_GRID_SIZE : null,
       threshold: FLOW_SNAP_THRESHOLD / zoom,
     },
   );
@@ -640,11 +669,12 @@ function endDrag(event?: PointerEvent): void {
 }
 
 function startConnect(key: string): void {
-  if (props.readonly) return;
+  if (readonly) return;
   if (connectingFrom.value === key) {
     cancelConnect();
     return;
   }
+  connectMessage.value = "";
   connectingFrom.value = key;
   const from = nodeByKey(key);
   cursor.value = from
@@ -658,24 +688,36 @@ function startConnect(key: string): void {
 function finishConnect(key: string): void {
   const from = connectingFrom.value;
   if (!from) return;
-  if (from !== key) emit("connect", from, key);
+  const reason = flowConnectBlockReason(schema, from, key);
+  if (reason) {
+    connectMessage.value = reason;
+    return;
+  }
+  connectMessage.value = "";
+  emit("connect", from, key);
   cancelConnect();
+}
+
+function onNodeClick(node: FlowNode): void {
+  if (!connectingFrom.value) return;
+  finishConnect(node.key);
 }
 
 function cancelConnect(): void {
   connectingFrom.value = null;
+  connectMessage.value = "";
   cursor.value = null;
 }
 
 function onDrop(event: DragEvent): void {
-  if (props.readonly) return;
+  if (readonly) return;
   const type = event.dataTransfer?.getData("application/x-tag-flow-node");
   if (!type) return;
   const point = toPlane(event);
   if (!point) return;
   let x = point.x - FLOW_NODE_WIDTH / 2;
   let y = point.y - FLOW_NODE_HEIGHT / 2;
-  if (props.snapToGrid) {
+  if (snapToGrid) {
     const snapped = snapFlowPoint({ x, y }, FLOW_GRID_SIZE);
     x = snapped.x;
     y = snapped.y;
@@ -703,7 +745,7 @@ function onKeyup(event: KeyboardEvent): void {
 }
 
 watch(
-  () => props.schema,
+  () => schema,
   () => {
     if (!drag.value) guides.value = [];
   },
@@ -741,6 +783,7 @@ defineExpose({ zoomIn, zoomOut, resetView, fitView, focusNode, view });
     data-flow-viewport
     @pointerdown.capture="onTouchPointerDown"
     @pointerdown="onViewportPointerDown"
+    @dblclick="onViewportDblClick"
     @wheel="onWheel"
   >
     <div
@@ -872,6 +915,7 @@ defineExpose({ zoomIn, zoomOut, resetView, fitView, focusNode, view });
         class="group absolute touch-none rounded-xl border bg-default shadow-xs transition-shadow select-none"
         :class="[
           nodeClass(node),
+          connectStateClass(node),
           readonly ? 'cursor-default' : 'cursor-grab active:cursor-grabbing',
         ]"
         :style="{
@@ -885,6 +929,7 @@ defineExpose({ zoomIn, zoomOut, resetView, fitView, focusNode, view });
         :data-flow-node="node.key"
         :data-flow-state="nodeRuntimeState(node)"
         @pointerdown.stop="startDrag($event, node)"
+        @click.stop="onNodeClick(node)"
       >
         <span
           class="pointer-events-none absolute top-3 bottom-3 left-0 w-0.5 rounded-full"
@@ -929,10 +974,12 @@ defineExpose({ zoomIn, zoomOut, resetView, fitView, focusNode, view });
         <button
           v-if="!readonly && hasFlowInput(node.type)"
           type="button"
-          class="absolute top-1/2 -left-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition hover:scale-110 hover:border-primary hover:bg-primary"
+          class="after:absolute after:-inset-2 after:content-[''] absolute top-1/2 -left-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition hover:scale-110 hover:border-primary hover:bg-primary"
           :class="
             connectingFrom
-              ? 'border-primary ring-2 ring-primary/30'
+              ? connectionState(node) === 'valid'
+                ? 'border-primary bg-primary ring-2 ring-primary/30'
+                : 'border-default opacity-40'
               : 'border-default hover:ring-2 hover:ring-primary/20'
           "
           :aria-label="`连接到 ${node.label}`"
@@ -943,7 +990,7 @@ defineExpose({ zoomIn, zoomOut, resetView, fitView, focusNode, view });
         <button
           v-if="!readonly && hasFlowOutput(node.type)"
           type="button"
-          class="absolute top-1/2 -right-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition hover:scale-110 hover:border-primary hover:bg-primary"
+          class="after:absolute after:-inset-2 after:content-[''] absolute top-1/2 -right-2 z-10 size-4 -translate-y-1/2 rounded-full border-2 bg-default shadow-xs transition hover:scale-110 hover:border-primary hover:bg-primary"
           :class="
             connectingFrom === node.key
               ? 'border-primary bg-primary ring-2 ring-primary/30'
@@ -977,10 +1024,17 @@ defineExpose({ zoomIn, zoomOut, resetView, fitView, focusNode, view });
 
       <div
         v-if="connectingFrom"
-        class="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-max -translate-x-1/2 items-center gap-1.5 rounded-full bg-primary px-3 py-1.5 text-11 font-medium text-inverted shadow-pop"
+        class="pointer-events-none absolute bottom-3 left-1/2 z-10 flex w-max max-w-[calc(100%-1.5rem)] -translate-x-1/2 items-center gap-1.5 rounded-full px-3 py-1.5 text-11 font-medium text-inverted shadow-pop"
+        :class="connectMessage ? 'bg-error' : 'bg-primary'"
+        data-flow-connect-hint
       >
-        <UIcon name="i-lucide-link" class="size-3.5" />
-        点按目标节点左侧圆点完成连线
+        <UIcon
+          :name="connectMessage ? 'i-lucide-circle-alert' : 'i-lucide-link'"
+          class="size-3.5 shrink-0"
+        />
+        <span class="truncate">
+          {{ connectMessage || "点按目标节点或左侧圆点完成连线" }}
+        </span>
         <span class="mx-0.5 h-3 w-px bg-inverted/30" />
         <span class="pointer-coarse:hidden">Esc 取消</span>
       </div>

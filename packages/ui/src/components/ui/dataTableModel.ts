@@ -274,8 +274,8 @@ export function rowDepth(row: unknown): number {
   return Number.isFinite(depth) && depth > 0 ? depth : 0;
 }
 
-export function resolveRowIndent(rowIndent: number): number {
-  return Number.isFinite(rowIndent) ? Math.max(0, rowIndent) : 20;
+export function resolveRowIndent(rowIndent: number | undefined): number {
+  return typeof rowIndent === "number" && Number.isFinite(rowIndent) ? Math.max(0, rowIndent) : 20;
 }
 
 function roundNumber(value: number): number {

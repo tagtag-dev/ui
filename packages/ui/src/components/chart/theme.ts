@@ -195,13 +195,7 @@ function resolveCssColor(value: string, probe: HTMLElement): string | undefined 
 
 /** 从容器继承的 CSS 变量里读取主题令牌；无 DOM 时返回空对象。 */
 export function readChartTokens(el: HTMLElement | null): ChartThemeTokens {
-  if (
-    typeof window === "undefined" ||
-    typeof document === "undefined" ||
-    typeof getComputedStyle !== "function"
-  ) {
-    return {};
-  }
+  if (typeof window === "undefined" || typeof document === "undefined") return {};
   const probe = el ?? document.documentElement;
   const style = getComputedStyle(probe);
   const read = (...names: string[]): string | undefined => {

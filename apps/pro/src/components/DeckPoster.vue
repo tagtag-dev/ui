@@ -3,13 +3,10 @@ import { useId } from "vue";
 
 const uid = useId();
 
-withDefaults(
-  defineProps<{
-    /** 封面主视觉：表单设计器 / 流程设计器。 */
-    variant?: "form" | "flow";
-  }>(),
-  { variant: "form" },
-);
+const { variant = "form" } = defineProps<{
+  /** 封面主视觉：表单设计器 / 流程设计器。 */
+  variant?: "form" | "flow";
+}>();
 
 const formPalette = ["输入框", "下拉选择", "日期选择", "数字输入", "开关", "文本域"];
 const flowPalette = ["审批节点", "条件分支", "并行网关", "抄送节点", "服务节点", "结束节点"];

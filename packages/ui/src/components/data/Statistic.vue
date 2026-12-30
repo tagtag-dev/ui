@@ -15,38 +15,36 @@ import {
 } from "../../ui";
 import CountTo from "./CountTo.vue";
 
-const props = withDefaults(
-  defineProps<{
-    label?: string;
-    value: number | string;
-    prefix?: string;
-    suffix?: string;
-    precision?: number;
-    separator?: string;
-    hint?: string;
-    icon?: string;
-    tone?: StatisticTone;
-    trend?: StatisticTrend;
-    animated?: boolean;
-    duration?: number;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    label: undefined,
-    prefix: undefined,
-    suffix: undefined,
-    precision: 0,
-    separator: ",",
-    hint: undefined,
-    icon: undefined,
-    tone: "default",
-    trend: undefined,
-    animated: true,
-    duration: 1200,
-    ui: undefined,
-  },
-);
+const {
+  label,
+  prefix,
+  suffix,
+  precision = 0,
+  separator = ",",
+  hint,
+  icon,
+  tone = "default",
+  trend,
+  animated = true,
+  duration = 1200,
+  ui,
+  class: klass,
+} = defineProps<{
+  label?: string;
+  value: number | string;
+  prefix?: string;
+  suffix?: string;
+  precision?: number;
+  separator?: string;
+  hint?: string;
+  icon?: string;
+  tone?: StatisticTone;
+  trend?: StatisticTrend;
+  animated?: boolean;
+  duration?: number;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -60,13 +58,13 @@ const resolvedUi = computed(() =>
       hint: "text-xs text-dimmed",
       trend: "inline-flex items-center gap-0.5 text-xs",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 const toneClass = computed(() => {
-  switch (props.tone) {
+  switch (tone) {
     case "primary":
       return "text-primary";
     case "success":
@@ -81,14 +79,14 @@ const toneClass = computed(() => {
 });
 
 const trendIcon = computed(() => {
-  if (props.trend === "up") return "i-lucide-trending-up";
-  if (props.trend === "down") return "i-lucide-trending-down";
+  if (trend === "up") return "i-lucide-trending-up";
+  if (trend === "down") return "i-lucide-trending-down";
   return "i-lucide-minus";
 });
 
 const trendClass = computed(() => {
-  if (props.trend === "up") return "text-success";
-  if (props.trend === "down") return "text-error";
+  if (trend === "up") return "text-success";
+  if (trend === "down") return "text-error";
   return "text-muted";
 });
 </script>

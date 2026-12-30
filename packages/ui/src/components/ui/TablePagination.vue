@@ -55,6 +55,12 @@ const resolvedUi = computed(() =>
     props.class,
   ),
 );
+const slotMap = (value: ClassValue): UIProp | undefined =>
+  typeof value === "object" && value !== null && !Array.isArray(value)
+    ? (value as UIProp)
+    : undefined;
+const selectUi = computed(() => slotMap(props.ui?.select));
+const paginationUi = computed(() => slotMap(props.ui?.pagination));
 </script>
 
 <template>
@@ -71,7 +77,7 @@ const resolvedUi = computed(() =>
         :items="
           sizeOptions.map((n) => ({ label: `${n} ${uiConfig.pagination.perPage}`, value: n }))
         "
-        :ui="resolvedUi.select"
+        :ui="selectUi"
         size="xs"
         class="w-24"
         :aria-label="uiConfig.pagination.perPageLabel"
@@ -83,7 +89,7 @@ const resolvedUi = computed(() =>
       v-model:page="page"
       :total="safeTotal"
       :items-per-page="safePageSize"
-      :ui="resolvedUi.pagination"
+      :ui="paginationUi"
       color="neutral"
       variant="soft"
       size="sm"

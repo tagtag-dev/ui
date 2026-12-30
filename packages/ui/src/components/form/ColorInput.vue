@@ -21,48 +21,46 @@ defineOptions({ inheritAttrs: false });
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 预设色板，传空数组隐藏；默认提供一组常用语义色。 */
-    presets?: string[];
-    /** 取色器输出格式，默认 hex。 */
-    format?: ColorFormat;
-    placeholder?: string;
-    clearable?: boolean;
-    disabled?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    presets: () => [
-      "#2563eb",
-      "#7c3aed",
-      "#db2777",
-      "#dc2626",
-      "#ea580c",
-      "#ca8a04",
-      "#16a34a",
-      "#0d9488",
-      "#0284c7",
-      "#475569",
-    ],
-    format: "hex",
-    placeholder: undefined,
-    clearable: true,
-    disabled: false,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  presets = [
+    "#2563eb",
+    "#7c3aed",
+    "#db2777",
+    "#dc2626",
+    "#ea580c",
+    "#ca8a04",
+    "#16a34a",
+    "#0d9488",
+    "#0284c7",
+    "#475569",
+  ],
+  format = "hex",
+  placeholder,
+  clearable = true,
+  disabled = false,
+  size = "md",
+  color,
+  variant,
+  name,
+  id,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 预设色板，传空数组隐藏；默认提供一组常用语义色。 */
+  presets?: string[];
+  /** 取色器输出格式，默认 hex。 */
+  format?: ColorFormat;
+  placeholder?: string;
+  clearable?: boolean;
+  disabled?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [value: string];
@@ -70,8 +68,8 @@ const emit = defineEmits<{
 }>();
 
 const open = ref(false);
-const placeholderText = computed(() => props.placeholder ?? uiConfig.form.colorPlaceholder);
-const showClear = computed(() => props.clearable && !props.disabled && Boolean(model.value));
+const placeholderText = computed(() => placeholder ?? uiConfig.form.colorPlaceholder);
+const showClear = computed(() => clearable && !disabled && Boolean(model.value));
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -83,8 +81,8 @@ const resolvedUi = computed(() =>
       presets: "grid grid-cols-6 gap-1.5 border-t border-default p-2",
       preset: "size-6 rounded-md border border-default transition-transform hover:scale-110",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -97,17 +95,17 @@ function commit(value: string): void {
 }
 
 function setText(value: string | number | undefined): void {
-  if (props.disabled) return;
+  if (disabled) return;
   commit(value === undefined || value === null ? "" : String(value));
 }
 
 function onPick(value: string | undefined): void {
-  if (props.disabled) return;
+  if (disabled) return;
   commit(value ?? "");
 }
 
 function applyPreset(color: string): void {
-  if (props.disabled) return;
+  if (disabled) return;
   commit(color);
   open.value = false;
 }

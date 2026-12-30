@@ -131,13 +131,11 @@ const approvalMode = computed(() => props.node?.approvalMode ?? "any");
 const assigneeRules = computed<FlowAssigneeRule[]>(() => {
   const node = props.node;
   if (!node) return [];
-  if (node.assignees && node.assignees.length > 0) return node.assignees;
-  const legacy = (node.assignee ?? "").trim();
-  return legacy ? [{ type: "user", value: legacy }] : [];
+  return node.assignees ?? [];
 });
 
 function writeRules(rules: FlowAssigneeRule[]): void {
-  updateNode({ assignees: rules, assignee: "" }, "assignees");
+  updateNode({ assignees: rules }, "assignees");
 }
 
 function addRule(): void {
@@ -193,6 +191,36 @@ const formBinding = computed<FlowFormBinding>(() => props.node?.formBinding ?? {
 const fieldPermissions = computed<Record<string, FlowFieldAccess>>(
   () => formBinding.value.fieldPermissions ?? {},
 );
+const hasFormOptions = computed(() => (props.forms?.length ?? 0) > 0);
+const formOptions = computed(() => {
+  const list = [
+    { label: "未绑定表单", value: "" },
+    ...(props.forms ?? []).map((form) => ({
+      label: form.label ? `${form.label}（${form.value}）` : form.value,
+      value: form.value,
+    })),
+  ];
+  const current = props.node?.formId ?? "";
+  if (current && !list.some((item) => item.value === current)) {
+    list.push({ label: `${current}（当前）`, value: current });
+  }
+  return list;
+});
+const bindingFormOptions = computed(() => {
+  const list = [
+    { label: "继承节点表单", value: "" },
+    ...(props.forms ?? []).map((form) => ({
+      label: form.label ? `${form.label}（${form.value}）` : form.value,
+      value: form.value,
+    })),
+  ];
+  const current = formBinding.value.formId ?? "";
+  if (current && !list.some((item) => item.value === current)) {
+    list.push({ label: `${current}（当前）`, value: current });
+  }
+  return list;
+});
+
 const bindingFormId = computed(() => formBinding.value.formId ?? props.node?.formId ?? "");
 const bindingFields = computed<Array<{ name: string; label: string }>>(() => {
   const formId = bindingFormId.value;
@@ -364,7 +392,17 @@ function setFieldPermission(name: string, access: unknown): void {
           />
         </UFormField>
         <UFormField v-if="isHumanNode" label="绑定表单 ID" size="sm" class="w-full">
+          <USelectMenu
+            v-if="hasFormOptions"
+            :items="formOptions"
+            value-key="value"
+            :model-value="node.formId ?? ''"
+            size="sm"
+            class="w-full"
+            @update:model-value="(value) => updateNode({ formId: String(value ?? '') }, 'formId')"
+          />
           <UInput
+            v-else
             :model-value="node.formId ?? ''"
             size="sm"
             class="w-full"
@@ -383,7 +421,17 @@ function setFieldPermission(name: string, access: unknown): void {
           />
         </UFormField>
         <UFormField v-if="isHumanNode" label="绑定表单（覆盖）" size="sm" class="w-full">
+          <USelectMenu
+            v-if="hasFormOptions"
+            :items="bindingFormOptions"
+            value-key="value"
+            :model-value="formBinding.formId ?? ''"
+            size="sm"
+            class="w-full"
+            @update:model-value="setBindingFormId"
+          />
           <UInput
+            v-else
             :model-value="formBinding.formId ?? ''"
             size="sm"
             class="w-full"

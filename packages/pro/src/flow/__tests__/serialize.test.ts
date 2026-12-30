@@ -15,7 +15,7 @@ function sample(): FlowSchemaV1 {
         label: "主管审批",
         x: 220,
         y: 0,
-        assignee: "manager",
+        assignees: [{ type: "user", value: "manager" }],
         formId: "leave-form",
       },
       { key: "n3", type: "end", label: "结束", x: 440, y: 0 },
@@ -31,7 +31,10 @@ describe("serializeFlowSchema", () => {
   it("保留节点 key 与连线条件", () => {
     const serialized = serializeFlowSchema(sample());
     expect(serialized).toMatchObject({ version: 1, id: "leave", title: "请假审批" });
-    expect(serialized.nodes[1]).toMatchObject({ key: "n2", assignee: "manager" });
+    expect(serialized.nodes[1]).toMatchObject({
+      key: "n2",
+      assignees: [{ type: "user", value: "manager" }],
+    });
     expect(serialized.edges[1]).toMatchObject({ from: "n2", to: "n3", condition: "days <= 3" });
   });
 

@@ -12,55 +12,52 @@ import { resolveListKey, selectionKeys, type ListKey } from "./list";
 
 const model = defineModel<unknown>();
 
-const props = withDefaults(
-  defineProps<{
-    items: readonly unknown[];
-    /** 列表项主键：字段路径或函数；缺省用索引。 */
-    itemKey?: ListKey;
-    title?: string;
-    description?: string;
-    loading?: boolean;
-    loadingText?: string;
-    loadingRows?: number;
-    error?: string | Error | boolean | null;
-    errorText?: string;
-    retryable?: boolean;
-    retryText?: string;
-    emptyText?: string;
-    emptyDescription?: string;
-    emptyIcon?: string;
-    bordered?: boolean;
-    divided?: boolean;
-    dense?: boolean;
-    selectable?: boolean;
-    multiple?: boolean;
-    disabled?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    itemKey: undefined,
-    title: undefined,
-    description: undefined,
-    loading: false,
-    loadingText: undefined,
-    loadingRows: 3,
-    error: null,
-    errorText: undefined,
-    retryable: true,
-    retryText: undefined,
-    emptyText: undefined,
-    emptyDescription: undefined,
-    emptyIcon: "i-lucide-inbox",
-    bordered: true,
-    divided: true,
-    dense: false,
-    selectable: false,
-    multiple: false,
-    disabled: false,
-    ui: undefined,
-  },
-);
+const {
+  itemKey,
+  title,
+  description,
+  loading = false,
+  loadingText,
+  loadingRows = 3,
+  error = null,
+  errorText,
+  retryable = true,
+  retryText,
+  emptyText,
+  emptyDescription,
+  emptyIcon = "i-lucide-inbox",
+  bordered = true,
+  dense = false,
+  selectable = false,
+  multiple = false,
+  disabled = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  items: readonly unknown[];
+  /** 列表项主键：字段路径或函数；缺省用索引。 */
+  itemKey?: ListKey;
+  title?: string;
+  description?: string;
+  loading?: boolean;
+  loadingText?: string;
+  loadingRows?: number;
+  error?: string | Error | boolean | null;
+  errorText?: string;
+  retryable?: boolean;
+  retryText?: string;
+  emptyText?: string;
+  emptyDescription?: string;
+  emptyIcon?: string;
+  bordered?: boolean;
+  divided?: boolean;
+  dense?: boolean;
+  selectable?: boolean;
+  multiple?: boolean;
+  disabled?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   select: [item: unknown, index: number];
@@ -96,50 +93,45 @@ defineSlots<{
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: [
-        "overflow-hidden rounded-lg bg-default",
-        props.bordered ? "border border-default" : "",
-      ],
+      root: ["overflow-hidden rounded-lg bg-default", bordered ? "border border-default" : ""],
       header: "border-b border-default px-4 py-3",
       list: "divide-y divide-default",
       item: [
         "flex items-center gap-3 px-4 text-sm text-default transition-colors",
-        props.dense ? "py-2" : "py-3",
-        props.selectable && !props.disabled
-          ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated"
-          : "",
-        props.disabled ? "cursor-not-allowed opacity-60" : "",
+        dense ? "py-2" : "py-3",
+        selectable && !disabled ? "cursor-pointer hover:bg-elevated focus-visible:bg-elevated" : "",
+        disabled ? "cursor-not-allowed opacity-60" : "",
       ],
       loading: "divide-y divide-default",
       error: "flex flex-col items-center gap-3 px-4 py-10 text-center",
       empty: "flex flex-col items-center gap-1.5 px-4 py-10 text-center",
       footer: "border-t border-default px-4 py-3 text-xs text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
-const selectedKeys = computed(() => selectionKeys(model.value, props.multiple));
+const selectedKeys = computed(() => selectionKeys(model.value, multiple));
 
 const errorMessage = computed(() => {
-  if (!props.error) return "";
-  if (typeof props.error === "string") return props.error;
-  if (props.error instanceof Error) return props.error.message || uiConfig.list.error;
+  if (!error) return "";
+  if (typeof error === "string") return error;
+  if (error instanceof Error) return error.message || uiConfig.list.error;
   return uiConfig.list.error;
 });
 
-const errorVisible = computed(() => Boolean(props.error));
+const errorVisible = computed(() => Boolean(error));
 
 const resolvedLoadingRows = computed(() => {
-  const rows = props.loadingRows;
+  const rows = loadingRows;
   if (!Number.isFinite(rows)) return 3;
   if (rows <= 0) return 0;
   return Math.min(200, Math.floor(rows));
 });
 
 function keyAt(item: unknown, index: number): string | number {
-  return resolveListKey(item, index, props.itemKey);
+  return resolveListKey(item, index, itemKey);
 }
 
 function isSelected(item: unknown, index: number): boolean {
@@ -147,9 +139,9 @@ function isSelected(item: unknown, index: number): boolean {
 }
 
 function setSelected(item: unknown, index: number): void {
-  if (!props.selectable || props.disabled) return;
+  if (!selectable || disabled) return;
   const key = keyAt(item, index);
-  if (props.multiple) {
+  if (multiple) {
     const next = [...selectedKeys.value];
     const position = next.indexOf(key);
     if (position >= 0) next.splice(position, 1);

@@ -20,39 +20,38 @@ import { findTreeNode, type TreeKeyGetter } from "../data/tree";
 
 const model = defineModel<unknown>();
 
-const props = withDefaults(
-  defineProps<{
-    items: TreeNode[];
-    labelKey?: string;
-    getKey?: (item: TreeNode) => string;
-    placeholder?: string;
-    multiple?: boolean;
-    /** 勾选框展示，并自动启用多选。 */
-    checkable?: boolean;
-    searchable?: boolean;
-    clearable?: boolean;
-    disabled?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    emptyText?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    labelKey: "label",
-    getKey: undefined,
-    placeholder: undefined,
-    multiple: false,
-    checkable: false,
-    searchable: true,
-    clearable: true,
-    disabled: false,
-    size: "md",
-    color: "primary",
-    emptyText: undefined,
-    ui: undefined,
-  },
-);
+const {
+  labelKey = "label",
+  getKey,
+  placeholder,
+  multiple = false,
+  checkable = false,
+  searchable = true,
+  clearable = true,
+  disabled = false,
+  size = "md",
+  color = "primary",
+  emptyText,
+  ui,
+  items,
+  class: klass,
+} = defineProps<{
+  items: TreeNode[];
+  labelKey?: string;
+  getKey?: (item: TreeNode) => string;
+  placeholder?: string;
+  multiple?: boolean;
+  /** 勾选框展示，并自动启用多选。 */
+  checkable?: boolean;
+  searchable?: boolean;
+  clearable?: boolean;
+  disabled?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  emptyText?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [value: unknown];
@@ -62,19 +61,19 @@ const emit = defineEmits<{
 const open = ref(false);
 
 const keyOf = computed<TreeKeyGetter>(() => {
-  if (props.getKey) return props.getKey;
+  if (getKey) return getKey;
   return (item) => {
-    const raw = item.key ?? item.value ?? item.id ?? item[props.labelKey];
+    const raw = item.key ?? item.value ?? item.id ?? item[labelKey];
     return raw === undefined || raw === null ? "" : String(raw);
   };
 });
 
 const labelOf = computed(() => (item: TreeNode) => {
-  const raw = item[props.labelKey];
+  const raw = item[labelKey];
   return raw === undefined || raw === null ? "" : String(raw);
 });
 
-const isMultiple = computed(() => props.multiple || props.checkable);
+const isMultiple = computed(() => multiple || checkable);
 
 const selectedKeys = computed<string[]>(() => {
   if (Array.isArray(model.value)) return model.value.map((value) => String(value));
@@ -85,20 +84,18 @@ const selectedKeys = computed<string[]>(() => {
 const selectedLabels = computed(() =>
   selectedKeys.value
     .map((key) => {
-      const node = findTreeNode(props.items, key, keyOf.value);
+      const node = findTreeNode(items, key, keyOf.value);
       return node ? labelOf.value(node) : "";
     })
     .filter(Boolean),
 );
 
 const displayText = computed(() => selectedLabels.value.join(uiConfig.common.listSeparator));
-const showClear = computed(
-  () => props.clearable && !props.disabled && selectedKeys.value.length > 0,
-);
+const showClear = computed(() => clearable && !disabled && selectedKeys.value.length > 0);
 
 const triggerSize = computed(() => {
-  if (props.size === "sm") return "h-8 px-2.5 text-xs";
-  if (props.size === "lg") return "h-10 px-3.5 text-sm";
+  if (size === "sm") return "h-8 px-2.5 text-xs";
+  if (size === "lg") return "h-10 px-3.5 text-sm";
   return "h-9 px-3 text-sm";
 });
 
@@ -113,13 +110,13 @@ const resolvedUi = computed(() =>
       actions: "flex shrink-0 items-center gap-1",
       content: "w-64 p-2",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 function handleUpdate(value: unknown): void {
-  if (props.disabled) return;
+  if (disabled) return;
   const next = isMultiple.value ? (Array.isArray(value) ? value : []) : (value ?? "");
   model.value = next;
   emit("change", next);

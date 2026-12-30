@@ -15,21 +15,20 @@ import {
 } from "../../ui";
 import { uiConfig } from "../../config";
 
-const props = withDefaults(
-  defineProps<{
-    items: AvatarGroupItem[];
-    /** 最多展示的头像数，超出折叠。 */
-    max?: number;
-    size?: ControlSize;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    max: 4,
-    size: "md",
-    ui: undefined,
-  },
-);
+const {
+  max = 4,
+  size = "md",
+  ui,
+  items,
+  class: klass,
+} = defineProps<{
+  items: AvatarGroupItem[];
+  /** 最多展示的头像数，超出折叠。 */
+  max?: number;
+  size?: ControlSize;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   click: [item: AvatarGroupItem, index: number];
@@ -41,11 +40,9 @@ const CHIP_SIZE: Record<ControlSize, string> = {
   lg: "size-9 text-sm",
 };
 
-const resolvedMax = computed(() =>
-  Number.isFinite(props.max) ? Math.max(0, Math.floor(props.max)) : 4,
-);
-const visible = computed(() => props.items.slice(0, resolvedMax.value));
-const overflow = computed(() => Math.max(0, props.items.length - visible.value.length));
+const resolvedMax = computed(() => (Number.isFinite(max) ? Math.max(0, Math.floor(max)) : 4));
+const visible = computed(() => items.slice(0, resolvedMax.value));
+const overflow = computed(() => Math.max(0, items.length - visible.value.length));
 const overflowLabel = computed(() =>
   uiConfig.avatarGroup.more.replace("{count}", String(overflow.value)),
 );
@@ -57,11 +54,11 @@ const resolvedUi = computed(() =>
       item: "shrink-0 rounded-full ring-2 ring-default -ml-2 first:ml-0 transition-transform hover:z-10 hover:-translate-y-0.5 focus-visible:z-10",
       overflow: [
         "grid shrink-0 place-items-center rounded-full bg-elevated font-medium text-muted ring-2 ring-default -ml-2",
-        CHIP_SIZE[props.size],
+        CHIP_SIZE[size],
       ],
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

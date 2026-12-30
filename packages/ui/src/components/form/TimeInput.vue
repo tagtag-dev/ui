@@ -19,43 +19,41 @@ import { TIME_SEGMENT_UI, toTime, toTimeString } from "./temporal";
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 可选最早时间，`HH:mm`。 */
-    min?: string;
-    /** 可选最晚时间，`HH:mm`。 */
-    max?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    readonly?: boolean;
-    /** 有值时展示清空按钮，默认 true。 */
-    clearable?: boolean;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    min: undefined,
-    max: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    readonly: false,
-    clearable: true,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  min,
+  max,
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  readonly = false,
+  clearable = true,
+  name,
+  id,
+  ui,
+} = defineProps<{
+  /** 可选最早时间，`HH:mm`。 */
+  min?: string;
+  /** 可选最晚时间，`HH:mm`。 */
+  max?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  readonly?: boolean;
+  /** 有值时展示清空按钮，默认 true。 */
+  clearable?: boolean;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const selected = computed(() => toTime(model.value));
-const minValue = computed(() => toTime(props.min) ?? undefined);
-const maxValue = computed(() => toTime(props.max) ?? undefined);
-const showClear = computed(() => props.clearable && !!selected.value);
+const minValue = computed(() => toTime(min) ?? undefined);
+const maxValue = computed(() => toTime(max) ?? undefined);
+const showClear = computed(() => clearable && !!selected.value);
 
 const inputUi = computed<UIProp>(() =>
   resolveUi(
@@ -63,7 +61,7 @@ const inputUi = computed<UIProp>(() =>
       ...TIME_SEGMENT_UI,
       base: [TIME_SEGMENT_UI.base, showClear.value ? "pe-8" : undefined],
     },
-    props.ui,
+    ui,
   ),
 );
 
@@ -86,7 +84,7 @@ function setValue(value: unknown): void {
     :disabled="disabled"
     :readonly="readonly"
     :ui="inputUi"
-    :class="['w-full', props.class]"
+    :class="['w-full', klass]"
     @update:model-value="setValue"
   >
     <template #trailing>

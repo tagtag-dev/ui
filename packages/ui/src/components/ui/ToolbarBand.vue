@@ -9,15 +9,17 @@ import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 
-const props = withDefaults(
-  defineProps<{
-    loading?: boolean;
-    refresh?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { loading: false, refresh: true },
-);
+const {
+  loading = false,
+  refresh = true,
+  ui,
+  class: klass,
+} = defineProps<{
+  loading?: boolean;
+  refresh?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{ refresh: [] }>();
 
@@ -28,8 +30,8 @@ const resolvedUi = computed(() =>
       filters: "flex min-w-0 flex-wrap items-center gap-2",
       actions: "flex shrink-0 items-center gap-2",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

@@ -13,47 +13,45 @@ import { flattenFormFields, validateFields } from "./schema";
 import Form from "./Form.vue";
 import SchemaFields from "./SchemaFields.vue";
 
-const props = withDefaults(
-  defineProps<{
-    /** 表单数据对象（响应式），字段值按 `name` 原地读写。 */
-    state: Record<string, unknown>;
-    /** 字段配置。 */
-    fields: FormFieldSchema[];
-    /** Standard Schema（zod / valibot 等）。 */
-    schema?: unknown;
-    /** 表单级自定义校验，与字段级 `validate` 叠加。 */
-    validate?: (state: Record<string, unknown>) => unknown;
-    validateOn?: ("blur" | "change" | "input")[];
-    loading?: boolean;
-    disabled?: boolean;
-    columns?: number;
-    showFooter?: boolean;
-    submitLabel?: string;
-    cancelLabel?: string;
-    showCancel?: boolean;
-    align?: "start" | "end" | "between";
-    submitIcon?: string;
-    loadingAuto?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    schema: undefined,
-    validate: undefined,
-    validateOn: undefined,
-    loading: false,
-    disabled: false,
-    columns: 1,
-    showFooter: true,
-    submitLabel: undefined,
-    cancelLabel: undefined,
-    showCancel: true,
-    align: "end",
-    submitIcon: undefined,
-    loadingAuto: false,
-    ui: undefined,
-  },
-);
+const {
+  schema,
+  validate,
+  validateOn,
+  loading = false,
+  disabled = false,
+  columns = 1,
+  showFooter = true,
+  submitLabel,
+  cancelLabel,
+  showCancel = true,
+  align = "end",
+  submitIcon,
+  loadingAuto = false,
+  ui,
+  fields,
+} = defineProps<{
+  /** 表单数据对象（响应式），字段值按 `name` 原地读写。 */
+  state: Record<string, unknown>;
+  /** 字段配置。 */
+  fields: FormFieldSchema[];
+  /** Standard Schema（zod / valibot 等）。 */
+  schema?: unknown;
+  /** 表单级自定义校验，与字段级 `validate` 叠加。 */
+  validate?: (state: Record<string, unknown>) => unknown;
+  validateOn?: ("blur" | "change" | "input")[];
+  loading?: boolean;
+  disabled?: boolean;
+  columns?: number;
+  showFooter?: boolean;
+  submitLabel?: string;
+  cancelLabel?: string;
+  showCancel?: boolean;
+  align?: "start" | "end" | "between";
+  submitIcon?: string;
+  loadingAuto?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   submit: [event: unknown];
@@ -62,7 +60,7 @@ const emit = defineEmits<{
   change: [name: string, value: unknown, state: Record<string, unknown>];
 }>();
 
-const leaves = computed(() => flattenFormFields(props.fields));
+const leaves = computed(() => flattenFormFields(fields));
 
 const slots = useSlots();
 
@@ -71,11 +69,11 @@ const hasFieldValidator = computed(() =>
 );
 
 const formValidate = computed(() => {
-  if (!hasFieldValidator.value && !props.validate) return undefined;
+  if (!hasFieldValidator.value && !validate) return undefined;
   return async (state: Record<string, unknown>): Promise<FieldError[]> => {
-    const errors = await validateFields(props.fields, state);
-    if (props.validate) {
-      const extra = await props.validate(state);
+    const errors = await validateFields(fields, state);
+    if (validate) {
+      const extra = await validate(state);
       if (Array.isArray(extra)) errors.push(...(extra as FieldError[]));
     }
     return errors;

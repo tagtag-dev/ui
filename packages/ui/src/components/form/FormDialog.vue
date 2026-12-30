@@ -17,26 +17,27 @@ interface FormApi {
 
 const open = defineModel<boolean>("open", { default: false });
 
-const props = withDefaults(defineProps<FormDialogProps>(), {
-  subtitle: "",
-  description: "",
-  schema: undefined,
-  validate: undefined,
-  validateOn: undefined,
-  columns: 1,
-  size: "md",
-  tone: "primary",
-  submitLabel: undefined,
-  cancelLabel: undefined,
-  loading: false,
-  onSubmit: undefined,
-  closeOnSuccess: true,
-  ui: undefined,
-  formUi: undefined,
-});
+const {
+  class: klass,
+  subtitle = "",
+  description = "",
+  schema,
+  validate,
+  validateOn,
+  columns = 1,
+  size = "md",
+  tone = "primary",
+  submitLabel,
+  cancelLabel,
+  loading = false,
+  onSubmit,
+  closeOnSuccess = true,
+  ui,
+  formUi,
+} = defineProps<FormDialogProps>();
 
-const submitText = computed(() => props.submitLabel ?? uiConfig.formDialog.submit);
-const cancelText = computed(() => props.cancelLabel ?? uiConfig.formDialog.cancel);
+const submitText = computed(() => submitLabel ?? uiConfig.formDialog.submit);
+const cancelText = computed(() => cancelLabel ?? uiConfig.formDialog.cancel);
 
 const emit = defineEmits<{
   submit: [event: unknown];
@@ -57,7 +58,7 @@ defineSlots<{
 const formRef = ref<FormApi | null>(null);
 const submitting = ref(false);
 const validating = ref(false);
-const busy = computed(() => props.loading || submitting.value || validating.value);
+const busy = computed(() => loading || submitting.value || validating.value);
 
 function submitForm(): void {
   if (busy.value) return;
@@ -80,7 +81,7 @@ async function handleSubmit(event: unknown): Promise<void> {
   // `onSubmit` 与 `submit` 事件在 Vue 里落到同一个 `onSubmit` 键：
   // 直接 emit 会顺带调用 props.onSubmit，导致消费者被调用两次。
   // 因此两条路径互斥：传了 onSubmit 只走生命周期管理，未传才抛出事件。
-  if (!props.onSubmit) {
+  if (!onSubmit) {
     emit("submit", event);
     return;
   }
@@ -88,9 +89,9 @@ async function handleSubmit(event: unknown): Promise<void> {
 
   submitting.value = true;
   try {
-    await props.onSubmit(event);
+    await onSubmit(event);
     emit("success");
-    if (props.closeOnSuccess) open.value = false;
+    if (closeOnSuccess) open.value = false;
   } catch (error) {
     emit("error", error);
   } finally {
@@ -116,7 +117,7 @@ function handleCancel(): void {
     :cancel-label="cancelText"
     :close-on-confirm="false"
     :ui="ui"
-    :class="props.class"
+    :class="klass"
     @confirm="submitForm"
     @cancel="handleCancel"
   >

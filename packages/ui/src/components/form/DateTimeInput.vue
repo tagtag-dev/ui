@@ -28,51 +28,49 @@ import SchemaTimeColumns from "./SchemaTimeColumns.vue";
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 */
-    min?: string | Date;
-    /** 可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 */
-    max?: string | Date;
-    /** 输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 */
-    format?: "iso" | "space";
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    readonly?: boolean;
-    /** 有值时展示清空按钮，默认 true。 */
-    clearable?: boolean;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    min: undefined,
-    max: undefined,
-    format: "iso",
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    readonly: false,
-    clearable: true,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  min,
+  max,
+  format = "iso",
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  readonly = false,
+  clearable = true,
+  name,
+  id,
+  ui,
+} = defineProps<{
+  /** 可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 */
+  min?: string | Date;
+  /** 可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 */
+  max?: string | Date;
+  /** 输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 */
+  format?: "iso" | "space";
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  readonly?: boolean;
+  /** 有值时展示清空按钮，默认 true。 */
+  clearable?: boolean;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
-const separator = computed<"T" | " ">(() => (props.format === "space" ? " " : "T"));
+const separator = computed<"T" | " ">(() => (format === "space" ? " " : "T"));
 
 const selected = computed(() => toCalendarDateTime(model.value) ?? undefined);
 const datePart = computed(() => toCalendarDate(model.value) ?? undefined);
-const minValue = computed(() => toCalendarDateTime(props.min) ?? undefined);
-const maxValue = computed(() => toCalendarDateTime(props.max) ?? undefined);
-const minDate = computed(() => toCalendarDate(props.min) ?? undefined);
-const maxDate = computed(() => toCalendarDate(props.max) ?? undefined);
-const showClear = computed(() => props.clearable && !!selected.value);
+const minValue = computed(() => toCalendarDateTime(min) ?? undefined);
+const maxValue = computed(() => toCalendarDateTime(max) ?? undefined);
+const minDate = computed(() => toCalendarDate(min) ?? undefined);
+const maxDate = computed(() => toCalendarDate(max) ?? undefined);
+const showClear = computed(() => clearable && !!selected.value);
 
 const timeText = computed(() => toTimeString(model.value));
 const hourText = computed(() => timeText.value.slice(0, 2));
@@ -93,7 +91,7 @@ const inputUi = computed<UIProp>(() =>
       ...DATETIME_SEGMENT_UI,
       base: [DATETIME_SEGMENT_UI.base, showClear.value ? "pe-16" : undefined],
     },
-    props.ui,
+    ui,
   ),
 );
 
@@ -144,7 +142,7 @@ function setMinute(minute: string): void {
     :disabled="disabled"
     :readonly="readonly"
     :ui="inputUi"
-    :class="['w-full', props.class]"
+    :class="['w-full', klass]"
     @update:model-value="setValue"
   >
     <template #trailing>

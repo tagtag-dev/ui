@@ -24,50 +24,48 @@ type AutoCompleteLoader = (query: string) => Promise<AutoCompleteItem[]> | AutoC
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 本地建议列表。 */
-    items?: AutoCompleteItem[];
-    /** 远程加载器：入参为搜索词，返回建议数组。 */
-    loader?: AutoCompleteLoader;
-    /** 防抖毫秒数，默认 300。 */
-    debounce?: number;
-    /** 触发远程搜索的最少字符数，默认 0。 */
-    minChars?: number;
-    /** 挂载时是否立即加载一次空查询，默认 false。 */
-    immediate?: boolean;
-    labelKey?: string;
-    valueKey?: string;
-    by?: string | ((a: unknown, b: unknown) => boolean);
-    placeholder?: string;
-    clearable?: boolean;
-    disabled?: boolean;
-    loading?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    items: () => [],
-    loader: undefined,
-    debounce: 300,
-    minChars: 0,
-    immediate: false,
-    labelKey: "label",
-    valueKey: "value",
-    by: undefined,
-    placeholder: undefined,
-    clearable: false,
-    disabled: false,
-    loading: false,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  items = [],
+  loader,
+  debounce = 300,
+  minChars = 0,
+  immediate = false,
+  labelKey = "label",
+  valueKey = "value",
+  by,
+  placeholder,
+  clearable = false,
+  disabled = false,
+  loading = false,
+  size = "md",
+  color,
+  variant,
+  ui,
+} = defineProps<{
+  /** 本地建议列表。 */
+  items?: AutoCompleteItem[];
+  /** 远程加载器：入参为搜索词，返回建议数组。 */
+  loader?: AutoCompleteLoader;
+  /** 防抖毫秒数，默认 300。 */
+  debounce?: number;
+  /** 触发远程搜索的最少字符数，默认 0。 */
+  minChars?: number;
+  /** 挂载时是否立即加载一次空查询，默认 false。 */
+  immediate?: boolean;
+  labelKey?: string;
+  valueKey?: string;
+  by?: string | ((a: unknown, b: unknown) => boolean);
+  placeholder?: string;
+  clearable?: boolean;
+  disabled?: boolean;
+  loading?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   search: [query: string];
@@ -84,18 +82,18 @@ const {
   refresh,
 } = useRemoteOptions<AutoCompleteItem>({
   query,
-  loader: () => props.loader,
-  items: () => props.items,
-  debounce: () => props.debounce,
-  minChars: () => props.minChars,
-  immediate: () => props.immediate,
+  loader: () => loader,
+  items: () => items,
+  debounce: () => debounce,
+  minChars: () => minChars,
+  immediate: () => immediate,
   deepItems: true,
   onSearch: (value) => emit("search", value),
   onLoad: (items) => emit("load", items),
   onError: (error) => emit("error", error),
 });
-const busy = computed(() => props.loading || internalLoading.value);
-const resolvedUi = computed(() => resolveUi({}, props.ui));
+const busy = computed(() => loading || internalLoading.value);
+const resolvedUi = computed(() => resolveUi({}, ui));
 
 function handleModel(value: unknown): void {
   const next =
@@ -117,7 +115,7 @@ defineExpose({ refresh, options });
   <UInputMenu
     :model-value="model"
     v-model:search-term="query"
-    :items="(props.loader ? options : props.items) as InputMenuItem[]"
+    :items="(loader ? options : items) as InputMenuItem[]"
     :label-key="labelKey"
     :value-key="valueKey"
     :by="by"
@@ -128,9 +126,9 @@ defineExpose({ refresh, options });
     :size="size"
     :color="color"
     :variant="variant"
-    :ignore-filter="!!props.loader"
+    :ignore-filter="!!loader"
     :ui="resolvedUi"
-    :class="props.class"
+    :class="klass"
     @update:model-value="handleModel"
     @update:open="handleOpen"
   >

@@ -13,32 +13,31 @@ import type { ClassValue, UIProp } from "../ui";
 const open = defineModel<boolean>("open", { default: false });
 const searchTerm = defineModel<string>("searchTerm", { default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    groups: CommandPaletteGroup<CommandPaletteItem>[];
-    placeholder?: string;
-    title?: string;
-    description?: string;
-    /** 打开面板的快捷键，默认 `meta_k`。 */
-    shortcut?: string;
-    size?: "sm" | "md" | "lg";
-    loading?: boolean;
-    /** 选中命令后自动关闭，默认 true。 */
-    closeOnSelect?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    placeholder: undefined,
-    title: undefined,
-    description: undefined,
-    shortcut: "meta_k",
-    size: "md",
-    loading: false,
-    closeOnSelect: true,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  placeholder,
+  title,
+  description,
+  shortcut = "meta_k",
+  size = "md",
+  loading = false,
+  closeOnSelect = true,
+  ui,
+  groups,
+} = defineProps<{
+  groups: CommandPaletteGroup<CommandPaletteItem>[];
+  placeholder?: string;
+  title?: string;
+  description?: string;
+  /** 打开面板的快捷键，默认 `meta_k`。 */
+  shortcut?: string;
+  size?: "sm" | "md" | "lg";
+  loading?: boolean;
+  /** 选中命令后自动关闭，默认 true。 */
+  closeOnSelect?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   select: [item: CommandPaletteItem];
@@ -49,20 +48,20 @@ const emit = defineEmits<{
  * 有 children 的项由 UCommandPalette 处理为进入下一级，不会触发这里。
  */
 const preparedGroups = computed<CommandPaletteGroup<CommandPaletteItem>[]>(() =>
-  props.groups.map((group) => ({
+  groups.map((group) => ({
     ...group,
     items: group.items?.map((item) => ({
       ...item,
       onSelect: (event: Event) => {
         item.onSelect?.(event);
         emit("select", item);
-        if (props.closeOnSelect) open.value = false;
+        if (closeOnSelect) open.value = false;
       },
     })),
   })),
 );
 
-const placeholderText = computed(() => props.placeholder ?? uiConfig.common.search);
+const placeholderText = computed(() => placeholder ?? uiConfig.common.search);
 </script>
 
 <template>
@@ -77,7 +76,7 @@ const placeholderText = computed(() => props.placeholder ?? uiConfig.common.sear
     :size="size"
     :loading="loading"
     :color-mode="false"
-    :ui="props.ui"
-    :class="props.class"
+    :ui="ui"
+    :class="klass"
   />
 </template>

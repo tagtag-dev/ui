@@ -4,14 +4,11 @@ import { EmptyState, LoadingSkeleton, StatusDot } from "@tagjs/ui";
 import type { PortalTask } from "../../data/portal";
 import { portalTaskPriority } from "../../stores/portal";
 
-withDefaults(
-  defineProps<{
-    tasks: PortalTask[];
-    loading?: boolean;
-    emptyDescription?: string;
-  }>(),
-  { loading: false, emptyDescription: "有需要你审批的事项时会出现在这里" },
-);
+const { loading = false, emptyDescription = "有需要你审批的事项时会出现在这里" } = defineProps<{
+  tasks: PortalTask[];
+  loading?: boolean;
+  emptyDescription?: string;
+}>();
 
 const emit = defineEmits<{ open: [task: PortalTask] }>();
 </script>

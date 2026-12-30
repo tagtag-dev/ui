@@ -87,10 +87,6 @@ export function useChartTheme(options: UseChartThemeOptions) {
 
   function scheduleThemeSync(): void {
     if (themeFrame) return;
-    if (typeof requestAnimationFrame === "undefined") {
-      syncTheme();
-      return;
-    }
     themeFrame = requestAnimationFrame(() => {
       themeFrame = 0;
       syncTheme();
@@ -98,7 +94,7 @@ export function useChartTheme(options: UseChartThemeOptions) {
   }
 
   function cancelThemeSync(): void {
-    if (themeFrame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(themeFrame);
+    if (themeFrame) cancelAnimationFrame(themeFrame);
     themeFrame = 0;
   }
 

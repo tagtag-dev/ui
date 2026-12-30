@@ -4,20 +4,21 @@ import { hueFromString } from "@tagjs/core";
 import { EmptyState, LoadingSkeleton } from "@tagjs/ui";
 import type { PortalApp } from "../../data/portal";
 
-const props = withDefaults(
-  defineProps<{
-    apps: PortalApp[];
-    favorites: string[];
-    variant?: "rows" | "grid";
-    loading?: boolean;
-  }>(),
-  { variant: "rows", loading: false },
-);
+const {
+  variant = "rows",
+  loading = false,
+  favorites,
+} = defineProps<{
+  apps: PortalApp[];
+  favorites: string[];
+  variant?: "rows" | "grid";
+  loading?: boolean;
+}>();
 
 const emit = defineEmits<{ open: [app: PortalApp]; toggleFavorite: [id: string]; browse: [] }>();
 
 function isFavorite(id: string): boolean {
-  return props.favorites.includes(id);
+  return favorites.includes(id);
 }
 
 function appHue(code: string): string {

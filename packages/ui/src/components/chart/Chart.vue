@@ -6,7 +6,16 @@
  * 宿主需自行 `use()` 注册图表与组件。主题跟随 `html.dark` 与 Nuxt UI 语义令牌，
  * 不 import 任何 store，保持业务无关。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, shallowRef, watch } from "vue";
+import {
+  computed,
+  nextTick,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  watch,
+  useTemplateRef,
+} from "vue";
 import type { ECharts, EChartsOption } from "echarts";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
@@ -25,63 +34,62 @@ function loadCore(): Promise<EChartsCore> {
   return corePromise;
 }
 
-const props = withDefaults(
-  defineProps<{
-    /** ECharts 配置。 */
-    option: EChartsOption;
-    /** 容器高度，数字按 px 处理，默认 320。 */
-    height?: string | number;
-    /** 容器宽度，默认撑满父级。 */
-    width?: string | number;
-    renderer?: "canvas" | "svg";
-    /** 是否显示加载态。 */
-    loading?: boolean;
-    /** 无数据：渲染空态并暂停图表实例。 */
-    empty?: boolean;
-    emptyText?: string;
-    emptyDescription?: string;
-    errorText?: string;
-    retryText?: string;
-    loadingText?: string;
-    /** 容器尺寸变化时自动 `resize`，默认开启。 */
-    autoresize?: boolean;
-    /** 进入可视区后再初始化，适合长页面。 */
-    lazy?: boolean;
-    /** `setOption` 时是否不合并旧配置。 */
-    notMerge?: boolean;
-    /** 显式指定明暗模式；缺省跟随 `html.dark`。 */
-    dark?: boolean;
-    /** 是否监听 `html.dark` 变化，默认开启。 */
-    followDocumentTheme?: boolean;
-    locale?: string;
-    devicePixelRatio?: number;
-    /** 覆盖从 CSS 变量读取的主题令牌。 */
-    themeTokens?: ChartThemeTokens;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    height: 320,
-    width: undefined,
-    renderer: "canvas",
-    loading: false,
-    empty: false,
-    emptyText: undefined,
-    emptyDescription: undefined,
-    errorText: undefined,
-    retryText: undefined,
-    loadingText: undefined,
-    autoresize: true,
-    lazy: false,
-    notMerge: false,
-    dark: undefined,
-    followDocumentTheme: true,
-    locale: undefined,
-    devicePixelRatio: undefined,
-    themeTokens: undefined,
-    ui: undefined,
-  },
-);
+const {
+  height = 320,
+  width,
+  renderer = "canvas",
+  loading = false,
+  empty = false,
+  emptyText,
+  emptyDescription,
+  errorText: errorTextProp,
+  retryText: retryTextProp,
+  loadingText: loadingTextProp,
+  autoresize = true,
+  lazy = false,
+  notMerge = false,
+  dark = undefined,
+  followDocumentTheme = true,
+  locale,
+  devicePixelRatio,
+  themeTokens,
+  ui,
+  class: klass,
+  option,
+} = defineProps<{
+  /** ECharts 配置。 */
+  option: EChartsOption;
+  /** 容器高度，数字按 px 处理，默认 320。 */
+  height?: string | number;
+  /** 容器宽度，默认撑满父级。 */
+  width?: string | number;
+  renderer?: "canvas" | "svg";
+  /** 是否显示加载态。 */
+  loading?: boolean;
+  /** 无数据：渲染空态并暂停图表实例。 */
+  empty?: boolean;
+  emptyText?: string;
+  emptyDescription?: string;
+  errorText?: string;
+  retryText?: string;
+  loadingText?: string;
+  /** 容器尺寸变化时自动 `resize`，默认开启。 */
+  autoresize?: boolean;
+  /** 进入可视区后再初始化，适合长页面。 */
+  lazy?: boolean;
+  /** `setOption` 时是否不合并旧配置。 */
+  notMerge?: boolean;
+  /** 显式指定明暗模式；缺省跟随 `html.dark`。 */
+  dark?: boolean;
+  /** 是否监听 `html.dark` 变化，默认开启。 */
+  followDocumentTheme?: boolean;
+  locale?: string;
+  devicePixelRatio?: number;
+  /** 覆盖从 CSS 变量读取的主题令牌。 */
+  themeTokens?: ChartThemeTokens;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   ready: [instance: ECharts];
@@ -90,16 +98,16 @@ const emit = defineEmits<{
   error: [error: unknown];
 }>();
 
-const container = ref<HTMLDivElement | null>(null);
+const container = useTemplateRef<HTMLDivElement | null>("container");
 const instance = shallowRef<ECharts>();
 const initialized = ref(false);
 const loadError = ref<unknown>(null);
 
 const { theme, createTheme, cancelThemeSync } = useChartTheme({
   container,
-  dark: () => props.dark,
-  followDocumentTheme: () => props.followDocumentTheme,
-  themeTokens: () => props.themeTokens,
+  dark: () => dark,
+  followDocumentTheme: () => followDocumentTheme,
+  themeTokens: () => themeTokens,
   initialized: () => initialized.value,
   rebuild: () => rebuild(),
 });
@@ -123,15 +131,15 @@ function cssSize(value: string | number | undefined): string | undefined {
 }
 
 const rootStyle = computed(() => ({
-  height: cssSize(props.height),
-  width: cssSize(props.width),
+  height: cssSize(height),
+  width: cssSize(width),
 }));
 
-const emptyTitle = computed(() => props.emptyText ?? uiConfig.chart.empty);
-const emptyHint = computed(() => props.emptyDescription ?? uiConfig.chart.emptyDescription);
-const errorText = computed(() => props.errorText ?? uiConfig.chart.error);
-const retryText = computed(() => props.retryText ?? uiConfig.chart.retry);
-const loadingText = computed(() => props.loadingText ?? uiConfig.chart.loading);
+const emptyTitle = computed(() => emptyText ?? uiConfig.chart.empty);
+const emptyHint = computed(() => emptyDescription ?? uiConfig.chart.emptyDescription);
+const errorText = computed(() => errorTextProp ?? uiConfig.chart.error);
+const retryText = computed(() => retryTextProp ?? uiConfig.chart.retry);
+const loadingText = computed(() => loadingTextProp ?? uiConfig.chart.loading);
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -142,8 +150,8 @@ const resolvedUi = computed(() =>
       overlay: "absolute inset-0 z-10 flex items-center justify-center",
       empty: "flex h-full items-center justify-center",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -166,10 +174,6 @@ function applyLoading(loading: boolean): void {
 /** 等待容器出现非零尺寸后再初始化，避免 ECharts 在 0×0 画布上渲染。 */
 function waitForSize(el: HTMLElement): Promise<void> {
   if (el.clientWidth > 0 && el.clientHeight > 0) return Promise.resolve();
-  if (typeof ResizeObserver === "undefined") {
-    if (typeof requestAnimationFrame === "undefined") return Promise.resolve();
-    return new Promise((resolve) => requestAnimationFrame(() => resolve()));
-  }
   return new Promise((resolve) => {
     cancelSizeWait?.();
     sizeObserver?.disconnect();
@@ -198,21 +202,21 @@ async function setup(): Promise<void> {
     // ECharts 的 use() 只接收一个参数（单个扩展或扩展数组）；模块列表可能嵌套，先拍平。
     core.use(takeChartModules().flat() as Parameters<typeof core.use>[0]);
     await waitForSize(el);
-    if (token !== generation || !el.isConnected || instance.value || props.empty) return;
+    if (token !== generation || !el.isConnected || instance.value || empty) return;
     const nextTheme = createTheme();
     theme.value = nextTheme;
     const name = chartThemeName(nextTheme);
     core.registerTheme(name, toEchartsTheme(nextTheme));
-    const initOptions: NonNullable<Parameters<typeof core.init>[2]> = { renderer: props.renderer };
-    if (props.locale) initOptions.locale = props.locale;
-    if (props.devicePixelRatio !== undefined) initOptions.devicePixelRatio = props.devicePixelRatio;
+    const initOptions: NonNullable<Parameters<typeof core.init>[2]> = { renderer: renderer };
+    if (locale) initOptions.locale = locale;
+    if (devicePixelRatio !== undefined) initOptions.devicePixelRatio = devicePixelRatio;
     const chart = core.init(container.value, name, initOptions) as unknown as ECharts;
     instance.value = chart;
-    chart.setOption(props.option, { notMerge: true });
+    chart.setOption(option, { notMerge: true });
     chart.on("click", handleClick);
     chart.on("finished", handleFinished);
     initialized.value = true;
-    if (props.loading) applyLoading(true);
+    if (loading) applyLoading(true);
     emit("ready", chart);
     bindResize();
   } catch (error) {
@@ -234,7 +238,7 @@ function dispose(): void {
   sizeObserver?.disconnect();
   sizeObserver = undefined;
   unbindResize();
-  if (frameId && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frameId);
+  if (frameId) cancelAnimationFrame(frameId);
   frameId = 0;
   const chart = instance.value;
   if (chart) {
@@ -248,7 +252,7 @@ function dispose(): void {
 
 function rebuild(): void {
   dispose();
-  if (props.empty) return;
+  if (empty) return;
   void nextTick(() => setup());
 }
 
@@ -259,10 +263,6 @@ function retry(): void {
 
 function scheduleResize(): void {
   if (frameId) return;
-  if (typeof requestAnimationFrame === "undefined") {
-    instance.value?.resize();
-    return;
-  }
   frameId = requestAnimationFrame(() => {
     frameId = 0;
     instance.value?.resize();
@@ -270,7 +270,7 @@ function scheduleResize(): void {
 }
 
 function bindResize(): void {
-  if (!props.autoresize || typeof ResizeObserver === "undefined" || !container.value) return;
+  if (!autoresize || !container.value) return;
   resizeObserver?.disconnect();
   resizeObserver = new ResizeObserver(() => scheduleResize());
   resizeObserver.observe(container.value);
@@ -290,8 +290,8 @@ function handleFinished(): void {
 }
 
 function mountChart(): void {
-  if (props.empty) return;
-  if (props.lazy && typeof IntersectionObserver !== "undefined" && container.value) {
+  if (empty) return;
+  if (lazy && container.value) {
     intersectionObserver = new IntersectionObserver(
       (entries) => {
         if (!entries.some((entry) => entry.isIntersecting)) return;
@@ -309,15 +309,15 @@ function mountChart(): void {
 
 /** 外部配置变化时合并到现有实例；实例未就绪时由 `setup` 使用最新配置初始化。 */
 function applyOption(): void {
-  instance.value?.setOption(props.option, { notMerge: props.notMerge });
+  instance.value?.setOption(option, { notMerge: notMerge });
 }
 
-watch(() => props.option, applyOption, { deep: true });
+watch(() => option, applyOption, { deep: true });
 
-watch(() => props.loading, applyLoading);
+watch(() => loading, applyLoading);
 
 watch(
-  () => props.empty,
+  () => empty,
   (empty) => {
     if (empty) dispose();
     else void nextTick(() => setup());
@@ -325,7 +325,7 @@ watch(
 );
 
 watch(
-  () => props.autoresize,
+  () => autoresize,
   (autoresize) => {
     if (autoresize) bindResize();
     else unbindResize();

@@ -8,15 +8,12 @@ import type { DesignField } from "../types";
 
 defineOptions({ name: "DesignerOutline" });
 
-const props = withDefaults(
-  defineProps<{
-    fields: DesignField[];
-    selectedKey: string | null;
-    icons?: Record<string, string>;
-    depth?: number;
-  }>(),
-  { depth: 0, icons: () => ({}) },
-);
+const { depth = 0, icons = {} } = defineProps<{
+  fields: DesignField[];
+  selectedKey: string | null;
+  icons?: Record<string, string>;
+  depth?: number;
+}>();
 
 const emit = defineEmits<{ select: [key: string] }>();
 
@@ -29,7 +26,7 @@ const CONTAINER_ICONS: Record<string, string> = {
 
 function iconOf(field: DesignField): string {
   if (field.container) return CONTAINER_ICONS[field.container] ?? "i-lucide-box";
-  return props.icons[field.widget] ?? "i-lucide-square-pen";
+  return icons[field.widget] ?? "i-lucide-square-pen";
 }
 
 function labelOf(field: DesignField): string {

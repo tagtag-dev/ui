@@ -228,7 +228,7 @@ export function distributeFlowNodes(
   const selected = schema.nodes.filter((node) => keys.includes(node.key));
   if (selected.length < 3) return schema;
   const origin = axis === "x" ? "x" : "y";
-  const sorted = [...selected].sort((a, b) => {
+  const sorted = selected.toSorted((a, b) => {
     const diff = finite(a[origin], 0) - finite(b[origin], 0);
     if (diff !== 0) return diff;
     return a.key.localeCompare(b.key);
@@ -272,14 +272,44 @@ export function duplicateFlowNode(schema: FlowSchemaV1, key: string): FlowSchema
   return { ...schema, nodes };
 }
 
-/** 是否允许建立一条连线。 */
-export function canConnectFlow(schema: FlowSchemaV1, from: string, to: string): boolean {
-  if (from === to) return false;
+/** 解释为何不能从 `from` 连线到 `to`；可连接时返回 `null`。 */
+export function flowConnectBlockReason(
+  schema: FlowSchemaV1,
+  from: string,
+  to: string,
+): string | null {
+  if (from === to) return "节点不能连接到自身";
   const source = schema.nodes.find((node) => node.key === from);
   const target = schema.nodes.find((node) => node.key === to);
-  if (!source || !target) return false;
-  if (!hasFlowOutput(source.type) || !hasFlowInput(target.type)) return false;
-  return !schema.edges.some((edge) => edge.from === from && edge.to === to);
+  if (!source) return "起始节点不存在";
+  if (!target) return "目标节点不存在";
+  if (!hasFlowOutput(source.type)) return "起始节点没有输出端口";
+  if (!hasFlowInput(target.type)) return "目标节点没有输入端口";
+  if (schema.edges.some((edge) => edge.from === from && edge.to === to)) return "连线已存在";
+  return null;
+}
+
+/** 是否允许建立一条连线。 */
+export function canConnectFlow(schema: FlowSchemaV1, from: string, to: string): boolean {
+  return flowConnectBlockReason(schema, from, to) === null;
+}
+
+/** 把校验问题的 `path`（`nodes[i]` / `edges[i]`）解析为可定位的节点或连线 key。 */
+export function resolveFlowIssueTarget(
+  schema: FlowSchemaV1,
+  issue: Pick<FlowIssue, "path">,
+): { kind: "node" | "edge"; key: string } | null {
+  const nodeMatch = /^nodes\[(\d+)\]/.exec(issue.path);
+  if (nodeMatch) {
+    const node = schema.nodes[Number(nodeMatch[1])];
+    return node ? { kind: "node", key: node.key } : null;
+  }
+  const edgeMatch = /^edges\[(\d+)\]/.exec(issue.path);
+  if (edgeMatch) {
+    const edge = schema.edges[Number(edgeMatch[1])];
+    return edge ? { kind: "edge", key: edge.key } : null;
+  }
+  return null;
 }
 
 /** 新建连线；非法连接（自环、重复、开始/结束端口不匹配）返回原 Schema。 */

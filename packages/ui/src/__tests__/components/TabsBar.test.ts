@@ -496,7 +496,7 @@ describe("TabsBar", () => {
     }
   });
 
-  it("移动标签时忽略固定标签与越界偏移，焦点目标缺失或缺少滚动方法时安全跳过", async () => {
+  it("移动标签时忽略固定标签与越界偏移，焦点目标缺失时安全跳过", async () => {
     const { wrapper, store } = await setup("/admin/users", [
       { path: "/admin/users", title: "用户管理" },
       { path: "/admin/roles", title: "角色管理" },
@@ -521,13 +521,6 @@ describe("TabsBar", () => {
     nav.querySelectorAll = originalQuery;
     expect(paths()).toEqual(["/admin/dashboard", "/admin/roles", "/admin/users"]);
 
-    const buttons = wrapper.findAll("[data-tab-path]");
-    for (const button of buttons) {
-      Object.defineProperty(button.element, "scrollIntoView", {
-        configurable: true,
-        value: undefined,
-      });
-    }
     tabComponent("用户管理").vm.$emit("move", -1);
     await settle(1);
     expect(paths()).toEqual(["/admin/dashboard", "/admin/users", "/admin/roles"]);

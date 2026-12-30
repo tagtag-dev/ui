@@ -13,37 +13,35 @@ import DateInput from "./DateInput.vue";
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    min?: string | Date;
-    max?: string | Date;
-    placeholder?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    readonly?: boolean;
-    clearable?: boolean;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    min: undefined,
-    max: undefined,
-    placeholder: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    readonly: false,
-    clearable: true,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  min,
+  max,
+  placeholder,
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  readonly = false,
+  clearable = true,
+  name,
+  id,
+  ui,
+} = defineProps<{
+  min?: string | Date;
+  max?: string | Date;
+  placeholder?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  readonly?: boolean;
+  clearable?: boolean;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 </script>
 
 <template>
@@ -62,6 +60,6 @@ const props = withDefaults(
     :name="name"
     :id="id"
     :ui="ui"
-    :class="props.class"
+    :class="klass"
   />
 </template>

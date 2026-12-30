@@ -10,30 +10,27 @@ import { computed } from "vue";
 import { resolveUi, type ClassValue, type DescriptionsItem, type UIProp } from "../../ui";
 import { descriptionsGridClass, descriptionsSpanClass } from "./descriptions";
 
-const props = withDefaults(
-  defineProps<{
-    items: DescriptionsItem[];
-    /** 响应式列数：移动端单列，`sm` 起按该值分栏。 */
-    columns?: 1 | 2 | 3 | 4;
-    /** 标题 / 描述。 */
-    title?: string;
-    description?: string;
-    /** 描边表格样式（项之间显示分隔线）。 */
-    bordered?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    columns: 2,
-    title: undefined,
-    description: undefined,
-    bordered: false,
-    ui: undefined,
-    class: undefined,
-  },
-);
+const {
+  columns = 2,
+  title,
+  description,
+  bordered = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  items: DescriptionsItem[];
+  /** 响应式列数：移动端单列，`sm` 起按该值分栏。 */
+  columns?: 1 | 2 | 3 | 4;
+  /** 标题 / 描述。 */
+  title?: string;
+  description?: string;
+  /** 描边表格样式（项之间显示分隔线）。 */
+  bordered?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
-const hasHeader = computed(() => Boolean(props.title || props.description));
+const hasHeader = computed(() => Boolean(title || description));
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -44,13 +41,13 @@ const resolvedUi = computed(() =>
       title: "text-sm font-semibold text-highlighted",
       description: "mt-0.5 text-xs text-muted",
       extra: "flex shrink-0 items-center gap-2",
-      grid: descriptionsGridClass(props.columns, props.bordered),
-      item: props.bordered ? "bg-default px-4 py-3" : "",
+      grid: descriptionsGridClass(columns, bordered),
+      item: bordered ? "bg-default px-4 py-3" : "",
       label: "text-xs text-muted",
-      value: props.bordered ? "mt-1 text-sm text-highlighted" : "mt-0.5 text-sm text-highlighted",
+      value: bordered ? "mt-1 text-sm text-highlighted" : "mt-0.5 text-sm text-highlighted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 

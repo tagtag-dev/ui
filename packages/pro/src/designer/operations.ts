@@ -212,6 +212,15 @@ export function removeField(schema: FormSchemaV1, key: string): FormSchemaV1 {
   return removed ? { ...schema, fields } : schema;
 }
 
+/** 批量删除同父级字段（含容器连同子字段），一次生成新 Schema。 */
+export function removeFields(schema: FormSchemaV1, keys: string[]): FormSchemaV1 {
+  const unique = [...new Set(keys)];
+  if (unique.length === 0) return schema;
+  let next = schema;
+  for (const key of unique) next = removeField(next, key);
+  return next;
+}
+
 /** 在同级列表中移动字段（越界自动收敛；非有限目标位置视为无效拖放，保持原位）。 */
 export function moveField(schema: FormSchemaV1, key: string, toIndex: number): FormSchemaV1 {
   if (!Number.isFinite(toIndex)) return schema;
@@ -227,6 +236,33 @@ export function moveField(schema: FormSchemaV1, key: string, toIndex: number): F
   if (target === current) return schema;
   if (parent) return updateField(schema, parent.key, { children: next });
   return { ...schema, fields: next };
+}
+
+/** 批量移动同父级字段：保持原相对顺序整体插入到 `toIndex`。 */
+export function moveFields(schema: FormSchemaV1, keys: string[], toIndex: number): FormSchemaV1 {
+  if (!Number.isFinite(toIndex)) return schema;
+  const unique = [...new Set(keys)];
+  if (unique.length === 0) return schema;
+  const parent = findParent(schema.fields, unique[0]!);
+  const parentKey = parent?.key ?? null;
+  if (unique.some((key) => (findParent(schema.fields, key)?.key ?? null) !== parentKey)) {
+    return schema;
+  }
+  const siblings = parent?.children ?? schema.fields;
+  const selected = new Set(unique);
+  const moving = siblings.filter((field) => selected.has(field.key));
+  if (moving.length === 0) return schema;
+  const remaining = siblings.filter((field) => !selected.has(field.key));
+  const removedBefore = siblings.filter(
+    (field, index) => selected.has(field.key) && index < toIndex,
+  ).length;
+  const insertAt = Math.max(0, Math.min(Math.trunc(toIndex) - removedBefore, remaining.length));
+  const next = [...remaining];
+  next.splice(insertAt, 0, ...moving);
+  if (next.length === siblings.length && next.every((field, index) => field === siblings[index])) {
+    return schema;
+  }
+  return parent ? updateField(schema, parent.key, { children: next }) : { ...schema, fields: next };
 }
 
 /** 跨容器移动字段；禁止把容器拖进自身内部。 */
@@ -306,6 +342,40 @@ export function duplicateField(schema: FormSchemaV1, key: string): FormSchemaV1 
   const copy = cloneBranch(source, usedKeys, usedNames, { value: maxKey });
   const next = [...siblings];
   next.splice(index + 1, 0, copy);
+  return parent ? updateField(schema, parent.key, { children: next }) : { ...schema, fields: next };
+}
+
+/** 批量复制同父级字段：副本按原顺序插到最后一个选中项之后，并重新分配 key 与字段名。 */
+export function duplicateFields(schema: FormSchemaV1, keys: string[]): FormSchemaV1 {
+  const unique = [...new Set(keys)];
+  if (unique.length === 0) return schema;
+  const parent = findParent(schema.fields, unique[0]!);
+  const parentKey = parent?.key ?? null;
+  if (unique.some((key) => (findParent(schema.fields, key)?.key ?? null) !== parentKey)) {
+    return schema;
+  }
+  const siblings = parent?.children ?? schema.fields;
+  const selected = new Set(unique);
+  const sources = siblings.filter((field) => selected.has(field.key));
+  if (sources.length === 0) return schema;
+
+  let maxKey = 0;
+  const usedKeys = new Set<string>();
+  const usedNames = new Set<string>();
+  for (const field of flattenFields(schema.fields)) {
+    usedKeys.add(field.key);
+    usedNames.add(field.name);
+    const matched = /^f(\d+)$/.exec(field.key);
+    if (matched) maxKey = Math.max(maxKey, Number(matched[1]));
+  }
+  const counter = { value: maxKey };
+  const copies = sources.map((source) => cloneBranch(source, usedKeys, usedNames, counter));
+  const lastIndex = siblings.reduce(
+    (last, field, index) => (selected.has(field.key) ? index : last),
+    -1,
+  );
+  const next = [...siblings];
+  next.splice(lastIndex + 1, 0, ...copies);
   return parent ? updateField(schema, parent.key, { children: next }) : { ...schema, fields: next };
 }
 

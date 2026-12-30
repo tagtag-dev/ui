@@ -46,7 +46,7 @@ export const DEFAULT_MESSAGES: MessageTable = {
 export function interpolate(template: string, params?: Record<string, unknown>): string {
   if (!params) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : match,
+    Object.hasOwn(params, name) ? String(params[name]) : match,
   );
 }
 

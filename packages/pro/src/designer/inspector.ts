@@ -1,5 +1,12 @@
 import type { FormFieldSchema } from "@tagjs/ui/form";
-import type { SchemaRule, SchemaRuleOp, SchemaValidationRules, WidgetValueType } from "./types";
+import { CONTAINER_META } from "./containerMeta";
+import type {
+  DesignField,
+  SchemaRule,
+  SchemaRuleOp,
+  SchemaValidationRules,
+  WidgetValueType,
+} from "./types";
 
 /** 条件运算符选项。 */
 export const RULE_OP_OPTIONS: Array<{ label: string; value: SchemaRuleOp }> = [
@@ -124,6 +131,94 @@ export function toConditionDraft(rule?: boolean | SchemaRule): ConditionDraft {
     };
   }
   return { enabled: false, field: "", op: "eq", value: "" };
+}
+
+/** 无需比较值的运算符之外，由参考字段控件类型决定比较值输入方式。 */
+export type ConditionValueControl = "select" | "boolean" | "date" | "number" | "text";
+
+export function conditionValueControl(widget?: string): ConditionValueControl {
+  switch (widget) {
+    case "select":
+    case "radio":
+      return "select";
+    case "checkbox":
+    case "switch":
+      return "boolean";
+    case "date":
+    case "datetime":
+      return "date";
+    case "number":
+    case "slider":
+      return "number";
+    default:
+      return "text";
+  }
+}
+
+export interface ConditionTargetOption {
+  label: string;
+  value: string;
+  disabled?: boolean;
+  description?: string;
+}
+
+export interface ConditionTargetGroup {
+  label: string;
+  items: ConditionTargetOption[];
+}
+
+function conditionTargetOption(field: DesignField, selfKey?: string): ConditionTargetOption | null {
+  if (field.container || field.key === selfKey) return null;
+  const name = (field.name ?? "").trim();
+  if (!name) {
+    return {
+      label: field.label ? `${field.label}（未命名字段）` : "未命名字段",
+      value: `__unnamed:${field.key}`,
+      disabled: true,
+      description: "请先填写字段名",
+    };
+  }
+  const label = field.label && field.label !== name ? `${field.label} · ${name}` : name;
+  return { label, value: name };
+}
+
+/** 按所在容器把可选参考字段分组；未命名字段保留但置灰。 */
+export function buildConditionTargetGroups(
+  fields: DesignField[],
+  selfKey?: string,
+): ConditionTargetGroup[] {
+  const groups: ConditionTargetGroup[] = [];
+  const visit = (list: DesignField[], groupLabel: string): void => {
+    const items: ConditionTargetOption[] = [];
+    for (const field of list) {
+      const option = conditionTargetOption(field, selfKey);
+      if (option) items.push(option);
+    }
+    if (items.length > 0) groups.push({ label: groupLabel, items });
+    for (const field of list) {
+      if (!field.container) continue;
+      const meta = CONTAINER_META[field.container];
+      const name = field.label || field.name || meta?.label || field.key;
+      visit(field.children ?? [], name);
+    }
+  };
+  visit(fields, "表单顶层");
+  return groups;
+}
+
+/** 把批量文本解析为选项：每行 `名称,值` 或仅名称（值默认取名称）。 */
+export function parseOptionLines(text: string): Array<{ label: string; value: string }> {
+  const result: Array<{ label: string; value: string }> = [];
+  for (const rawLine of text.split(/\r?\n/)) {
+    const line = rawLine.trim();
+    if (!line) continue;
+    const parts = line.split(/[,，\t]/).map((part) => part.trim());
+    const label = parts[0] ?? "";
+    if (!label) continue;
+    const value = parts[1] ? parts[1] : label;
+    result.push({ label, value });
+  }
+  return result;
 }
 
 /** 把编辑态收敛为声明式条件；未启用或缺少字段时返回 undefined。 */

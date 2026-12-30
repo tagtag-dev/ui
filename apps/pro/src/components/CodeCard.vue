@@ -1,16 +1,18 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, shallowRef } from "vue";
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    icon?: string;
-    language?: string;
-    code: string;
-    copyable?: boolean;
-  }>(),
-  { icon: "i-lucide-code-2", language: "JSON", copyable: false },
-);
+const {
+  icon = "i-lucide-code-2",
+  language = "JSON",
+  copyable = false,
+  code,
+} = defineProps<{
+  title: string;
+  icon?: string;
+  language?: string;
+  code: string;
+  copyable?: boolean;
+}>();
 
 type TokenKind = "key" | "str" | "num" | "kw" | "lit" | "";
 
@@ -49,9 +51,9 @@ function tokenizeLine(text: string): Token[] {
 }
 
 const lines = computed<CodeLine[]>(() =>
-  props.code.split("\n").map((text) => ({ tokens: tokenizeLine(text) })),
+  code.split("\n").map((text) => ({ tokens: tokenizeLine(text) })),
 );
-const lineCount = computed(() => (props.code ? props.code.split("\n").length : 0));
+const lineCount = computed(() => (code ? code.split("\n").length : 0));
 
 const copyState = shallowRef<"idle" | "copied" | "error">("idle");
 let copyTimer: number | undefined;
@@ -63,7 +65,7 @@ const copyLabel = computed(() =>
 async function copy(): Promise<void> {
   if (copyTimer !== undefined) window.clearTimeout(copyTimer);
   try {
-    await navigator.clipboard.writeText(props.code);
+    await navigator.clipboard.writeText(code);
     copyState.value = "copied";
   } catch {
     copyState.value = "error";

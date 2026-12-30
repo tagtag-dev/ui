@@ -470,8 +470,6 @@ describe("DataTable", () => {
         position: "after",
         row: dragData[0],
         targetRow: dragData[2],
-        from: 0,
-        to: 2,
         rows: [dragData[1], dragData[2], dragData[0]],
       },
     ]);
@@ -532,8 +530,6 @@ describe("DataTable", () => {
         position: "after",
         row: dragData[2],
         targetRow: dragData[3],
-        from: 0,
-        to: 1,
         rows: [dragData[3], dragData[2]],
       },
     ]);
@@ -582,8 +578,6 @@ describe("DataTable", () => {
         position: "after",
         row: dragData[1],
         targetRow: dragData[0],
-        from: 0,
-        to: 2,
         rows: [dragData[2], dragData[0], dragData[1]],
       },
     ]);

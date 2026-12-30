@@ -16,65 +16,64 @@ import {
   type QrCodeMatrix,
 } from "./qrcode";
 
-const props = withDefaults(
-  defineProps<{
-    /** 需要编码的文本（网址、文本片段等）。 */
-    value: string;
-    /** 展示尺寸，数字按 px 处理，默认 180。 */
-    size?: number | string;
-    /** 纠错等级，默认 `M`。 */
-    level?: QrCodeLevel;
-    /** 静区宽度（模块数），默认 2。 */
-    margin?: number;
-    minVersion?: number;
-    maxVersion?: number;
-    maskPattern?: number;
-    boostEcc?: boolean;
-    invert?: boolean;
-    /** 深色模块颜色。 */
-    foreground?: string;
-    /** 浅色模块颜色。 */
-    background?: string;
-    /** 无障碍名称，缺省走 `uiConfig.qrcode.alt`。 */
-    alt?: string;
-    /** 生成中：覆盖二维码并显示加载态。 */
-    loading?: boolean;
-    /** 已过期：覆盖二维码并提供刷新操作。 */
-    expired?: boolean;
-    loadingText?: string;
-    expiredText?: string;
-    refreshText?: string;
-    errorText?: string;
-    /** 是否显示下载按钮。 */
-    downloadable?: boolean;
-    /** 下载文件名，默认 `qrcode.svg`。 */
-    downloadName?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    size: 180,
-    level: "M",
-    margin: 2,
-    minVersion: undefined,
-    maxVersion: undefined,
-    maskPattern: undefined,
-    boostEcc: undefined,
-    invert: false,
-    foreground: "#000000",
-    background: "#ffffff",
-    alt: undefined,
-    loading: false,
-    expired: false,
-    loadingText: undefined,
-    expiredText: undefined,
-    refreshText: undefined,
-    errorText: undefined,
-    downloadable: false,
-    downloadName: undefined,
-    ui: undefined,
-  },
-);
+const {
+  size = 180,
+  level = "M",
+  margin = 2,
+  minVersion,
+  maxVersion,
+  maskPattern,
+  boostEcc = undefined,
+  invert = false,
+  foreground = "#000000",
+  background = "#ffffff",
+  alt,
+  loading = false,
+  expired = false,
+  loadingText: loadingTextProp,
+  expiredText: expiredTextProp,
+  refreshText: refreshTextProp,
+  errorText: errorTextProp,
+  downloadable = false,
+  downloadName,
+  ui,
+  value,
+  class: klass,
+} = defineProps<{
+  /** 需要编码的文本（网址、文本片段等）。 */
+  value: string;
+  /** 展示尺寸，数字按 px 处理，默认 180。 */
+  size?: number | string;
+  /** 纠错等级，默认 `M`。 */
+  level?: QrCodeLevel;
+  /** 静区宽度（模块数），默认 2。 */
+  margin?: number;
+  minVersion?: number;
+  maxVersion?: number;
+  maskPattern?: number;
+  boostEcc?: boolean;
+  invert?: boolean;
+  /** 深色模块颜色。 */
+  foreground?: string;
+  /** 浅色模块颜色。 */
+  background?: string;
+  /** 无障碍名称，缺省走 `uiConfig.qrcode.alt`。 */
+  alt?: string;
+  /** 生成中：覆盖二维码并显示加载态。 */
+  loading?: boolean;
+  /** 已过期：覆盖二维码并提供刷新操作。 */
+  expired?: boolean;
+  loadingText?: string;
+  expiredText?: string;
+  refreshText?: string;
+  errorText?: string;
+  /** 是否显示下载按钮。 */
+  downloadable?: boolean;
+  /** 下载文件名，默认 `qrcode.svg`。 */
+  downloadName?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   refresh: [];
@@ -87,14 +86,14 @@ type QrCodeState = "active" | "loading" | "expired" | "error";
 const encoded = computed<{ matrix?: QrCodeMatrix; error?: unknown }>(() => {
   try {
     return {
-      matrix: buildQrMatrix(props.value, {
-        level: props.level,
-        margin: props.margin,
-        minVersion: props.minVersion,
-        maxVersion: props.maxVersion,
-        maskPattern: props.maskPattern,
-        boostEcc: props.boostEcc,
-        invert: props.invert,
+      matrix: buildQrMatrix(value, {
+        level: level,
+        margin: margin,
+        minVersion: minVersion,
+        maxVersion: maxVersion,
+        maskPattern: maskPattern,
+        boostEcc: boostEcc,
+        invert: invert,
       }),
     };
   } catch (error) {
@@ -105,9 +104,9 @@ const encoded = computed<{ matrix?: QrCodeMatrix; error?: unknown }>(() => {
 const matrix = computed(() => encoded.value.matrix);
 const encodeError = computed(() => encoded.value.error);
 const state = computed<QrCodeState>(() => {
-  if (props.loading) return "loading";
+  if (loading) return "loading";
   if (encodeError.value) return "error";
-  if (props.expired) return "expired";
+  if (expired) return "expired";
   return "active";
 });
 
@@ -120,11 +119,11 @@ watch(
 );
 
 const path = computed(() => (matrix.value ? buildQrPath(matrix.value.modules) : ""));
-const ariaLabel = computed(() => props.alt ?? uiConfig.qrcode.alt);
-const loadingText = computed(() => props.loadingText ?? uiConfig.qrcode.loading);
-const expiredText = computed(() => props.expiredText ?? uiConfig.qrcode.expired);
-const refreshText = computed(() => props.refreshText ?? uiConfig.qrcode.refresh);
-const errorText = computed(() => props.errorText ?? uiConfig.qrcode.error);
+const ariaLabel = computed(() => alt ?? uiConfig.qrcode.alt);
+const loadingText = computed(() => loadingTextProp ?? uiConfig.qrcode.loading);
+const expiredText = computed(() => expiredTextProp ?? uiConfig.qrcode.expired);
+const refreshText = computed(() => refreshTextProp ?? uiConfig.qrcode.refresh);
+const errorText = computed(() => errorTextProp ?? uiConfig.qrcode.error);
 const downloadText = computed(() => uiConfig.qrcode.download);
 
 function cssSize(value: number | string): string {
@@ -136,7 +135,7 @@ function cssSize(value: number | string): string {
   return /^-?\d+(?:\.\d+)?$/.test(text) ? `${text}px` : value;
 }
 
-const rootStyle = computed(() => ({ width: cssSize(props.size), height: cssSize(props.size) }));
+const rootStyle = computed(() => ({ width: cssSize(size), height: cssSize(size) }));
 
 const resolvedUi = computed(() =>
   resolveUi(
@@ -149,8 +148,8 @@ const resolvedUi = computed(() =>
       spinner: "size-5 animate-spin text-primary",
       download: "absolute bottom-1.5 right-1.5 z-20",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -160,19 +159,18 @@ function refresh(): void {
 
 function download(): void {
   if (!matrix.value || typeof document === "undefined") return;
-  if (typeof URL === "undefined" || typeof URL.createObjectURL !== "function") return;
   const svg = buildQrSvg({
     size: matrix.value.size,
     path: path.value,
-    foreground: props.foreground,
-    background: props.background,
+    foreground: foreground,
+    background: background,
     title: ariaLabel.value,
   });
   const blob = new Blob([svg], { type: "image/svg+xml;charset=utf-8" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = props.downloadName ?? "qrcode.svg";
+  link.download = downloadName ?? "qrcode.svg";
   link.rel = "noopener";
   // 部分浏览器只响应已挂载锚点的点击（如 Firefox），挂载后立即移除。
   document.body.appendChild(link);

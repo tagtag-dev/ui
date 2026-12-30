@@ -8,37 +8,35 @@
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    /** 滚动方向，默认纵向。 */
-    direction?: "vertical" | "horizontal" | "both";
-    /** 滚动条外观：细滚动条（默认）/ 默认 / 隐藏。 */
-    scrollbar?: "thin" | "default" | "hidden";
-    /** 最大高度（CSS 值，如 `24rem`）。 */
-    maxHeight?: string;
-    /** 最大宽度（CSS 值）。 */
-    maxWidth?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    direction: "vertical",
-    scrollbar: "thin",
-    maxHeight: undefined,
-    maxWidth: undefined,
-    ui: undefined,
-  },
-);
+const {
+  direction = "vertical",
+  scrollbar = "thin",
+  maxHeight,
+  maxWidth,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 滚动方向，默认纵向。 */
+  direction?: "vertical" | "horizontal" | "both";
+  /** 滚动条外观：细滚动条（默认）/ 默认 / 隐藏。 */
+  scrollbar?: "thin" | "default" | "hidden";
+  /** 最大高度（CSS 值，如 `24rem`）。 */
+  maxHeight?: string;
+  /** 最大宽度（CSS 值）。 */
+  maxWidth?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const overflowClass = computed(() => {
-  if (props.direction === "horizontal") return "overflow-x-auto overflow-y-hidden";
-  if (props.direction === "both") return "overflow-auto";
+  if (direction === "horizontal") return "overflow-x-auto overflow-y-hidden";
+  if (direction === "both") return "overflow-auto";
   return "overflow-x-hidden overflow-y-auto";
 });
 
 const scrollbarClass = computed(() => {
-  if (props.scrollbar === "hidden") return "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
-  if (props.scrollbar === "default") return "";
+  if (scrollbar === "hidden") return "[scrollbar-width:none] [&::-webkit-scrollbar]:hidden";
+  if (scrollbar === "default") return "";
   return [
     "[scrollbar-width:thin]",
     "[&::-webkit-scrollbar]:size-1.5",
@@ -48,20 +46,16 @@ const scrollbarClass = computed(() => {
 });
 
 const resolvedUi = computed(() =>
-  resolveUi(
-    { root: ["relative min-h-0", overflowClass.value, scrollbarClass.value] },
-    props.ui,
-    props.class,
-  ),
+  resolveUi({ root: ["relative min-h-0", overflowClass.value, scrollbarClass.value] }, ui, klass),
 );
 
 const sizeStyle = computed(() => ({
-  maxHeight: props.maxHeight,
-  maxWidth: props.maxWidth,
+  maxHeight: maxHeight,
+  maxWidth: maxWidth,
 }));
 
 const viewportClass = computed(() =>
-  props.direction === "horizontal" ? "w-max min-h-0" : "min-h-0 min-w-0",
+  direction === "horizontal" ? "w-max min-h-0" : "min-h-0 min-w-0",
 );
 </script>
 

@@ -1,18 +1,20 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 
-const props = withDefaults(
-  defineProps<{
-    pose?: "sit" | "walk" | "peek" | "cheer" | "lost" | "perch";
-    /** 眼神朝向，走动时跟随移动方向。 */
-    look?: "center" | "left" | "right";
-    /** 深色模式下戴墨镜。 */
-    shades?: boolean;
-    /** 非坐姿时也保留垂下的双腿（用于坐姿切换欢呼时不丢腿）。 */
-    legs?: boolean;
-  }>(),
-  { pose: "sit", look: "center", shades: false, legs: false },
-);
+const {
+  pose = "sit",
+  look = "center",
+  shades = false,
+  legs = false,
+} = defineProps<{
+  pose?: "sit" | "walk" | "peek" | "cheer" | "lost" | "perch";
+  /** 眼神朝向，走动时跟随移动方向。 */
+  look?: "center" | "left" | "right";
+  /** 深色模式下戴墨镜。 */
+  shades?: boolean;
+  /** 非坐姿时也保留垂下的双腿（用于坐姿切换欢呼时不丢腿）。 */
+  legs?: boolean;
+}>();
 
 type MascotMood = {
   eyes: "open" | "closed";
@@ -39,11 +41,11 @@ let moodTimer: number | undefined;
 let blinkTimer: number | undefined;
 let blinkOffTimer: number | undefined;
 
-const idleActive = computed(() => props.pose === "perch");
+const idleActive = computed(() => pose === "perch");
 const idleMood = computed<MascotMood>(() =>
   idleActive.value
     ? (IDLE_MOODS[moodIndex.value] ?? IDLE_MOODS[0])
-    : { eyes: "open", mouth: "smile", look: props.look, hold: 0 },
+    : { eyes: "open", mouth: "smile", look: look, hold: 0 },
 );
 const effectiveLook = computed(() => idleMood.value.look);
 

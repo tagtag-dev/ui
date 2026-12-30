@@ -1,21 +1,18 @@
 <script setup lang="ts">
 import { PageShell } from "@tagjs/ui";
 
-withDefaults(
-  defineProps<{
-    title: string;
-    description?: string;
-    actionTo?: string;
-    actionLabel?: string;
-    actionIcon?: string;
-  }>(),
-  {
-    description: undefined,
-    actionTo: undefined,
-    actionLabel: undefined,
-    actionIcon: "i-lucide-arrow-right",
-  },
-);
+const {
+  description,
+  actionTo,
+  actionLabel,
+  actionIcon = "i-lucide-arrow-right",
+} = defineProps<{
+  title: string;
+  description?: string;
+  actionTo?: string;
+  actionLabel?: string;
+  actionIcon?: string;
+}>();
 </script>
 
 <template>

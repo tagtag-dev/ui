@@ -15,21 +15,21 @@
 | `scroll` | `"contained" \| "document"` | — | contained：整屏固定、内容区独立滚动（后台）；document：文档流、窗口滚动（门户）。 |
 | `brand` | `ShellBrand` | — | — |
 | `nav` | `ShellNav` | — | — |
-| `sidebar` | `ShellSidebarConfig` | `undefined` | — |
-| `showSidebar` | `boolean` | `true` | — |
+| `sidebar` | `ShellSidebarConfig` | — | — |
+| `showSidebar` | `boolean` | — | — |
 | `tabsScope` | `"admin" \| "portal"` | — | — |
 | `pageTitle` | `string` | — | — |
-| `mobileSubtitle` | `string` | `""` | — |
+| `mobileSubtitle` | `string` | — | — |
 | `launcher` | `LauncherConfig` | — | — |
 | `user` | `ShellUserConfig` | — | — |
 | `search` | `ShellSearchConfig` | — | — |
-| `breadcrumb` | `ShellBreadcrumb` | `undefined` | — |
-| `backTarget` | `string` | `undefined` | — |
-| `crossLink` | `TagTagLinkTarget` | `undefined` | — |
-| `topNav` | `ShellTopNav` | `undefined` | — |
-| `glow` | `"always" \| "unless-flush"` | `"always"` | — |
-| `contentMaxWidth` | `boolean` | `false` | — |
-| `footer` | `{ left: string; right: string }` | `undefined` | — |
+| `breadcrumb` | `ShellBreadcrumb` | — | — |
+| `backTarget` | `string` | — | — |
+| `crossLink` | `TagTagLinkTarget` | — | — |
+| `topNav` | `ShellTopNav` | — | — |
+| `glow` | `"always" \| "unless-flush"` | — | — |
+| `contentMaxWidth` | `boolean` | — | — |
+| `footer` | `{ left: string; right: string }` | — | — |
 
 ### Slots
 
@@ -52,10 +52,10 @@
 | --- | --- | --- | --- |
 | `apps` | `TagTagModule[]` | — | — |
 | `activeKey` | `string` | — | — |
-| `recentApps` | `TagTagModule[]` | `() => []` | — |
-| `switchTo` | `{ label: string; icon: string; to: string }` | `undefined` | — |
-| `browseApps` | `{ label: string; to: string }` | `undefined` | — |
-| `loading` | `boolean` | `false` | — |
+| `recentApps` | `TagTagModule[]` | — | — |
+| `switchTo` | `{ label: string; icon: string; to: string }` | — | — |
+| `browseApps` | `{ label: string; to: string }` | — | — |
+| `loading` | `boolean` | — | — |
 
 ### Emits
 
@@ -83,8 +83,8 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "md"` | `"md"` | — |
-| `lift` | `boolean` | `true` | — |
+| `size` | `"sm" \| "md"` | — | — |
+| `lift` | `boolean` | — | — |
 
 ## NotificationBell
 
@@ -94,10 +94,10 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `size` | `"sm" \| "md"` | `"md"` | — |
-| `grow` | `boolean` | `false` | — |
-| `items` | `NotificationInput[]` | `undefined` | — |
-| `categoryLabels` | `Partial<Record<CategoryFilter, string>>` | `() => ({})` | 覆盖分类页签文案（默认中文，接入 i18n 时传入）。 |
+| `size` | `"sm" \| "md"` | — | — |
+| `grow` | `boolean` | — | — |
+| `items` | `NotificationInput[]` | — | — |
+| `categoryLabels` | `Partial<Record<CategoryFilter, string>>` | — | 覆盖分类页签文案（默认中文，接入 i18n 时传入）。 |
 
 ## ShellNavList
 
@@ -109,9 +109,9 @@
 | --- | --- | --- | --- |
 | `sections` | `ShellNavSection[]` | — | — |
 | `active` | `(to: string) => boolean` | — | — |
-| `collapsed` | `boolean` | `false` | — |
-| `variant` | `"sidebar" \| "drawer"` | `"sidebar"` | — |
-| `ariaLabel` | `string` | `undefined` | — |
+| `collapsed` | `boolean` | — | — |
+| `variant` | `"sidebar" \| "drawer"` | — | — |
+| `ariaLabel` | `string` | — | — |
 
 ### Emits
 
@@ -139,14 +139,14 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `groups` | `CommandPaletteGroup<CommandPaletteItem>[]` | — | — |
-| `placeholder` | `string` | `undefined` | — |
-| `title` | `string` | `undefined` | — |
-| `description` | `string` | `undefined` | — |
-| `shortcut` | `string` | `"meta_k"` | 打开面板的快捷键，默认 `meta_k`。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | — |
-| `loading` | `boolean` | `false` | — |
-| `closeOnSelect` | `boolean` | `true` | 选中命令后自动关闭，默认 true。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `placeholder` | `string` | — | — |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `shortcut` | `string` | — | 打开面板的快捷键，默认 `meta_k`。 |
+| `size` | `"sm" \| "md" \| "lg"` | — | — |
+| `loading` | `boolean` | — | — |
+| `closeOnSelect` | `boolean` | — | 选中命令后自动关闭，默认 true。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -165,17 +165,17 @@
 | --- | --- | --- | --- |
 | `items` | `DropdownMenuItem[]` | — | — |
 | `name` | `string` | — | — |
-| `username` | `string` | `undefined` | — |
-| `email` | `string` | `undefined` | — |
+| `username` | `string` | — | — |
+| `email` | `string` | — | — |
 | `role` | `string` | — | — |
-| `collapsed` | `boolean` | `false` | — |
-| `ariaLabel` | `string` | `undefined` | — |
-| `variant` | `"menu" \| "panel"` | `"menu"` | 菜单 / 账户面板。 |
-| `panelItems` | `ShellUserPanelItem[]` | `() => []` | 面板模式快捷入口。 |
-| `logout` | `ShellUserPanelItem` | `undefined` | 面板模式底部退出项。 |
-| `footer` | `string` | `""` | 面板模式底部品牌文案。 |
-| `compact` | `boolean` | `false` | 紧凑触发：只显示头像与姓名，适合顶栏。 |
-| `side` | `"top" \| "bottom"` | `"top"` | 面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。 |
+| `collapsed` | `boolean` | — | — |
+| `ariaLabel` | `string` | — | — |
+| `variant` | `"menu" \| "panel"` | — | 菜单 / 账户面板。 |
+| `panelItems` | `ShellUserPanelItem[]` | — | 面板模式快捷入口。 |
+| `logout` | `ShellUserPanelItem` | — | 面板模式底部退出项。 |
+| `footer` | `string` | — | 面板模式底部品牌文案。 |
+| `compact` | `boolean` | — | 紧凑触发：只显示头像与姓名，适合顶栏。 |
+| `side` | `"top" \| "bottom"` | — | 面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。 |
 
 ## TabsBar
 
@@ -185,8 +185,8 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `scope` | `TagTabScope` | `"admin"` | — |
-| `inline` | `boolean` | `false` | 内嵌模式：嵌进外壳顶栏当弹性区用。 |
+| `scope` | `TagTabScope` | — | — |
+| `inline` | `boolean` | — | 内嵌模式：嵌进外壳顶栏当弹性区用。 |
 
 ### Emits
 
@@ -202,9 +202,9 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `grow` | `boolean` | `false` | 按钮撑满所处行（`flex-1`）。 |
-| `sidebar` | `{ widthKey: string; defaultWidth: number; minWidth: number; maxWidth?: number; } \| null` | `undefined` | 外壳侧栏配置：与侧栏右缘拖拽把手共用同一份宽度状态。 |
-| `tabsScope` | `"admin" \| "portal"` | `"admin"` | 标签页 scope（仅用于无障碍文案）。 |
+| `grow` | `boolean` | — | 按钮撑满所处行（`flex-1`）。 |
+| `sidebar` | `{ widthKey: string; defaultWidth: number; minWidth: number; maxWidth?: number; } \| null` | — | 外壳侧栏配置：与侧栏右缘拖拽把手共用同一份宽度状态。 |
+| `tabsScope` | `"admin" \| "portal"` | — | 标签页 scope（仅用于无障碍文案）。 |
 
 ## UserAvatar
 
@@ -214,11 +214,11 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `id` | `string \| null` | `""` | — |
-| `name` | `string \| null` | `""` | — |
-| `src` | `string \| null` | `""` | 头像图片地址；加载失败时自动回退到首字。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | — |
-| `labelled` | `boolean` | `false` | — |
+| `id` | `string \| null` | — | — |
+| `name` | `string \| null` | — | — |
+| `src` | `string \| null` | — | 头像图片地址；加载失败时自动回退到首字。 |
+| `size` | `"sm" \| "md" \| "lg"` | — | — |
+| `labelled` | `boolean` | — | — |
 
 ## PageHeader
 
@@ -230,9 +230,9 @@
 | --- | --- | --- | --- |
 | `title` | `string` | — | — |
 | `description` | `string` | — | — |
-| `back` | `boolean` | `false` | — |
-| `size` | `"md" \| "sm"` | `"md"` | — |
-| `level` | `"h1" \| "h2" \| "h3"` | `"h1"` | 标题渲染的语义标签，页面级默认 h1；嵌套预览时降为 h2 / h3。 |
+| `back` | `boolean` | — | — |
+| `size` | `"md" \| "sm"` | — | — |
+| `level` | `"h1" \| "h2" \| "h3"` | — | 标题渲染的语义标签，页面级默认 h1；嵌套预览时降为 h2 / h3。 |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -262,9 +262,9 @@
 | `description` | `string` | — | — |
 | `tabs` | `PageTabItem[]` | — | — |
 | `tab` | `string` | — | — |
-| `back` | `boolean` | `false` | — |
-| `size` | `"md" \| "sm"` | `"md"` | — |
-| `level` | `"h1" \| "h2" \| "h3"` | `"h1"` | 透传给 `PageHeader` 的标题层级，页面级默认 h1。 |
+| `back` | `boolean` | — | — |
+| `size` | `"md" \| "sm"` | — | — |
+| `level` | `"h1" \| "h2" \| "h3"` | — | 透传给 `PageHeader` 的标题层级，页面级默认 h1。 |
 | `ui` | `UIProp` | — | 透传给内部 `PageHeader` 的 `ui`。 |
 | `class` | `ClassValue` | — | — |
 
@@ -292,7 +292,7 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `PageTabItem[]` | — | — |
-| `modelValue` | `string` | `""` | — |
+| `modelValue` | `string` | — | — |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -310,8 +310,8 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `loading` | `boolean` | `false` | — |
-| `refresh` | `boolean` | `true` | — |
+| `loading` | `boolean` | — | — |
+| `refresh` | `boolean` | — | — |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -330,7 +330,7 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `StatItem[]` | — | — |
-| `loading` | `boolean` | `false` | — |
+| `loading` | `boolean` | — | — |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -343,8 +343,8 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `label` | `string` | — | — |
-| `tone` | `Tone` | `"idle"` | — |
-| `variant` | `"dot" \| "pill"` | `"dot"` | — |
+| `tone` | `Tone` | — | — |
+| `variant` | `"dot" \| "pill"` | — | — |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -358,8 +358,8 @@
 | --- | --- | --- | --- |
 | `title` | `string` | — | — |
 | `description` | `string` | — | — |
-| `padding` | `"none" \| "sm" \| "md"` | `"none"` | — |
-| `level` | `"h1" \| "h2" \| "h3"` | `"h2"` | 标题的语义层级，面板默认 h2；嵌套在页面标题下时按需降级。 |
+| `padding` | `"none" \| "sm" \| "md"` | — | — |
+| `level` | `"h1" \| "h2" \| "h3"` | — | 标题的语义层级，面板默认 h2；嵌套在页面标题下时按需降级。 |
 | `ui` | `UIProp` | — | 逐槽位覆写 `UCard`，写法与 Nuxt UI 一致。 |
 | `class` | `ClassValue` | — | — |
 
@@ -373,9 +373,9 @@
 | --- | --- | --- | --- |
 | `title` | `string` | — | — |
 | `description` | `string` | — | — |
-| `icon` | `string` | `"i-lucide-inbox"` | — |
+| `icon` | `string` | — | — |
 | `actionLabel` | `string` | — | — |
-| `inline` | `boolean` | `false` | — |
+| `inline` | `boolean` | — | — |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -393,10 +393,10 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `rows` | `number` | `4` | — |
-| `variant` | `"stats" \| "table" \| "cards" \| "detail" \| "list"` | `"table"` | — |
-| `label` | `string` | `undefined` | 读屏播报的加载文案，默认取 i18n。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `rows` | `number` | — | — |
+| `variant` | `"stats" \| "table" \| "cards" \| "detail" \| "list"` | — | — |
+| `label` | `string` | — | 读屏播报的加载文案，默认取 i18n。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## KeyValueGrid
@@ -408,7 +408,7 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `KeyValueItem[]` | — | — |
-| `columns` | `1 \| 2 \| 3` | `2` | — |
+| `columns` | `1 \| 2 \| 3` | — | — |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -421,13 +421,13 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `title` | `string` | — | — |
-| `subtitle` | `string` | `""` | 标题下方副标题（留在 header），如操作对象名。 |
-| `description` | `string` | `""` | — |
-| `confirmLabel` | `string` | `undefined` | — |
-| `cancelLabel` | `string` | `undefined` | — |
-| `danger` | `boolean` | `false` | — |
-| `loading` | `boolean` | `false` | — |
-| `closeOnConfirm` | `boolean` | `true` | 异步确认场景设为 false，由宿主在成功后自行关闭。 |
+| `subtitle` | `string` | — | 标题下方副标题（留在 header），如操作对象名。 |
+| `description` | `string` | — | — |
+| `confirmLabel` | `string` | — | — |
+| `cancelLabel` | `string` | — | — |
+| `danger` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `closeOnConfirm` | `boolean` | — | 异步确认场景设为 false，由宿主在成功后自行关闭。 |
 | `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
@@ -461,13 +461,13 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `total` | `number` | — | — |
-| `unitLabel` | `string` | `undefined` | — |
-| `pageSizes` | `number[]` | `undefined` | 提供后显示每页条数选择器。 |
-| `showTotal` | `boolean` | `true` | — |
-| `showRange` | `boolean` | `true` | — |
-| `simple` | `boolean` | `false` | 简洁模式：只显示上一页 / 页码文本 / 下一页。 |
-| `disabled` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `unitLabel` | `string` | — | — |
+| `pageSizes` | `number[]` | — | 提供后显示每页条数选择器。 |
+| `showTotal` | `boolean` | — | — |
+| `showRange` | `boolean` | — | — |
+| `simple` | `boolean` | — | 简洁模式：只显示上一页 / 页码文本 / 下一页。 |
+| `disabled` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## Segmented
@@ -479,10 +479,10 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `SegmentedItem[]` | — | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `block` | `boolean` | `false` | 撑满容器宽度，各段等分。 |
-| `disabled` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `size` | `ControlSize` | — | — |
+| `block` | `boolean` | — | 撑满容器宽度，各段等分。 |
+| `disabled` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -599,11 +599,11 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `BreadcrumbItem[]` | — | — |
-| `separatorIcon` | `string` | `undefined` | 分隔符图标，默认由 Nuxt UI 按语言方向提供。 |
-| `color` | `BreadcrumbColor` | `"neutral"` | 当前页的高亮色。 |
-| `size` | `"sm" \| "md" \| "lg"` | `"sm"` | 尺寸档位：sm 更紧凑，适合外壳顶栏。 |
-| `home` | `boolean \| { label?: string; to?: string; icon?: string }` | `false` | 是否在最前面插入「首页」；传对象可自定义文案/图标/地址。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `separatorIcon` | `string` | — | 分隔符图标，默认由 Nuxt UI 按语言方向提供。 |
+| `color` | `BreadcrumbColor` | — | 当前页的高亮色。 |
+| `size` | `"sm" \| "md" \| "lg"` | — | 尺寸档位：sm 更紧凑，适合外壳顶栏。 |
+| `home` | `boolean \| { label?: string; to?: string; icon?: string }` | — | 是否在最前面插入「首页」；传对象可自定义文案/图标/地址。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## Anchor
@@ -615,11 +615,11 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `AnchorItem[]` | — | — |
-| `offsetTop` | `number` | `0` | 激活判定与定位预留的顶部偏移（px）。 |
-| `target` | `string \| HTMLElement` | `undefined` | 滚动容器选择器或元素；缺省监听窗口。 |
-| `affix` | `boolean` | `false` | 是否吸顶展示（仅视觉）。 |
-| `scrollIntoView` | `(element: HTMLElement) => void` | `undefined` | 自定义滚动定位行为。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `offsetTop` | `number` | — | 激活判定与定位预留的顶部偏移（px）。 |
+| `target` | `string \| HTMLElement` | — | 滚动容器选择器或元素；缺省监听窗口。 |
+| `affix` | `boolean` | — | 是否吸顶展示（仅视觉）。 |
+| `scrollIntoView` | `(element: HTMLElement) => void` | — | 自定义滚动定位行为。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -637,26 +637,26 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `NavMenuItem[]` | — | — |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `"pill" \| "link"` | `"pill"` | — |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | 字号与内边距档位。 |
-| `align` | `"start" \| "center" \| "end" \| "between"` | `"start"` | 横向时的整体对齐；`between` 把两侧内容推开。 |
-| `block` | `boolean` | `false` | 横向时让每一项等分宽度，适合页签式的二级导航。 |
-| `surface` | `boolean` | `false` | 给导航加一层描边外壳，适合独立悬浮的顶部栏或侧栏。 |
-| `collapsed` | `boolean` | `false` | — |
-| `highlight` | `boolean` | `true` | — |
-| `type` | `"single" \| "multiple"` | `"multiple"` | — |
-| `valueKey` | `string` | `"value"` | — |
-| `labelKey` | `string` | `"label"` | — |
-| `trailingIcon` | `string` | `undefined` | — |
-| `externalIcon` | `boolean \| string` | `true` | — |
-| `tooltip` | `boolean` | `undefined` | 折叠态默认开启 tooltip，可显式关闭。 |
-| `popover` | `boolean` | `undefined` | 折叠态带子项时默认改用浮层，可显式关闭。 |
-| `disabled` | `boolean` | `false` | — |
-| `as` | `string` | `"nav"` | 根节点语义与读屏名称，默认 `nav` / 「导航」。 |
-| `ariaLabel` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `orientation` | `"horizontal" \| "vertical"` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `"pill" \| "link"` | — | — |
+| `size` | `"sm" \| "md" \| "lg"` | — | 字号与内边距档位。 |
+| `align` | `"start" \| "center" \| "end" \| "between"` | — | 横向时的整体对齐；`between` 把两侧内容推开。 |
+| `block` | `boolean` | — | 横向时让每一项等分宽度，适合页签式的二级导航。 |
+| `surface` | `boolean` | — | 给导航加一层描边外壳，适合独立悬浮的顶部栏或侧栏。 |
+| `collapsed` | `boolean` | — | — |
+| `highlight` | `boolean` | — | — |
+| `type` | `"single" \| "multiple"` | — | — |
+| `valueKey` | `string` | — | — |
+| `labelKey` | `string` | — | — |
+| `trailingIcon` | `string` | — | — |
+| `externalIcon` | `boolean \| string` | — | — |
+| `tooltip` | `boolean` | — | 折叠态默认开启 tooltip，可显式关闭。 |
+| `popover` | `boolean` | — | 折叠态带子项时默认改用浮层，可显式关闭。 |
+| `disabled` | `boolean` | — | — |
+| `as` | `string` | — | 根节点语义与读屏名称，默认 `nav` / 「导航」。 |
+| `ariaLabel` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## SplitPane
@@ -667,14 +667,14 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `direction` | `"horizontal" \| "vertical"` | `"horizontal"` | 分栏方向：horizontal = 左右，vertical = 上下。 |
-| `defaultSize` | `number` | `280` | 初始尺寸（px）。 |
-| `min` | `number` | `180` | 第一栏最小尺寸（px）。 |
-| `max` | `number` | `undefined` | 第一栏最大尺寸（px），默认由容器与第二栏最小宽度决定。 |
-| `minSecond` | `number` | `180` | 第二栏最小尺寸（px），保证拖动时不会把另一侧挤没。 |
-| `resizable` | `boolean` | `true` | 是否可拖拽。 |
-| `storageKey` | `string` | `undefined` | 宽度/高度持久化键；不传则不记忆。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `direction` | `"horizontal" \| "vertical"` | — | 分栏方向：horizontal = 左右，vertical = 上下。 |
+| `defaultSize` | `number` | — | 初始尺寸（px）。 |
+| `min` | `number` | — | 第一栏最小尺寸（px）。 |
+| `max` | `number` | — | 第一栏最大尺寸（px），默认由容器与第二栏最小宽度决定。 |
+| `minSecond` | `number` | — | 第二栏最小尺寸（px），保证拖动时不会把另一侧挤没。 |
+| `resizable` | `boolean` | — | 是否可拖拽。 |
+| `storageKey` | `string` | — | 宽度/高度持久化键；不传则不记忆。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -698,14 +698,14 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `direction` | `StackDirection` | `"vertical"` | — |
-| `gap` | `SpaceSize` | `4` | — |
-| `align` | `StackAlign` | `"stretch"` | — |
-| `justify` | `StackJustify` | `"start"` | — |
-| `wrap` | `boolean` | `false` | — |
-| `inline` | `boolean` | `false` | 渲染为 `inline-flex` 而非 `flex`。 |
-| `as` | `string` | `"div"` | 渲染标签。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `direction` | `StackDirection` | — | — |
+| `gap` | `SpaceSize` | — | — |
+| `align` | `StackAlign` | — | — |
+| `justify` | `StackJustify` | — | — |
+| `wrap` | `boolean` | — | — |
+| `inline` | `boolean` | — | 渲染为 `inline-flex` 而非 `flex`。 |
+| `as` | `string` | — | 渲染标签。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Slots
@@ -722,16 +722,16 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `columns` | `GridColumns` | `1` | — |
-| `sm` | `GridColumns` | `undefined` | — |
-| `md` | `GridColumns` | `undefined` | — |
-| `lg` | `GridColumns` | `undefined` | — |
-| `gap` | `SpaceSize` | `4` | — |
-| `colGap` | `SpaceSize` | `undefined` | — |
-| `rowGap` | `SpaceSize` | `undefined` | — |
-| `align` | `GridAlign` | `"stretch"` | — |
-| `as` | `string` | `"div"` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `columns` | `GridColumns` | — | — |
+| `sm` | `GridColumns` | — | — |
+| `md` | `GridColumns` | — | — |
+| `lg` | `GridColumns` | — | — |
+| `gap` | `SpaceSize` | — | — |
+| `colGap` | `SpaceSize` | — | — |
+| `rowGap` | `SpaceSize` | — | — |
+| `align` | `GridAlign` | — | — |
+| `as` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Slots
@@ -748,19 +748,19 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `mode` | `"split" \| "centered"` | `"split"` | split = 品牌面 + 表单面；centered = 单卡居中。 |
-| `brand` | `string` | `undefined` | 品牌名，用于默认品牌面板与页脚。 |
-| `tagline` | `string` | `undefined` | 品牌名下方的一行小字。 |
-| `brandEyebrow` | `string` | `undefined` | 品牌面眉题。 |
-| `brandHeadline` | `string` | `undefined` | 品牌面主标题（纯视觉，不占用页面的 h1）。 |
-| `brandDescription` | `string` | `undefined` | 品牌面说明。 |
-| `features` | `AuthFeature[]` | `undefined` | 品牌面能力列表。 |
-| `splitAt` | `"md" \| "lg" \| "xl"` | `"md"` | 品牌区出现的容器宽度阈值：md ≈ 42rem，lg ≈ 56rem，xl ≈ 64rem。 |
-| `title` | `string` | `undefined` | — |
-| `description` | `string` | `undefined` | — |
-| `maxWidth` | `"sm" \| "md" \| "lg" \| "xl"` | `"sm"` | 表单区最大宽度。 |
-| `card` | `boolean` | `true` | 居中模式下是否渲染卡片外壳。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `mode` | `"split" \| "centered"` | — | split = 品牌面 + 表单面；centered = 单卡居中。 |
+| `brand` | `string` | — | 品牌名，用于默认品牌面板与页脚。 |
+| `tagline` | `string` | — | 品牌名下方的一行小字。 |
+| `brandEyebrow` | `string` | — | 品牌面眉题。 |
+| `brandHeadline` | `string` | — | 品牌面主标题（纯视觉，不占用页面的 h1）。 |
+| `brandDescription` | `string` | — | 品牌面说明。 |
+| `features` | `AuthFeature[]` | — | 品牌面能力列表。 |
+| `splitAt` | `"md" \| "lg" \| "xl"` | — | 品牌区出现的容器宽度阈值：md ≈ 42rem，lg ≈ 56rem，xl ≈ 64rem。 |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `maxWidth` | `"sm" \| "md" \| "lg" \| "xl"` | — | 表单区最大宽度。 |
+| `card` | `boolean` | — | 居中模式下是否渲染卡片外壳。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## ScrollArea
@@ -771,11 +771,11 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `direction` | `"vertical" \| "horizontal" \| "both"` | `"vertical"` | 滚动方向，默认纵向。 |
-| `scrollbar` | `"thin" \| "default" \| "hidden"` | `"thin"` | 滚动条外观：细滚动条（默认）/ 默认 / 隐藏。 |
-| `maxHeight` | `string` | `undefined` | 最大高度（CSS 值，如 `24rem`）。 |
-| `maxWidth` | `string` | `undefined` | 最大宽度（CSS 值）。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `direction` | `"vertical" \| "horizontal" \| "both"` | — | 滚动方向，默认纵向。 |
+| `scrollbar` | `"thin" \| "default" \| "hidden"` | — | 滚动条外观：细滚动条（默认）/ 默认 / 隐藏。 |
+| `maxHeight` | `string` | — | 最大高度（CSS 值，如 `24rem`）。 |
+| `maxWidth` | `string` | — | 最大宽度（CSS 值）。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## BackTop
@@ -786,18 +786,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `target` | `string \| HTMLElement` | `undefined` | 监听的滚动容器选择器或元素；缺省监听窗口。 |
-| `threshold` | `number` | `240` | 出现阈值（像素），默认 240。 |
-| `position` | `"fixed" \| "absolute"` | `"fixed"` | 定位方式。 |
-| `right` | `string` | `"1.5rem"` | — |
-| `bottom` | `string` | `"1.5rem"` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `"neutral"` | — |
-| `variant` | `"solid" \| "soft" \| "subtle" \| "outline" \| "ghost" \| "link"` | `"soft"` | — |
-| `icon` | `string` | `"i-lucide-arrow-up"` | — |
-| `label` | `string` | `undefined` | 无障碍标签，默认读 `uiConfig.backTop.label`。 |
-| `zIndex` | `number` | `40` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `target` | `string \| HTMLElement` | — | 监听的滚动容器选择器或元素；缺省监听窗口。 |
+| `threshold` | `number` | — | 出现阈值（像素），默认 240。 |
+| `position` | `"fixed" \| "absolute"` | — | 定位方式。 |
+| `right` | `string` | — | — |
+| `bottom` | `string` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `"solid" \| "soft" \| "subtle" \| "outline" \| "ghost" \| "link"` | — | — |
+| `icon` | `string` | — | — |
+| `label` | `string` | — | 无障碍标签，默认读 `uiConfig.backTop.label`。 |
+| `zIndex` | `number` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## Affix
@@ -808,12 +808,12 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `offsetTop` | `number` | `undefined` | 距视口顶部吸附的偏移（像素）；未设置 `offsetBottom` 时默认 0。 |
-| `offsetBottom` | `number` | `undefined` | 距视口底部吸附的偏移（像素）；单独设置时优先于 `offsetTop`。 |
-| `target` | `string \| HTMLElement` | `undefined` | 监听的滚动容器选择器或元素；缺省监听窗口。 |
-| `zIndex` | `number` | `20` | 固定层叠顺序，默认 20。 |
-| `disabled` | `boolean` | `false` | 禁用吸附，恢复普通文档流。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `offsetTop` | `number` | — | 距视口顶部吸附的偏移（像素）；未设置 `offsetBottom` 时默认 0。 |
+| `offsetBottom` | `number` | — | 距视口底部吸附的偏移（像素）；单独设置时优先于 `offsetTop`。 |
+| `target` | `string \| HTMLElement` | — | 监听的滚动容器选择器或元素；缺省监听窗口。 |
+| `zIndex` | `number` | — | 固定层叠顺序，默认 20。 |
+| `disabled` | `boolean` | — | 禁用吸附，恢复普通文档流。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -837,15 +837,15 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `text` | `string` | — | 水印文本。 |
-| `fontSize` | `number` | `14` | — |
-| `color` | `string` | `"#000000"` | — |
-| `opacity` | `number` | `0.08` | — |
-| `rotate` | `number` | `-22` | — |
-| `gapX` | `number` | `160` | — |
-| `gapY` | `number` | `160` | — |
-| `position` | `"absolute" \| "fixed"` | `"absolute"` | — |
-| `zIndex` | `number` | `10` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `fontSize` | `number` | — | — |
+| `color` | `string` | — | — |
+| `opacity` | `number` | — | — |
+| `rotate` | `number` | — | — |
+| `gapX` | `number` | — | — |
+| `gapY` | `number` | — | — |
+| `position` | `"absolute" \| "fixed"` | — | — |
+| `zIndex` | `number` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## Center
@@ -856,11 +856,11 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `axis` | `"both" \| "horizontal" \| "vertical"` | `"both"` | 居中轴向：both 水平+垂直，horizontal 仅水平，vertical 仅垂直。 |
-| `inline` | `boolean` | `false` | 渲染为 `inline-flex`。 |
-| `minHeight` | `string` | `undefined` | 最小高度（CSS 值），例如 `16rem` 或 `100vh`。 |
-| `as` | `string` | `"div"` | 渲染标签。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `axis` | `"both" \| "horizontal" \| "vertical"` | — | 居中轴向：both 水平+垂直，horizontal 仅水平，vertical 仅垂直。 |
+| `inline` | `boolean` | — | 渲染为 `inline-flex`。 |
+| `minHeight` | `string` | — | 最小高度（CSS 值），例如 `16rem` 或 `100vh`。 |
+| `as` | `string` | — | 渲染标签。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## AspectRatio
@@ -871,9 +871,9 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `ratio` | `number` | `16 / 9` | 宽高比，例如 `16 / 9`、`1`、`4 / 3`。 |
-| `as` | `string` | `"div"` | 渲染标签。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `ratio` | `number` | — | 宽高比，例如 `16 / 9`、`1`、`4 / 3`。 |
+| `as` | `string` | — | 渲染标签。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## Alert
@@ -884,15 +884,15 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `title` | `string` | `""` | — |
-| `description` | `string` | `""` | — |
-| `tone` | `DialogTone` | `"info"` | — |
-| `variant` | `"solid" \| "outline" \| "soft" \| "subtle"` | `"soft"` | — |
-| `icon` | `string` | `undefined` | 覆盖默认图标。 |
-| `showIcon` | `boolean` | `true` | 是否显示图标（默认显示）。 |
-| `closable` | `boolean` | `false` | 显示关闭按钮。 |
-| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写 `UAlert`。 |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `tone` | `DialogTone` | — | — |
+| `variant` | `"solid" \| "outline" \| "soft" \| "subtle"` | — | — |
+| `icon` | `string` | — | 覆盖默认图标。 |
+| `showIcon` | `boolean` | — | 是否显示图标（默认显示）。 |
+| `closable` | `boolean` | — | 显示关闭按钮。 |
+| `orientation` | `"vertical" \| "horizontal"` | — | — |
+| `ui` | `UIProp` | — | 逐槽位覆写 `UAlert`。 |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -989,12 +989,12 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `title` | `string` | `""` | — |
-| `description` | `string` | `""` | — |
-| `showDetails` | `boolean` | `false` | 显示错误堆栈，便于开发排查。 |
-| `showReload` | `boolean` | `true` | 显示「刷新页面」按钮。 |
-| `resetKey` | `unknown` | `undefined` | 变化时自动重置错误状态（如路由参数）。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `showDetails` | `boolean` | — | 显示错误堆栈，便于开发排查。 |
+| `showReload` | `boolean` | — | 显示「刷新页面」按钮。 |
+| `resetKey` | `unknown` | — | 变化时自动重置错误状态（如路由参数）。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1012,12 +1012,12 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `loading` | `boolean` | `true` | — |
-| `label` | `string` | `""` | 遮罩中央文案；为空时只显示转圈。 |
-| `blur` | `boolean` | `false` | 是否磨砂背景。 |
-| `fullscreen` | `boolean` | `false` | 覆盖整个视口（fixed）而非父容器。 |
-| `transparent` | `boolean` | `false` | 透出底层内容（无底色），只保留指示器。 |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写。 |
+| `loading` | `boolean` | — | — |
+| `label` | `string` | — | 遮罩中央文案；为空时只显示转圈。 |
+| `blur` | `boolean` | — | 是否磨砂背景。 |
+| `fullscreen` | `boolean` | — | 覆盖整个视口（fixed）而非父容器。 |
+| `transparent` | `boolean` | — | 透出底层内容（无底色），只保留指示器。 |
+| `ui` | `UIProp` | — | 逐槽位覆写。 |
 | `class` | `ClassValue` | — | — |
 
 ## Popconfirm
@@ -1028,16 +1028,16 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `title` | `string` | `""` | — |
-| `description` | `string` | `""` | — |
-| `confirmLabel` | `string` | `undefined` | — |
-| `cancelLabel` | `string` | `undefined` | — |
-| `tone` | `DialogTone` | `"primary"` | — |
-| `danger` | `boolean` | `false` | — |
-| `loading` | `boolean` | `false` | — |
-| `placement` | `"top" \| "right" \| "bottom" \| "left"` | `"top"` | 气泡相对触发元素的位置。 |
-| `closeOnConfirm` | `boolean` | `true` | 点击确定后自动关闭；异步确认设为 false。 |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写 `UPopover`。 |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `confirmLabel` | `string` | — | — |
+| `cancelLabel` | `string` | — | — |
+| `tone` | `DialogTone` | — | — |
+| `danger` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `placement` | `"top" \| "right" \| "bottom" \| "left"` | — | 气泡相对触发元素的位置。 |
+| `closeOnConfirm` | `boolean` | — | 点击确定后自动关闭；异步确认设为 false。 |
+| `ui` | `UIProp` | — | 逐槽位覆写 `UPopover`。 |
 | `class` | `ClassValue` | — | 合并到触发元素（`UPopover` 的 `class` 语义落在 trigger）。 |
 
 ### Emits
@@ -1055,13 +1055,13 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `status` | `ResultStatus` | `"info"` | — |
-| `title` | `string` | `""` | — |
-| `description` | `string` | `""` | — |
-| `icon` | `string` | `undefined` | 覆盖默认图标。 |
-| `bordered` | `boolean` | `false` | 是否带边框底色（默认不带，适合整页居中）。 |
-| `level` | `"h1" \| "h2" \| "h3"` | `"h3"` | 标题的语义层级，块级结果默认 h3；整页 404 可提升为 h1。 |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写。 |
+| `status` | `ResultStatus` | — | — |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `icon` | `string` | — | 覆盖默认图标。 |
+| `bordered` | `boolean` | — | 是否带边框底色（默认不带，适合整页居中）。 |
+| `level` | `"h1" \| "h2" \| "h3"` | — | 标题的语义层级，块级结果默认 h3；整页 404 可提升为 h1。 |
+| `ui` | `UIProp` | — | 逐槽位覆写。 |
 | `class` | `ClassValue` | — | — |
 
 ## MessageProvider
@@ -1078,8 +1078,8 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `position` | `NotificationPosition` | `"top-right"` | 通知堆叠方位，默认右上角。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `position` | `NotificationPosition` | — | 通知堆叠方位，默认右上角。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## ContextMenu
@@ -1091,9 +1091,9 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `ContextMenuItem[]` | — | — |
-| `disabled` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1111,17 +1111,17 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `steps` | `TourStep[]` | — | 引导步骤列表。 |
-| `placement` | `TourPlacement` | `"bottom"` | 步骤未指定方位时的默认方位。 |
-| `mask` | `boolean` | `true` | 是否显示遮罩。 |
-| `closeOnEsc` | `boolean` | `true` | Esc 关闭。 |
-| `closeOnOverlay` | `boolean` | `true` | 点击遮罩关闭。 |
-| `scrollIntoView` | `boolean` | `true` | 打开 / 切换步骤时将目标滚动到可视区。 |
-| `showSkip` | `boolean` | `true` | 显示「跳过」按钮。 |
-| `nextLabel` | `string` | `undefined` | — |
-| `prevLabel` | `string` | `undefined` | — |
-| `finishLabel` | `string` | `undefined` | — |
-| `skipLabel` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。 |
+| `placement` | `TourPlacement` | — | 步骤未指定方位时的默认方位。 |
+| `mask` | `boolean` | — | 是否显示遮罩。 |
+| `closeOnEsc` | `boolean` | — | Esc 关闭。 |
+| `closeOnOverlay` | `boolean` | — | 点击遮罩关闭。 |
+| `scrollIntoView` | `boolean` | — | 打开 / 切换步骤时将目标滚动到可视区。 |
+| `showSkip` | `boolean` | — | 显示「跳过」按钮。 |
+| `nextLabel` | `string` | — | — |
+| `prevLabel` | `string` | — | — |
+| `finishLabel` | `string` | — | — |
+| `skipLabel` | `string` | — | — |
+| `ui` | `UIProp` | — | 逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。 |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1171,23 +1171,23 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `title` | `string` | — | — |
-| `subtitle` | `string` | `""` | 标题下方副标题（留在 header）。 |
-| `description` | `string` | `""` | — |
+| `subtitle` | `string` | — | 标题下方副标题（留在 header）。 |
+| `description` | `string` | — | — |
 | `state` | `Record<string, unknown>` | — | — |
-| `schema` | `unknown` | `undefined` | — |
-| `validate` | `(state: Record<string, unknown>) => unknown` | `undefined` | — |
-| `validateOn` | `("blur" \| "change" \| "input")[]` | `undefined` | — |
-| `columns` | `1 \| 2 \| 3 \| 4` | `1` | — |
-| `size` | `DialogSize` | `"md"` | — |
-| `tone` | `DialogTone` | `"primary"` | — |
-| `submitLabel` | `string` | `undefined` | — |
-| `cancelLabel` | `string` | `undefined` | — |
-| `loading` | `boolean` | `false` | 外部可控的提交态（与内部 onSubmit 叠加）。 |
-| `onSubmit` | `(event: unknown) => void \| Promise<void>` | `undefined` | 提供后由 FormDialog 管理提交生命周期。 |
-| `closeOnSuccess` | `boolean` | `true` | — |
-| `ui` | `UIProp` | `undefined` | 透传给弹窗壳 `Dialog` 的 `ui`。 |
+| `schema` | `unknown` | — | — |
+| `validate` | `(state: Record<string, unknown>) => unknown` | — | — |
+| `validateOn` | `("blur" \| "change" \| "input")[]` | — | — |
+| `columns` | `1 \| 2 \| 3 \| 4` | — | — |
+| `size` | `DialogSize` | — | — |
+| `tone` | `DialogTone` | — | — |
+| `submitLabel` | `string` | — | — |
+| `cancelLabel` | `string` | — | — |
+| `loading` | `boolean` | — | 外部可控的提交态（与内部 onSubmit 叠加）。 |
+| `onSubmit` | `(event: unknown) => void \| Promise<void>` | — | 提供后由 FormDialog 管理提交生命周期。 |
+| `closeOnSuccess` | `boolean` | — | — |
+| `ui` | `UIProp` | — | 透传给弹窗壳 `Dialog` 的 `ui`。 |
 | `class` | `ClassValue` | — | 透传给弹窗壳 `Dialog` 的 `class`（并入弹层 content）。 |
-| `formUi` | `UIProp` | `undefined` | 透传给内部 `Form` 的 `ui`。 |
+| `formUi` | `UIProp` | — | 透传给内部 `Form` 的 `ui`。 |
 
 ### Emits
 
@@ -1214,9 +1214,9 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `side` | `"left" \| "right" \| "top" \| "bottom"` | `"right"` | 滑出方向，默认右侧。 |
-| `beforeClose` | `() => boolean \| Promise<boolean>` | `undefined` | 关闭前守卫：返回 false 或抛错则取消关闭。 |
-| `showFooter` | `boolean` | `true` | 是否显示默认页脚，默认 true。 |
+| `side` | `"left" \| "right" \| "top" \| "bottom"` | — | 滑出方向，默认右侧。 |
+| `beforeClose` | `() => boolean \| Promise<boolean>` | — | 关闭前守卫：返回 false 或抛错则取消关闭。 |
+| `showFooter` | `boolean` | — | 是否显示默认页脚，默认 true。 |
 
 ### Emits
 
@@ -1243,20 +1243,20 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `name` | `string` | `undefined` | — |
-| `label` | `string` | `undefined` | — |
-| `description` | `string` | `undefined` | — |
-| `help` | `string` | `undefined` | — |
-| `hint` | `string` | `undefined` | — |
-| `error` | `boolean \| string` | `undefined` | — |
-| `required` | `boolean` | `false` | — |
-| `size` | `"sm" \| "md" \| "lg"` | `"md"` | — |
-| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
-| `span` | `1 \| 2 \| 3 \| "full"` | `1` | 在 `Form` 的栅格里跨列。 |
-| `errorPattern` | `RegExp` | `undefined` | — |
-| `eagerValidation` | `boolean` | `false` | — |
-| `validateOnInputDelay` | `number` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写 `UFormField`。 |
+| `name` | `string` | — | — |
+| `label` | `string` | — | — |
+| `description` | `string` | — | — |
+| `help` | `string` | — | — |
+| `hint` | `string` | — | — |
+| `error` | `boolean \| string` | — | — |
+| `required` | `boolean` | — | — |
+| `size` | `"sm" \| "md" \| "lg"` | — | — |
+| `orientation` | `"vertical" \| "horizontal"` | — | — |
+| `span` | `1 \| 2 \| 3 \| "full"` | — | 在 `Form` 的栅格里跨列。 |
+| `errorPattern` | `RegExp` | — | — |
+| `eagerValidation` | `boolean` | — | — |
+| `validateOnInputDelay` | `number` | — | — |
+| `ui` | `UIProp` | — | 逐槽位覆写 `UFormField`。 |
 | `class` | `ClassValue` | — | — |
 
 ## SearchForm
@@ -1267,19 +1267,19 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `layout` | `"inline" \| "grid"` | `"inline"` | 排列方式：`inline` 行内筛选条（默认，与列表页搜索栏一致）；`grid` 标签化字段栅格。 |
-| `columns` | `2 \| 3 \| 4` | `3` | 栅格模式下的列数；行内模式忽略。 |
-| `bordered` | `boolean` | `true` | — |
-| `loading` | `boolean` | `false` | — |
-| `live` | `boolean` | `false` | 即时筛选：输入即生效，隐藏提交按钮，只保留重置。 |
-| `showSubmit` | `boolean` | `true` | — |
-| `showReset` | `boolean` | `true` | — |
-| `submitLabel` | `string` | `undefined` | — |
-| `resetLabel` | `string` | `undefined` | — |
-| `expandLabel` | `string` | `undefined` | — |
-| `collapseLabel` | `string` | `undefined` | — |
-| `defaultExpanded` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写：root / grid / actions。 |
+| `layout` | `"inline" \| "grid"` | — | 排列方式：`inline` 行内筛选条（默认，与列表页搜索栏一致）；`grid` 标签化字段栅格。 |
+| `columns` | `2 \| 3 \| 4` | — | 栅格模式下的列数；行内模式忽略。 |
+| `bordered` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `live` | `boolean` | — | 即时筛选：输入即生效，隐藏提交按钮，只保留重置。 |
+| `showSubmit` | `boolean` | — | — |
+| `showReset` | `boolean` | — | — |
+| `submitLabel` | `string` | — | — |
+| `resetLabel` | `string` | — | — |
+| `expandLabel` | `string` | — | — |
+| `collapseLabel` | `string` | — | — |
+| `defaultExpanded` | `boolean` | — | — |
+| `ui` | `UIProp` | — | 逐槽位覆写：root / grid / actions。 |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1305,20 +1305,20 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `precision` | `number` | `2` | 小数位，默认 2。 |
-| `min` | `number` | `undefined` | — |
-| `max` | `number` | `undefined` | — |
-| `allowNegative` | `boolean` | `true` | 是否允许负数；为 false 时下限自动收敛到 0。 |
-| `currency` | `string` | `"¥"` | 币种符号；传空字符串可隐藏。 |
-| `placeholder` | `string` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `precision` | `number` | — | 小数位，默认 2。 |
+| `min` | `number` | — | — |
+| `max` | `number` | — | — |
+| `allowNegative` | `boolean` | — | 是否允许负数；为 false 时下限自动收敛到 0。 |
+| `currency` | `string` | — | 币种符号；传空字符串可隐藏。 |
+| `placeholder` | `string` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## DateInput
@@ -1329,20 +1329,20 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `granularity` | `DateGranularity` | `"day"` | 日期粒度：日 / 月 / 季 / 年，默认日。 |
-| `min` | `string \| Date` | `undefined` | 可选最早日期，接受对应粒度的字符串或 `Date`。 |
-| `max` | `string \| Date` | `undefined` | 可选最晚日期，接受对应粒度的字符串或 `Date`。 |
-| `placeholder` | `string` | `undefined` | 面板触发区占位文案。 |
-| `ariaLabel` | `string` | `undefined` | 可访问名称；传入时覆盖面板默认文案。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | 有值时展示清空按钮，默认 true。 |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `granularity` | `DateGranularity` | — | 日期粒度：日 / 月 / 季 / 年，默认日。 |
+| `min` | `string \| Date` | — | 可选最早日期，接受对应粒度的字符串或 `Date`。 |
+| `max` | `string \| Date` | — | 可选最晚日期，接受对应粒度的字符串或 `Date`。 |
+| `placeholder` | `string` | — | 面板触发区占位文案。 |
+| `ariaLabel` | `string` | — | 可访问名称；传入时覆盖面板默认文案。 |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | 有值时展示清空按钮，默认 true。 |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## DateRangeInput
@@ -1353,16 +1353,16 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `granularity` | `DateGranularity` | `"day"` | 日期粒度：日 / 月 / 季 / 年；两端共用。 |
-| `min` | `string \| Date` | `undefined` | 可选最早日期（左端与右端共用）。 |
-| `max` | `string \| Date` | `undefined` | 可选最晚日期（左端与右端共用）。 |
-| `separator` | `string` | `"~"` | — |
-| `presets` | `DateRangePreset[]` | `undefined` | 快捷区间按钮。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `granularity` | `DateGranularity` | — | 日期粒度：日 / 月 / 季 / 年；两端共用。 |
+| `min` | `string \| Date` | — | 可选最早日期（左端与右端共用）。 |
+| `max` | `string \| Date` | — | 可选最晚日期（左端与右端共用）。 |
+| `separator` | `string` | — | — |
+| `presets` | `DateRangePreset[]` | — | 快捷区间按钮。 |
+| `size` | `ControlSize` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## DateTimeRangeInput
@@ -1373,16 +1373,16 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `min` | `string \| Date` | `undefined` | 可选最早时刻（两端共用）。 |
-| `max` | `string \| Date` | `undefined` | 可选最晚时刻（两端共用）。 |
-| `separator` | `string` | `"~"` | — |
-| `format` | `"iso" \| "space"` | `"iso"` | 时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 |
-| `presets` | `DateRangePreset[]` | `undefined` | 快捷区间按钮。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `min` | `string \| Date` | — | 可选最早时刻（两端共用）。 |
+| `max` | `string \| Date` | — | 可选最晚时刻（两端共用）。 |
+| `separator` | `string` | — | — |
+| `format` | `"iso" \| "space"` | — | 时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 |
+| `presets` | `DateRangePreset[]` | — | 快捷区间按钮。 |
+| `size` | `ControlSize` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## MonthPicker
@@ -1393,18 +1393,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `min` | `string \| Date` | `undefined` | — |
-| `max` | `string \| Date` | `undefined` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `min` | `string \| Date` | — | — |
+| `max` | `string \| Date` | — | — |
+| `placeholder` | `string` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## YearPicker
@@ -1415,18 +1415,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `min` | `string \| Date` | `undefined` | — |
-| `max` | `string \| Date` | `undefined` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `min` | `string \| Date` | — | — |
+| `max` | `string \| Date` | — | — |
+| `placeholder` | `string` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## AutoComplete
@@ -1437,22 +1437,22 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `AutoCompleteItem[]` | `() => []` | 本地建议列表。 |
-| `loader` | `AutoCompleteLoader` | `undefined` | 远程加载器：入参为搜索词，返回建议数组。 |
-| `debounce` | `number` | `300` | 防抖毫秒数，默认 300。 |
-| `minChars` | `number` | `0` | 触发远程搜索的最少字符数，默认 0。 |
-| `immediate` | `boolean` | `false` | 挂载时是否立即加载一次空查询，默认 false。 |
-| `labelKey` | `string` | `"label"` | — |
-| `valueKey` | `string` | `"value"` | — |
-| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | `undefined` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `clearable` | `boolean` | `false` | — |
-| `disabled` | `boolean` | `false` | — |
-| `loading` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `items` | `AutoCompleteItem[]` | — | 本地建议列表。 |
+| `loader` | `AutoCompleteLoader` | — | 远程加载器：入参为搜索词，返回建议数组。 |
+| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | — | 触发远程搜索的最少字符数，默认 0。 |
+| `immediate` | `boolean` | — | 挂载时是否立即加载一次空查询，默认 false。 |
+| `labelKey` | `string` | — | — |
+| `valueKey` | `string` | — | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | — |
+| `placeholder` | `string` | — | — |
+| `clearable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1472,18 +1472,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `seconds` | `number` | `60` | 倒计时秒数，默认 60。 |
-| `beforeSend` | `() => boolean \| Promise<boolean>` | `undefined` | 发送前钩子：返回 false 或抛错则取消发送与倒计时。 |
-| `label` | `string` | `undefined` | 空闲时按钮文案，默认读 `uiConfig.countdown.send`。 |
-| `resendLabel` | `string` | `undefined` | 倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。 |
-| `icon` | `string` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `"primary"` | — |
-| `variant` | `Exclude<InputVariant, "none">` | `"soft"` | — |
-| `disabled` | `boolean` | `false` | — |
-| `loading` | `boolean` | `false` | — |
-| `block` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `seconds` | `number` | — | 倒计时秒数，默认 60。 |
+| `beforeSend` | `() => boolean \| Promise<boolean>` | — | 发送前钩子：返回 false 或抛错则取消发送与倒计时。 |
+| `label` | `string` | — | 空闲时按钮文案，默认读 `uiConfig.countdown.send`。 |
+| `resendLabel` | `string` | — | 倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。 |
+| `icon` | `string` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `Exclude<InputVariant, "none">` | — | — |
+| `disabled` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `block` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1502,23 +1502,23 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `items` | `unknown[]` | `() => []` | 静态选项。 |
-| `loader` | `VirtualSelectLoader` | `undefined` | 远程加载器：入参为搜索词，返回选项数组。 |
-| `labelKey` | `string` | `"label"` | — |
-| `valueKey` | `string` | `"value"` | — |
-| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | `undefined` | — |
-| `multiple` | `boolean` | `false` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `debounce` | `number` | `300` | 防抖毫秒数，默认 300。 |
-| `minChars` | `number` | `0` | 触发远程搜索的最少字符数，默认 0。 |
-| `immediate` | `boolean` | `true` | — |
-| `virtualize` | `boolean \| Record<string, unknown>` | `true` | 虚拟滚动配置，默认开启。 |
-| `disabled` | `boolean` | `false` | — |
-| `loading` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `items` | `unknown[]` | — | 静态选项。 |
+| `loader` | `VirtualSelectLoader` | — | 远程加载器：入参为搜索词，返回选项数组。 |
+| `labelKey` | `string` | — | — |
+| `valueKey` | `string` | — | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | — |
+| `multiple` | `boolean` | — | — |
+| `placeholder` | `string` | — | — |
+| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | — | 触发远程搜索的最少字符数，默认 0。 |
+| `immediate` | `boolean` | — | — |
+| `virtualize` | `boolean \| Record<string, unknown>` | — | 虚拟滚动配置，默认开启。 |
+| `disabled` | `boolean` | — | — |
+| `loading` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1537,17 +1537,17 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `min` | `string` | `undefined` | 可选最早时间，`HH:mm`。 |
-| `max` | `string` | `undefined` | 可选最晚时间，`HH:mm`。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | 有值时展示清空按钮，默认 true。 |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `min` | `string` | — | 可选最早时间，`HH:mm`。 |
+| `max` | `string` | — | 可选最晚时间，`HH:mm`。 |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | 有值时展示清空按钮，默认 true。 |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## DateTimeInput
@@ -1558,18 +1558,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `min` | `string \| Date` | `undefined` | 可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 |
-| `max` | `string \| Date` | `undefined` | 可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 |
-| `format` | `"iso" \| "space"` | `"iso"` | 输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `clearable` | `boolean` | `true` | 有值时展示清空按钮，默认 true。 |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `min` | `string \| Date` | — | 可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 |
+| `max` | `string \| Date` | — | 可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。 |
+| `format` | `"iso" \| "space"` | — | 输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。 |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `clearable` | `boolean` | — | 有值时展示清空按钮，默认 true。 |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## TreeSelect
@@ -1581,18 +1581,18 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `TreeNode[]` | — | — |
-| `labelKey` | `string` | `"label"` | — |
-| `getKey` | `(item: TreeNode) => string` | `undefined` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `multiple` | `boolean` | `false` | — |
-| `checkable` | `boolean` | `false` | 勾选框展示，并自动启用多选。 |
-| `searchable` | `boolean` | `true` | — |
-| `clearable` | `boolean` | `true` | — |
-| `disabled` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `"primary"` | — |
-| `emptyText` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `labelKey` | `string` | — | — |
+| `getKey` | `(item: TreeNode) => string` | — | — |
+| `placeholder` | `string` | — | — |
+| `multiple` | `boolean` | — | — |
+| `checkable` | `boolean` | — | 勾选框展示，并自动启用多选。 |
+| `searchable` | `boolean` | — | — |
+| `clearable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `emptyText` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1611,11 +1611,11 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `TransferItem[]` | — | — |
-| `titles` | `[string, string]` | `undefined` | 左右两栏标题，缺省读取 uiConfig。 |
-| `searchable` | `boolean` | `true` | — |
-| `disabled` | `boolean` | `false` | — |
-| `height` | `string` | `"16rem"` | 列表区域高度（CSS 值），默认 `16rem`。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `titles` | `[string, string]` | — | 左右两栏标题，缺省读取 uiConfig。 |
+| `searchable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `height` | `string` | — | 列表区域高度（CSS 值），默认 `16rem`。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1633,13 +1633,13 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `TreeNode[]` | — | 树形数据源。 |
-| `labelKey` | `string` | `"label"` | 节点标签字段，默认 `label`。 |
-| `getKey` | `(node: TreeNode) => TransferKey` | `undefined` | 自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。 |
-| `titles` | `[string, string]` | `undefined` | 左右两栏标题，缺省读取 uiConfig。 |
-| `searchable` | `boolean` | `true` | — |
-| `disabled` | `boolean` | `false` | — |
-| `height` | `string` | `"16rem"` | 列表区域高度（CSS 值），默认 `16rem`。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `labelKey` | `string` | — | 节点标签字段，默认 `label`。 |
+| `getKey` | `(node: TreeNode) => TransferKey` | — | 自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。 |
+| `titles` | `[string, string]` | — | 左右两栏标题，缺省读取 uiConfig。 |
+| `searchable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `height` | `string` | — | 列表区域高度（CSS 值），默认 `16rem`。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1656,21 +1656,21 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `length` | `number` | `6` | 输入位数，默认 6。 |
-| `type` | `"text" \| "number"` | `"text"` | — |
-| `mask` | `boolean` | `false` | 以圆点遮蔽输入内容（密码 / 敏感验证码）。 |
-| `otp` | `boolean` | `false` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `autofocus` | `boolean` | `false` | — |
-| `highlight` | `boolean` | `false` | — |
-| `separator` | `number \| number[]` | `undefined` | 每 N 位插入分隔符，或指定位置数组。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `length` | `number` | — | 输入位数，默认 6。 |
+| `type` | `"text" \| "number"` | — | — |
+| `mask` | `boolean` | — | 以圆点遮蔽输入内容（密码 / 敏感验证码）。 |
+| `otp` | `boolean` | — | — |
+| `placeholder` | `string` | — | — |
+| `disabled` | `boolean` | — | — |
+| `autofocus` | `boolean` | — | — |
+| `highlight` | `boolean` | — | — |
+| `separator` | `number \| number[]` | — | 每 N 位插入分隔符，或指定位置数组。 |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1688,15 +1688,15 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `options` | `CascaderOption[]` | — | — |
-| `placeholder` | `string` | `undefined` | — |
-| `separator` | `string` | `" / "` | 已选路径的展示分隔符，默认 `" / "`。 |
-| `clearable` | `boolean` | `true` | — |
-| `changeOnSelect` | `boolean` | `false` | 任意一级都可选中并提交，默认 false（必须选到末级）。 |
-| `disabled` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `"primary"` | — |
-| `emptyText` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `placeholder` | `string` | — | — |
+| `separator` | `string` | — | 已选路径的展示分隔符，默认 `" / "`。 |
+| `clearable` | `boolean` | — | — |
+| `changeOnSelect` | `boolean` | — | 任意一级都可选中并提交，默认 false（必须选到末级）。 |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `emptyText` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1714,17 +1714,17 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `presets` | `string[]` | `() => [ "#2563eb", "#7c3aed", "#db2777", "#dc2626", "#ea580c", "#ca8a04", "#16a34a", "#0d9488", "#0284c7", "#475569", ]` | 预设色板，传空数组隐藏；默认提供一组常用语义色。 |
-| `format` | `ColorFormat` | `"hex"` | 取色器输出格式，默认 hex。 |
-| `placeholder` | `string` | `undefined` | — |
-| `clearable` | `boolean` | `true` | — |
-| `disabled` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `presets` | `string[]` | — | 预设色板，传空数组隐藏；默认提供一组常用语义色。 |
+| `format` | `ColorFormat` | — | 取色器输出格式，默认 hex。 |
+| `placeholder` | `string` | — | — |
+| `clearable` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1742,19 +1742,19 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `placeholder` | `string` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `autocomplete` | `string` | `undefined` | — |
-| `maxlength` | `number` | `undefined` | — |
-| `showStrength` | `boolean` | `false` | 显示密码强度条，默认 false。 |
-| `hideToggle` | `boolean` | `false` | 隐藏明文切换按钮。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `placeholder` | `string` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `autocomplete` | `string` | — | — |
+| `maxlength` | `number` | — | — |
+| `showStrength` | `boolean` | — | 显示密码强度条，默认 false。 |
+| `hideToggle` | `boolean` | — | 隐藏明文切换按钮。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1772,18 +1772,18 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `separator` | `string` | `"~"` | — |
-| `minPlaceholder` | `string` | `undefined` | — |
-| `maxPlaceholder` | `string` | `undefined` | — |
-| `min` | `number` | `undefined` | 数值下限（不是区间左端）。 |
-| `max` | `number` | `undefined` | 数值上限（不是区间右端）。 |
-| `step` | `number` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `name` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `separator` | `string` | — | — |
+| `minPlaceholder` | `string` | — | — |
+| `maxPlaceholder` | `string` | — | — |
+| `min` | `number` | — | 数值下限（不是区间左端）。 |
+| `max` | `number` | — | 数值上限（不是区间右端）。 |
+| `step` | `number` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `name` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## RemoteSelect
@@ -1794,22 +1794,22 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `loader` | `RemoteLoader` | `undefined` | 异步加载器：入参为搜索词，返回选项数组。 |
-| `items` | `unknown[]` | `() => []` | 静态选项；不传 `loader` 时使用。 |
-| `multiple` | `boolean` | `false` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `debounce` | `number` | `300` | 防抖毫秒数，默认 300。 |
-| `minChars` | `number` | `0` | 触发搜索所需的最少字符数，默认 0。 |
-| `immediate` | `boolean` | `true` | 挂载时是否立即加载一次空查询，默认 true。 |
-| `labelKey` | `string` | `"label"` | — |
-| `valueKey` | `string` | `undefined` | — |
-| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | `undefined` | 选中值比较字段或函数。 |
-| `loading` | `boolean` | `false` | 外部叠加的 loading。 |
-| `disabled` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `loader` | `RemoteLoader` | — | 异步加载器：入参为搜索词，返回选项数组。 |
+| `items` | `unknown[]` | — | 静态选项；不传 `loader` 时使用。 |
+| `multiple` | `boolean` | — | — |
+| `placeholder` | `string` | — | — |
+| `debounce` | `number` | — | 防抖毫秒数，默认 300。 |
+| `minChars` | `number` | — | 触发搜索所需的最少字符数，默认 0。 |
+| `immediate` | `boolean` | — | 挂载时是否立即加载一次空查询，默认 true。 |
+| `labelKey` | `string` | — | — |
+| `valueKey` | `string` | — | — |
+| `by` | `string \| ((a: unknown, b: unknown) => boolean)` | — | 选中值比较字段或函数。 |
+| `loading` | `boolean` | — | 外部叠加的 loading。 |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1828,28 +1828,28 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `accept` | `string` | `undefined` | — |
-| `multiple` | `boolean` | `false` | — |
-| `maxSize` | `number` | `undefined` | 单文件大小上限（字节）。 |
-| `maxFiles` | `number` | `undefined` | 最大文件数；单选模式恒为 1。 |
-| `dropzone` | `boolean` | `true` | — |
-| `preview` | `boolean` | `true` | — |
-| `fileDelete` | `boolean \| Record<string, unknown>` | `true` | — |
-| `disabled` | `boolean` | `false` | — |
-| `label` | `string` | `undefined` | — |
-| `description` | `string` | `undefined` | — |
-| `ariaLabel` | `string` | `undefined` | 拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。 |
-| `icon` | `string \| boolean` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `"area" \| "button"` | `undefined` | — |
-| `layout` | `"grid" \| "list"` | `"grid"` | — |
-| `position` | `"inside" \| "outside"` | `"outside"` | — |
-| `paste` | `boolean` | `true` | 允许粘贴文件（剪贴板图片/文件）上传，默认开启。 |
-| `upload` | `( file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }, ) => Promise<unknown>` | `undefined` | 自定义上传执行器；传入后自动上传并展示进度与重试。 |
-| `autoUpload` | `boolean` | `true` | 传入 `upload` 后是否自动开始上传，默认开启。 |
-| `crop` | `FileUploadCrop` | `undefined` | 选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `accept` | `string` | — | — |
+| `multiple` | `boolean` | — | — |
+| `maxSize` | `number` | — | 单文件大小上限（字节）。 |
+| `maxFiles` | `number` | — | 最大文件数；单选模式恒为 1。 |
+| `dropzone` | `boolean` | — | — |
+| `preview` | `boolean` | — | — |
+| `fileDelete` | `boolean \| Record<string, unknown>` | — | — |
+| `disabled` | `boolean` | — | — |
+| `label` | `string` | — | — |
+| `description` | `string` | — | — |
+| `ariaLabel` | `string` | — | 拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。 |
+| `icon` | `string \| boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `"area" \| "button"` | — | — |
+| `layout` | `"grid" \| "list"` | — | — |
+| `position` | `"inside" \| "outside"` | — | — |
+| `paste` | `boolean` | — | 允许粘贴文件（剪贴板图片/文件）上传，默认开启。 |
+| `upload` | `( file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }, ) => Promise<unknown>` | — | 自定义上传执行器；传入后自动上传并展示进度与重试。 |
+| `autoUpload` | `boolean` | — | 传入 `upload` 后是否自动开始上传，默认开启。 |
+| `crop` | `FileUploadCrop` | — | 选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1893,24 +1893,24 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `src` | `string` | `undefined` | 图片地址：URL、data URL 或 blob URL。 |
-| `alt` | `string` | `undefined` | 图片替代文本，默认使用组件标题。 |
-| `aspectRatio` | `number` | `1` | 裁剪框宽高比（宽 / 高），默认 1。 |
-| `outputWidth` | `number` | `undefined` | 输出宽度（像素）；缺省按选区原始像素。 |
-| `outputHeight` | `number` | `undefined` | 输出高度（像素）；缺省按宽度与比例推导。 |
-| `quality` | `number` | `0.92` | 输出质量（0–1），默认 0.92。 |
-| `type` | `string` | `undefined` | 输出 MIME 类型，默认 `image/png`。 |
-| `frameWidth` | `number` | `320` | 裁剪框显示宽度（像素），高度按宽高比推导，默认 320。 |
-| `minZoom` | `number` | `1` | 最小缩放倍数，默认 1。 |
-| `maxZoom` | `number` | `3` | 最大缩放倍数，默认 3。 |
-| `zoomStep` | `number` | `0.05` | 缩放滑块步进，默认 0.05。 |
-| `disabled` | `boolean` | `false` | — |
-| `showControls` | `boolean` | `true` | 是否显示缩放滑块与重置 / 确认按钮，默认开启。 |
-| `zoomLabel` | `string` | `undefined` | — |
-| `resetLabel` | `string` | `undefined` | — |
-| `confirmLabel` | `string` | `undefined` | — |
-| `errorText` | `string` | `undefined` | 覆盖加载失败与导出失败的提示文案。 |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。 |
+| `src` | `string` | — | 图片地址：URL、data URL 或 blob URL。 |
+| `alt` | `string` | — | 图片替代文本，默认使用组件标题。 |
+| `aspectRatio` | `number` | — | 裁剪框宽高比（宽 / 高），默认 1。 |
+| `outputWidth` | `number` | — | 输出宽度（像素）；缺省按选区原始像素。 |
+| `outputHeight` | `number` | — | 输出高度（像素）；缺省按宽度与比例推导。 |
+| `quality` | `number` | — | 输出质量（0–1），默认 0.92。 |
+| `type` | `string` | — | 输出 MIME 类型，默认 `image/png`。 |
+| `frameWidth` | `number` | — | 裁剪框显示宽度（像素），高度按宽高比推导，默认 320。 |
+| `minZoom` | `number` | — | 最小缩放倍数，默认 1。 |
+| `maxZoom` | `number` | — | 最大缩放倍数，默认 3。 |
+| `zoomStep` | `number` | — | 缩放滑块步进，默认 0.05。 |
+| `disabled` | `boolean` | — | — |
+| `showControls` | `boolean` | — | 是否显示缩放滑块与重置 / 确认按钮，默认开启。 |
+| `zoomLabel` | `string` | — | — |
+| `resetLabel` | `string` | — | — |
+| `confirmLabel` | `string` | — | — |
+| `errorText` | `string` | — | 覆盖加载失败与导出失败的提示文案。 |
+| `ui` | `UIProp` | — | 逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。 |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1939,20 +1939,20 @@
 | --- | --- | --- | --- |
 | `state` | `Record<string, unknown>` | — | 表单数据对象（响应式），字段值按 `name` 原地读写。 |
 | `fields` | `FormFieldSchema[]` | — | 字段配置。 |
-| `schema` | `unknown` | `undefined` | Standard Schema（zod / valibot 等）。 |
-| `validate` | `(state: Record<string, unknown>) => unknown` | `undefined` | 表单级自定义校验，与字段级 `validate` 叠加。 |
-| `validateOn` | `("blur" \| "change" \| "input")[]` | `undefined` | — |
-| `loading` | `boolean` | `false` | — |
-| `disabled` | `boolean` | `false` | — |
-| `columns` | `number` | `1` | — |
-| `showFooter` | `boolean` | `true` | — |
-| `submitLabel` | `string` | `undefined` | — |
-| `cancelLabel` | `string` | `undefined` | — |
-| `showCancel` | `boolean` | `true` | — |
-| `align` | `"start" \| "end" \| "between"` | `"end"` | — |
-| `submitIcon` | `string` | `undefined` | — |
-| `loadingAuto` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `schema` | `unknown` | — | Standard Schema（zod / valibot 等）。 |
+| `validate` | `(state: Record<string, unknown>) => unknown` | — | 表单级自定义校验，与字段级 `validate` 叠加。 |
+| `validateOn` | `("blur" \| "change" \| "input")[]` | — | — |
+| `loading` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `columns` | `number` | — | — |
+| `showFooter` | `boolean` | — | — |
+| `submitLabel` | `string` | — | — |
+| `cancelLabel` | `string` | — | — |
+| `showCancel` | `boolean` | — | — |
+| `align` | `"start" \| "end" \| "between"` | — | — |
+| `submitIcon` | `string` | — | — |
+| `loadingAuto` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -1972,19 +1972,19 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `countryCode` | `string` | `"86"` | 国家/地区码，展示为 `+{countryCode}`，默认 `86`。 |
-| `showCountryCode` | `boolean` | `true` | 是否展示国家码前缀，默认 true。 |
-| `maxlength` | `number` | `11` | 最多保留的位数，默认 11。 |
-| `format` | `boolean` | `true` | 失焦后是否按 3-4-4 分组展示，默认 true。 |
-| `placeholder` | `string` | `undefined` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `disabled` | `boolean` | `false` | — |
-| `readonly` | `boolean` | `false` | — |
-| `name` | `string` | `undefined` | — |
-| `id` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `countryCode` | `string` | — | 国家/地区码，展示为 `+{countryCode}`，默认 `86`。 |
+| `showCountryCode` | `boolean` | — | 是否展示国家码前缀，默认 true。 |
+| `maxlength` | `number` | — | 最多保留的位数，默认 11。 |
+| `format` | `boolean` | — | 失焦后是否按 3-4-4 分组展示，默认 true。 |
+| `placeholder` | `string` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `disabled` | `boolean` | — | — |
+| `readonly` | `boolean` | — | — |
+| `name` | `string` | — | — |
+| `id` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## DictSelect
@@ -1996,15 +1996,15 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `dict` | `DictSource` | — | 字典来源：选项数组或已注册的字典名。 |
-| `multiple` | `boolean` | `false` | — |
-| `placeholder` | `string` | `undefined` | — |
-| `showDot` | `boolean` | `true` | 是否为带语义色的选项渲染圆点，默认 true。 |
-| `max` | `number` | `undefined` | 最大可选数量（`multiple` 时生效）。 |
-| `disabled` | `boolean` | `false` | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `undefined` | — |
-| `variant` | `InputVariant` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `multiple` | `boolean` | — | — |
+| `placeholder` | `string` | — | — |
+| `showDot` | `boolean` | — | 是否为带语义色的选项渲染圆点，默认 true。 |
+| `max` | `number` | — | 最大可选数量（`multiple` 时生效）。 |
+| `disabled` | `boolean` | — | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `variant` | `InputVariant` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## Tree
@@ -2059,12 +2059,12 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `DescriptionsItem[]` | — | — |
-| `columns` | `1 \| 2 \| 3 \| 4` | `2` | 响应式列数：移动端单列，`sm` 起按该值分栏。 |
-| `title` | `string` | `undefined` | 标题 / 描述。 |
-| `description` | `string` | `undefined` | — |
-| `bordered` | `boolean` | `false` | 描边表格样式（项之间显示分隔线）。 |
-| `ui` | `UIProp` | `undefined` | — |
-| `class` | `ClassValue` | `undefined` | — |
+| `columns` | `1 \| 2 \| 3 \| 4` | — | 响应式列数：移动端单列，`sm` 起按该值分栏。 |
+| `title` | `string` | — | 标题 / 描述。 |
+| `description` | `string` | — | — |
+| `bordered` | `boolean` | — | 描边表格样式（项之间显示分隔线）。 |
+| `ui` | `UIProp` | — | — |
+| `class` | `ClassValue` | — | — |
 
 ### Slots
 
@@ -2081,12 +2081,12 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `TimelineItem[]` | — | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `"primary"` | — |
-| `orientation` | `"vertical" \| "horizontal"` | `"vertical"` | — |
-| `valueKey` | `string` | `"value"` | — |
-| `reverse` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `orientation` | `"vertical" \| "horizontal"` | — | — |
+| `valueKey` | `string` | — | — |
+| `reverse` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2104,13 +2104,13 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `StepItem[]` | — | — |
-| `size` | `ControlSize` | `"md"` | — |
-| `color` | `ControlColor` | `"primary"` | — |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
-| `valueKey` | `string` | `"value"` | — |
-| `linear` | `boolean` | `true` | 是否必须按顺序推进，默认开启。 |
-| `disabled` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `size` | `ControlSize` | — | — |
+| `color` | `ControlColor` | — | — |
+| `orientation` | `"horizontal" \| "vertical"` | — | — |
+| `valueKey` | `string` | — | — |
+| `linear` | `boolean` | — | 是否必须按顺序推进，默认开启。 |
+| `disabled` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2128,19 +2128,19 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `label` | `string` | `undefined` | — |
+| `label` | `string` | — | — |
 | `value` | `number \| string` | — | — |
-| `prefix` | `string` | `undefined` | — |
-| `suffix` | `string` | `undefined` | — |
-| `precision` | `number` | `0` | — |
-| `separator` | `string` | `"` | — |
-| `hint` | `string` | `undefined` | — |
-| `icon` | `string` | `undefined` | — |
-| `tone` | `StatisticTone` | `"default"` | — |
-| `trend` | `StatisticTrend` | `undefined` | — |
-| `animated` | `boolean` | `true` | — |
-| `duration` | `number` | `1200` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `prefix` | `string` | — | — |
+| `suffix` | `string` | — | — |
+| `precision` | `number` | — | — |
+| `separator` | `string` | — | — |
+| `hint` | `string` | — | — |
+| `icon` | `string` | — | — |
+| `tone` | `StatisticTone` | — | — |
+| `trend` | `StatisticTrend` | — | — |
+| `animated` | `boolean` | — | — |
+| `duration` | `number` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## CountTo
@@ -2152,13 +2152,13 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `value` | `number` | — | — |
-| `from` | `number` | `0` | 动画起点，默认 0。 |
-| `duration` | `number` | `1200` | 动画时长（毫秒），默认 1200。 |
-| `precision` | `number` | `0` | — |
-| `separator` | `string` | `"` | — |
-| `prefix` | `string` | `""` | — |
-| `suffix` | `string` | `""` | — |
-| `animated` | `boolean` | `true` | — |
+| `from` | `number` | — | 动画起点，默认 0。 |
+| `duration` | `number` | — | 动画时长（毫秒），默认 1200。 |
+| `precision` | `number` | — | — |
+| `separator` | `string` | — | — |
+| `prefix` | `string` | — | — |
+| `suffix` | `string` | — | — |
+| `animated` | `boolean` | — | — |
 
 ## Progress
 
@@ -2168,17 +2168,17 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `max` | `number` | `100` | 最大值，默认 100。 |
-| `size` | `ControlSize` | `"md"` | 尺寸，与 Nuxt UI 的 `size` 对齐。 |
-| `color` | `ControlColor` | `"primary"` | 语义色。 |
-| `orientation` | `"horizontal" \| "vertical"` | `"horizontal"` | — |
-| `status` | `boolean` | `false` | 强制显示数值；未传 `label` 时默认显示。 |
-| `inverted` | `boolean` | `false` | — |
-| `animation` | `"carousel" \| "carousel-inverse" \| "swing" \| "elastic"` | `"carousel"` | — |
-| `label` | `string` | `undefined` | 状态区文案（通常放在进度条末端）。 |
-| `showValue` | `boolean` | `true` | 是否显示百分比，默认 `true`。 |
-| `format` | `(percent: number) => string` | `undefined` | 自定义百分比文案。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `max` | `number` | — | 最大值，默认 100。 |
+| `size` | `ControlSize` | — | 尺寸，与 Nuxt UI 的 `size` 对齐。 |
+| `color` | `ControlColor` | — | 语义色。 |
+| `orientation` | `"horizontal" \| "vertical"` | — | — |
+| `status` | `boolean` | — | 强制显示数值；未传 `label` 时默认显示。 |
+| `inverted` | `boolean` | — | — |
+| `animation` | `"carousel" \| "carousel-inverse" \| "swing" \| "elastic"` | — | — |
+| `label` | `string` | — | 状态区文案（通常放在进度条末端）。 |
+| `showValue` | `boolean` | — | 是否显示百分比，默认 `true`。 |
+| `format` | `(percent: number) => string` | — | 自定义百分比文案。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ## JsonViewer
@@ -2190,17 +2190,17 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `value` | `unknown` | — | 任意 JSON 值（对象、数组或基本类型）。 |
-| `rootLabel` | `string` | `"root"` | 根节点标签，默认 `root`。 |
-| `defaultExpandedDepth` | `number` | `1` | 初始展开层数：0 仅根收起，1 展开根，2 再展开第一层，默认 1。 |
-| `maxHeight` | `string` | `"24rem"` | 内容区最大高度，默认 `24rem`。 |
-| `copyable` | `boolean` | `true` | 显示复制按钮，默认 `true`。 |
-| `bordered` | `boolean` | `true` | 是否带边框与底色，默认 `true`。 |
-| `copyLabel` | `string` | `undefined` | — |
-| `copiedLabel` | `string` | `undefined` | — |
-| `emptyLabel` | `string` | `undefined` | — |
-| `expandLabel` | `string` | `undefined` | — |
-| `collapseLabel` | `string` | `undefined` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `rootLabel` | `string` | — | 根节点标签，默认 `root`。 |
+| `defaultExpandedDepth` | `number` | — | 初始展开层数：0 仅根收起，1 展开根，2 再展开第一层，默认 1。 |
+| `maxHeight` | `string` | — | 内容区最大高度，默认 `24rem`。 |
+| `copyable` | `boolean` | — | 显示复制按钮，默认 `true`。 |
+| `bordered` | `boolean` | — | 是否带边框与底色，默认 `true`。 |
+| `copyLabel` | `string` | — | — |
+| `copiedLabel` | `string` | — | — |
+| `emptyLabel` | `string` | — | — |
+| `expandLabel` | `string` | — | — |
+| `collapseLabel` | `string` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2218,26 +2218,26 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `value` | `string` | — | 需要编码的文本（网址、文本片段等）。 |
-| `size` | `number \| string` | `180` | 展示尺寸，数字按 px 处理，默认 180。 |
-| `level` | `QrCodeLevel` | `"M"` | 纠错等级，默认 `M`。 |
-| `margin` | `number` | `2` | 静区宽度（模块数），默认 2。 |
-| `minVersion` | `number` | `undefined` | — |
-| `maxVersion` | `number` | `undefined` | — |
-| `maskPattern` | `number` | `undefined` | — |
-| `boostEcc` | `boolean` | `undefined` | — |
-| `invert` | `boolean` | `false` | — |
-| `foreground` | `string` | `"#000000"` | 深色模块颜色。 |
-| `background` | `string` | `"#ffffff"` | 浅色模块颜色。 |
-| `alt` | `string` | `undefined` | 无障碍名称，缺省走 `uiConfig.qrcode.alt`。 |
-| `loading` | `boolean` | `false` | 生成中：覆盖二维码并显示加载态。 |
-| `expired` | `boolean` | `false` | 已过期：覆盖二维码并提供刷新操作。 |
-| `loadingText` | `string` | `undefined` | — |
-| `expiredText` | `string` | `undefined` | — |
-| `refreshText` | `string` | `undefined` | — |
-| `errorText` | `string` | `undefined` | — |
-| `downloadable` | `boolean` | `false` | 是否显示下载按钮。 |
-| `downloadName` | `string` | `undefined` | 下载文件名，默认 `qrcode.svg`。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `size` | `number \| string` | — | 展示尺寸，数字按 px 处理，默认 180。 |
+| `level` | `QrCodeLevel` | — | 纠错等级，默认 `M`。 |
+| `margin` | `number` | — | 静区宽度（模块数），默认 2。 |
+| `minVersion` | `number` | — | — |
+| `maxVersion` | `number` | — | — |
+| `maskPattern` | `number` | — | — |
+| `boostEcc` | `boolean` | — | — |
+| `invert` | `boolean` | — | — |
+| `foreground` | `string` | — | 深色模块颜色。 |
+| `background` | `string` | — | 浅色模块颜色。 |
+| `alt` | `string` | — | 无障碍名称，缺省走 `uiConfig.qrcode.alt`。 |
+| `loading` | `boolean` | — | 生成中：覆盖二维码并显示加载态。 |
+| `expired` | `boolean` | — | 已过期：覆盖二维码并提供刷新操作。 |
+| `loadingText` | `string` | — | — |
+| `expiredText` | `string` | — | — |
+| `refreshText` | `string` | — | — |
+| `errorText` | `string` | — | — |
+| `downloadable` | `boolean` | — | 是否显示下载按钮。 |
+| `downloadName` | `string` | — | 下载文件名，默认 `qrcode.svg`。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2257,26 +2257,26 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `readonly unknown[]` | — | — |
-| `itemKey` | `ListKey` | `undefined` | 列表项主键：字段路径或函数；缺省用索引。 |
-| `title` | `string` | `undefined` | — |
-| `description` | `string` | `undefined` | — |
-| `loading` | `boolean` | `false` | — |
-| `loadingText` | `string` | `undefined` | — |
-| `loadingRows` | `number` | `3` | — |
-| `error` | `string \| Error \| boolean \| null` | `null` | — |
-| `errorText` | `string` | `undefined` | — |
-| `retryable` | `boolean` | `true` | — |
-| `retryText` | `string` | `undefined` | — |
-| `emptyText` | `string` | `undefined` | — |
-| `emptyDescription` | `string` | `undefined` | — |
-| `emptyIcon` | `string` | `"i-lucide-inbox"` | — |
-| `bordered` | `boolean` | `true` | — |
-| `divided` | `boolean` | `true` | — |
-| `dense` | `boolean` | `false` | — |
-| `selectable` | `boolean` | `false` | — |
-| `multiple` | `boolean` | `false` | — |
-| `disabled` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `itemKey` | `ListKey` | — | 列表项主键：字段路径或函数；缺省用索引。 |
+| `title` | `string` | — | — |
+| `description` | `string` | — | — |
+| `loading` | `boolean` | — | — |
+| `loadingText` | `string` | — | — |
+| `loadingRows` | `number` | — | — |
+| `error` | `string \| Error \| boolean \| null` | — | — |
+| `errorText` | `string` | — | — |
+| `retryable` | `boolean` | — | — |
+| `retryText` | `string` | — | — |
+| `emptyText` | `string` | — | — |
+| `emptyDescription` | `string` | — | — |
+| `emptyIcon` | `string` | — | — |
+| `bordered` | `boolean` | — | — |
+| `divided` | `boolean` | — | — |
+| `dense` | `boolean` | — | — |
+| `selectable` | `boolean` | — | — |
+| `multiple` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2307,23 +2307,23 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `readonly unknown[]` | — | — |
-| `itemHeight` | `number` | `44` | 固定行高（像素），默认 44。 |
-| `height` | `number \| string` | `320` | 视口高度：数字按 px，字符串原样作为 CSS 值。 |
-| `overscan` | `number` | `3` | 视口上下额外渲染的条目数，默认 3。 |
-| `itemKey` | `ListKey` | `undefined` | 列表项主键：字段路径或函数；缺省用索引。 |
-| `loading` | `boolean` | `false` | — |
-| `loadingText` | `string` | `undefined` | — |
-| `error` | `string \| Error \| boolean \| null` | `null` | — |
-| `errorText` | `string` | `undefined` | — |
-| `retryable` | `boolean` | `true` | — |
-| `retryText` | `string` | `undefined` | — |
-| `emptyText` | `string` | `undefined` | — |
-| `emptyDescription` | `string` | `undefined` | — |
-| `emptyIcon` | `string` | `"i-lucide-inbox"` | — |
-| `selectable` | `boolean` | `false` | — |
-| `multiple` | `boolean` | `false` | — |
-| `disabled` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `itemHeight` | `number` | — | 固定行高（像素），默认 44。 |
+| `height` | `number \| string` | — | 视口高度：数字按 px，字符串原样作为 CSS 值。 |
+| `overscan` | `number` | — | 视口上下额外渲染的条目数，默认 3。 |
+| `itemKey` | `ListKey` | — | 列表项主键：字段路径或函数；缺省用索引。 |
+| `loading` | `boolean` | — | — |
+| `loadingText` | `string` | — | — |
+| `error` | `string \| Error \| boolean \| null` | — | — |
+| `errorText` | `string` | — | — |
+| `retryable` | `boolean` | — | — |
+| `retryText` | `string` | — | — |
+| `emptyText` | `string` | — | — |
+| `emptyDescription` | `string` | — | — |
+| `emptyIcon` | `string` | — | — |
+| `selectable` | `boolean` | — | — |
+| `multiple` | `boolean` | — | — |
+| `disabled` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2353,13 +2353,13 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `locale` | `string` | `"zh-CN"` | 区域语言，用于月份与星期文案。 |
-| `firstDayOfWeek` | `number` | `1` | 一周起始：0 = 周日，1 = 周一。 |
-| `min` | `CalendarDate` | `undefined` | 可选最早日期。 |
-| `max` | `CalendarDate` | `undefined` | 可选最晚日期。 |
-| `disabledDate` | `(date: CalendarDate) => boolean` | `undefined` | 自定义禁用规则。 |
-| `showToday` | `boolean` | `true` | 是否展示「今天」快捷按钮。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `locale` | `string` | — | 区域语言，用于月份与星期文案。 |
+| `firstDayOfWeek` | `number` | — | 一周起始：0 = 周日，1 = 周一。 |
+| `min` | `CalendarDate` | — | 可选最早日期。 |
+| `max` | `CalendarDate` | — | 可选最晚日期。 |
+| `disabledDate` | `(date: CalendarDate) => boolean` | — | 自定义禁用规则。 |
+| `showToday` | `boolean` | — | 是否展示「今天」快捷按钮。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2378,16 +2378,16 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `src` | `string` | `""` | — |
-| `alt` | `string` | `""` | — |
-| `fit` | `ImageFit` | `"cover"` | 对应 `object-fit`。 |
-| `width` | `number \| string` | `undefined` | 容器宽度：数字按 px，字符串原样作为 CSS 值。 |
-| `height` | `number \| string` | `undefined` | 容器高度：数字按 px，字符串原样作为 CSS 值。 |
-| `radius` | `"none" \| "sm" \| "md" \| "lg" \| "full"` | `"md"` | — |
-| `lazy` | `boolean` | `true` | — |
-| `preview` | `boolean` | `false` | 点击是否打开灯箱预览。 |
-| `placeholder` | `string` | `undefined` | 加载中的占位图地址。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `src` | `string` | — | — |
+| `alt` | `string` | — | — |
+| `fit` | `ImageFit` | — | 对应 `object-fit`。 |
+| `width` | `number \| string` | — | 容器宽度：数字按 px，字符串原样作为 CSS 值。 |
+| `height` | `number \| string` | — | 容器高度：数字按 px，字符串原样作为 CSS 值。 |
+| `radius` | `"none" \| "sm" \| "md" \| "lg" \| "full"` | — | — |
+| `lazy` | `boolean` | — | — |
+| `preview` | `boolean` | — | 点击是否打开灯箱预览。 |
+| `placeholder` | `string` | — | 加载中的占位图地址。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2406,15 +2406,15 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `src` | `string` | `""` | — |
-| `alt` | `string` | `""` | — |
-| `minScale` | `number` | `0.5` | — |
-| `maxScale` | `number` | `4` | — |
-| `zoomStep` | `number` | `0.25` | — |
-| `rotateStep` | `number` | `90` | — |
-| `downloadable` | `boolean` | `true` | 是否提供下载按钮。 |
-| `closeOnOverlay` | `boolean` | `true` | 点击遮罩是否关闭。 |
-| `ui` | `UIProp` | `undefined` | — |
+| `src` | `string` | — | — |
+| `alt` | `string` | — | — |
+| `minScale` | `number` | — | — |
+| `maxScale` | `number` | — | — |
+| `zoomStep` | `number` | — | — |
+| `rotateStep` | `number` | — | — |
+| `downloadable` | `boolean` | — | 是否提供下载按钮。 |
+| `closeOnOverlay` | `boolean` | — | 点击遮罩是否关闭。 |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2432,9 +2432,9 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `items` | `AvatarGroupItem[]` | — | — |
-| `max` | `number` | `4` | 最多展示的头像数，超出折叠。 |
-| `size` | `ControlSize` | `"md"` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `max` | `number` | — | 最多展示的头像数，超出折叠。 |
+| `size` | `ControlSize` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2451,15 +2451,15 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `before` | `string` | `""` | 变更前文本。 |
-| `after` | `string` | `""` | 变更后文本。 |
-| `mode` | `"unified" \| "split"` | `"unified"` | 统一视图（单列）或并排视图（左右两列）。 |
-| `title` | `string` | `""` | 顶部标题，通常为文件名。 |
-| `showLineNumbers` | `boolean` | `true` | — |
-| `showStats` | `boolean` | `true` | — |
-| `emptyText` | `string` | `undefined` | — |
-| `maxHeight` | `string \| number` | `undefined` | 内容区最大高度（数字按 px 处理），超出滚动。 |
-| `ui` | `UIProp` | `undefined` | 逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。 |
+| `before` | `string` | — | 变更前文本。 |
+| `after` | `string` | — | 变更后文本。 |
+| `mode` | `"unified" \| "split"` | — | 统一视图（单列）或并排视图（左右两列）。 |
+| `title` | `string` | — | 顶部标题，通常为文件名。 |
+| `showLineNumbers` | `boolean` | — | — |
+| `showStats` | `boolean` | — | — |
+| `emptyText` | `string` | — | — |
+| `maxHeight` | `string \| number` | — | 内容区最大高度（数字按 px 处理），超出滚动。 |
+| `ui` | `UIProp` | — | 逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。 |
 | `class` | `ClassValue` | — | — |
 
 ### Slots
@@ -2477,8 +2477,8 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `disabled` | `boolean` | `false` | — |
-| `ui` | `UIProp` | `undefined` | — |
+| `disabled` | `boolean` | — | — |
+| `ui` | `UIProp` | — | — |
 | `class` | `ClassValue` | — | — |
 
 ### Emits
@@ -2496,7 +2496,7 @@
 
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
-| `permission` | `string \| readonly string[]` | `undefined` | — |
-| `role` | `string \| readonly string[]` | `undefined` | — |
-| `mode` | `AccessMode` | `"any"` | — |
-| `reverse` | `boolean` | `false` | 反转判定：不具备权限时渲染默认插槽。 |
+| `permission` | `string \| readonly string[]` | — | — |
+| `role` | `string \| readonly string[]` | — | — |
+| `mode` | `AccessMode` | — | — |
+| `reverse` | `boolean` | — | 反转判定：不具备权限时渲染默认插槽。 |

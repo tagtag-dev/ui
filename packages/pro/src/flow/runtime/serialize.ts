@@ -443,46 +443,10 @@ function parseNodeData(raw: unknown): Record<string, FlowNodeDataEntry[]> {
   return result;
 }
 
-function parseLegacyV1(raw: Record<string, unknown>): FlowInstance {
-  const currentNodeKey = text(raw.currentNodeKey) ?? null;
-  const tasks = parseTasks(raw.tasks);
-  const tokens: FlowToken[] = [];
-  if (currentNodeKey) {
-    const waiting = tasks.some(
-      (task) =>
-        task.nodeKey === currentNodeKey && (task.status === "pending" || task.status === "claimed"),
-    );
-    tokens.push({
-      id: "tk1",
-      nodeKey: currentNodeKey,
-      attempt: 1,
-      status: waiting ? "waiting" : "active",
-    });
-  }
-  return {
-    id: text(raw.id)!,
-    schemaId: text(raw.schemaId)!,
-    status: raw.status as FlowInstanceStatus,
-    currentNodeKey,
-    tokens,
-    completedNodeKeys: stringList(raw.completedNodeKeys),
-    variables: isRecord(raw.variables) ? { ...raw.variables } : {},
-    tasks,
-    ccs: [],
-    nodeData: {},
-    history: parseHistoryList(raw.history),
-    issues: parseIssues(raw.issues),
-    events: [],
-    startedAt: finite(raw.startedAt, 0),
-    updatedAt: finite(raw.updatedAt, 0),
-    revision: 0,
-  };
-}
-
 /**
  * 恢复实例快照：白名单字段 + 元素级校验，非法任务 / 轨迹 / 问题会被丢弃。
  *
- * <p>支持 v1（单令牌旧快照，会迁移成单个令牌）与 v2（多令牌完整快照）。
+ * <p>仅支持当前 v2（多令牌完整快照）格式。
  * instance key 与任务 key 不做重排，保证与已保存的轨迹一致；调用方应确保 Schema 未变。
  */
 export function parseFlowInstance(input: unknown): FlowInstance {
@@ -495,15 +459,13 @@ export function parseFlowInstance(input: unknown): FlowInstance {
     }
   }
   if (!isRecord(raw)) throw new Error("流程实例必须是对象");
-  if (raw.version !== 1 && raw.version !== 2) throw new Error("仅支持 version 1 / 2 的流程实例");
+  if (raw.version !== 2) throw new Error("仅支持 version 2 的流程实例");
   if (!STATUSES.includes(raw.status as FlowInstanceStatus)) {
     throw new Error("流程实例状态无效");
   }
   const id = text(raw.id);
   const schemaId = text(raw.schemaId);
   if (!id || !schemaId) throw new Error("流程实例缺少 id 或 schemaId");
-  if (raw.version === 1) return parseLegacyV1(raw);
-
   const currentNodeKey = text(raw.currentNodeKey) ?? null;
   const instance: FlowInstance = {
     id,

@@ -8,52 +8,50 @@
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    name?: string;
-    label?: string;
-    description?: string;
-    help?: string;
-    hint?: string;
-    error?: boolean | string;
-    required?: boolean;
-    size?: "sm" | "md" | "lg";
-    orientation?: "vertical" | "horizontal";
-    /** 在 `Form` 的栅格里跨列。 */
-    span?: 1 | 2 | 3 | "full";
-    errorPattern?: RegExp;
-    eagerValidation?: boolean;
-    validateOnInputDelay?: number;
-    /** 逐槽位覆写 `UFormField`。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    name: undefined,
-    label: undefined,
-    description: undefined,
-    help: undefined,
-    hint: undefined,
-    error: undefined,
-    required: false,
-    size: "md",
-    orientation: "vertical",
-    span: 1,
-    errorPattern: undefined,
-    eagerValidation: false,
-    validateOnInputDelay: undefined,
-    ui: undefined,
-  },
-);
+const {
+  name,
+  label,
+  description,
+  help,
+  hint,
+  error = undefined,
+  required = false,
+  size = "md",
+  orientation = "vertical",
+  span = 1,
+  errorPattern,
+  eagerValidation = false,
+  validateOnInputDelay,
+  ui,
+  class: klass,
+} = defineProps<{
+  name?: string;
+  label?: string;
+  description?: string;
+  help?: string;
+  hint?: string;
+  error?: boolean | string;
+  required?: boolean;
+  size?: "sm" | "md" | "lg";
+  orientation?: "vertical" | "horizontal";
+  /** 在 `Form` 的栅格里跨列。 */
+  span?: 1 | 2 | 3 | "full";
+  errorPattern?: RegExp;
+  eagerValidation?: boolean;
+  validateOnInputDelay?: number;
+  /** 逐槽位覆写 `UFormField`。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const spanClass = computed(() => {
-  if (props.span === "full") return "sm:col-span-full";
-  if (props.span === 2) return "sm:col-span-2";
-  if (props.span === 3) return "sm:col-span-3";
+  if (span === "full") return "sm:col-span-full";
+  if (span === 2) return "sm:col-span-2";
+  if (span === 3) return "sm:col-span-3";
   return "";
 });
 
-const resolvedUi = computed(() => resolveUi({ root: spanClass.value }, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({ root: spanClass.value }, ui, klass));
 </script>
 
 <template>

@@ -15,72 +15,68 @@ import {
 } from "../../ui";
 import { uiConfig } from "../../config";
 
-const props = withDefaults(
-  defineProps<{
-    /** 监听的滚动容器选择器或元素；缺省监听窗口。 */
-    target?: string | HTMLElement;
-    /** 出现阈值（像素），默认 240。 */
-    threshold?: number;
-    /** 定位方式。 */
-    position?: "fixed" | "absolute";
-    right?: string;
-    bottom?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: "solid" | "soft" | "subtle" | "outline" | "ghost" | "link";
-    icon?: string;
-    /** 无障碍标签，默认读 `uiConfig.backTop.label`。 */
-    label?: string;
-    zIndex?: number;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    target: undefined,
-    threshold: 240,
-    position: "fixed",
-    right: "1.5rem",
-    bottom: "1.5rem",
-    size: "md",
-    color: "neutral",
-    variant: "soft",
-    icon: "i-lucide-arrow-up",
-    label: undefined,
-    zIndex: 40,
-    ui: undefined,
-  },
-);
+const {
+  target,
+  threshold = 240,
+  position = "fixed",
+  right = "1.5rem",
+  bottom = "1.5rem",
+  size = "md",
+  color = "neutral",
+  variant = "soft",
+  icon = "i-lucide-arrow-up",
+  label,
+  zIndex = 40,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 监听的滚动容器选择器或元素；缺省监听窗口。 */
+  target?: string | HTMLElement;
+  /** 出现阈值（像素），默认 240。 */
+  threshold?: number;
+  /** 定位方式。 */
+  position?: "fixed" | "absolute";
+  right?: string;
+  bottom?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: "solid" | "soft" | "subtle" | "outline" | "ghost" | "link";
+  icon?: string;
+  /** 无障碍标签，默认读 `uiConfig.backTop.label`。 */
+  label?: string;
+  zIndex?: number;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const visible = ref(false);
 let container: HTMLElement | Window | undefined;
 
-const labelText = computed(() => props.label ?? uiConfig.backTop.label);
+const labelText = computed(() => label ?? uiConfig.backTop.label);
 
-const resolvedThreshold = computed(() =>
-  Number.isFinite(props.threshold) ? props.threshold : 240,
-);
-const resolvedZIndex = computed(() => (Number.isFinite(props.zIndex) ? props.zIndex : 40));
+const resolvedThreshold = computed(() => (Number.isFinite(threshold) ? threshold : 240));
+const resolvedZIndex = computed(() => (Number.isFinite(zIndex) ? zIndex : 40));
 
-const resolvedUi = computed(() => resolveUi({ root: "transition-opacity" }, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({ root: "transition-opacity" }, ui, klass));
 
 const positionStyle = computed(() => ({
-  position: props.position,
-  right: props.right,
-  bottom: props.bottom,
+  position: position,
+  right: right,
+  bottom: bottom,
   zIndex: resolvedZIndex.value,
 }));
 
 function resolveContainer(): HTMLElement | Window {
-  if (props.target instanceof HTMLElement) return props.target;
-  if (typeof props.target === "string" && props.target) {
-    if (props.target.startsWith("#")) {
-      const raw = props.target.slice(1);
+  if (target instanceof HTMLElement) return target;
+  if (typeof target === "string" && target) {
+    if (target.startsWith("#")) {
+      const raw = target.slice(1);
       if (!raw) return window;
       const byId = document.getElementById(raw);
       if (byId) return byId;
     }
     try {
-      return document.querySelector<HTMLElement>(props.target) ?? window;
+      return document.querySelector<HTMLElement>(target) ?? window;
     } catch {
       return window;
     }
@@ -111,16 +107,16 @@ function unbind(): void {
 function toTop(): void {
   const behavior: ScrollBehavior = "smooth";
   if (container instanceof HTMLElement) {
-    if (typeof container.scrollTo === "function") container.scrollTo({ top: 0, behavior });
+    container.scrollTo({ top: 0, behavior });
     return;
   }
-  if (typeof window.scrollTo === "function") window.scrollTo({ top: 0, behavior });
+  window.scrollTo({ top: 0, behavior });
 }
 
 onMounted(bind);
 onBeforeUnmount(unbind);
-watch(() => props.target, bind);
-watch(() => props.threshold, handleScroll);
+watch(() => target, bind);
+watch(() => threshold, handleScroll);
 </script>
 
 <template>

@@ -14,48 +14,46 @@ import type {
 } from "../../ui";
 import { uiConfig } from "../../config";
 
-const props = withDefaults(
-  defineProps<{
-    title?: string;
-    description?: string;
-    showSettings?: boolean;
-    showRefresh?: boolean;
-    refreshing?: boolean;
-    showExport?: boolean;
-    exportFormat?: DataTableExportFormat;
-    exporting?: boolean;
-    showFullscreen?: boolean;
-    showExpandControls?: boolean;
-    hasActiveFilters?: boolean;
-    activeFiltersText?: string;
-    isFullscreen?: boolean;
-    density: DataTableDensity;
-    densityOptions: { value: DataTableDensity; label: string }[];
-    columns: DataTableColumn[];
-    columnVisibility: Record<string, boolean>;
-    columnPinning?: DataTablePinning;
-    selectedRows: unknown[];
-    selectedRowKeys?: string[];
-    selectedCount: number;
-  }>(),
-  {
-    title: "",
-    description: "",
-    showSettings: false,
-    showRefresh: false,
-    refreshing: false,
-    showExport: false,
-    exportFormat: "csv",
-    exporting: false,
-    showFullscreen: false,
-    showExpandControls: false,
-    hasActiveFilters: false,
-    activeFiltersText: "",
-    isFullscreen: false,
-    columnPinning: () => ({}),
-    selectedRowKeys: () => [],
-  },
-);
+const {
+  title = "",
+  description = "",
+  showSettings = false,
+  showRefresh = false,
+  refreshing = false,
+  showExport = false,
+  exportFormat = "csv",
+  exporting = false,
+  showFullscreen = false,
+  showExpandControls = false,
+  hasActiveFilters = false,
+  activeFiltersText = "",
+  isFullscreen = false,
+  columnPinning = {},
+  selectedRowKeys = [],
+  columns,
+} = defineProps<{
+  title?: string;
+  description?: string;
+  showSettings?: boolean;
+  showRefresh?: boolean;
+  refreshing?: boolean;
+  showExport?: boolean;
+  exportFormat?: DataTableExportFormat;
+  exporting?: boolean;
+  showFullscreen?: boolean;
+  showExpandControls?: boolean;
+  hasActiveFilters?: boolean;
+  activeFiltersText?: string;
+  isFullscreen?: boolean;
+  density: DataTableDensity;
+  densityOptions: { value: DataTableDensity; label: string }[];
+  columns: DataTableColumn[];
+  columnVisibility: Record<string, boolean>;
+  columnPinning?: DataTablePinning;
+  selectedRows: unknown[];
+  selectedRowKeys?: string[];
+  selectedCount: number;
+}>();
 
 const emit = defineEmits<{
   "update:density": [value: DataTableDensity];
@@ -76,8 +74,8 @@ const dragIndex = ref<number | null>(null);
 const dragOverIndex = ref<number | null>(null);
 
 function pinStateOf(key: string): "left" | "right" | undefined {
-  if (props.columnPinning.left?.includes(key)) return "left";
-  if (props.columnPinning.right?.includes(key)) return "right";
+  if (columnPinning.left?.includes(key)) return "left";
+  if (columnPinning.right?.includes(key)) return "right";
   return undefined;
 }
 
@@ -99,7 +97,7 @@ function onColumnDrop(index: number): void {
   dragIndex.value = null;
   dragOverIndex.value = null;
   if (from === null || from === index) return;
-  const keys = props.columns.map((column) => column.key);
+  const keys = columns.map((column) => column.key);
   const [moved] = keys.splice(from, 1);
   if (moved === undefined) return;
   keys.splice(index, 0, moved);

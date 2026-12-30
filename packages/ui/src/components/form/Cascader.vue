@@ -19,34 +19,32 @@ import {
 
 const model = defineModel<CascaderValue[]>({ default: () => [] });
 
-const props = withDefaults(
-  defineProps<{
-    options: CascaderOption[];
-    placeholder?: string;
-    /** 已选路径的展示分隔符，默认 `" / "`。 */
-    separator?: string;
-    clearable?: boolean;
-    /** 任意一级都可选中并提交，默认 false（必须选到末级）。 */
-    changeOnSelect?: boolean;
-    disabled?: boolean;
-    size?: ControlSize;
-    color?: ControlColor;
-    emptyText?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    placeholder: undefined,
-    separator: " / ",
-    clearable: true,
-    changeOnSelect: false,
-    disabled: false,
-    size: "md",
-    color: "primary",
-    emptyText: undefined,
-    ui: undefined,
-  },
-);
+const {
+  placeholder,
+  separator = " / ",
+  clearable = true,
+  changeOnSelect = false,
+  disabled = false,
+  size = "md",
+  emptyText,
+  ui,
+  options,
+  class: klass,
+} = defineProps<{
+  options: CascaderOption[];
+  placeholder?: string;
+  /** 已选路径的展示分隔符，默认 `" / "`。 */
+  separator?: string;
+  clearable?: boolean;
+  /** 任意一级都可选中并提交，默认 false（必须选到末级）。 */
+  changeOnSelect?: boolean;
+  disabled?: boolean;
+  size?: ControlSize;
+  color?: ControlColor;
+  emptyText?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   change: [value: CascaderValue[]];
@@ -73,8 +71,8 @@ function findOption(
 }
 
 const columns = computed<CascaderOption[][]>(() => {
-  const result: CascaderOption[][] = [props.options];
-  let level: readonly CascaderOption[] = props.options;
+  const result: CascaderOption[][] = [options];
+  let level: readonly CascaderOption[] = options;
   for (const value of draft.value) {
     const option = findOption(level, value);
     if (!option || !hasChildren(option)) break;
@@ -87,7 +85,7 @@ const columns = computed<CascaderOption[][]>(() => {
 
 const selectedLabels = computed(() => {
   const labels: string[] = [];
-  let level: readonly CascaderOption[] = props.options;
+  let level: readonly CascaderOption[] = options;
   for (const value of model.value ?? []) {
     const option = findOption(level, value);
     if (!option) {
@@ -100,22 +98,20 @@ const selectedLabels = computed(() => {
   return labels;
 });
 
-const displayText = computed(() => selectedLabels.value.join(props.separator));
-const showClear = computed(
-  () => props.clearable && !props.disabled && (model.value?.length ?? 0) > 0,
-);
-const placeholderText = computed(() => props.placeholder ?? uiConfig.form.selectPlaceholder);
-const emptyTextResolved = computed(() => props.emptyText ?? uiConfig.cascader.empty);
+const displayText = computed(() => selectedLabels.value.join(separator));
+const showClear = computed(() => clearable && !disabled && (model.value?.length ?? 0) > 0);
+const placeholderText = computed(() => placeholder ?? uiConfig.form.selectPlaceholder);
+const emptyTextResolved = computed(() => emptyText ?? uiConfig.cascader.empty);
 
 function selectedAt(depth: number): CascaderValue | undefined {
   return draft.value[depth];
 }
 
 function choose(option: CascaderOption, depth: number): void {
-  if (props.disabled || option.disabled) return;
+  if (disabled || option.disabled) return;
   const next = [...draft.value.slice(0, depth), option.value];
   draft.value = next;
-  if (!hasChildren(option) || props.changeOnSelect) {
+  if (!hasChildren(option) || changeOnSelect) {
     model.value = next;
     emit("change", next);
     open.value = false;
@@ -131,8 +127,8 @@ function handleClear(): void {
 }
 
 const triggerSize = computed(() => {
-  if (props.size === "sm") return "h-8 px-2.5 text-xs";
-  if (props.size === "lg") return "h-10 px-3.5 text-sm";
+  if (size === "sm") return "h-8 px-2.5 text-xs";
+  if (size === "lg") return "h-10 px-3.5 text-sm";
   return "h-9 px-3 text-sm";
 });
 
@@ -151,8 +147,8 @@ const resolvedUi = computed(() =>
       optionActive: "bg-primary/10 font-medium text-primary",
       empty: "px-4 py-6 text-center text-xs text-dimmed",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

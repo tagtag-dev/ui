@@ -30,7 +30,7 @@ export const FLOW_NODE_DEFINITIONS: FlowNodeDefinition[] = [
     description: "按审批人推进",
     icon: "i-lucide-user-check",
     tone: "primary",
-    defaults: { assignee: "" },
+    defaults: {},
   },
   {
     type: "condition",

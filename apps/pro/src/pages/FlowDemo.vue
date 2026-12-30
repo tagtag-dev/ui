@@ -12,6 +12,7 @@ import {
   delegateTask,
   getActiveNodeKeys,
   parseFlowInstance,
+  parseFlowSchema,
   serializeFlowInstanceToString,
   serializeFlowSchemaToString,
   startFlowInstance,
@@ -137,10 +138,30 @@ const leaveFormSchema = createFormSchema({
 
 const formSchemas: Record<string, FormSchemaV1> = { "leave-request": leaveFormSchema };
 
+const DRAFT_STORAGE_KEY = "tagjs-pro-flow-draft";
+
+function readDraft(): FlowSchemaV1 | null {
+  try {
+    const raw = window.localStorage.getItem(DRAFT_STORAGE_KEY);
+    return raw ? parseFlowSchema(raw) : null;
+  } catch {
+    return null;
+  }
+}
+
+function writeDraft(schema: FlowSchemaV1): void {
+  try {
+    window.localStorage.setItem(DRAFT_STORAGE_KEY, serializeFlowSchemaToString(schema));
+  } catch {
+    // 隐私模式下 localStorage 不可写，忽略即可。
+  }
+}
+
 const resetKey = shallowRef(0);
 const designerRef = shallowRef<InstanceType<typeof FlowDesigner> | null>(null);
-const latest = shallowRef<FlowSchemaV1>(sampleSchema);
-const schemaJson = shallowRef(serializeFlowSchemaToString(sampleSchema));
+const initialSchema = shallowRef<FlowSchemaV1>(readDraft() ?? sampleSchema);
+const latest = shallowRef<FlowSchemaV1>(initialSchema.value);
+const schemaJson = shallowRef(serializeFlowSchemaToString(initialSchema.value));
 
 const issues = computed(() => validateFlowSchema(latest.value));
 const nodeCount = computed(() => latest.value.nodes.length);
@@ -385,6 +406,7 @@ function stopRuntime(): void {
 function onChange(schema: FlowSchemaV1): void {
   latest.value = schema;
   schemaJson.value = serializeFlowSchemaToString(schema);
+  writeDraft(schema);
 }
 
 function onExport(json: string): void {
@@ -392,7 +414,13 @@ function onExport(json: string): void {
 }
 
 function reset(): void {
+  try {
+    window.localStorage.removeItem(DRAFT_STORAGE_KEY);
+  } catch {
+    // 忽略隐私模式下的存储异常。
+  }
   resetKey.value += 1;
+  initialSchema.value = sampleSchema;
   latest.value = sampleSchema;
   schemaJson.value = serializeFlowSchemaToString(sampleSchema);
   instance.value = null;
@@ -423,7 +451,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
   >
     <main id="deck-main" class="relative">
       <!-- 01 封面 -->
-      <SlideSection :index="1" eyebrow="FLOW DESIGNER" title="企业级流程设计器" cover wide>
+      <SlideSection :index="1" eyebrow="FLOW DESIGNER" title="企业级流程设计器" cover>
         <div class="pt-1 lg:pt-3">
           <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
             <div class="min-w-0 lg:col-span-5">
@@ -487,7 +515,6 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
         eyebrow="LIVE PLAYGROUND"
         title="在线流程设计器"
         description="示例：请假审批流，涵盖会签、条件分支、并行网关（fork / join）与字段级权限。"
-        tone="info"
         wide
       >
         <template #actions>
@@ -513,11 +540,12 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
           </UBadge>
           <UButton
             icon="i-lucide-rotate-ccw"
-            label="重置示例"
+            label="重置为示例"
             color="neutral"
             variant="outline"
             size="sm"
             class="rounded-none"
+            title="清除本地草稿并恢复示例流程"
             @click="reset"
           />
         </template>
@@ -526,7 +554,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
           :key="resetKey"
           ref="designerRef"
           class="pro-deck-designer"
-          :initial-schema="sampleSchema"
+          :initial-schema="initialSchema"
           :runtime="runtimeOverlay"
           @change="onChange"
           @export="onExport"
@@ -566,7 +594,6 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
         eyebrow="RUNTIME ENGINE"
         title="运行态审批引擎"
         description="按当前画布 Schema 启动真实实例，体验条件分流、并行汇聚与审批操作。"
-        tone="success"
         wide
       >
         <template #actions>
@@ -666,7 +693,6 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
         eyebrow="DEVELOPER EXPERIENCE"
         title="Flow 协议与集成方式"
         description="Schema 与实例快照均为纯 JSON，可直接持久化到数据库或跨端同步。"
-        tone="warning"
         wide
       >
         <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">

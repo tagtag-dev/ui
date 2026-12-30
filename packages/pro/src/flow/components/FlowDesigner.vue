@@ -6,8 +6,16 @@ import UInput from "@nuxt/ui/components/Input.vue";
 import UModal from "@nuxt/ui/components/Modal.vue";
 import UTextarea from "@nuxt/ui/components/Textarea.vue";
 import { useFlowDesigner } from "../composables/useFlowDesigner";
+import { resolveFlowIssueTarget } from "../operations";
 import { getFlowNodeDefinition } from "../registry";
-import type { FlowEdge, FlowNode, FlowNodeType, FlowRuntimeOverlay, FlowSchemaV1 } from "../types";
+import type {
+  FlowEdge,
+  FlowIssue,
+  FlowNode,
+  FlowNodeType,
+  FlowRuntimeOverlay,
+  FlowSchemaV1,
+} from "../types";
 import FlowCanvas from "./FlowCanvas.vue";
 import FlowInspector from "./FlowInspector.vue";
 import FlowPalette from "./FlowPalette.vue";
@@ -54,13 +62,20 @@ let exportToken = 0;
 const importOpen = ref(false);
 const importText = ref("");
 const importError = ref("");
+const fileInput = ref<HTMLInputElement | null>(null);
+let importReadToken = 0;
 const shortcutsOpen = ref(false);
 const shortcuts: Array<{ label: string; keys: string }> = [
   { label: "撤销 / 重做", keys: "⌘/Ctrl + Z / ⇧⌘/Ctrl + Z" },
   { label: "复制节点", keys: "⌘/Ctrl + D" },
   { label: "删除选中", keys: "Delete / Backspace" },
   { label: "取消选择 / 连线", keys: "Escape" },
-  { label: "微调节点", keys: "Alt + 方向键" },
+  { label: "微调节点（吸附网格）", keys: "Alt + 方向键" },
+  { label: "微调节点（1px 细调）", keys: "Alt + Shift + 方向键" },
+  { label: "多选节点", keys: "Shift / ⌘ / Ctrl + 点击 · 空白处拖拽框选" },
+  { label: "平移画布", keys: "空格 + 拖拽" },
+  { label: "缩放画布", keys: "⌘/Ctrl + 滚轮" },
+  { label: "复位视图", keys: "双击空白处 · 点击缩放比例" },
 ];
 
 const selectedDefinition = computed(() =>
@@ -124,10 +139,58 @@ async function handleExport(): Promise<void> {
   }, 1600);
 }
 
+/** 下载为本地 JSON 文件，方便接入构建或版本管理。 */
+function downloadSchema(): void {
+  const json = designer.exportJSON();
+  const blob = new Blob([json], { type: "application/json" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `${schema.value.id || "flow-schema"}.json`;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 0);
+}
+
 function openImport(): void {
+  importReadToken += 1;
   importText.value = "";
   importError.value = "";
   importOpen.value = true;
+}
+
+function pickImportFile(): void {
+  fileInput.value?.click();
+}
+
+async function onImportFile(event: Event): Promise<void> {
+  const input = event.target as HTMLInputElement | null;
+  const file = input?.files?.[0];
+  if (!file) return;
+  const token = ++importReadToken;
+  try {
+    const text = await file.text();
+    if (token !== importReadToken) return;
+    importText.value = text;
+    importError.value = "";
+  } catch {
+    if (token !== importReadToken) return;
+    importError.value = "无法读取文件内容";
+  } finally {
+    if (input) input.value = "";
+  }
+}
+
+function handleIssueClick(issue: FlowIssue): void {
+  const target = resolveFlowIssueTarget(schema.value, issue);
+  if (!target) return;
+  if (target.kind === "node") {
+    designer.selectNode(target.key);
+    focusNode(target.key);
+    return;
+  }
+  designer.selectEdge(target.key);
+  const edge = edges.value.find((item) => item.key === target.key);
+  if (edge) focusNode(edge.from);
 }
 
 function handleImport(): void {
@@ -175,7 +238,7 @@ function onKeydown(event: KeyboardEvent): void {
     designer.removeSelection();
     return;
   }
-  if (!selectedNode.value) return;
+  if (!selection.value) return;
   if (modifier && key === "d") {
     event.preventDefault();
     designer.duplicateSelection();
@@ -183,7 +246,7 @@ function onKeydown(event: KeyboardEvent): void {
   }
   if (event.altKey && event.key.startsWith("Arrow")) {
     event.preventDefault();
-    const step = event.shiftKey ? 1 : 20;
+    const step = event.shiftKey ? 1 : 8;
     const dx = event.key === "ArrowLeft" ? -step : event.key === "ArrowRight" ? step : 0;
     const dy = event.key === "ArrowUp" ? -step : event.key === "ArrowDown" ? step : 0;
     designer.nudgeSelection(dx, dy);
@@ -317,6 +380,15 @@ defineExpose({ designer, fitView, focusNode });
             size="sm"
             @click="handleExport"
           />
+          <UButton
+            icon="i-lucide-file-down"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            aria-label="下载 JSON 文件"
+            title="下载 JSON 文件"
+            @click="downloadSchema"
+          />
           <span v-if="exportHint" class="text-xs font-medium text-primary">{{ exportHint }}</span>
         </div>
       </div>
@@ -398,7 +470,18 @@ defineExpose({ designer, fitView, focusNode });
     >
       <UIcon name="i-lucide-circle-alert" class="mt-0.5 size-3.5 shrink-0" />
       <ul class="space-y-0.5">
-        <li v-for="issue in issues" :key="`${issue.path}-${issue.code}`">{{ issue.message }}</li>
+        <li v-for="issue in issues" :key="`${issue.path}-${issue.code}`">
+          <button
+            v-if="resolveFlowIssueTarget(schema, issue)"
+            type="button"
+            class="text-left underline-offset-2 hover:underline focus-visible:rounded-sm"
+            data-flow-issue
+            @click="handleIssueClick(issue)"
+          >
+            {{ issue.message }}
+          </button>
+          <span v-else>{{ issue.message }}</span>
+        </li>
       </ul>
     </div>
 
@@ -603,6 +686,24 @@ defineExpose({ designer, fitView, focusNode });
     >
       <template #body>
         <div class="space-y-2">
+          <div class="flex items-center justify-between gap-2">
+            <p class="text-11 text-muted">粘贴 JSON，或从本地文件读取。</p>
+            <UButton
+              icon="i-lucide-folder-open"
+              label="选择文件"
+              color="neutral"
+              variant="soft"
+              size="xs"
+              @click="pickImportFile"
+            />
+            <input
+              ref="fileInput"
+              type="file"
+              accept="application/json,.json"
+              class="hidden"
+              @change="onImportFile"
+            />
+          </div>
           <UTextarea
             v-model="importText"
             :rows="10"

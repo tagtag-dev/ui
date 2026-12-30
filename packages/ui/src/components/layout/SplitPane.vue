@@ -9,42 +9,40 @@
  * <p>第一栏通过默认插槽渲染，第二栏通过 `#second` 渲染；`v-model:size` 可受控，
  * 不传时内部自管并按 `storageKey` 记忆。
  */
-import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, watch, useTemplateRef } from "vue";
 import { clampPanelWidth, readStorage, widthFromDrag, writeStorage } from "@tagjs/core";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
 const DIVIDER_SIZE = 6;
 
-const props = withDefaults(
-  defineProps<{
-    /** 分栏方向：horizontal = 左右，vertical = 上下。 */
-    direction?: "horizontal" | "vertical";
-    /** 初始尺寸（px）。 */
-    defaultSize?: number;
-    /** 第一栏最小尺寸（px）。 */
-    min?: number;
-    /** 第一栏最大尺寸（px），默认由容器与第二栏最小宽度决定。 */
-    max?: number;
-    /** 第二栏最小尺寸（px），保证拖动时不会把另一侧挤没。 */
-    minSecond?: number;
-    /** 是否可拖拽。 */
-    resizable?: boolean;
-    /** 宽度/高度持久化键；不传则不记忆。 */
-    storageKey?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    direction: "horizontal",
-    defaultSize: 280,
-    min: 180,
-    max: undefined,
-    minSecond: 180,
-    resizable: true,
-    storageKey: undefined,
-    ui: undefined,
-  },
-);
+const {
+  direction = "horizontal",
+  defaultSize = 280,
+  min = 180,
+  max,
+  minSecond = 180,
+  resizable = true,
+  storageKey,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 分栏方向：horizontal = 左右，vertical = 上下。 */
+  direction?: "horizontal" | "vertical";
+  /** 初始尺寸（px）。 */
+  defaultSize?: number;
+  /** 第一栏最小尺寸（px）。 */
+  min?: number;
+  /** 第一栏最大尺寸（px），默认由容器与第二栏最小宽度决定。 */
+  max?: number;
+  /** 第二栏最小尺寸（px），保证拖动时不会把另一侧挤没。 */
+  minSecond?: number;
+  /** 是否可拖拽。 */
+  resizable?: boolean;
+  /** 宽度/高度持久化键；不传则不记忆。 */
+  storageKey?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const size = defineModel<number>("size");
 
@@ -57,21 +55,21 @@ defineSlots<{
   second?: () => unknown;
 }>();
 
-const rootRef = ref<HTMLElement | null>(null);
+const rootRef = useTemplateRef<HTMLElement | null>("rootRef");
 const containerSize = ref(0);
 const dragging = ref(false);
-const internal = ref(readStored() ?? props.defaultSize);
+const internal = ref(readStored() ?? defaultSize);
 
 function readStored(): number | null {
-  if (!props.storageKey) return null;
-  const raw = readStorage(props.storageKey);
+  if (!storageKey) return null;
+  const raw = readStorage(storageKey);
   const parsed = raw === null ? Number.NaN : Number(raw);
   return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
 }
 
 function persist(value: number): void {
-  if (!props.storageKey) return;
-  writeStorage(props.storageKey, String(Math.round(value)));
+  if (!storageKey) return;
+  writeStorage(storageKey, String(Math.round(value)));
 }
 
 function finiteMin(value: number): number {
@@ -84,20 +82,17 @@ function finiteMax(min: number, value: number | undefined): number | undefined {
 }
 
 const available = computed(() =>
-  Math.max(
-    0,
-    containerSize.value - (props.resizable ? DIVIDER_SIZE : 0) - finiteMin(props.minSecond),
-  ),
+  Math.max(0, containerSize.value - (resizable ? DIVIDER_SIZE : 0) - finiteMin(minSecond)),
 );
 
 const rawSize = computed(() => size.value ?? internal.value);
 
 /** 容器尚未测量时按声明的 `[min, max]` 夹取，避免被视口兜底逻辑压到下限。 */
 function clampUnmeasured(value: number): number {
-  const min = finiteMin(props.min);
-  const upper = finiteMax(min, props.max) ?? Number.POSITIVE_INFINITY;
-  const normalized = Number.isFinite(value) ? value : min;
-  return Math.min(Math.max(normalized, min), upper);
+  const lower = finiteMin(min);
+  const upper = finiteMax(lower, max) ?? Number.POSITIVE_INFINITY;
+  const normalized = Number.isFinite(value) ? value : lower;
+  return Math.min(Math.max(normalized, lower), upper);
 }
 
 const effectiveSize = computed(() =>
@@ -105,14 +100,14 @@ const effectiveSize = computed(() =>
     ? clampPanelWidth(
         rawSize.value,
         available.value,
-        finiteMin(props.min),
-        finiteMax(finiteMin(props.min), props.max),
+        finiteMin(min),
+        finiteMax(finiteMin(min), max),
       )
     : clampUnmeasured(rawSize.value),
 );
 
 const firstStyle = computed(() =>
-  props.direction === "horizontal"
+  direction === "horizontal"
     ? { width: `${effectiveSize.value}px`, flex: "0 0 auto" }
     : { height: `${effectiveSize.value}px`, flex: "0 0 auto" },
 );
@@ -122,34 +117,29 @@ const resolvedUi = computed(() =>
     {
       root: [
         "flex min-h-0 min-w-0 overflow-hidden",
-        props.direction === "horizontal" ? "flex-row" : "flex-col",
+        direction === "horizontal" ? "flex-row" : "flex-col",
       ],
       first: "min-h-0 min-w-0 overflow-auto",
       divider: [
         "group relative flex shrink-0 touch-none items-center justify-center",
         "focus-visible:z-10",
-        props.direction === "horizontal" ? "w-1.5 cursor-col-resize" : "h-1.5 cursor-row-resize",
+        direction === "horizontal" ? "w-1.5 cursor-col-resize" : "h-1.5 cursor-row-resize",
       ],
       dividerLine: [
         "rounded-full bg-default transition-colors group-hover:bg-primary group-focus-visible:bg-primary group-data-[dragging=true]:bg-primary",
-        props.direction === "horizontal" ? "h-full w-px" : "h-px w-full",
+        direction === "horizontal" ? "h-full w-px" : "h-px w-full",
       ],
       second: "min-h-0 min-w-0 flex-1 overflow-auto",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 function applySize(next: number): void {
   const normalized =
     containerSize.value > 0
-      ? clampPanelWidth(
-          next,
-          available.value,
-          finiteMin(props.min),
-          finiteMax(finiteMin(props.min), props.max),
-        )
+      ? clampPanelWidth(next, available.value, finiteMin(min), finiteMax(finiteMin(min), max))
       : clampUnmeasured(next);
   internal.value = normalized;
   if (size.value !== undefined) size.value = normalized;
@@ -163,9 +153,9 @@ let dragPointerId: number | null = null;
 function onPointerMove(event: PointerEvent): void {
   if (!dragging.value || event.pointerId !== dragPointerId) return;
   event.preventDefault();
-  const coord = props.direction === "horizontal" ? event.clientX : event.clientY;
+  const coord = direction === "horizontal" ? event.clientX : event.clientY;
   const next =
-    props.direction === "horizontal"
+    direction === "horizontal"
       ? widthFromDrag(dragStartSize, dragStartCoord, coord, "right")
       : dragStartSize + (coord - dragStartCoord);
   applySize(next);
@@ -187,14 +177,14 @@ function stopDragging(event?: PointerEvent): void {
 }
 
 function onPointerDown(event: PointerEvent): void {
-  if (!props.resizable || event.button !== 0 || dragging.value) return;
+  if (!resizable || event.button !== 0 || dragging.value) return;
   event.preventDefault();
   dragPointerId = event.pointerId;
-  dragStartCoord = props.direction === "horizontal" ? event.clientX : event.clientY;
+  dragStartCoord = direction === "horizontal" ? event.clientX : event.clientY;
   dragStartSize = effectiveSize.value;
   dragging.value = true;
   if (typeof document !== "undefined") {
-    document.body.style.cursor = props.direction === "horizontal" ? "col-resize" : "row-resize";
+    document.body.style.cursor = direction === "horizontal" ? "col-resize" : "row-resize";
     document.body.style.userSelect = "none";
   }
   window.addEventListener("pointermove", onPointerMove);
@@ -203,14 +193,14 @@ function onPointerDown(event: PointerEvent): void {
 }
 
 function onKeyDown(event: KeyboardEvent): void {
-  if (!props.resizable) return;
+  if (!resizable) return;
   const step = event.shiftKey ? 64 : 16;
   const [decreaseKey, increaseKey] =
-    props.direction === "horizontal" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
+    direction === "horizontal" ? ["ArrowLeft", "ArrowRight"] : ["ArrowUp", "ArrowDown"];
   let next: number | null = null;
   if (event.key === increaseKey) next = effectiveSize.value + step;
   else if (event.key === decreaseKey) next = effectiveSize.value - step;
-  else if (event.key === "Home") next = props.defaultSize;
+  else if (event.key === "Home") next = defaultSize;
   if (next === null) return;
   event.preventDefault();
   applySize(next);
@@ -218,7 +208,7 @@ function onKeyDown(event: KeyboardEvent): void {
 }
 
 function reset(): void {
-  applySize(props.defaultSize);
+  applySize(defaultSize);
   persist(effectiveSize.value);
 }
 
@@ -228,15 +218,13 @@ function measure(): void {
   const el = rootRef.value;
   if (!el) return;
   const rect = el.getBoundingClientRect();
-  containerSize.value = props.direction === "horizontal" ? rect.width : rect.height;
+  containerSize.value = direction === "horizontal" ? rect.width : rect.height;
 }
 
 onMounted(() => {
   measure();
-  if (typeof ResizeObserver !== "undefined") {
-    observer = new ResizeObserver(measure);
-    if (rootRef.value) observer.observe(rootRef.value);
-  }
+  observer = new ResizeObserver(measure);
+  if (rootRef.value) observer.observe(rootRef.value);
 });
 
 onBeforeUnmount(() => {
@@ -246,12 +234,12 @@ onBeforeUnmount(() => {
 });
 
 watch(
-  () => props.direction,
+  () => direction,
   () => measure(),
 );
 
 watch(
-  () => props.storageKey,
+  () => storageKey,
   () => {
     const stored = readStored();
     if (stored !== null) applySize(stored);

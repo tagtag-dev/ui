@@ -16,46 +16,43 @@ import {
 
 const model = defineModel<number | null>({ default: 0 });
 
-const props = withDefaults(
-  defineProps<{
-    /** 最大值，默认 100。 */
-    max?: number;
-    /** 尺寸，与 Nuxt UI 的 `size` 对齐。 */
-    size?: ControlSize;
-    /** 语义色。 */
-    color?: ControlColor;
-    orientation?: "horizontal" | "vertical";
-    /** 强制显示数值；未传 `label` 时默认显示。 */
-    status?: boolean;
-    inverted?: boolean;
-    animation?: "carousel" | "carousel-inverse" | "swing" | "elastic";
-    /** 状态区文案（通常放在进度条末端）。 */
-    label?: string;
-    /** 是否显示百分比，默认 `true`。 */
-    showValue?: boolean;
-    /** 自定义百分比文案。 */
-    format?: (percent: number) => string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    max: 100,
-    size: "md",
-    color: "primary",
-    orientation: "horizontal",
-    status: false,
-    inverted: false,
-    animation: "carousel",
-    label: undefined,
-    showValue: true,
-    format: undefined,
-    ui: undefined,
-  },
-);
+const {
+  max = 100,
+  size = "md",
+  color = "primary",
+  orientation = "horizontal",
+  status = false,
+  inverted = false,
+  animation = "carousel",
+  label,
+  showValue = true,
+  format,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 最大值，默认 100。 */
+  max?: number;
+  /** 尺寸，与 Nuxt UI 的 `size` 对齐。 */
+  size?: ControlSize;
+  /** 语义色。 */
+  color?: ControlColor;
+  orientation?: "horizontal" | "vertical";
+  /** 强制显示数值；未传 `label` 时默认显示。 */
+  status?: boolean;
+  inverted?: boolean;
+  animation?: "carousel" | "carousel-inverse" | "swing" | "elastic";
+  /** 状态区文案（通常放在进度条末端）。 */
+  label?: string;
+  /** 是否显示百分比，默认 `true`。 */
+  showValue?: boolean;
+  /** 自定义百分比文案。 */
+  format?: (percent: number) => string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 /** 传给 `UProgress` 的值需落在 0..max，否则原语会打印非法 prop 警告。 */
 const resolvedMax = computed(() => {
-  const max = props.max;
   return Number.isFinite(max) && max > 0 ? max : 100;
 });
 
@@ -71,16 +68,12 @@ const valuePercent = computed(() =>
 const progressValue = computed(() => Math.min(resolvedMax.value, Math.max(0, safeValue.value)));
 
 const valueText = computed(() =>
-  props.format ? props.format(valuePercent.value) : `${Math.round(valuePercent.value)}%`,
+  format ? format(valuePercent.value) : `${Math.round(valuePercent.value)}%`,
 );
 
-const showStatus = computed(() => props.status || props.showValue || Boolean(props.label));
+const showStatus = computed(() => status || showValue || Boolean(label));
 
-const resolvedUi = computed(() => resolveUi({ root: "gap-1.5" }, props.ui, props.class));
-
-function updateValue(value: number): void {
-  model.value = value;
-}
+const resolvedUi = computed(() => resolveUi({ root: "gap-1.5" }, ui, klass));
 </script>
 
 <template>
@@ -94,7 +87,6 @@ function updateValue(value: number): void {
     :animation="animation"
     :status="showStatus"
     :ui="resolvedUi"
-    @update:model-value="updateValue"
   >
     <template v-if="showStatus" #status="{ percent }">
       <slot name="status" :percent="percent ?? valuePercent">

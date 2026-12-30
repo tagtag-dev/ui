@@ -98,7 +98,7 @@ export interface FormBinding {
 /** 画布拖拽载荷：从物料面板新增或画布内移动。 */
 export type DesignerDragPayload =
   | { type: "widget"; widget: string }
-  | { type: "move"; key: string };
+  | { type: "move"; key: string; keys?: string[] };
 
 /** 画布落点：目标容器（null 表示顶层）、同级下标与标签页。 */
 export interface DesignerDropTarget {

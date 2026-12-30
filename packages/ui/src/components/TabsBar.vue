@@ -16,14 +16,11 @@ import TagTabItem from "./tabs/TagTabItem.vue";
 import { useTabDrag } from "./tabs/useTabDrag";
 import { useTabScroller } from "./tabs/useTabScroller";
 
-const props = withDefaults(
-  defineProps<{
-    scope?: TagTabScope;
-    /** 内嵌模式：嵌进外壳顶栏当弹性区用。 */
-    inline?: boolean;
-  }>(),
-  { scope: "admin", inline: false },
-);
+const { scope = "admin", inline = false } = defineProps<{
+  scope?: TagTabScope;
+  /** 内嵌模式：嵌进外壳顶栏当弹性区用。 */
+  inline?: boolean;
+}>();
 
 const emit = defineEmits<{ refresh: [] }>();
 
@@ -31,8 +28,8 @@ const route = useRoute();
 const router = useRouter();
 const store = useTagTabsStore();
 
-const tabs = computed<TagTab[]>(() => store.tabsOf(props.scope));
-const affixPath = computed(() => store.affixOf(props.scope).path);
+const tabs = computed<TagTab[]>(() => store.tabsOf(scope));
+const affixPath = computed(() => store.affixOf(scope).path);
 
 const scroller = useTabScroller();
 const {
@@ -49,7 +46,7 @@ const {
 const { dragIndex, dropIndex, onDragStart, onDragOver, onDrop, onDragEnd } = useTabDrag({
   tabs,
   affixPath,
-  reorder: (from, to) => store.reorder(props.scope, from, to),
+  reorder: (from, to) => store.reorder(scope, from, to),
 });
 
 /** 去掉查询串与哈希后的路径名，用于前缀匹配。 */
@@ -61,8 +58,8 @@ function pathnameOf(path: string): string {
 const activePath = computed<string | null>(() => {
   const exact = tabs.value.find((tab) => tab.path === route.fullPath);
   if (exact) return exact.path;
-  const legacy = tabs.value.find((tab) => tab.path === route.path);
-  if (legacy) return legacy.path;
+  const pathMatch = tabs.value.find((tab) => tab.path === route.path);
+  if (pathMatch) return pathMatch.path;
   const currentName = pathnameOf(route.fullPath);
   let best: string | null = null;
   let bestLength = -1;
@@ -92,11 +89,11 @@ function applyFallback(target: string | null): void {
 }
 
 function close(path: string): void {
-  applyFallback(store.remove(props.scope, path, route.fullPath));
+  applyFallback(store.remove(scope, path, route.fullPath));
 }
 
 watch(
-  () => [route.fullPath, tabs.value.length, props.scope] as const,
+  () => [route.fullPath, tabs.value.length, scope] as const,
   async () => {
     await nextTick();
     await settleEdgeMasks();
@@ -113,7 +110,7 @@ function focusTab(path: string): void {
   const target = Array.from(buttons ?? []).find((el) => el.dataset.tabPath === path);
   if (!target) return;
   target.focus();
-  target.scrollIntoView?.({ block: "nearest", inline: "nearest" });
+  target.scrollIntoView({ block: "nearest", inline: "nearest" });
 }
 
 async function moveTab(tab: TagTab, offset: number): Promise<void> {
@@ -121,7 +118,7 @@ async function moveTab(tab: TagTab, offset: number): Promise<void> {
   if (from <= 0) return;
   const to = from + offset;
   if (to <= 0 || to >= tabs.value.length) return;
-  store.reorder(props.scope, from, to);
+  store.reorder(scope, from, to);
   await nextTick();
   focusTab(tab.path);
 }
@@ -154,19 +151,19 @@ function ctxItems(tab: TagTab): ContextMenuItem[][] {
         label: uiConfig.tabs.closeOthers,
         icon: "i-lucide-square-x",
         disabled: tabs.value.length <= 2,
-        onSelect: () => applyFallback(store.closeOthers(props.scope, tab.path, route.fullPath)),
+        onSelect: () => applyFallback(store.closeOthers(scope, tab.path, route.fullPath)),
       },
       {
         label: uiConfig.tabs.closeLeft,
         icon: "i-lucide-arrow-left-to-line",
         disabled: index <= 1,
-        onSelect: () => applyFallback(store.closeLeft(props.scope, tab.path, route.fullPath)),
+        onSelect: () => applyFallback(store.closeLeft(scope, tab.path, route.fullPath)),
       },
       {
         label: uiConfig.tabs.closeRight,
         icon: "i-lucide-arrow-right-to-line",
         disabled: index >= tabs.value.length - 1,
-        onSelect: () => applyFallback(store.closeRight(props.scope, tab.path, route.fullPath)),
+        onSelect: () => applyFallback(store.closeRight(scope, tab.path, route.fullPath)),
       },
     ],
   ];
@@ -212,13 +209,13 @@ const toolbarItems = computed<DropdownMenuItem[][]>(() => [
       label: uiConfig.tabs.closeOthers,
       icon: "i-lucide-square-x",
       disabled: tabs.value.length <= 2,
-      onSelect: () => applyFallback(store.closeOthers(props.scope, route.fullPath, route.fullPath)),
+      onSelect: () => applyFallback(store.closeOthers(scope, route.fullPath, route.fullPath)),
     },
     {
       label: uiConfig.tabs.closeAll,
       icon: "i-lucide-circle-x",
       color: "error" as const,
-      onSelect: () => router.push(store.closeAll(props.scope)),
+      onSelect: () => router.push(store.closeAll(scope)),
     },
   ],
 ]);

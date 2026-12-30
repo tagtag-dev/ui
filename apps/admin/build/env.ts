@@ -1,6 +1,6 @@
 import { join } from "node:path";
 import { loadEnv, type ConfigEnv } from "vite-plus";
-import adminPkg from "../package.json";
+import uiPkg from "@tagjs/ui/package.json";
 
 export interface AppBuildEnv {
   mode: string;
@@ -33,7 +33,7 @@ export function loadAppEnv(configEnv: ConfigEnv, root: string): AppBuildEnv {
     primary: env.VITE_PRIMARY_COLOR || "indigo",
     neutral: env.VITE_NEUTRAL_COLOR || "slate",
     sourcemap: env.VITE_SOURCEMAP === "true",
-    appVersion: env.VITE_APP_VERSION || adminPkg.version,
+    appVersion: env.VITE_APP_VERSION || uiPkg.version,
     buildTime: new Date().toISOString(),
     titleSuffix: env.VITE_APP_TITLE_SUFFIX || "TAGTAG ADMIN",
   };

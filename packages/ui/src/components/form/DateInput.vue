@@ -29,56 +29,54 @@ import { DATE_INPUT_LOCALE, DATE_SEGMENT_UI, toCalendarDate, toDateString } from
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 日期粒度：日 / 月 / 季 / 年，默认日。 */
-    granularity?: DateGranularity;
-    /** 可选最早日期，接受对应粒度的字符串或 `Date`。 */
-    min?: string | Date;
-    /** 可选最晚日期，接受对应粒度的字符串或 `Date`。 */
-    max?: string | Date;
-    /** 面板触发区占位文案。 */
-    placeholder?: string;
-    /** 可访问名称；传入时覆盖面板默认文案。 */
-    ariaLabel?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    disabled?: boolean;
-    readonly?: boolean;
-    /** 有值时展示清空按钮，默认 true。 */
-    clearable?: boolean;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    granularity: "day",
-    min: undefined,
-    max: undefined,
-    placeholder: undefined,
-    ariaLabel: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    disabled: false,
-    readonly: false,
-    clearable: true,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  granularity = "day",
+  min,
+  max,
+  placeholder,
+  ariaLabel,
+  size = "md",
+  color,
+  variant,
+  disabled = false,
+  readonly = false,
+  clearable = true,
+  name,
+  id,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 日期粒度：日 / 月 / 季 / 年，默认日。 */
+  granularity?: DateGranularity;
+  /** 可选最早日期，接受对应粒度的字符串或 `Date`。 */
+  min?: string | Date;
+  /** 可选最晚日期，接受对应粒度的字符串或 `Date`。 */
+  max?: string | Date;
+  /** 面板触发区占位文案。 */
+  placeholder?: string;
+  /** 可访问名称；传入时覆盖面板默认文案。 */
+  ariaLabel?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  disabled?: boolean;
+  readonly?: boolean;
+  /** 有值时展示清空按钮，默认 true。 */
+  clearable?: boolean;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
-const isDay = computed(() => props.granularity === "day");
+const isDay = computed(() => granularity === "day");
 
 /* ---------- 日粒度：沿用 UInputDate + UCalendar ---------- */
 
 const selected = computed(() => toCalendarDate(model.value) ?? undefined);
-const minDate = computed(() => toCalendarDate(props.min) ?? undefined);
-const maxDate = computed(() => toCalendarDate(props.max) ?? undefined);
-const showClear = computed(() => props.clearable && !!model.value && model.value !== "");
+const minDate = computed(() => toCalendarDate(min) ?? undefined);
+const maxDate = computed(() => toCalendarDate(max) ?? undefined);
+const showClear = computed(() => clearable && !!model.value && model.value !== "");
 
 /** 两个图标按钮需要额外右侧留白；分段宽度与间距走紧凑样式。 */
 const inputUi = computed<UIProp>(() =>
@@ -87,7 +85,7 @@ const inputUi = computed<UIProp>(() =>
       ...DATE_SEGMENT_UI,
       base: [DATE_SEGMENT_UI.base, showClear.value ? "pe-16" : undefined],
     },
-    props.ui,
+    ui,
   ),
 );
 
@@ -100,8 +98,8 @@ function setDayValue(value: unknown): void {
 const panelOpen = ref(false);
 const panelYear = ref(new Date().getFullYear());
 
-const period = computed(() => parsePeriod(model.value, props.granularity));
-const minParts = computed(() => parsePeriod(props.min, props.granularity));
+const period = computed(() => parsePeriod(model.value, granularity));
+const minParts = computed(() => parsePeriod(min, granularity));
 
 function syncPanelYear(): void {
   const year = period.value?.year ?? minParts.value?.year ?? new Date().getFullYear();
@@ -113,7 +111,7 @@ watch(panelOpen, (open) => {
 });
 
 watch(
-  () => props.granularity,
+  () => granularity,
   () => {
     syncPanelYear();
   },
@@ -124,7 +122,7 @@ const monthLabelList = computed(() => monthLabels(locale.value));
 
 const decadeStart = computed(() => Math.floor(panelYear.value / 12) * 12);
 const panelTitle = computed(() =>
-  props.granularity === "year"
+  granularity === "year"
     ? `${decadeStart.value} – ${decadeStart.value + 11}`
     : String(panelYear.value),
 );
@@ -139,7 +137,6 @@ interface PeriodOption {
 }
 
 const options = computed<PeriodOption[]>(() => {
-  const granularity = props.granularity;
   if (granularity === "month") {
     return monthLabelList.value.map((label, index) => {
       const parts: PeriodParts = { year: panelYear.value, month: index + 1 };
@@ -150,7 +147,7 @@ const options = computed<PeriodOption[]>(() => {
         parts,
         value,
         active: normalizePeriod(model.value, granularity) === value,
-        disabled: isPeriodOutOfRange(parts, granularity, props.min, props.max),
+        disabled: isPeriodOutOfRange(parts, granularity, min, max),
       };
     });
   }
@@ -164,7 +161,7 @@ const options = computed<PeriodOption[]>(() => {
         parts,
         value,
         active: normalizePeriod(model.value, granularity) === value,
-        disabled: isPeriodOutOfRange(parts, granularity, props.min, props.max),
+        disabled: isPeriodOutOfRange(parts, granularity, min, max),
       };
     });
   }
@@ -178,37 +175,37 @@ const options = computed<PeriodOption[]>(() => {
       parts,
       value,
       active: normalizePeriod(model.value, granularity) === value,
-      disabled: isPeriodOutOfRange(parts, granularity, props.min, props.max),
+      disabled: isPeriodOutOfRange(parts, granularity, min, max),
     };
   });
 });
 
-const displayText = computed(() => normalizePeriod(model.value, props.granularity));
-const showPeriodClear = computed(() => props.clearable && !!displayText.value);
+const displayText = computed(() => normalizePeriod(model.value, granularity));
+const showPeriodClear = computed(() => clearable && !!displayText.value);
 
 const placeholderText = computed(() => {
-  if (props.placeholder) return props.placeholder;
-  if (props.granularity === "month") return uiConfig.form.monthPlaceholder;
-  if (props.granularity === "quarter") return uiConfig.form.selectQuarter;
+  if (placeholder) return placeholder;
+  if (granularity === "month") return uiConfig.form.monthPlaceholder;
+  if (granularity === "quarter") return uiConfig.form.selectQuarter;
   return uiConfig.form.yearPlaceholder;
 });
 
 const clearLabel = computed(() => {
-  if (props.granularity === "month") return uiConfig.form.clearMonth;
-  if (props.granularity === "year") return uiConfig.form.clearYear;
+  if (granularity === "month") return uiConfig.form.clearMonth;
+  if (granularity === "year") return uiConfig.form.clearYear;
   return uiConfig.form.clearDate;
 });
 
 const panelAriaLabel = computed(() => {
-  if (props.ariaLabel) return props.ariaLabel;
-  if (props.granularity === "month") return uiConfig.form.selectMonth;
-  if (props.granularity === "quarter") return uiConfig.form.selectQuarter;
+  if (ariaLabel) return ariaLabel;
+  if (granularity === "month") return uiConfig.form.selectMonth;
+  if (granularity === "quarter") return uiConfig.form.selectQuarter;
   return uiConfig.form.selectYear;
 });
 
 const triggerSize = computed(() => {
-  if (props.size === "sm") return "h-8 px-2.5 text-xs";
-  if (props.size === "lg") return "h-10 px-3.5 text-sm";
+  if (size === "sm") return "h-8 px-2.5 text-xs";
+  if (size === "lg") return "h-10 px-3.5 text-sm";
   return "h-9 px-3 text-sm";
 });
 
@@ -230,23 +227,23 @@ const resolvedUi = computed(() =>
         "rounded-md px-2 py-1.5 text-center text-sm text-default transition-colors hover:bg-elevated disabled:cursor-not-allowed disabled:opacity-40",
       optionActive: "bg-primary/10 font-medium text-primary",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
 function shiftPanel(direction: -1 | 1): void {
-  panelYear.value += direction * (props.granularity === "year" ? 12 : 1);
+  panelYear.value += direction * (granularity === "year" ? 12 : 1);
 }
 
 function chooseOption(option: PeriodOption): void {
-  if (props.disabled || props.readonly || option.disabled) return;
+  if (disabled || readonly || option.disabled) return;
   model.value = option.value;
   panelOpen.value = false;
 }
 
 function clearValue(): void {
-  if (props.disabled || props.readonly) return;
+  if (disabled || readonly) return;
   model.value = "";
 }
 </script>
@@ -355,7 +352,7 @@ function clearValue(): void {
     :disabled="disabled"
     :readonly="readonly"
     :ui="inputUi"
-    :class="['w-full', props.class]"
+    :class="['w-full', klass]"
     @update:model-value="setDayValue"
   >
     <template #trailing>

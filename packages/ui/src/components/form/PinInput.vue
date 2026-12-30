@@ -9,46 +9,44 @@ import type { ClassValue, ControlColor, ControlSize, InputVariant, UIProp } from
 
 const model = defineModel<string>({ default: "" });
 
-const props = withDefaults(
-  defineProps<{
-    /** 输入位数，默认 6。 */
-    length?: number;
-    type?: "text" | "number";
-    /** 以圆点遮蔽输入内容（密码 / 敏感验证码）。 */
-    mask?: boolean;
-    otp?: boolean;
-    placeholder?: string;
-    disabled?: boolean;
-    autofocus?: boolean;
-    highlight?: boolean;
-    /** 每 N 位插入分隔符，或指定位置数组。 */
-    separator?: number | number[];
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: InputVariant;
-    name?: string;
-    id?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    length: 6,
-    type: "text",
-    mask: false,
-    otp: false,
-    placeholder: undefined,
-    disabled: false,
-    autofocus: false,
-    highlight: false,
-    separator: undefined,
-    size: "md",
-    color: undefined,
-    variant: undefined,
-    name: undefined,
-    id: undefined,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  length = 6,
+  type = "text",
+  mask = false,
+  otp = false,
+  placeholder,
+  disabled = false,
+  autofocus = false,
+  highlight = false,
+  separator,
+  size = "md",
+  color,
+  variant,
+  name,
+  id,
+  ui,
+} = defineProps<{
+  /** 输入位数，默认 6。 */
+  length?: number;
+  type?: "text" | "number";
+  /** 以圆点遮蔽输入内容（密码 / 敏感验证码）。 */
+  mask?: boolean;
+  otp?: boolean;
+  placeholder?: string;
+  disabled?: boolean;
+  autofocus?: boolean;
+  highlight?: boolean;
+  /** 每 N 位插入分隔符，或指定位置数组。 */
+  separator?: number | number[];
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: InputVariant;
+  name?: string;
+  id?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   complete: [value: string];
@@ -56,8 +54,8 @@ const emit = defineEmits<{
 
 const chars = computed(() =>
   Array.from(model.value)
-    .slice(0, props.length)
-    .map((char) => (props.type === "number" ? Number(char) : char)),
+    .slice(0, length)
+    .map((char) => (type === "number" ? Number(char) : char)),
 );
 
 function handleUpdate(value: unknown): void {
@@ -66,14 +64,14 @@ function handleUpdate(value: unknown): void {
     : "";
   const changed = next !== model.value;
   model.value = next;
-  if (changed && next.length >= props.length) emit("complete", next);
+  if (changed && next.length >= length) emit("complete", next);
 }
 </script>
 
 <template>
   <UPinInput
     :id="id"
-    :model-value="chars"
+    :model-value="chars as string[]"
     :type="type"
     :length="length"
     :mask="mask"
@@ -88,7 +86,7 @@ function handleUpdate(value: unknown): void {
     :color="color"
     :variant="variant"
     :ui="ui"
-    :class="props.class"
+    :class="klass"
     @update:model-value="handleUpdate"
   >
     <template v-if="$slots.separator" #separator="slotProps">

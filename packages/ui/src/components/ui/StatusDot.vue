@@ -9,16 +9,18 @@ import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
 type Tone = "run" | "done" | "ended" | "warn" | "error" | "idle";
 
-const props = withDefaults(
-  defineProps<{
-    label: string;
-    tone?: Tone;
-    variant?: "dot" | "pill";
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { tone: "idle", variant: "dot" },
-);
+const {
+  tone = "idle",
+  variant = "dot",
+  ui,
+  class: klass,
+} = defineProps<{
+  label: string;
+  tone?: Tone;
+  variant?: "dot" | "pill";
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const dot: Record<Tone, string> = {
   run: "bg-primary",
@@ -29,7 +31,7 @@ const dot: Record<Tone, string> = {
   idle: "bg-dimmed",
 };
 
-const badgeColor: Record<Tone, string> = {
+const badgeColor: Record<Tone, "primary" | "success" | "warning" | "error" | "neutral"> = {
   run: "primary",
   done: "success",
   ended: "neutral",
@@ -38,19 +40,19 @@ const badgeColor: Record<Tone, string> = {
   idle: "neutral",
 };
 
-const dotClass = computed(() => dot[props.tone] ?? dot.idle);
-const resolvedBadgeColor = computed(() => badgeColor[props.tone] ?? "neutral");
+const dotClass = computed(() => dot[tone] ?? dot.idle);
+const resolvedBadgeColor = computed(() => badgeColor[tone] ?? "neutral");
 /** `UBadge` 没有 root 槽位，`ui.root` 与 `class` 一起落到徽标根节点。 */
 const pillUi = computed(() => {
-  const { root: _root, ...rest } = props.ui ?? {};
+  const { root: _root, ...rest } = ui ?? {};
   return resolveUi({ base: "gap-1.5 rounded-full" }, rest);
 });
-const pillClass = computed(() => [props.class, props.ui?.root]);
+const pillClass = computed(() => [klass, ui?.root]);
 const dotUi = computed(() =>
   resolveUi(
     { root: "inline-flex items-center gap-1.5 whitespace-nowrap text-xs text-muted" },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

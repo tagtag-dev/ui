@@ -294,7 +294,7 @@ export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
     return true;
   }
 
-  /** 用方向键微调节点位置；每次按键单独记一步历史，多选时一起移动。 */
+  /** 用方向键微调节点位置；连续微调在合并窗口内记为一步历史，多选时一起移动。 */
   function nudgeSelection(dx: number, dy: number): void {
     const selected = selectedNodes.value;
     if (selected.length === 0) return;
@@ -307,7 +307,6 @@ export function useFlowDesigner(options: UseFlowDesignerOptions = {}) {
         "nudge",
       );
     }
-    breakEdit();
   }
 
   function alignSelection(mode: FlowAlignMode): void {

@@ -3,10 +3,11 @@
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type StatItem, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{ items: StatItem[]; loading?: boolean; ui?: UIProp; class?: ClassValue }>(),
-  { loading: false },
-);
+const {
+  loading = false,
+  ui,
+  class: klass,
+} = defineProps<{ items: StatItem[]; loading?: boolean; ui?: UIProp; class?: ClassValue }>();
 
 const toneClass: Record<string, string> = {
   default: "text-highlighted",
@@ -19,7 +20,7 @@ const toneClass: Record<string, string> = {
 const resolvedToneClass = (tone?: string): string =>
   toneClass[tone ?? "default"] ?? toneClass.default;
 
-const resolvedUi = computed(() => resolveUi({ body: "p-0 sm:p-0" }, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({ body: "p-0 sm:p-0" }, ui, klass));
 </script>
 
 <template>

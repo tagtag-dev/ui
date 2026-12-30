@@ -38,42 +38,41 @@ import type {
   ShellTopNav,
 } from "./shell/shell-types";
 
-const props = withDefaults(
-  defineProps<{
-    /** contained：整屏固定、内容区独立滚动（后台）；document：文档流、窗口滚动（门户）。 */
-    scroll: "contained" | "document";
-    brand: ShellBrand;
-    nav: ShellNav;
-    sidebar?: ShellSidebarConfig;
-    showSidebar?: boolean;
-    tabsScope: "admin" | "portal";
-    pageTitle: string;
-    mobileSubtitle?: string;
-    launcher: LauncherConfig;
-    user: ShellUserConfig;
-    search: ShellSearchConfig;
-    breadcrumb?: ShellBreadcrumb;
-    backTarget?: string;
-    crossLink?: TagTagLinkTarget;
-    topNav?: ShellTopNav;
-    glow?: "always" | "unless-flush";
-    contentMaxWidth?: boolean;
-    footer?: { left: string; right: string };
-  }>(),
-  {
-    sidebar: undefined,
-    showSidebar: true,
-    mobileSubtitle: "",
-    breadcrumb: undefined,
-    backTarget: undefined,
-    crossLink: undefined,
-    topNav: undefined,
-    glow: "always",
-    contentMaxWidth: false,
-    footer: undefined,
-  },
-);
-
+const {
+  sidebar,
+  showSidebar = true,
+  mobileSubtitle = "",
+  breadcrumb,
+  backTarget,
+  crossLink,
+  topNav,
+  glow = "always",
+  contentMaxWidth = false,
+  footer,
+  tabsScope,
+  launcher,
+  scroll,
+} = defineProps<{
+  /** contained：整屏固定、内容区独立滚动（后台）；document：文档流、窗口滚动（门户）。 */
+  scroll: "contained" | "document";
+  brand: ShellBrand;
+  nav: ShellNav;
+  sidebar?: ShellSidebarConfig;
+  showSidebar?: boolean;
+  tabsScope: "admin" | "portal";
+  pageTitle: string;
+  mobileSubtitle?: string;
+  launcher: LauncherConfig;
+  user: ShellUserConfig;
+  search: ShellSearchConfig;
+  breadcrumb?: ShellBreadcrumb;
+  backTarget?: string;
+  crossLink?: TagTagLinkTarget;
+  topNav?: ShellTopNav;
+  glow?: "always" | "unless-flush";
+  contentMaxWidth?: boolean;
+  footer?: { left: string; right: string };
+}>();
 defineSlots<{
   /** 默认插槽：外部框架（如 Nuxt `<NuxtPage>`）自带路由出口时，用它替代内置 `RouteTransition`。 */
   default?: () => unknown;
@@ -96,9 +95,9 @@ const router = useRouter();
 /** 优先按菜单里的页面缓存配置判定；未配置时沿用路由 meta.keepAlive。 */
 function pageKeepAlive(path: string): boolean {
   const resolved = router.resolve(path);
-  const configured = (
-    props.tabsScope === "portal" ? menu.portalKeepAlive : menu.adminKeepAlive
-  ).get(resolved.path);
+  const configured = (tabsScope === "portal" ? menu.portalKeepAlive : menu.adminKeepAlive).get(
+    resolved.path,
+  );
   if (configured !== undefined) return configured;
   return resolved.meta.keepAlive === true;
 }
@@ -111,13 +110,13 @@ const fallbackSidebar: ShellSidebarConfig = {
   maxWidth: 380,
 };
 
-const sidebarCfg = computed(() => props.sidebar ?? fallbackSidebar);
+const sidebarCfg = computed(() => sidebar ?? fallbackSidebar);
 const footerCfg = computed(
-  () => props.footer ?? { left: "TagTag Framework", right: uiConfig.shell.footerTagline },
+  () => footer ?? { left: "TagTag Framework", right: uiConfig.shell.footerTagline },
 );
-const hasSidebar = computed(() => props.showSidebar !== false && Boolean(props.sidebar));
-const sidebarFixed = computed(() => props.sidebar?.position === "fixed");
-const showTopNav = computed(() => Boolean(props.topNav));
+const hasSidebar = computed(() => showSidebar !== false && Boolean(sidebar));
+const sidebarFixed = computed(() => sidebar?.position === "fixed");
+const showTopNav = computed(() => Boolean(topNav));
 
 const {
   collapsed: sidebarCollapsed,
@@ -136,8 +135,8 @@ const {
   maxWidth: () => sidebarCfg.value.maxWidth,
 });
 
-const sidebarMinWidth = computed(() => props.sidebar?.minWidth ?? fallbackSidebar.minWidth);
-const sidebarMaxWidth = computed(() => props.sidebar?.maxWidth ?? fallbackSidebar.maxWidth);
+const sidebarMinWidth = computed(() => sidebar?.minWidth ?? fallbackSidebar.minWidth);
+const sidebarMaxWidth = computed(() => sidebar?.maxWidth ?? fallbackSidebar.maxWidth);
 
 const mobileMenuOpen = ref(false);
 const desktopLauncherOpen = ref(false);
@@ -150,7 +149,7 @@ function closeOverlays(): void {
 
 function selectApp(key: string): void {
   closeOverlays();
-  props.launcher.onSelect(key);
+  launcher.onSelect(key);
 }
 
 function openSearchFromDrawer(): void {
@@ -159,25 +158,23 @@ function openSearchFromDrawer(): void {
 }
 
 function goCrossLink(): void {
-  if (props.crossLink) void router.push(props.crossLink.to);
+  if (crossLink) void router.push(crossLink.to);
 }
 
 function goBack(): void {
-  if (props.backTarget) void router.push(props.backTarget);
+  if (backTarget) void router.push(backTarget);
 }
 
-const activeApp = computed(() =>
-  props.launcher.apps.find((app) => app.key === props.launcher.activeKey),
-);
+const activeApp = computed(() => launcher.apps.find((app) => app.key === launcher.activeKey));
 
 /** 启动器在多处复用同一份数据，统一成可 `v-bind` 的对象，避免逐处重复。 */
 const launcherProps = computed<ShellLauncherBind>(() => ({
-  apps: props.launcher.apps,
-  activeKey: props.launcher.activeKey,
-  recentApps: props.launcher.recentApps,
-  browseApps: props.launcher.browseApps,
-  loading: props.launcher.loading,
-  switchTo: props.launcher.switchTo,
+  apps: launcher.apps,
+  activeKey: launcher.activeKey,
+  recentApps: launcher.recentApps,
+  browseApps: launcher.browseApps,
+  loading: launcher.loading,
+  switchTo: launcher.switchTo,
 }));
 
 const routeFlush = computed(() => route.meta.flush === true);
@@ -191,16 +188,16 @@ watch(routeFlush, (value) => {
   if (hasPageSlot.value) flush.value = value;
 });
 
-const glowVisible = computed(() => props.glow === "always" || !flush.value);
+const glowVisible = computed(() => glow === "always" || !flush.value);
 
 const sectionEl = useTemplateRef<HTMLElement>("sectionEl");
 
 const { pageReloadKey, handleAfterEnter, refreshCurrentPage, atTop } = useShellScroll({
-  scroll: () => props.scroll,
+  scroll: () => scroll,
   route,
   router,
   tabs,
-  tabsScope: () => props.tabsScope,
+  tabsScope: () => tabsScope,
   hasPageSlot,
   sectionEl,
   keepAliveOf: pageKeepAlive,
@@ -225,7 +222,7 @@ onBeforeUnmount(() => {
  * 文档流外壳（门户）仅在页面顶部贴合，滚动后转为玻璃底；
  * 独立滚动外壳（后台）内容不经过顶栏，恒为贴合态。
  */
-const headerMerged = computed(() => props.scroll === "contained" || atTop.value);
+const headerMerged = computed(() => scroll === "contained" || atTop.value);
 
 const shellMainStyle = computed(() => ({
   "--shell-sidebar-w": hasSidebar.value && sidebarFixed.value ? sidebarWidth.value : "0px",

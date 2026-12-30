@@ -164,7 +164,7 @@ export interface DataTableCanDropContext {
 /** 行拖拽落点校验：同步返回或异步确认是否允许落位。 */
 export type DataTableCanDrop = (context: DataTableCanDropContext) => boolean | Promise<boolean>;
 
-/** 行拖拽排序完成事件；以 `rowId` 语义描述落点，兼容保留页内下标。 */
+/** 行拖拽排序完成事件；以 `rowId` 与 `position` 描述落点。 */
 export interface DataTableRowReorderEvent {
   /** 被拖拽行的稳定 id（按 `rowId` 解析；未传时回退全局路径主键 / 索引）。 */
   rowId: string;
@@ -178,10 +178,6 @@ export interface DataTableRowReorderEvent {
   targetRow: unknown;
   /** 重排后的当前页 / 当前筛选结果行数组（按显示顺序，未修改原数组）。 */
   rows: unknown[];
-  /** @deprecated 当前页 / 筛选结果内的拖拽前下标；跨页场景请使用 `rowId`。 */
-  from: number;
-  /** @deprecated 当前页 / 筛选结果内的落点下标；跨页场景请使用 `targetRowId` + `position`。 */
-  to: number;
 }
 
 /** 行点击事件：`key` 为行 id（按 `rowId` 或索引），`row` 为原始行。 */
@@ -245,15 +241,14 @@ export interface DataTableDateRangeFilter {
   end: string;
 }
 
-/** 筛选标量：文本 / 数字 / 布尔（下拉多选与旧字符串适配共用）。 */
+/** 筛选标量：文本 / 数字 / 布尔。 */
 export type DataTableFilterScalar = string | number | boolean;
 
 /**
- * 列筛选值：结构化区间 / 多选数组，兼容旧字符串 DSL。
+ * 列筛选值：标量文本 / 单选、多选标量数组或结构化区间。
  *
  * <p>文本与单选为字符串，数字区间为 {@link DataTableNumberRangeFilter}，
- * 日期区间为 {@link DataTableDateRangeFilter}，下拉多选为标量数组；
- * 旧版 `min~max`、`start~end` 字符串仍可作为输入并自动归一化。
+ * 日期区间为 {@link DataTableDateRangeFilter}，下拉多选为标量数组。
  */
 export type DataTableFilterValue =
   | DataTableFilterScalar

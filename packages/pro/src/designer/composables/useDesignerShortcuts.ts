@@ -21,6 +21,7 @@ export function isEditableTarget(target: EventTarget | null): boolean {
 export function useDesignerShortcuts(options: {
   designer: FormDesignerInstance;
   selectedKey: Ref<string | null>;
+  selectedKeys?: Ref<string[]>;
   blocked: () => boolean;
 }) {
   function onKeydown(event: KeyboardEvent): void {
@@ -43,6 +44,26 @@ export function useDesignerShortcuts(options: {
     }
     if (event.key === "Escape") {
       designer.select(null);
+      return;
+    }
+    const multi = (options.selectedKeys?.value.length ?? 0) > 1;
+    if (multi) {
+      if (modifier && key === "d") {
+        event.preventDefault();
+        if (typeof designer.duplicateSelection === "function") designer.duplicateSelection();
+        return;
+      }
+      if (event.key === "Delete" || event.key === "Backspace") {
+        event.preventDefault();
+        if (typeof designer.removeSelection === "function") designer.removeSelection();
+        return;
+      }
+      if (event.altKey && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+        event.preventDefault();
+        if (typeof designer.shiftSelection === "function") {
+          designer.shiftSelection(event.key === "ArrowUp" ? -1 : 1);
+        }
+      }
       return;
     }
     const active = options.selectedKey.value;

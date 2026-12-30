@@ -20,39 +20,38 @@ type BreadcrumbColor =
   | "error"
   | "neutral";
 
-const props = withDefaults(
-  defineProps<{
-    items: BreadcrumbItem[];
-    /** 分隔符图标，默认由 Nuxt UI 按语言方向提供。 */
-    separatorIcon?: string;
-    /** 当前页的高亮色。 */
-    color?: BreadcrumbColor;
-    /** 尺寸档位：sm 更紧凑，适合外壳顶栏。 */
-    size?: "sm" | "md" | "lg";
-    /** 是否在最前面插入「首页」；传对象可自定义文案/图标/地址。 */
-    home?: boolean | { label?: string; to?: string; icon?: string };
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    separatorIcon: undefined,
-    color: "neutral",
-    size: "sm",
-    home: false,
-    ui: undefined,
-  },
-);
+const {
+  separatorIcon,
+  color = "neutral",
+  size = "sm",
+  home = false,
+  ui,
+  items,
+  class: klass,
+} = defineProps<{
+  items: BreadcrumbItem[];
+  /** 分隔符图标，默认由 Nuxt UI 按语言方向提供。 */
+  separatorIcon?: string;
+  /** 当前页的高亮色。 */
+  color?: BreadcrumbColor;
+  /** 尺寸档位：sm 更紧凑，适合外壳顶栏。 */
+  size?: "sm" | "md" | "lg";
+  /** 是否在最前面插入「首页」；传对象可自定义文案/图标/地址。 */
+  home?: boolean | { label?: string; to?: string; icon?: string };
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const resolvedItems = computed<BreadcrumbItem[]>(() => {
-  if (!props.home) return props.items;
-  const home = props.home === true ? {} : props.home;
+  if (!home) return items;
+  const homeConfig = home === true ? {} : home;
   return [
     {
-      label: home.label ?? uiConfig.breadcrumb.home,
-      to: home.to ?? "/",
-      icon: home.icon ?? "i-lucide-house",
+      label: homeConfig.label ?? uiConfig.breadcrumb.home,
+      to: homeConfig.to ?? "/",
+      icon: homeConfig.icon ?? "i-lucide-house",
     },
-    ...props.items,
+    ...items,
   ];
 });
 
@@ -86,17 +85,17 @@ const BASE_UI: Record<string, ClassValue> = {
 };
 
 const resolvedUi = computed(() => {
-  const size = SIZE_UI[props.size];
+  const sizeUi = SIZE_UI[size];
   return resolveUi(
     {
-      ...size,
-      root: [BASE_UI.root, size.root],
-      list: [BASE_UI.list, size.list],
+      ...sizeUi,
+      root: [BASE_UI.root, sizeUi.root],
+      list: [BASE_UI.list, sizeUi.list],
       item: BASE_UI.item,
-      link: [BASE_UI.link, size.link],
+      link: [BASE_UI.link, sizeUi.link],
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   );
 });
 </script>

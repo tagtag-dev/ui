@@ -15,7 +15,6 @@ import {
   normalizeDateValue,
   normalizeFilterState,
   normalizeFilterValue,
-  parseNumberRange,
   resolveFilterKind,
   serializeFilterValue,
 } from "../components/ui/tableFiltering";
@@ -89,29 +88,21 @@ describe("tableFiltering · 单值匹配", () => {
 });
 
 describe("tableFiltering · 数字区间", () => {
-  it("解析 min~max，任一端可留空", () => {
-    expect(parseNumberRange("100~200")).toEqual({ min: 100, max: 200 });
-    expect(parseNumberRange("100~")).toEqual({ min: 100, max: null });
-    expect(parseNumberRange("~200")).toEqual({ min: null, max: 200 });
-    expect(parseNumberRange("")).toEqual({ min: null, max: null });
-    expect(parseNumberRange("abc~50")).toEqual({ min: null, max: 50 });
-  });
-
-  it("区间包含边界，支持单边与数字字符串", () => {
-    expect(matchesNumberFilter(100, "100~200")).toBe(true);
-    expect(matchesNumberFilter(200, "100~200")).toBe(true);
-    expect(matchesNumberFilter(99, "100~200")).toBe(false);
-    expect(matchesNumberFilter(201, "100~200")).toBe(false);
-    expect(matchesNumberFilter("8600", "5000~")).toBe(true);
-    expect(matchesNumberFilter(3200, "~5000")).toBe(true);
+  it("区间包含边界，支持单边与数字单元格", () => {
+    const range = { min: 100, max: 200 };
+    expect(matchesNumberFilter(100, range)).toBe(true);
+    expect(matchesNumberFilter(200, range)).toBe(true);
+    expect(matchesNumberFilter(99, range)).toBe(false);
+    expect(matchesNumberFilter(201, range)).toBe(false);
+    expect(matchesNumberFilter("8600", { min: 5000, max: null })).toBe(true);
+    expect(matchesNumberFilter(3200, { min: null, max: 5000 })).toBe(true);
   });
 
   it("无区间放行；非数字单元格在有区间时不保留", () => {
-    expect(matchesNumberFilter("abc", "")).toBe(true);
-    expect(matchesNumberFilter("", "~")).toBe(true);
-    expect(matchesNumberFilter("abc", "100~200")).toBe(false);
-    expect(matchesNumberFilter(null, "100~200")).toBe(false);
-    expect(matchesNumberFilter("", "100~200")).toBe(false);
+    expect(matchesNumberFilter("abc", { min: null, max: null })).toBe(true);
+    expect(matchesNumberFilter("abc", { min: 100, max: 200 })).toBe(false);
+    expect(matchesNumberFilter(null, { min: 100, max: 200 })).toBe(false);
+    expect(matchesNumberFilter("", { min: 100, max: 200 })).toBe(false);
   });
 
   it("作为列筛选参与 applyColumnFilters", () => {
@@ -125,10 +116,10 @@ describe("tableFiltering · 数字区间", () => {
       { id: 2, amount: 8600 },
       { id: 3, amount: 12800 },
     ];
-    expect(applyColumnFilters(data, [amountColumn], { amount: "5000~10000" })).toEqual([
-      { id: 2, amount: 8600 },
-    ]);
-    expect(applyColumnFilters(data, [amountColumn], { amount: "~5000" })).toEqual([
+    expect(applyColumnFilters(data, [amountColumn], { amount: { min: 5000, max: 10000 } })).toEqual(
+      [{ id: 2, amount: 8600 }],
+    );
+    expect(applyColumnFilters(data, [amountColumn], { amount: { min: null, max: 5000 } })).toEqual([
       { id: 1, amount: 3200 },
     ]);
   });
@@ -177,13 +168,14 @@ describe("tableFiltering · 日期与日期区间", () => {
   });
 
   it("日期区间包含边界，任一端可留空", () => {
-    expect(matchesDateRangeFilter("2026-12-10", "2026-12-01~2026-12-31")).toBe(true);
-    expect(matchesDateRangeFilter("2026-12-01", "2026-12-01~2026-12-31")).toBe(true);
-    expect(matchesDateRangeFilter("2026-11-30", "2026-12-01~2026-12-31")).toBe(false);
-    expect(matchesDateRangeFilter("2026-12-10", "2026-12-05~")).toBe(true);
-    expect(matchesDateRangeFilter("2026-12-01", "~2026-12-05")).toBe(true);
-    expect(matchesDateRangeFilter("", "2026-12-01~")).toBe(false);
-    expect(matchesDateRangeFilter("bad", "~")).toBe(true);
+    const dec = { start: "2026-12-01", end: "2026-12-31" };
+    expect(matchesDateRangeFilter("2026-12-10", dec)).toBe(true);
+    expect(matchesDateRangeFilter("2026-12-01", dec)).toBe(true);
+    expect(matchesDateRangeFilter("2026-11-30", dec)).toBe(false);
+    expect(matchesDateRangeFilter("2026-12-10", { start: "2026-12-05", end: "" })).toBe(true);
+    expect(matchesDateRangeFilter("2026-12-01", { start: "", end: "2026-12-05" })).toBe(true);
+    expect(matchesDateRangeFilter("", { start: "2026-12-01", end: "" })).toBe(false);
+    expect(matchesDateRangeFilter("bad", { start: "", end: "" })).toBe(true);
   });
 
   it("date / dateRange 作为列筛选参与 applyColumnFilters", () => {
@@ -202,9 +194,9 @@ describe("tableFiltering · 日期与日期区间", () => {
       { id: 2, joined: "2026-12-15T10:00:00" },
     ]);
     expect(
-      applyColumnFilters(data, [periodColumn], { joined: "2026-12-10~2026-12-31" }).map(
-        (row) => row.id,
-      ),
+      applyColumnFilters(data, [periodColumn], {
+        joined: { start: "2026-12-10", end: "2026-12-31" },
+      }).map((row) => row.id),
     ).toEqual([2, 3]);
   });
 });
@@ -225,7 +217,7 @@ describe("tableFiltering · buildFilterSummary", () => {
   });
 });
 
-describe("tableFiltering · 类型化筛选值与旧字符串适配", () => {
+describe("tableFiltering · 类型化筛选值", () => {
   const typedColumns: DataTableColumn[] = [
     { key: "name", label: "名称", filter: true },
     { key: "age", label: "年龄", filter: "number" },
@@ -233,22 +225,29 @@ describe("tableFiltering · 类型化筛选值与旧字符串适配", () => {
     { key: "joined", label: "加入日期", filter: "dateRange" },
   ];
 
-  it("按列声明归一化结构化值并兼容旧字符串 DSL", () => {
+  it("按列声明归一化结构化值", () => {
     expect(isFilterValueEmpty({ min: null, max: null })).toBe(true);
     expect(isFilterValueEmpty({ start: "", end: "" })).toBe(true);
     expect(isFilterValueEmpty([])).toBe(true);
     expect(isFilterValueEmpty(["active"])).toBe(false);
 
     expect(normalizeFilterValue(typedColumns[1], 18)).toEqual({ min: 18, max: null });
-    expect(normalizeFilterValue(typedColumns[1], "10~20")).toEqual({ min: 10, max: 20 });
+    expect(normalizeFilterValue(typedColumns[1], { min: 10, max: 20 })).toEqual({
+      min: 10,
+      max: 20,
+    });
+    expect(normalizeFilterValue(typedColumns[1], "10~20")).toBeUndefined();
     expect(normalizeFilterValue(typedColumns[2], ["active", "disabled", "active"])).toEqual([
       "active",
       "disabled",
     ]);
-    expect(normalizeFilterValue(typedColumns[3], "2026-12-01~2026-12-31")).toEqual({
+    expect(
+      normalizeFilterValue(typedColumns[3], { start: "2026-12-01", end: "2026-12-31" }),
+    ).toEqual({
       start: "2026-12-01",
       end: "2026-12-31",
     });
+    expect(normalizeFilterValue(typedColumns[3], "2026-12-01~2026-12-31")).toBeUndefined();
     expect(normalizeFilterValue(typedColumns[0], "张")).toBe("张");
     expect(normalizeFilterValue(typedColumns[0], { invalid: true })).toBeUndefined();
   });
@@ -257,7 +256,7 @@ describe("tableFiltering · 类型化筛选值与旧字符串适配", () => {
     expect(
       normalizeFilterState(typedColumns, {
         name: "张",
-        age: "10~20",
+        age: { min: 10, max: 20 },
         status: ["active", "active"],
         joined: { start: "", end: "" },
         unknown: "x",
@@ -289,7 +288,7 @@ describe("tableFiltering · 类型化筛选值与旧字符串适配", () => {
     ).toEqual([{ id: 3, age: 30, status: ["active", "vip"], joined: "2026-12-31" }]);
   });
 
-  it("结构化筛选值可序列化为旧字符串 DSL", () => {
+  it("结构化筛选值可序列化为自定义 filterFn 字符串入参", () => {
     expect(serializeFilterValue({ min: 10, max: 20 })).toBe("10~20");
     expect(serializeFilterValue(["active", "disabled"])).toBe("active,disabled");
     expect(serializeFilterValue({ start: "2026-12-01", end: "2026-12-31" })).toBe(

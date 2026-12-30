@@ -6,18 +6,6 @@ describe("resolveTagTagConfig", () => {
     vi.unstubAllGlobals();
   });
 
-  it("缺少 structuredClone 时仍返回独立配置副本", () => {
-    vi.stubGlobal("structuredClone", undefined);
-
-    const first = resolveTagTagConfig();
-    const second = resolveTagTagConfig();
-    first.sidebar.admin.defaultWidth = 300;
-    first.colors.primary = "rose";
-
-    expect(second.sidebar.admin.defaultWidth).toBe(248);
-    expect(second.colors.primary).toBe("indigo");
-  });
-
   it("补丁深度合并且不污染默认值", () => {
     const config = resolveTagTagConfig({
       colors: { primary: "emerald" },

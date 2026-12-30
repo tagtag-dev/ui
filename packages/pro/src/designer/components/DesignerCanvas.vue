@@ -17,7 +17,9 @@ import DesignerNode from "./DesignerNode.vue";
 const props = defineProps<{
   fields: DesignField[];
   selectedKey: string | null;
+  selectedKeys?: string[];
   addTargetKey?: string | null;
+  insertAfterKey?: string | null;
   showGuides?: boolean;
   dropTarget: DesignerDropTarget | null;
   mode: "design" | "preview";
@@ -27,7 +29,7 @@ const props = defineProps<{
 }>();
 
 const emit = defineEmits<{
-  select: [key: string];
+  select: [key: string, additive?: boolean];
   remove: [key: string];
   duplicate: [key: string];
   "preview-reset": [];
@@ -36,6 +38,7 @@ const emit = defineEmits<{
   "drop-index": [target: DesignerDropTarget];
   "drop-at": [target: DesignerDropTarget];
   "tab-change": [key: string, tab: string];
+  "resize-span": [key: string, span: number, coalesce: boolean];
 }>();
 
 const designState = computed(() => createFormState(props.fields));
@@ -248,7 +251,7 @@ const isRootDrop = computed(
           v-for="(step, index) in [
             { title: '放入容器', tip: '分组 / 分栏 / 标签页' },
             { title: '拖入字段', tip: '拖到容器内部' },
-            { title: '右侧调参', tip: '宽度、校验、逻辑' },
+            { title: '右侧调参', tip: '拖右缘调宽，右侧改属性' },
           ]"
           :key="step.title"
           class="flex items-center gap-2 rounded-xl border border-default bg-default/80 px-3 py-2.5"
@@ -279,11 +282,13 @@ const isRootDrop = computed(
         :parent-key="null"
         :depth="0"
         :selected-key="selectedKey"
+        :selected-keys="selectedKeys"
         :add-target-key="addTargetKey ?? null"
+        :insert-after-key="insertAfterKey ?? null"
         :drop-target="dropTarget"
         :state="designState"
         :active-tabs="activeTabs"
-        @select="emit('select', $event)"
+        @select="(key, additive) => emit('select', key, additive)"
         @remove="emit('remove', $event)"
         @duplicate="emit('duplicate', $event)"
         @drag-start="emit('drag-start', $event)"
@@ -291,6 +296,7 @@ const isRootDrop = computed(
         @drop-index="emit('drop-index', $event)"
         @drop-at="emit('drop-at', $event)"
         @tab-change="(key, tab) => emit('tab-change', key, tab)"
+        @resize-span="(key, span, coalesce) => emit('resize-span', key, span, coalesce)"
       />
     </div>
 

@@ -99,12 +99,12 @@ Dashboard → **Workers & Pages** → **创建** → **Worker** → **连接到 
 
 ## 4. 环境变量
 
-| 项目  | 必填                                | 可选                                                                                  |
-| ----- | ----------------------------------- | ------------------------------------------------------------------------------------- |
-| 全部  | `NODE_VERSION=22.22.3`              | —                                                                                     |
-| admin | `VITE_DEMO=true`、`VITE_BASE_URL=/` | `VITE_APP_VERSION`（默认取 `apps/admin/package.json`）、标题 / 页脚 / 主色等 `VITE_*` |
-| nuxt  | 仅 `NODE_VERSION`                   | 无（`apps/nuxt/app/config/env.ts` 里 demo 恒为 true，apiBase 写死）                   |
-| docs  | 无                                  | `VITE_BASE_URL`、`VITE_PRIMARY_COLOR`、`VITE_NEUTRAL_COLOR`                           |
+| 项目  | 必填                                | 可选                                                                         |
+| ----- | ----------------------------------- | ---------------------------------------------------------------------------- |
+| 全部  | `NODE_VERSION=22.22.3`              | —                                                                            |
+| admin | `VITE_DEMO=true`、`VITE_BASE_URL=/` | `VITE_APP_VERSION`（默认取 `@tagjs/ui` 版本）、标题 / 页脚 / 主色等 `VITE_*` |
+| nuxt  | 仅 `NODE_VERSION`                   | 无（`apps/nuxt/app/config/env.ts` 里 demo 恒为 true，apiBase 写死）          |
+| docs  | 无                                  | `VITE_BASE_URL`、`VITE_PRIMARY_COLOR`、`VITE_NEUTRAL_COLOR`                  |
 
 > 所有 `VITE_*` 都是**构建期内联**进 JS 的：改完必须重新部署才生效，且 Production / Preview 两套变量要分别填。`VITE_API_PROXY_TARGET` 只用于本地 dev，不要加。
 

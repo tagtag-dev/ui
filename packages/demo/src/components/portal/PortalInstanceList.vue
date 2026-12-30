@@ -4,7 +4,7 @@ import { EmptyState, LoadingSkeleton, StatusDot } from "@tagjs/ui";
 import type { PortalInstance } from "../../data/portal";
 import { portalInstanceStatus as statusOf } from "../../stores/portal";
 
-withDefaults(defineProps<{ items: PortalInstance[]; loading?: boolean }>(), { loading: false });
+const { loading = false } = defineProps<{ items: PortalInstance[]; loading?: boolean }>();
 
 const emit = defineEmits<{ open: [item: PortalInstance]; start: [] }>();
 </script>

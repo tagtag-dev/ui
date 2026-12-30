@@ -5,22 +5,28 @@
  * <p>与 `DataPanel` / 主题面板的分段控件保持同一套表面语言；页签只负责
  * 选中态与键盘导航（←/→/Home/End），内容由宿主按 `v-model` 渲染。
  */
-import { computed, ref } from "vue";
-import type { ComponentPublicInstance } from "vue";
+import { computed, useTemplateRef } from "vue";
 import { resolveUi, type ClassValue, type PageTabItem, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{ items: PageTabItem[]; modelValue?: string; ui?: UIProp; class?: ClassValue }>(),
-  { modelValue: "" },
-);
+const {
+  ui,
+  class: klass,
+  items,
+  modelValue = "",
+} = defineProps<{
+  items: PageTabItem[];
+  modelValue?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 
-const resolvedUi = computed(() => resolveUi({ root: "min-w-0" }, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({ root: "min-w-0" }, ui, klass));
 
-const current = computed(() => props.modelValue || props.items[0]?.key || "");
+const current = computed(() => modelValue || items[0]?.key || "");
 
-const tabEls = ref<HTMLButtonElement[]>([]);
+const tabEls = useTemplateRef<HTMLButtonElement[]>("tab");
 
 function isActive(key: string): boolean {
   return key === current.value;
@@ -31,12 +37,8 @@ function select(key: string): void {
   emit("update:modelValue", key);
 }
 
-function setTabRef(el: Element | ComponentPublicInstance | null, index: number): void {
-  if (el instanceof HTMLButtonElement) tabEls.value[index] = el;
-}
-
 function onKeydown(event: KeyboardEvent, index: number): void {
-  const count = props.items.length;
+  const count = items.length;
   if (!count) return;
   let next = index;
   if (event.key === "ArrowRight") next = (index + 1) % count;
@@ -45,10 +47,10 @@ function onKeydown(event: KeyboardEvent, index: number): void {
   else if (event.key === "End") next = count - 1;
   else return;
   event.preventDefault();
-  const item = props.items[next];
+  const item = items[next];
   if (!item) return;
   select(item.key);
-  tabEls.value[next]?.focus();
+  tabEls.value?.[next]?.focus();
 }
 </script>
 
@@ -62,7 +64,7 @@ function onKeydown(event: KeyboardEvent, index: number): void {
       <button
         v-for="(item, index) in items"
         :key="item.key"
-        :ref="(el) => setTabRef(el, index)"
+        ref="tab"
         type="button"
         role="tab"
         :aria-selected="isActive(item.key)"

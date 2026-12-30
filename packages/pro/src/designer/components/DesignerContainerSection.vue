@@ -2,9 +2,10 @@
 import { computed } from "vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
+import UIcon from "@nuxt/ui/components/Icon.vue";
 import { CONTAINER_META } from "../containerMeta";
 import { FORM_GRID_COLUMNS, type DesignField } from "../types";
-import DesignerSpanPicker from "./DesignerSpanPicker.vue";
+import { normalizeSpanValue, spanFractionLabel } from "../grid";
 import DesignerTabsEditor from "./DesignerTabsEditor.vue";
 
 const props = defineProps<{
@@ -19,17 +20,9 @@ const containerMeta = computed(() =>
   props.field.container ? CONTAINER_META[props.field.container] : null,
 );
 
-const currentSpan = computed(() => {
-  const span = props.field.span;
-  if (typeof span === "number" && Number.isFinite(span)) {
-    return Math.min(Math.max(Math.round(span), 1), FORM_GRID_COLUMNS);
-  }
-  return FORM_GRID_COLUMNS;
-});
-
-function setSpan(span: number): void {
-  emit("patch", { span }, "span");
-}
+const currentSpan = computed(() => normalizeSpanValue(props.field.span));
+const spanFraction = computed(() => spanFractionLabel(currentSpan.value));
+const spanRatio = computed(() => Math.round((currentSpan.value / FORM_GRID_COLUMNS) * 100));
 
 function setCollapsed(value: boolean): void {
   emit("patch", { collapsed: value }, "container:collapsed");
@@ -73,14 +66,20 @@ function setCollapsed(value: boolean): void {
       />
     </label>
 
-    <div>
-      <span class="text-11 font-medium text-muted">容器宽度</span>
-      <span class="ml-1 text-10 text-dimmed">共 24 栅格</span>
-      <DesignerSpanPicker
-        :model-value="currentSpan"
-        group-label="容器宽度栅格"
-        @update:model-value="setSpan"
-      />
+    <div class="rounded-xl border border-default/70 bg-elevated/30 px-2.5 py-2">
+      <div class="flex items-center justify-between gap-2">
+        <span class="text-11 font-medium text-muted">容器宽度</span>
+        <span class="font-mono text-11 font-medium text-highlighted">
+          {{ currentSpan }}/{{ FORM_GRID_COLUMNS }}
+          <span class="ml-1 font-sans font-normal text-muted"
+            >· {{ spanFraction }} · {{ spanRatio }}%</span
+          >
+        </span>
+      </div>
+      <p class="mt-1.5 flex items-start gap-1 text-10 leading-4 text-dimmed">
+        <UIcon name="i-lucide-move-horizontal" class="mt-0.5 size-3 shrink-0" />
+        <span>拖拽容器右缘调整（双击还原整行），手柄聚焦可用 ←/→ 微调，Esc 取消。</span>
+      </p>
     </div>
 
     <UButton

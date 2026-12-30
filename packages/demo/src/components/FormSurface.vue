@@ -1,15 +1,12 @@
 <script setup lang="ts">
 /** 独立表单页主卡片：带主题氛围光与图标的分区标题，区别于列表页的数据面板。 */
-withDefaults(
-  defineProps<{
-    eyebrow?: string;
-    title: string;
-    description?: string;
-    icon?: string;
-    hue?: number;
-  }>(),
-  { hue: 243 },
-);
+const { hue = 243 } = defineProps<{
+  eyebrow?: string;
+  title: string;
+  description?: string;
+  icon?: string;
+  hue?: number;
+}>();
 
 defineSlots<{
   extra?: () => unknown;

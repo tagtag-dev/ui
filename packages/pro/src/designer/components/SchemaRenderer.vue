@@ -10,39 +10,37 @@ import { SchemaForm } from "@tagjs/ui/form";
 import { applyFormBinding } from "../binding";
 import { toRuntimeForm, toSubmitData } from "../runtime";
 import type { FormBinding, FormSchemaV1 } from "../types";
-const props = withDefaults(
-  defineProps<{
-    schema: FormSchemaV1;
-    /** 节点 / 场景表单绑定：只读模式与字段访问权限。 */
-    binding?: FormBinding;
-    /** 覆盖默认值的初始数据（例如编辑已有记录）。 */
-    initialState?: Record<string, unknown>;
-    /** 覆盖 Schema 的列数（默认 24 栅格）。 */
-    columns?: number;
-    title?: string;
-    description?: string;
-    disabled?: boolean;
-    loading?: boolean;
-    showFooter?: boolean;
-    /** 是否显示重置按钮（复用表单的取消位）。 */
-    showReset?: boolean;
-    submitLabel?: string;
-    resetLabel?: string;
-  }>(),
-  {
-    binding: undefined,
-    initialState: undefined,
-    columns: undefined,
-    title: undefined,
-    description: undefined,
-    disabled: false,
-    loading: false,
-    showFooter: true,
-    showReset: false,
-    submitLabel: "提交",
-    resetLabel: "重置",
-  },
-);
+const {
+  binding,
+  initialState,
+  columns: columnsProp,
+  title,
+  description,
+  disabled = false,
+  loading = false,
+  showFooter = true,
+  showReset = false,
+  submitLabel = "提交",
+  resetLabel = "重置",
+  schema,
+} = defineProps<{
+  schema: FormSchemaV1;
+  /** 节点 / 场景表单绑定：只读模式与字段访问权限。 */
+  binding?: FormBinding;
+  /** 覆盖默认值的初始数据（例如编辑已有记录）。 */
+  initialState?: Record<string, unknown>;
+  /** 覆盖 Schema 的列数（默认 24 栅格）。 */
+  columns?: number;
+  title?: string;
+  description?: string;
+  disabled?: boolean;
+  loading?: boolean;
+  showFooter?: boolean;
+  /** 是否显示重置按钮（复用表单的取消位）。 */
+  showReset?: boolean;
+  submitLabel?: string;
+  resetLabel?: string;
+}>();
 
 const emit = defineEmits<{
   submit: [data: Record<string, unknown>, state: Record<string, unknown>];
@@ -54,9 +52,9 @@ const emit = defineEmits<{
 const state = reactive<Record<string, unknown>>({});
 const formKey = ref(0);
 
-const effectiveSchema = computed(() => applyFormBinding(props.schema, props.binding));
+const effectiveSchema = computed(() => applyFormBinding(schema, binding));
 const fields = computed(() => toRuntimeForm(effectiveSchema.value).fields);
-const columns = computed(() => props.columns ?? effectiveSchema.value.columns);
+const columns = computed(() => columnsProp ?? effectiveSchema.value.columns);
 
 function applyState(next: Record<string, unknown>): void {
   for (const key of Object.keys(state)) delete state[key];
@@ -72,7 +70,7 @@ function applyState(next: Record<string, unknown>): void {
 watch(
   effectiveSchema,
   (schema) => {
-    applyState(toRuntimeForm(schema, { initialState: props.initialState }).state);
+    applyState(toRuntimeForm(schema, { initialState: initialState }).state);
     formKey.value += 1;
   },
   { immediate: true },
@@ -81,7 +79,7 @@ watch(
 watch(state, () => emit("change", { ...state }), { deep: true });
 
 function reset(): void {
-  applyState(toRuntimeForm(effectiveSchema.value, { initialState: props.initialState }).state);
+  applyState(toRuntimeForm(effectiveSchema.value, { initialState: initialState }).state);
   formKey.value += 1;
   emit("reset");
 }

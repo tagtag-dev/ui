@@ -58,8 +58,6 @@ export interface FlowNode {
   description?: string;
   x: number;
   y: number;
-  /** 审批人 / 处理人（兼容旧数据；新数据建议使用 `assignees`）。 */
-  assignee?: string;
   /** 处理人规则列表。 */
   assignees?: FlowAssigneeRule[];
   /** 人工节点审批模式，默认 `any`。 */

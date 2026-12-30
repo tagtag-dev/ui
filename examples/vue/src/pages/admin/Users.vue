@@ -66,7 +66,7 @@ async function fetchUsers(query: {
   });
   const rule = query.sorting[0];
   const ordered = rule
-    ? [...matched].sort((a, b) => {
+    ? matched.toSorted((a, b) => {
         const left = a[rule.id as keyof AdminUser] ?? "";
         const right = b[rule.id as keyof AdminUser] ?? "";
         return String(left).localeCompare(String(right), "zh-Hans-CN") * (rule.desc ? -1 : 1);

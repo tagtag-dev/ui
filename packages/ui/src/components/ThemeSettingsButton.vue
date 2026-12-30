@@ -13,22 +13,23 @@ import ThemeAppearancePanel from "./theme/ThemeAppearancePanel.vue";
 import ThemeInterfacePanel from "./theme/ThemeInterfacePanel.vue";
 import ThemeSidebarPanel from "./theme/ThemeSidebarPanel.vue";
 
-const props = withDefaults(
-  defineProps<{
-    /** 按钮撑满所处行（`flex-1`）。 */
-    grow?: boolean;
-    /** 外壳侧栏配置：与侧栏右缘拖拽把手共用同一份宽度状态。 */
-    sidebar?: {
-      widthKey: string;
-      defaultWidth: number;
-      minWidth: number;
-      maxWidth?: number;
-    } | null;
-    /** 标签页 scope（仅用于无障碍文案）。 */
-    tabsScope?: "admin" | "portal";
-  }>(),
-  { grow: false, sidebar: undefined, tabsScope: "admin" },
-);
+const {
+  grow = false,
+  sidebar,
+  tabsScope = "admin",
+} = defineProps<{
+  /** 按钮撑满所处行（`flex-1`）。 */
+  grow?: boolean;
+  /** 外壳侧栏配置：与侧栏右缘拖拽把手共用同一份宽度状态。 */
+  sidebar?: {
+    widthKey: string;
+    defaultWidth: number;
+    minWidth: number;
+    maxWidth?: number;
+  } | null;
+  /** 标签页 scope（仅用于无障碍文案）。 */
+  tabsScope?: "admin" | "portal";
+}>();
 
 const theme = useThemeStore();
 
@@ -44,7 +45,7 @@ const tabs = computed<{ value: PanelTab; label: string; icon: string }[]>(() => 
   ];
 });
 
-const hasSidebar = computed(() => Boolean(props.sidebar));
+const hasSidebar = computed(() => Boolean(sidebar));
 const panelTabs = computed(() =>
   hasSidebar.value ? tabs.value : tabs.value.filter((item) => item.value !== "sidebar"),
 );
@@ -83,7 +84,7 @@ const fallbackSidebar = {
   maxWidth: 380,
 };
 const sidebarCfg = computed(() => {
-  const cfg = props.sidebar ?? fallbackSidebar;
+  const cfg = sidebar ?? fallbackSidebar;
   return { ...cfg, maxWidth: cfg.maxWidth ?? fallbackSidebar.maxWidth };
 });
 const {
@@ -117,7 +118,7 @@ function resetTheme(): void {
       square
       :aria-label="uiConfig.theme.settings.title"
       class="group relative"
-      :class="props.grow ? 'flex-1 justify-center' : ''"
+      :class="grow ? 'flex-1 justify-center' : ''"
     >
       <template #leading>
         <span class="relative inline-flex size-4 shrink-0">

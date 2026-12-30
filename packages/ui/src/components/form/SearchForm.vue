@@ -19,31 +19,33 @@ import {
   useId,
   useSlots,
   watch,
+  useTemplateRef,
 } from "vue";
 import { resolveUi } from "../../ui";
 import type { SearchFormProps } from "../../props";
 import { uiConfig } from "../../config";
 
-const props = withDefaults(defineProps<SearchFormProps>(), {
-  layout: "inline",
-  columns: 3,
-  bordered: true,
-  loading: false,
-  live: false,
-  showSubmit: true,
-  showReset: true,
-  submitLabel: undefined,
-  resetLabel: undefined,
-  expandLabel: undefined,
-  collapseLabel: undefined,
-  defaultExpanded: false,
-  ui: undefined,
-});
+const {
+  layout = "inline",
+  columns = 3,
+  bordered = true,
+  loading = false,
+  live = false,
+  showSubmit = true,
+  showReset = true,
+  submitLabel,
+  resetLabel,
+  expandLabel,
+  collapseLabel,
+  defaultExpanded = false,
+  ui,
+  class: klass,
+} = defineProps<SearchFormProps>();
 
-const submitText = computed(() => props.submitLabel ?? uiConfig.searchForm.submit);
-const resetText = computed(() => props.resetLabel ?? uiConfig.searchForm.reset);
-const expandText = computed(() => props.expandLabel ?? uiConfig.searchForm.expand);
-const collapseText = computed(() => props.collapseLabel ?? uiConfig.searchForm.collapse);
+const submitText = computed(() => submitLabel ?? uiConfig.searchForm.submit);
+const resetText = computed(() => resetLabel ?? uiConfig.searchForm.reset);
+const expandText = computed(() => expandLabel ?? uiConfig.searchForm.expand);
+const collapseText = computed(() => collapseLabel ?? uiConfig.searchForm.collapse);
 
 const emit = defineEmits<{
   submit: [];
@@ -62,7 +64,7 @@ defineSlots<{
 const slots = useSlots();
 /** 受控展开状态：传 `v-model:expanded` 时以外部为准，否则回落到 `defaultExpanded`。 */
 const expandedModel = defineModel<boolean | undefined>("expanded", { default: undefined });
-const internalExpanded = ref(props.defaultExpanded);
+const internalExpanded = ref(defaultExpanded);
 const expanded = computed<boolean>({
   get: () => expandedModel.value ?? internalExpanded.value,
   set: (value: boolean) => {
@@ -73,13 +75,13 @@ const expanded = computed<boolean>({
 const hasAdvanced = computed(() => Boolean(slots.advanced));
 const advancedId = useId();
 const gridId = useId();
-const isInline = computed(() => props.layout === "inline");
+const isInline = computed(() => layout === "inline");
 
 /** 首行放不下、被自动折叠的字段数量。 */
 const overflowCount = ref(0);
 const hasExpandable = computed(() => hasAdvanced.value || overflowCount.value > 0);
 
-const fieldsRef = ref<HTMLElement | null>(null);
+const fieldsRef = useTemplateRef<HTMLElement | null>("fieldsRef");
 /** 记录被折叠字段原来的行内 display，展开或重新测量时还原。 */
 const hiddenDisplay = new WeakMap<HTMLElement, string>();
 let resizeObserver: ResizeObserver | undefined;
@@ -174,7 +176,7 @@ watch(expanded, () => {
 
 onMounted(() => {
   void nextTick(measureFields);
-  if (typeof ResizeObserver !== "undefined" && fieldsRef.value) {
+  if (fieldsRef.value) {
     resizeObserver = new ResizeObserver(() => measureFields());
     resizeObserver.observe(fieldsRef.value);
   }
@@ -190,8 +192,8 @@ onBeforeUnmount(() => {
 });
 
 const gridClass = computed(() => {
-  if (props.columns === 4) return "sm:grid-cols-2 lg:grid-cols-4";
-  if (props.columns === 2) return "sm:grid-cols-2";
+  if (columns === 4) return "sm:grid-cols-2 lg:grid-cols-4";
+  if (columns === 2) return "sm:grid-cols-2";
   return "sm:grid-cols-2 lg:grid-cols-3";
 });
 
@@ -204,11 +206,7 @@ const gridGridClass = computed(() => [
 ]);
 
 const showActions = computed(
-  () =>
-    hasExpandable.value ||
-    Boolean(slots.actions) ||
-    (props.showSubmit && !props.live) ||
-    props.showReset,
+  () => hasExpandable.value || Boolean(slots.actions) || (showSubmit && !live) || showReset,
 );
 
 const resolvedUi = computed(() =>
@@ -217,7 +215,7 @@ const resolvedUi = computed(() =>
       root: [
         "flex w-full min-w-0 flex-col",
         isInline.value ? "gap-2" : "gap-3",
-        props.bordered
+        bordered
           ? isInline.value
             ? "rounded-lg border border-default bg-default px-3 py-2"
             : "rounded-lg border border-default bg-default p-4"
@@ -231,8 +229,8 @@ const resolvedUi = computed(() =>
         ? "contents [&>*]:w-full [&>*]:min-w-0"
         : ["col-span-full grid gap-3 [&>*]:w-full [&>*]:min-w-0", gridClass.value],
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 

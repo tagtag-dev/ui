@@ -43,15 +43,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "sidebar",
         "type": "ShellSidebarConfig",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "showSidebar",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "tabsScope",
@@ -69,8 +67,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "mobileSubtitle",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "launcher",
@@ -94,50 +91,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "breadcrumb",
         "type": "ShellBreadcrumb",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "backTarget",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "crossLink",
         "type": "TagTagLinkTarget",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "topNav",
         "type": "ShellTopNav",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "glow",
         "type": "\"always\" | \"unless-flush\"",
         "optional": true,
-        "description": "",
-        "default": "\"always\""
+        "description": ""
       },
       {
         "name": "contentMaxWidth",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "footer",
         "type": "{ left: string; right: string }",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       }
     ],
     "emits": [],
@@ -200,29 +190,25 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "recentApps",
         "type": "TagTagModule[]",
         "optional": true,
-        "description": "",
-        "default": "() => []"
+        "description": ""
       },
       {
         "name": "switchTo",
         "type": "{ label: string; icon: string; to: string }",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "browseApps",
         "type": "{ label: string; to: string }",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       }
     ],
     "emits": [
@@ -257,15 +243,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "lift",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       }
     ],
     "emits": [],
@@ -279,29 +263,25 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "size",
         "type": "\"sm\" | \"md\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "grow",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "items",
         "type": "NotificationInput[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "categoryLabels",
         "type": "Partial<Record<CategoryFilter, string>>",
         "optional": true,
-        "description": "覆盖分类页签文案（默认中文，接入 i18n 时传入）。",
-        "default": "() => ({})"
+        "description": "覆盖分类页签文案（默认中文，接入 i18n 时传入）。"
       }
     ],
     "emits": [],
@@ -327,22 +307,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "collapsed",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"sidebar\" | \"drawer\"",
         "optional": true,
-        "description": "",
-        "default": "\"sidebar\""
+        "description": ""
       },
       {
         "name": "ariaLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       }
     ],
     "emits": [
@@ -389,57 +366,49 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "shortcut",
         "type": "string",
         "optional": true,
-        "description": "打开面板的快捷键，默认 `meta_k`。",
-        "default": "\"meta_k\""
+        "description": "打开面板的快捷键，默认 `meta_k`。"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "closeOnSelect",
         "type": "boolean",
         "optional": true,
-        "description": "选中命令后自动关闭，默认 true。",
-        "default": "true"
+        "description": "选中命令后自动关闭，默认 true。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -478,15 +447,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "username",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "email",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "role",
@@ -498,57 +465,49 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "collapsed",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ariaLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"menu\" | \"panel\"",
         "optional": true,
-        "description": "菜单 / 账户面板。",
-        "default": "\"menu\""
+        "description": "菜单 / 账户面板。"
       },
       {
         "name": "panelItems",
         "type": "ShellUserPanelItem[]",
         "optional": true,
-        "description": "面板模式快捷入口。",
-        "default": "() => []"
+        "description": "面板模式快捷入口。"
       },
       {
         "name": "logout",
         "type": "ShellUserPanelItem",
         "optional": true,
-        "description": "面板模式底部退出项。",
-        "default": "undefined"
+        "description": "面板模式底部退出项。"
       },
       {
         "name": "footer",
         "type": "string",
         "optional": true,
-        "description": "面板模式底部品牌文案。",
-        "default": "\"\""
+        "description": "面板模式底部品牌文案。"
       },
       {
         "name": "compact",
         "type": "boolean",
         "optional": true,
-        "description": "紧凑触发：只显示头像与姓名，适合顶栏。",
-        "default": "false"
+        "description": "紧凑触发：只显示头像与姓名，适合顶栏。"
       },
       {
         "name": "side",
         "type": "\"top\" | \"bottom\"",
         "optional": true,
-        "description": "面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。",
-        "default": "\"top\""
+        "description": "面板弹出方向；侧栏底部用 `top`，顶栏用 `bottom`。"
       }
     ],
     "emits": [],
@@ -562,15 +521,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "scope",
         "type": "TagTabScope",
         "optional": true,
-        "description": "",
-        "default": "\"admin\""
+        "description": ""
       },
       {
         "name": "inline",
         "type": "boolean",
         "optional": true,
-        "description": "内嵌模式：嵌进外壳顶栏当弹性区用。",
-        "default": "false"
+        "description": "内嵌模式：嵌进外壳顶栏当弹性区用。"
       }
     ],
     "emits": [
@@ -591,22 +548,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "grow",
         "type": "boolean",
         "optional": true,
-        "description": "按钮撑满所处行（`flex-1`）。",
-        "default": "false"
+        "description": "按钮撑满所处行（`flex-1`）。"
       },
       {
         "name": "sidebar",
         "type": "{ widthKey: string; defaultWidth: number; minWidth: number; maxWidth?: number; } | null",
         "optional": true,
-        "description": "外壳侧栏配置：与侧栏右缘拖拽把手共用同一份宽度状态。",
-        "default": "undefined"
+        "description": "外壳侧栏配置：与侧栏右缘拖拽把手共用同一份宽度状态。"
       },
       {
         "name": "tabsScope",
         "type": "\"admin\" | \"portal\"",
         "optional": true,
-        "description": "标签页 scope（仅用于无障碍文案）。",
-        "default": "\"admin\""
+        "description": "标签页 scope（仅用于无障碍文案）。"
       }
     ],
     "emits": [],
@@ -620,36 +574,31 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "id",
         "type": "string | null",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "name",
         "type": "string | null",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "src",
         "type": "string | null",
         "optional": true,
-        "description": "头像图片地址；加载失败时自动回退到首字。",
-        "default": "\"\""
+        "description": "头像图片地址；加载失败时自动回退到首字。"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "labelled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       }
     ],
     "emits": [],
@@ -675,22 +624,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "back",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "\"md\" | \"sm\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "level",
         "type": "\"h1\" | \"h2\" | \"h3\"",
         "optional": true,
-        "description": "标题渲染的语义标签，页面级默认 h1；嵌套预览时降为 h2 / h3。",
-        "default": "\"h1\""
+        "description": "标题渲染的语义标签，页面级默认 h1；嵌套预览时降为 h2 / h3。"
       },
       {
         "name": "ui",
@@ -766,22 +712,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "back",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "\"md\" | \"sm\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "level",
         "type": "\"h1\" | \"h2\" | \"h3\"",
         "optional": true,
-        "description": "透传给 `PageHeader` 的标题层级，页面级默认 h1。",
-        "default": "\"h1\""
+        "description": "透传给 `PageHeader` 的标题层级，页面级默认 h1。"
       },
       {
         "name": "ui",
@@ -845,8 +788,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "modelValue",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "ui",
@@ -879,15 +821,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "refresh",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "ui",
@@ -926,8 +866,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
@@ -959,15 +898,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "tone",
         "type": "Tone",
         "optional": true,
-        "description": "",
-        "default": "\"idle\""
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"dot\" | \"pill\"",
         "optional": true,
-        "description": "",
-        "default": "\"dot\""
+        "description": ""
       },
       {
         "name": "ui",
@@ -1005,15 +942,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "padding",
         "type": "\"none\" | \"sm\" | \"md\"",
         "optional": true,
-        "description": "",
-        "default": "\"none\""
+        "description": ""
       },
       {
         "name": "level",
         "type": "\"h1\" | \"h2\" | \"h3\"",
         "optional": true,
-        "description": "标题的语义层级，面板默认 h2；嵌套在页面标题下时按需降级。",
-        "default": "\"h2\""
+        "description": "标题的语义层级，面板默认 h2；嵌套在页面标题下时按需降级。"
       },
       {
         "name": "ui",
@@ -1051,8 +986,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "icon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"i-lucide-inbox\""
+        "description": ""
       },
       {
         "name": "actionLabel",
@@ -1064,8 +998,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "inline",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
@@ -1098,29 +1031,25 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "rows",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "4"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"stats\" | \"table\" | \"cards\" | \"detail\" | \"list\"",
         "optional": true,
-        "description": "",
-        "default": "\"table\""
+        "description": ""
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "读屏播报的加载文案，默认取 i18n。",
-        "default": "undefined"
+        "description": "读屏播报的加载文案，默认取 i18n。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -1146,8 +1075,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "columns",
         "type": "1 | 2 | 3",
         "optional": true,
-        "description": "",
-        "default": "2"
+        "description": ""
       },
       {
         "name": "ui",
@@ -1179,50 +1107,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "subtitle",
         "type": "string",
         "optional": true,
-        "description": "标题下方副标题（留在 header），如操作对象名。",
-        "default": "\"\""
+        "description": "标题下方副标题（留在 header），如操作对象名。"
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "confirmLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "cancelLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "danger",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "closeOnConfirm",
         "type": "boolean",
         "optional": true,
-        "description": "异步确认场景设为 false，由宿主在成功后自行关闭。",
-        "default": "true"
+        "description": "异步确认场景设为 false，由宿主在成功后自行关闭。"
       },
       {
         "name": "ui",
@@ -1305,50 +1226,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "unitLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "pageSizes",
         "type": "number[]",
         "optional": true,
-        "description": "提供后显示每页条数选择器。",
-        "default": "undefined"
+        "description": "提供后显示每页条数选择器。"
       },
       {
         "name": "showTotal",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "showRange",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "simple",
         "type": "boolean",
         "optional": true,
-        "description": "简洁模式：只显示上一页 / 页码文本 / 下一页。",
-        "default": "false"
+        "description": "简洁模式：只显示上一页 / 页码文本 / 下一页。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -1374,29 +1288,25 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "block",
         "type": "boolean",
         "optional": true,
-        "description": "撑满容器宽度，各段等分。",
-        "default": "false"
+        "description": "撑满容器宽度，各段等分。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -1978,36 +1888,31 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "separatorIcon",
         "type": "string",
         "optional": true,
-        "description": "分隔符图标，默认由 Nuxt UI 按语言方向提供。",
-        "default": "undefined"
+        "description": "分隔符图标，默认由 Nuxt UI 按语言方向提供。"
       },
       {
         "name": "color",
         "type": "BreadcrumbColor",
         "optional": true,
-        "description": "当前页的高亮色。",
-        "default": "\"neutral\""
+        "description": "当前页的高亮色。"
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "optional": true,
-        "description": "尺寸档位：sm 更紧凑，适合外壳顶栏。",
-        "default": "\"sm\""
+        "description": "尺寸档位：sm 更紧凑，适合外壳顶栏。"
       },
       {
         "name": "home",
         "type": "boolean | { label?: string; to?: string; icon?: string }",
         "optional": true,
-        "description": "是否在最前面插入「首页」；传对象可自定义文案/图标/地址。",
-        "default": "false"
+        "description": "是否在最前面插入「首页」；传对象可自定义文案/图标/地址。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2033,36 +1938,31 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "offsetTop",
         "type": "number",
         "optional": true,
-        "description": "激活判定与定位预留的顶部偏移（px）。",
-        "default": "0"
+        "description": "激活判定与定位预留的顶部偏移（px）。"
       },
       {
         "name": "target",
         "type": "string | HTMLElement",
         "optional": true,
-        "description": "滚动容器选择器或元素；缺省监听窗口。",
-        "default": "undefined"
+        "description": "滚动容器选择器或元素；缺省监听窗口。"
       },
       {
         "name": "affix",
         "type": "boolean",
         "optional": true,
-        "description": "是否吸顶展示（仅视觉）。",
-        "default": "false"
+        "description": "是否吸顶展示（仅视觉）。"
       },
       {
         "name": "scrollIntoView",
         "type": "(element: HTMLElement) => void",
         "optional": true,
-        "description": "自定义滚动定位行为。",
-        "default": "undefined"
+        "description": "自定义滚动定位行为。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2095,141 +1995,121 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "optional": true,
-        "description": "",
-        "default": "\"horizontal\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"pill\" | \"link\"",
         "optional": true,
-        "description": "",
-        "default": "\"pill\""
+        "description": ""
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "optional": true,
-        "description": "字号与内边距档位。",
-        "default": "\"md\""
+        "description": "字号与内边距档位。"
       },
       {
         "name": "align",
         "type": "\"start\" | \"center\" | \"end\" | \"between\"",
         "optional": true,
-        "description": "横向时的整体对齐；`between` 把两侧内容推开。",
-        "default": "\"start\""
+        "description": "横向时的整体对齐；`between` 把两侧内容推开。"
       },
       {
         "name": "block",
         "type": "boolean",
         "optional": true,
-        "description": "横向时让每一项等分宽度，适合页签式的二级导航。",
-        "default": "false"
+        "description": "横向时让每一项等分宽度，适合页签式的二级导航。"
       },
       {
         "name": "surface",
         "type": "boolean",
         "optional": true,
-        "description": "给导航加一层描边外壳，适合独立悬浮的顶部栏或侧栏。",
-        "default": "false"
+        "description": "给导航加一层描边外壳，适合独立悬浮的顶部栏或侧栏。"
       },
       {
         "name": "collapsed",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "highlight",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "type",
         "type": "\"single\" | \"multiple\"",
         "optional": true,
-        "description": "",
-        "default": "\"multiple\""
+        "description": ""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"value\""
+        "description": ""
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"label\""
+        "description": ""
       },
       {
         "name": "trailingIcon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "externalIcon",
         "type": "boolean | string",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "tooltip",
         "type": "boolean",
         "optional": true,
-        "description": "折叠态默认开启 tooltip，可显式关闭。",
-        "default": "undefined"
+        "description": "折叠态默认开启 tooltip，可显式关闭。"
       },
       {
         "name": "popover",
         "type": "boolean",
         "optional": true,
-        "description": "折叠态带子项时默认改用浮层，可显式关闭。",
-        "default": "undefined"
+        "description": "折叠态带子项时默认改用浮层，可显式关闭。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "as",
         "type": "string",
         "optional": true,
-        "description": "根节点语义与读屏名称，默认 `nav` / 「导航」。",
-        "default": "\"nav\""
+        "description": "根节点语义与读屏名称，默认 `nav` / 「导航」。"
       },
       {
         "name": "ariaLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2249,57 +2129,49 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "direction",
         "type": "\"horizontal\" | \"vertical\"",
         "optional": true,
-        "description": "分栏方向：horizontal = 左右，vertical = 上下。",
-        "default": "\"horizontal\""
+        "description": "分栏方向：horizontal = 左右，vertical = 上下。"
       },
       {
         "name": "defaultSize",
         "type": "number",
         "optional": true,
-        "description": "初始尺寸（px）。",
-        "default": "280"
+        "description": "初始尺寸（px）。"
       },
       {
         "name": "min",
         "type": "number",
         "optional": true,
-        "description": "第一栏最小尺寸（px）。",
-        "default": "180"
+        "description": "第一栏最小尺寸（px）。"
       },
       {
         "name": "max",
         "type": "number",
         "optional": true,
-        "description": "第一栏最大尺寸（px），默认由容器与第二栏最小宽度决定。",
-        "default": "undefined"
+        "description": "第一栏最大尺寸（px），默认由容器与第二栏最小宽度决定。"
       },
       {
         "name": "minSecond",
         "type": "number",
         "optional": true,
-        "description": "第二栏最小尺寸（px），保证拖动时不会把另一侧挤没。",
-        "default": "180"
+        "description": "第二栏最小尺寸（px），保证拖动时不会把另一侧挤没。"
       },
       {
         "name": "resizable",
         "type": "boolean",
         "optional": true,
-        "description": "是否可拖拽。",
-        "default": "true"
+        "description": "是否可拖拽。"
       },
       {
         "name": "storageKey",
         "type": "string",
         "optional": true,
-        "description": "宽度/高度持久化键；不传则不记忆。",
-        "default": "undefined"
+        "description": "宽度/高度持久化键；不传则不记忆。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2339,57 +2211,49 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "direction",
         "type": "StackDirection",
         "optional": true,
-        "description": "",
-        "default": "\"vertical\""
+        "description": ""
       },
       {
         "name": "gap",
         "type": "SpaceSize",
         "optional": true,
-        "description": "",
-        "default": "4"
+        "description": ""
       },
       {
         "name": "align",
         "type": "StackAlign",
         "optional": true,
-        "description": "",
-        "default": "\"stretch\""
+        "description": ""
       },
       {
         "name": "justify",
         "type": "StackJustify",
         "optional": true,
-        "description": "",
-        "default": "\"start\""
+        "description": ""
       },
       {
         "name": "wrap",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "inline",
         "type": "boolean",
         "optional": true,
-        "description": "渲染为 `inline-flex` 而非 `flex`。",
-        "default": "false"
+        "description": "渲染为 `inline-flex` 而非 `flex`。"
       },
       {
         "name": "as",
         "type": "string",
         "optional": true,
-        "description": "渲染标签。",
-        "default": "\"div\""
+        "description": "渲染标签。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2416,71 +2280,61 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "columns",
         "type": "GridColumns",
         "optional": true,
-        "description": "",
-        "default": "1"
+        "description": ""
       },
       {
         "name": "sm",
         "type": "GridColumns",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "md",
         "type": "GridColumns",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "lg",
         "type": "GridColumns",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "gap",
         "type": "SpaceSize",
         "optional": true,
-        "description": "",
-        "default": "4"
+        "description": ""
       },
       {
         "name": "colGap",
         "type": "SpaceSize",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "rowGap",
         "type": "SpaceSize",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "align",
         "type": "GridAlign",
         "optional": true,
-        "description": "",
-        "default": "\"stretch\""
+        "description": ""
       },
       {
         "name": "as",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"div\""
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2507,92 +2361,79 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "mode",
         "type": "\"split\" | \"centered\"",
         "optional": true,
-        "description": "split = 品牌面 + 表单面；centered = 单卡居中。",
-        "default": "\"split\""
+        "description": "split = 品牌面 + 表单面；centered = 单卡居中。"
       },
       {
         "name": "brand",
         "type": "string",
         "optional": true,
-        "description": "品牌名，用于默认品牌面板与页脚。",
-        "default": "undefined"
+        "description": "品牌名，用于默认品牌面板与页脚。"
       },
       {
         "name": "tagline",
         "type": "string",
         "optional": true,
-        "description": "品牌名下方的一行小字。",
-        "default": "undefined"
+        "description": "品牌名下方的一行小字。"
       },
       {
         "name": "brandEyebrow",
         "type": "string",
         "optional": true,
-        "description": "品牌面眉题。",
-        "default": "undefined"
+        "description": "品牌面眉题。"
       },
       {
         "name": "brandHeadline",
         "type": "string",
         "optional": true,
-        "description": "品牌面主标题（纯视觉，不占用页面的 h1）。",
-        "default": "undefined"
+        "description": "品牌面主标题（纯视觉，不占用页面的 h1）。"
       },
       {
         "name": "brandDescription",
         "type": "string",
         "optional": true,
-        "description": "品牌面说明。",
-        "default": "undefined"
+        "description": "品牌面说明。"
       },
       {
         "name": "features",
         "type": "AuthFeature[]",
         "optional": true,
-        "description": "品牌面能力列表。",
-        "default": "undefined"
+        "description": "品牌面能力列表。"
       },
       {
         "name": "splitAt",
         "type": "\"md\" | \"lg\" | \"xl\"",
         "optional": true,
-        "description": "品牌区出现的容器宽度阈值：md ≈ 42rem，lg ≈ 56rem，xl ≈ 64rem。",
-        "default": "\"md\""
+        "description": "品牌区出现的容器宽度阈值：md ≈ 42rem，lg ≈ 56rem，xl ≈ 64rem。"
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "maxWidth",
         "type": "\"sm\" | \"md\" | \"lg\" | \"xl\"",
         "optional": true,
-        "description": "表单区最大宽度。",
-        "default": "\"sm\""
+        "description": "表单区最大宽度。"
       },
       {
         "name": "card",
         "type": "boolean",
         "optional": true,
-        "description": "居中模式下是否渲染卡片外壳。",
-        "default": "true"
+        "description": "居中模式下是否渲染卡片外壳。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2612,36 +2453,31 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "direction",
         "type": "\"vertical\" | \"horizontal\" | \"both\"",
         "optional": true,
-        "description": "滚动方向，默认纵向。",
-        "default": "\"vertical\""
+        "description": "滚动方向，默认纵向。"
       },
       {
         "name": "scrollbar",
         "type": "\"thin\" | \"default\" | \"hidden\"",
         "optional": true,
-        "description": "滚动条外观：细滚动条（默认）/ 默认 / 隐藏。",
-        "default": "\"thin\""
+        "description": "滚动条外观：细滚动条（默认）/ 默认 / 隐藏。"
       },
       {
         "name": "maxHeight",
         "type": "string",
         "optional": true,
-        "description": "最大高度（CSS 值，如 `24rem`）。",
-        "default": "undefined"
+        "description": "最大高度（CSS 值，如 `24rem`）。"
       },
       {
         "name": "maxWidth",
         "type": "string",
         "optional": true,
-        "description": "最大宽度（CSS 值）。",
-        "default": "undefined"
+        "description": "最大宽度（CSS 值）。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2661,85 +2497,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "target",
         "type": "string | HTMLElement",
         "optional": true,
-        "description": "监听的滚动容器选择器或元素；缺省监听窗口。",
-        "default": "undefined"
+        "description": "监听的滚动容器选择器或元素；缺省监听窗口。"
       },
       {
         "name": "threshold",
         "type": "number",
         "optional": true,
-        "description": "出现阈值（像素），默认 240。",
-        "default": "240"
+        "description": "出现阈值（像素），默认 240。"
       },
       {
         "name": "position",
         "type": "\"fixed\" | \"absolute\"",
         "optional": true,
-        "description": "定位方式。",
-        "default": "\"fixed\""
+        "description": "定位方式。"
       },
       {
         "name": "right",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"1.5rem\""
+        "description": ""
       },
       {
         "name": "bottom",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"1.5rem\""
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "\"neutral\""
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"solid\" | \"soft\" | \"subtle\" | \"outline\" | \"ghost\" | \"link\"",
         "optional": true,
-        "description": "",
-        "default": "\"soft\""
+        "description": ""
       },
       {
         "name": "icon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"i-lucide-arrow-up\""
+        "description": ""
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "无障碍标签，默认读 `uiConfig.backTop.label`。",
-        "default": "undefined"
+        "description": "无障碍标签，默认读 `uiConfig.backTop.label`。"
       },
       {
         "name": "zIndex",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "40"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2759,43 +2583,37 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "offsetTop",
         "type": "number",
         "optional": true,
-        "description": "距视口顶部吸附的偏移（像素）；未设置 `offsetBottom` 时默认 0。",
-        "default": "undefined"
+        "description": "距视口顶部吸附的偏移（像素）；未设置 `offsetBottom` 时默认 0。"
       },
       {
         "name": "offsetBottom",
         "type": "number",
         "optional": true,
-        "description": "距视口底部吸附的偏移（像素）；单独设置时优先于 `offsetTop`。",
-        "default": "undefined"
+        "description": "距视口底部吸附的偏移（像素）；单独设置时优先于 `offsetTop`。"
       },
       {
         "name": "target",
         "type": "string | HTMLElement",
         "optional": true,
-        "description": "监听的滚动容器选择器或元素；缺省监听窗口。",
-        "default": "undefined"
+        "description": "监听的滚动容器选择器或元素；缺省监听窗口。"
       },
       {
         "name": "zIndex",
         "type": "number",
         "optional": true,
-        "description": "固定层叠顺序，默认 20。",
-        "default": "20"
+        "description": "固定层叠顺序，默认 20。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "禁用吸附，恢复普通文档流。",
-        "default": "false"
+        "description": "禁用吸附，恢复普通文档流。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2835,64 +2653,55 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "fontSize",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "14"
+        "description": ""
       },
       {
         "name": "color",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"#000000\""
+        "description": ""
       },
       {
         "name": "opacity",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "0.08"
+        "description": ""
       },
       {
         "name": "rotate",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "-22"
+        "description": ""
       },
       {
         "name": "gapX",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "160"
+        "description": ""
       },
       {
         "name": "gapY",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "160"
+        "description": ""
       },
       {
         "name": "position",
         "type": "\"absolute\" | \"fixed\"",
         "optional": true,
-        "description": "",
-        "default": "\"absolute\""
+        "description": ""
       },
       {
         "name": "zIndex",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "10"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2912,36 +2721,31 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "axis",
         "type": "\"both\" | \"horizontal\" | \"vertical\"",
         "optional": true,
-        "description": "居中轴向：both 水平+垂直，horizontal 仅水平，vertical 仅垂直。",
-        "default": "\"both\""
+        "description": "居中轴向：both 水平+垂直，horizontal 仅水平，vertical 仅垂直。"
       },
       {
         "name": "inline",
         "type": "boolean",
         "optional": true,
-        "description": "渲染为 `inline-flex`。",
-        "default": "false"
+        "description": "渲染为 `inline-flex`。"
       },
       {
         "name": "minHeight",
         "type": "string",
         "optional": true,
-        "description": "最小高度（CSS 值），例如 `16rem` 或 `100vh`。",
-        "default": "undefined"
+        "description": "最小高度（CSS 值），例如 `16rem` 或 `100vh`。"
       },
       {
         "name": "as",
         "type": "string",
         "optional": true,
-        "description": "渲染标签。",
-        "default": "\"div\""
+        "description": "渲染标签。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2961,22 +2765,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "ratio",
         "type": "number",
         "optional": true,
-        "description": "宽高比，例如 `16 / 9`、`1`、`4 / 3`。",
-        "default": "16 / 9"
+        "description": "宽高比，例如 `16 / 9`、`1`、`4 / 3`。"
       },
       {
         "name": "as",
         "type": "string",
         "optional": true,
-        "description": "渲染标签。",
-        "default": "\"div\""
+        "description": "渲染标签。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -2996,64 +2797,55 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "tone",
         "type": "DialogTone",
         "optional": true,
-        "description": "",
-        "default": "\"info\""
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"solid\" | \"outline\" | \"soft\" | \"subtle\"",
         "optional": true,
-        "description": "",
-        "default": "\"soft\""
+        "description": ""
       },
       {
         "name": "icon",
         "type": "string",
         "optional": true,
-        "description": "覆盖默认图标。",
-        "default": "undefined"
+        "description": "覆盖默认图标。"
       },
       {
         "name": "showIcon",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示图标（默认显示）。",
-        "default": "true"
+        "description": "是否显示图标（默认显示）。"
       },
       {
         "name": "closable",
         "type": "boolean",
         "optional": true,
-        "description": "显示关闭按钮。",
-        "default": "false"
+        "description": "显示关闭按钮。"
       },
       {
         "name": "orientation",
         "type": "\"vertical\" | \"horizontal\"",
         "optional": true,
-        "description": "",
-        "default": "\"vertical\""
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写 `UAlert`。",
-        "default": "undefined"
+        "description": "逐槽位覆写 `UAlert`。"
       },
       {
         "name": "class",
@@ -3414,43 +3206,37 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "showDetails",
         "type": "boolean",
         "optional": true,
-        "description": "显示错误堆栈，便于开发排查。",
-        "default": "false"
+        "description": "显示错误堆栈，便于开发排查。"
       },
       {
         "name": "showReload",
         "type": "boolean",
         "optional": true,
-        "description": "显示「刷新页面」按钮。",
-        "default": "true"
+        "description": "显示「刷新页面」按钮。"
       },
       {
         "name": "resetKey",
         "type": "unknown",
         "optional": true,
-        "description": "变化时自动重置错误状态（如路由参数）。",
-        "default": "undefined"
+        "description": "变化时自动重置错误状态（如路由参数）。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -3483,43 +3269,37 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "遮罩中央文案；为空时只显示转圈。",
-        "default": "\"\""
+        "description": "遮罩中央文案；为空时只显示转圈。"
       },
       {
         "name": "blur",
         "type": "boolean",
         "optional": true,
-        "description": "是否磨砂背景。",
-        "default": "false"
+        "description": "是否磨砂背景。"
       },
       {
         "name": "fullscreen",
         "type": "boolean",
         "optional": true,
-        "description": "覆盖整个视口（fixed）而非父容器。",
-        "default": "false"
+        "description": "覆盖整个视口（fixed）而非父容器。"
       },
       {
         "name": "transparent",
         "type": "boolean",
         "optional": true,
-        "description": "透出底层内容（无底色），只保留指示器。",
-        "default": "false"
+        "description": "透出底层内容（无底色），只保留指示器。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写。",
-        "default": "undefined"
+        "description": "逐槽位覆写。"
       },
       {
         "name": "class",
@@ -3539,71 +3319,61 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "confirmLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "cancelLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "tone",
         "type": "DialogTone",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "danger",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "placement",
         "type": "\"top\" | \"right\" | \"bottom\" | \"left\"",
         "optional": true,
-        "description": "气泡相对触发元素的位置。",
-        "default": "\"top\""
+        "description": "气泡相对触发元素的位置。"
       },
       {
         "name": "closeOnConfirm",
         "type": "boolean",
         "optional": true,
-        "description": "点击确定后自动关闭；异步确认设为 false。",
-        "default": "true"
+        "description": "点击确定后自动关闭；异步确认设为 false。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写 `UPopover`。",
-        "default": "undefined"
+        "description": "逐槽位覆写 `UPopover`。"
       },
       {
         "name": "class",
@@ -3636,50 +3406,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "status",
         "type": "ResultStatus",
         "optional": true,
-        "description": "",
-        "default": "\"info\""
+        "description": ""
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "icon",
         "type": "string",
         "optional": true,
-        "description": "覆盖默认图标。",
-        "default": "undefined"
+        "description": "覆盖默认图标。"
       },
       {
         "name": "bordered",
         "type": "boolean",
         "optional": true,
-        "description": "是否带边框底色（默认不带，适合整页居中）。",
-        "default": "false"
+        "description": "是否带边框底色（默认不带，适合整页居中）。"
       },
       {
         "name": "level",
         "type": "\"h1\" | \"h2\" | \"h3\"",
         "optional": true,
-        "description": "标题的语义层级，块级结果默认 h3；整页 404 可提升为 h1。",
-        "default": "\"h3\""
+        "description": "标题的语义层级，块级结果默认 h3；整页 404 可提升为 h1。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写。",
-        "default": "undefined"
+        "description": "逐槽位覆写。"
       },
       {
         "name": "class",
@@ -3706,15 +3469,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "position",
         "type": "NotificationPosition",
         "optional": true,
-        "description": "通知堆叠方位，默认右上角。",
-        "default": "\"top-right\""
+        "description": "通知堆叠方位，默认右上角。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -3740,22 +3501,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -3788,78 +3546,67 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "placement",
         "type": "TourPlacement",
         "optional": true,
-        "description": "步骤未指定方位时的默认方位。",
-        "default": "\"bottom\""
+        "description": "步骤未指定方位时的默认方位。"
       },
       {
         "name": "mask",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示遮罩。",
-        "default": "true"
+        "description": "是否显示遮罩。"
       },
       {
         "name": "closeOnEsc",
         "type": "boolean",
         "optional": true,
-        "description": "Esc 关闭。",
-        "default": "true"
+        "description": "Esc 关闭。"
       },
       {
         "name": "closeOnOverlay",
         "type": "boolean",
         "optional": true,
-        "description": "点击遮罩关闭。",
-        "default": "true"
+        "description": "点击遮罩关闭。"
       },
       {
         "name": "scrollIntoView",
         "type": "boolean",
         "optional": true,
-        "description": "打开 / 切换步骤时将目标滚动到可视区。",
-        "default": "true"
+        "description": "打开 / 切换步骤时将目标滚动到可视区。"
       },
       {
         "name": "showSkip",
         "type": "boolean",
         "optional": true,
-        "description": "显示「跳过」按钮。",
-        "default": "true"
+        "description": "显示「跳过」按钮。"
       },
       {
         "name": "nextLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "prevLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "finishLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "skipLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。",
-        "default": "undefined"
+        "description": "逐槽位覆写类名：root / overlay / mask / highlight / card / header / title / description / footer。"
       },
       {
         "name": "class",
@@ -3980,15 +3727,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "subtitle",
         "type": "string",
         "optional": true,
-        "description": "标题下方副标题（留在 header）。",
-        "default": "\"\""
+        "description": "标题下方副标题（留在 header）。"
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "state",
@@ -4000,85 +3745,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "schema",
         "type": "unknown",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "validate",
         "type": "(state: Record<string, unknown>) => unknown",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "validateOn",
         "type": "(\"blur\" | \"change\" | \"input\")[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "columns",
         "type": "1 | 2 | 3 | 4",
         "optional": true,
-        "description": "",
-        "default": "1"
+        "description": ""
       },
       {
         "name": "size",
         "type": "DialogSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "tone",
         "type": "DialogTone",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "submitLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "cancelLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "外部可控的提交态（与内部 onSubmit 叠加）。",
-        "default": "false"
+        "description": "外部可控的提交态（与内部 onSubmit 叠加）。"
       },
       {
         "name": "onSubmit",
         "type": "(event: unknown) => void | Promise<void>",
         "optional": true,
-        "description": "提供后由 FormDialog 管理提交生命周期。",
-        "default": "undefined"
+        "description": "提供后由 FormDialog 管理提交生命周期。"
       },
       {
         "name": "closeOnSuccess",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "透传给弹窗壳 `Dialog` 的 `ui`。",
-        "default": "undefined"
+        "description": "透传给弹窗壳 `Dialog` 的 `ui`。"
       },
       {
         "name": "class",
@@ -4090,8 +3823,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "formUi",
         "type": "UIProp",
         "optional": true,
-        "description": "透传给内部 `Form` 的 `ui`。",
-        "default": "undefined"
+        "description": "透传给内部 `Form` 的 `ui`。"
       }
     ],
     "emits": [
@@ -4149,22 +3881,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "side",
         "type": "\"left\" | \"right\" | \"top\" | \"bottom\"",
         "optional": true,
-        "description": "滑出方向，默认右侧。",
-        "default": "\"right\""
+        "description": "滑出方向，默认右侧。"
       },
       {
         "name": "beforeClose",
         "type": "() => boolean | Promise<boolean>",
         "optional": true,
-        "description": "关闭前守卫：返回 false 或抛错则取消关闭。",
-        "default": "undefined"
+        "description": "关闭前守卫：返回 false 或抛错则取消关闭。"
       },
       {
         "name": "showFooter",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示默认页脚，默认 true。",
-        "default": "true"
+        "description": "是否显示默认页脚，默认 true。"
       }
     ],
     "emits": [
@@ -4222,99 +3951,85 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "help",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "hint",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "error",
         "type": "boolean | string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "required",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "\"sm\" | \"md\" | \"lg\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "orientation",
         "type": "\"vertical\" | \"horizontal\"",
         "optional": true,
-        "description": "",
-        "default": "\"vertical\""
+        "description": ""
       },
       {
         "name": "span",
         "type": "1 | 2 | 3 | \"full\"",
         "optional": true,
-        "description": "在 `Form` 的栅格里跨列。",
-        "default": "1"
+        "description": "在 `Form` 的栅格里跨列。"
       },
       {
         "name": "errorPattern",
         "type": "RegExp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "eagerValidation",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "validateOnInputDelay",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写 `UFormField`。",
-        "default": "undefined"
+        "description": "逐槽位覆写 `UFormField`。"
       },
       {
         "name": "class",
@@ -4334,92 +4049,79 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "layout",
         "type": "\"inline\" | \"grid\"",
         "optional": true,
-        "description": "排列方式：`inline` 行内筛选条（默认，与列表页搜索栏一致）；`grid` 标签化字段栅格。",
-        "default": "\"inline\""
+        "description": "排列方式：`inline` 行内筛选条（默认，与列表页搜索栏一致）；`grid` 标签化字段栅格。"
       },
       {
         "name": "columns",
         "type": "2 | 3 | 4",
         "optional": true,
-        "description": "栅格模式下的列数；行内模式忽略。",
-        "default": "3"
+        "description": "栅格模式下的列数；行内模式忽略。"
       },
       {
         "name": "bordered",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "live",
         "type": "boolean",
         "optional": true,
-        "description": "即时筛选：输入即生效，隐藏提交按钮，只保留重置。",
-        "default": "false"
+        "description": "即时筛选：输入即生效，隐藏提交按钮，只保留重置。"
       },
       {
         "name": "showSubmit",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "showReset",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "submitLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "resetLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "expandLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "collapseLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "defaultExpanded",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写：root / grid / actions。",
-        "default": "undefined"
+        "description": "逐槽位覆写：root / grid / actions。"
       },
       {
         "name": "class",
@@ -4471,99 +4173,85 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "precision",
         "type": "number",
         "optional": true,
-        "description": "小数位，默认 2。",
-        "default": "2"
+        "description": "小数位，默认 2。"
       },
       {
         "name": "min",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "max",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "allowNegative",
         "type": "boolean",
         "optional": true,
-        "description": "是否允许负数；为 false 时下限自动收敛到 0。",
-        "default": "true"
+        "description": "是否允许负数；为 false 时下限自动收敛到 0。"
       },
       {
         "name": "currency",
         "type": "string",
         "optional": true,
-        "description": "币种符号；传空字符串可隐藏。",
-        "default": "\"¥\""
+        "description": "币种符号；传空字符串可隐藏。"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -4583,99 +4271,85 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "granularity",
         "type": "DateGranularity",
         "optional": true,
-        "description": "日期粒度：日 / 月 / 季 / 年，默认日。",
-        "default": "\"day\""
+        "description": "日期粒度：日 / 月 / 季 / 年，默认日。"
       },
       {
         "name": "min",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最早日期，接受对应粒度的字符串或 `Date`。",
-        "default": "undefined"
+        "description": "可选最早日期，接受对应粒度的字符串或 `Date`。"
       },
       {
         "name": "max",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最晚日期，接受对应粒度的字符串或 `Date`。",
-        "default": "undefined"
+        "description": "可选最晚日期，接受对应粒度的字符串或 `Date`。"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "面板触发区占位文案。",
-        "default": "undefined"
+        "description": "面板触发区占位文案。"
       },
       {
         "name": "ariaLabel",
         "type": "string",
         "optional": true,
-        "description": "可访问名称；传入时覆盖面板默认文案。",
-        "default": "undefined"
+        "description": "可访问名称；传入时覆盖面板默认文案。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "有值时展示清空按钮，默认 true。",
-        "default": "true"
+        "description": "有值时展示清空按钮，默认 true。"
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -4695,71 +4369,61 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "granularity",
         "type": "DateGranularity",
         "optional": true,
-        "description": "日期粒度：日 / 月 / 季 / 年；两端共用。",
-        "default": "\"day\""
+        "description": "日期粒度：日 / 月 / 季 / 年；两端共用。"
       },
       {
         "name": "min",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最早日期（左端与右端共用）。",
-        "default": "undefined"
+        "description": "可选最早日期（左端与右端共用）。"
       },
       {
         "name": "max",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最晚日期（左端与右端共用）。",
-        "default": "undefined"
+        "description": "可选最晚日期（左端与右端共用）。"
       },
       {
         "name": "separator",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"~\""
+        "description": ""
       },
       {
         "name": "presets",
         "type": "DateRangePreset[]",
         "optional": true,
-        "description": "快捷区间按钮。",
-        "default": "undefined"
+        "description": "快捷区间按钮。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -4779,71 +4443,61 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "min",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最早时刻（两端共用）。",
-        "default": "undefined"
+        "description": "可选最早时刻（两端共用）。"
       },
       {
         "name": "max",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最晚时刻（两端共用）。",
-        "default": "undefined"
+        "description": "可选最晚时刻（两端共用）。"
       },
       {
         "name": "separator",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"~\""
+        "description": ""
       },
       {
         "name": "format",
         "type": "\"iso\" | \"space\"",
         "optional": true,
-        "description": "时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。",
-        "default": "\"iso\""
+        "description": "时间格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。"
       },
       {
         "name": "presets",
         "type": "DateRangePreset[]",
         "optional": true,
-        "description": "快捷区间按钮。",
-        "default": "undefined"
+        "description": "快捷区间按钮。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -4863,85 +4517,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "min",
         "type": "string | Date",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "max",
         "type": "string | Date",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -4961,85 +4603,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "min",
         "type": "string | Date",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "max",
         "type": "string | Date",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5059,113 +4689,97 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "items",
         "type": "AutoCompleteItem[]",
         "optional": true,
-        "description": "本地建议列表。",
-        "default": "() => []"
+        "description": "本地建议列表。"
       },
       {
         "name": "loader",
         "type": "AutoCompleteLoader",
         "optional": true,
-        "description": "远程加载器：入参为搜索词，返回建议数组。",
-        "default": "undefined"
+        "description": "远程加载器：入参为搜索词，返回建议数组。"
       },
       {
         "name": "debounce",
         "type": "number",
         "optional": true,
-        "description": "防抖毫秒数，默认 300。",
-        "default": "300"
+        "description": "防抖毫秒数，默认 300。"
       },
       {
         "name": "minChars",
         "type": "number",
         "optional": true,
-        "description": "触发远程搜索的最少字符数，默认 0。",
-        "default": "0"
+        "description": "触发远程搜索的最少字符数，默认 0。"
       },
       {
         "name": "immediate",
         "type": "boolean",
         "optional": true,
-        "description": "挂载时是否立即加载一次空查询，默认 false。",
-        "default": "false"
+        "description": "挂载时是否立即加载一次空查询，默认 false。"
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"label\""
+        "description": ""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"value\""
+        "description": ""
       },
       {
         "name": "by",
         "type": "string | ((a: unknown, b: unknown) => boolean)",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5210,85 +4824,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "seconds",
         "type": "number",
         "optional": true,
-        "description": "倒计时秒数，默认 60。",
-        "default": "60"
+        "description": "倒计时秒数，默认 60。"
       },
       {
         "name": "beforeSend",
         "type": "() => boolean | Promise<boolean>",
         "optional": true,
-        "description": "发送前钩子：返回 false 或抛错则取消发送与倒计时。",
-        "default": "undefined"
+        "description": "发送前钩子：返回 false 或抛错则取消发送与倒计时。"
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "空闲时按钮文案，默认读 `uiConfig.countdown.send`。",
-        "default": "undefined"
+        "description": "空闲时按钮文案，默认读 `uiConfig.countdown.send`。"
       },
       {
         "name": "resendLabel",
         "type": "string",
         "optional": true,
-        "description": "倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。",
-        "default": "undefined"
+        "description": "倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。"
       },
       {
         "name": "icon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "variant",
         "type": "Exclude<InputVariant, \"none\">",
         "optional": true,
-        "description": "",
-        "default": "\"soft\""
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "block",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5327,120 +4929,103 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "items",
         "type": "unknown[]",
         "optional": true,
-        "description": "静态选项。",
-        "default": "() => []"
+        "description": "静态选项。"
       },
       {
         "name": "loader",
         "type": "VirtualSelectLoader",
         "optional": true,
-        "description": "远程加载器：入参为搜索词，返回选项数组。",
-        "default": "undefined"
+        "description": "远程加载器：入参为搜索词，返回选项数组。"
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"label\""
+        "description": ""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"value\""
+        "description": ""
       },
       {
         "name": "by",
         "type": "string | ((a: unknown, b: unknown) => boolean)",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "debounce",
         "type": "number",
         "optional": true,
-        "description": "防抖毫秒数，默认 300。",
-        "default": "300"
+        "description": "防抖毫秒数，默认 300。"
       },
       {
         "name": "minChars",
         "type": "number",
         "optional": true,
-        "description": "触发远程搜索的最少字符数，默认 0。",
-        "default": "0"
+        "description": "触发远程搜索的最少字符数，默认 0。"
       },
       {
         "name": "immediate",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "virtualize",
         "type": "boolean | Record<string, unknown>",
         "optional": true,
-        "description": "虚拟滚动配置，默认开启。",
-        "default": "true"
+        "description": "虚拟滚动配置，默认开启。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5479,78 +5064,67 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "min",
         "type": "string",
         "optional": true,
-        "description": "可选最早时间，`HH:mm`。",
-        "default": "undefined"
+        "description": "可选最早时间，`HH:mm`。"
       },
       {
         "name": "max",
         "type": "string",
         "optional": true,
-        "description": "可选最晚时间，`HH:mm`。",
-        "default": "undefined"
+        "description": "可选最晚时间，`HH:mm`。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "有值时展示清空按钮，默认 true。",
-        "default": "true"
+        "description": "有值时展示清空按钮，默认 true。"
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5570,85 +5144,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "min",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。",
-        "default": "undefined"
+        "description": "可选最早时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。"
       },
       {
         "name": "max",
         "type": "string | Date",
         "optional": true,
-        "description": "可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。",
-        "default": "undefined"
+        "description": "可选最晚时刻，接受 `YYYY-MM-DDTHH:mm` / `YYYY-MM-DD` / `Date`。"
       },
       {
         "name": "format",
         "type": "\"iso\" | \"space\"",
         "optional": true,
-        "description": "输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。",
-        "default": "\"iso\""
+        "description": "输出格式：`iso` → `YYYY-MM-DDTHH:mm`，`space` → `YYYY-MM-DD HH:mm`。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "有值时展示清空按钮，默认 true。",
-        "default": "true"
+        "description": "有值时展示清空按钮，默认 true。"
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5674,85 +5236,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"label\""
+        "description": ""
       },
       {
         "name": "getKey",
         "type": "(item: TreeNode) => string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "checkable",
         "type": "boolean",
         "optional": true,
-        "description": "勾选框展示，并自动启用多选。",
-        "default": "false"
+        "description": "勾选框展示，并自动启用多选。"
       },
       {
         "name": "searchable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "emptyText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5791,36 +5341,31 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "titles",
         "type": "[string, string]",
         "optional": true,
-        "description": "左右两栏标题，缺省读取 uiConfig。",
-        "default": "undefined"
+        "description": "左右两栏标题，缺省读取 uiConfig。"
       },
       {
         "name": "searchable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "height",
         "type": "string",
         "optional": true,
-        "description": "列表区域高度（CSS 值），默认 `16rem`。",
-        "default": "\"16rem\""
+        "description": "列表区域高度（CSS 值），默认 `16rem`。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5853,50 +5398,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": "节点标签字段，默认 `label`。",
-        "default": "\"label\""
+        "description": "节点标签字段，默认 `label`。"
       },
       {
         "name": "getKey",
         "type": "(node: TreeNode) => TransferKey",
         "optional": true,
-        "description": "自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。",
-        "default": "undefined"
+        "description": "自定义节点 key 读取；缺省依次回退 `value` / `key` / `id` / 标签。"
       },
       {
         "name": "titles",
         "type": "[string, string]",
         "optional": true,
-        "description": "左右两栏标题，缺省读取 uiConfig。",
-        "default": "undefined"
+        "description": "左右两栏标题，缺省读取 uiConfig。"
       },
       {
         "name": "searchable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "height",
         "type": "string",
         "optional": true,
-        "description": "列表区域高度（CSS 值），默认 `16rem`。",
-        "default": "\"16rem\""
+        "description": "列表区域高度（CSS 值），默认 `16rem`。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -5923,106 +5461,91 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "length",
         "type": "number",
         "optional": true,
-        "description": "输入位数，默认 6。",
-        "default": "6"
+        "description": "输入位数，默认 6。"
       },
       {
         "name": "type",
         "type": "\"text\" | \"number\"",
         "optional": true,
-        "description": "",
-        "default": "\"text\""
+        "description": ""
       },
       {
         "name": "mask",
         "type": "boolean",
         "optional": true,
-        "description": "以圆点遮蔽输入内容（密码 / 敏感验证码）。",
-        "default": "false"
+        "description": "以圆点遮蔽输入内容（密码 / 敏感验证码）。"
       },
       {
         "name": "otp",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "autofocus",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "highlight",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "separator",
         "type": "number | number[]",
         "optional": true,
-        "description": "每 N 位插入分隔符，或指定位置数组。",
-        "default": "undefined"
+        "description": "每 N 位插入分隔符，或指定位置数组。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6055,64 +5578,55 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "separator",
         "type": "string",
         "optional": true,
-        "description": "已选路径的展示分隔符，默认 `\" / \"`。",
-        "default": "\" / \""
+        "description": "已选路径的展示分隔符，默认 `\" / \"`。"
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "changeOnSelect",
         "type": "boolean",
         "optional": true,
-        "description": "任意一级都可选中并提交，默认 false（必须选到末级）。",
-        "default": "false"
+        "description": "任意一级都可选中并提交，默认 false（必须选到末级）。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "emptyText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6145,78 +5659,67 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "presets",
         "type": "string[]",
         "optional": true,
-        "description": "预设色板，传空数组隐藏；默认提供一组常用语义色。",
-        "default": "() => [ \"#2563eb\", \"#7c3aed\", \"#db2777\", \"#dc2626\", \"#ea580c\", \"#ca8a04\", \"#16a34a\", \"#0d9488\", \"#0284c7\", \"#475569\", ]"
+        "description": "预设色板，传空数组隐藏；默认提供一组常用语义色。"
       },
       {
         "name": "format",
         "type": "ColorFormat",
         "optional": true,
-        "description": "取色器输出格式，默认 hex。",
-        "default": "\"hex\""
+        "description": "取色器输出格式，默认 hex。"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "clearable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6249,92 +5752,79 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "autocomplete",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "maxlength",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "showStrength",
         "type": "boolean",
         "optional": true,
-        "description": "显示密码强度条，默认 false。",
-        "default": "false"
+        "description": "显示密码强度条，默认 false。"
       },
       {
         "name": "hideToggle",
         "type": "boolean",
         "optional": true,
-        "description": "隐藏明文切换按钮。",
-        "default": "false"
+        "description": "隐藏明文切换按钮。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6367,85 +5857,73 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "separator",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"~\""
+        "description": ""
       },
       {
         "name": "minPlaceholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "maxPlaceholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "min",
         "type": "number",
         "optional": true,
-        "description": "数值下限（不是区间左端）。",
-        "default": "undefined"
+        "description": "数值下限（不是区间左端）。"
       },
       {
         "name": "max",
         "type": "number",
         "optional": true,
-        "description": "数值上限（不是区间右端）。",
-        "default": "undefined"
+        "description": "数值上限（不是区间右端）。"
       },
       {
         "name": "step",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6465,113 +5943,97 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "loader",
         "type": "RemoteLoader",
         "optional": true,
-        "description": "异步加载器：入参为搜索词，返回选项数组。",
-        "default": "undefined"
+        "description": "异步加载器：入参为搜索词，返回选项数组。"
       },
       {
         "name": "items",
         "type": "unknown[]",
         "optional": true,
-        "description": "静态选项；不传 `loader` 时使用。",
-        "default": "() => []"
+        "description": "静态选项；不传 `loader` 时使用。"
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "debounce",
         "type": "number",
         "optional": true,
-        "description": "防抖毫秒数，默认 300。",
-        "default": "300"
+        "description": "防抖毫秒数，默认 300。"
       },
       {
         "name": "minChars",
         "type": "number",
         "optional": true,
-        "description": "触发搜索所需的最少字符数，默认 0。",
-        "default": "0"
+        "description": "触发搜索所需的最少字符数，默认 0。"
       },
       {
         "name": "immediate",
         "type": "boolean",
         "optional": true,
-        "description": "挂载时是否立即加载一次空查询，默认 true。",
-        "default": "true"
+        "description": "挂载时是否立即加载一次空查询，默认 true。"
       },
       {
         "name": "labelKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"label\""
+        "description": ""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "by",
         "type": "string | ((a: unknown, b: unknown) => boolean)",
         "optional": true,
-        "description": "选中值比较字段或函数。",
-        "default": "undefined"
+        "description": "选中值比较字段或函数。"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "外部叠加的 loading。",
-        "default": "false"
+        "description": "外部叠加的 loading。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6610,155 +6072,133 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "accept",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "maxSize",
         "type": "number",
         "optional": true,
-        "description": "单文件大小上限（字节）。",
-        "default": "undefined"
+        "description": "单文件大小上限（字节）。"
       },
       {
         "name": "maxFiles",
         "type": "number",
         "optional": true,
-        "description": "最大文件数；单选模式恒为 1。",
-        "default": "undefined"
+        "description": "最大文件数；单选模式恒为 1。"
       },
       {
         "name": "dropzone",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "preview",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "fileDelete",
         "type": "boolean | Record<string, unknown>",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ariaLabel",
         "type": "string",
         "optional": true,
-        "description": "拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。",
-        "default": "undefined"
+        "description": "拖拽区可访问名称；缺省取 label，再回退到本地化的「上传文件」。"
       },
       {
         "name": "icon",
         "type": "string | boolean",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "\"area\" | \"button\"",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "layout",
         "type": "\"grid\" | \"list\"",
         "optional": true,
-        "description": "",
-        "default": "\"grid\""
+        "description": ""
       },
       {
         "name": "position",
         "type": "\"inside\" | \"outside\"",
         "optional": true,
-        "description": "",
-        "default": "\"outside\""
+        "description": ""
       },
       {
         "name": "paste",
         "type": "boolean",
         "optional": true,
-        "description": "允许粘贴文件（剪贴板图片/文件）上传，默认开启。",
-        "default": "true"
+        "description": "允许粘贴文件（剪贴板图片/文件）上传，默认开启。"
       },
       {
         "name": "upload",
         "type": "( file: File, context: { onProgress: (percent: number) => void; signal: AbortSignal }, ) => Promise<unknown>",
         "optional": true,
-        "description": "自定义上传执行器；传入后自动上传并展示进度与重试。",
-        "default": "undefined"
+        "description": "自定义上传执行器；传入后自动上传并展示进度与重试。"
       },
       {
         "name": "autoUpload",
         "type": "boolean",
         "optional": true,
-        "description": "传入 `upload` 后是否自动开始上传，默认开启。",
-        "default": "true"
+        "description": "传入 `upload` 后是否自动开始上传，默认开启。"
       },
       {
         "name": "crop",
         "type": "FileUploadCrop",
         "optional": true,
-        "description": "选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。",
-        "default": "undefined"
+        "description": "选择图片后先裁剪：`true` 为默认正方形，或传入裁剪选项。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -6918,127 +6358,109 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "src",
         "type": "string",
         "optional": true,
-        "description": "图片地址：URL、data URL 或 blob URL。",
-        "default": "undefined"
+        "description": "图片地址：URL、data URL 或 blob URL。"
       },
       {
         "name": "alt",
         "type": "string",
         "optional": true,
-        "description": "图片替代文本，默认使用组件标题。",
-        "default": "undefined"
+        "description": "图片替代文本，默认使用组件标题。"
       },
       {
         "name": "aspectRatio",
         "type": "number",
         "optional": true,
-        "description": "裁剪框宽高比（宽 / 高），默认 1。",
-        "default": "1"
+        "description": "裁剪框宽高比（宽 / 高），默认 1。"
       },
       {
         "name": "outputWidth",
         "type": "number",
         "optional": true,
-        "description": "输出宽度（像素）；缺省按选区原始像素。",
-        "default": "undefined"
+        "description": "输出宽度（像素）；缺省按选区原始像素。"
       },
       {
         "name": "outputHeight",
         "type": "number",
         "optional": true,
-        "description": "输出高度（像素）；缺省按宽度与比例推导。",
-        "default": "undefined"
+        "description": "输出高度（像素）；缺省按宽度与比例推导。"
       },
       {
         "name": "quality",
         "type": "number",
         "optional": true,
-        "description": "输出质量（0–1），默认 0.92。",
-        "default": "0.92"
+        "description": "输出质量（0–1），默认 0.92。"
       },
       {
         "name": "type",
         "type": "string",
         "optional": true,
-        "description": "输出 MIME 类型，默认 `image/png`。",
-        "default": "undefined"
+        "description": "输出 MIME 类型，默认 `image/png`。"
       },
       {
         "name": "frameWidth",
         "type": "number",
         "optional": true,
-        "description": "裁剪框显示宽度（像素），高度按宽高比推导，默认 320。",
-        "default": "320"
+        "description": "裁剪框显示宽度（像素），高度按宽高比推导，默认 320。"
       },
       {
         "name": "minZoom",
         "type": "number",
         "optional": true,
-        "description": "最小缩放倍数，默认 1。",
-        "default": "1"
+        "description": "最小缩放倍数，默认 1。"
       },
       {
         "name": "maxZoom",
         "type": "number",
         "optional": true,
-        "description": "最大缩放倍数，默认 3。",
-        "default": "3"
+        "description": "最大缩放倍数，默认 3。"
       },
       {
         "name": "zoomStep",
         "type": "number",
         "optional": true,
-        "description": "缩放滑块步进，默认 0.05。",
-        "default": "0.05"
+        "description": "缩放滑块步进，默认 0.05。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "showControls",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示缩放滑块与重置 / 确认按钮，默认开启。",
-        "default": "true"
+        "description": "是否显示缩放滑块与重置 / 确认按钮，默认开启。"
       },
       {
         "name": "zoomLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "resetLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "confirmLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "errorText",
         "type": "string",
         "optional": true,
-        "description": "覆盖加载失败与导出失败的提示文案。",
-        "default": "undefined"
+        "description": "覆盖加载失败与导出失败的提示文案。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。",
-        "default": "undefined"
+        "description": "逐槽位覆写类名：root / frame / image / placeholder / controls / zoom / zoomInput / actions / error。"
       },
       {
         "name": "class",
@@ -7108,99 +6530,85 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "schema",
         "type": "unknown",
         "optional": true,
-        "description": "Standard Schema（zod / valibot 等）。",
-        "default": "undefined"
+        "description": "Standard Schema（zod / valibot 等）。"
       },
       {
         "name": "validate",
         "type": "(state: Record<string, unknown>) => unknown",
         "optional": true,
-        "description": "表单级自定义校验，与字段级 `validate` 叠加。",
-        "default": "undefined"
+        "description": "表单级自定义校验，与字段级 `validate` 叠加。"
       },
       {
         "name": "validateOn",
         "type": "(\"blur\" | \"change\" | \"input\")[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "columns",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "1"
+        "description": ""
       },
       {
         "name": "showFooter",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "submitLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "cancelLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "showCancel",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "align",
         "type": "\"start\" | \"end\" | \"between\"",
         "optional": true,
-        "description": "",
-        "default": "\"end\""
+        "description": ""
       },
       {
         "name": "submitIcon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loadingAuto",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -7245,92 +6653,79 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "countryCode",
         "type": "string",
         "optional": true,
-        "description": "国家/地区码，展示为 `+{countryCode}`，默认 `86`。",
-        "default": "\"86\""
+        "description": "国家/地区码，展示为 `+{countryCode}`，默认 `86`。"
       },
       {
         "name": "showCountryCode",
         "type": "boolean",
         "optional": true,
-        "description": "是否展示国家码前缀，默认 true。",
-        "default": "true"
+        "description": "是否展示国家码前缀，默认 true。"
       },
       {
         "name": "maxlength",
         "type": "number",
         "optional": true,
-        "description": "最多保留的位数，默认 11。",
-        "default": "11"
+        "description": "最多保留的位数，默认 11。"
       },
       {
         "name": "format",
         "type": "boolean",
         "optional": true,
-        "description": "失焦后是否按 3-4-4 分组展示，默认 true。",
-        "default": "true"
+        "description": "失焦后是否按 3-4-4 分组展示，默认 true。"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "readonly",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "name",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "id",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -7356,64 +6751,55 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "showDot",
         "type": "boolean",
         "optional": true,
-        "description": "是否为带语义色的选项渲染圆点，默认 true。",
-        "default": "true"
+        "description": "是否为带语义色的选项渲染圆点，默认 true。"
       },
       {
         "name": "max",
         "type": "number",
         "optional": true,
-        "description": "最大可选数量（`multiple` 时生效）。",
-        "default": "undefined"
+        "description": "最大可选数量（`multiple` 时生效）。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "variant",
         "type": "InputVariant",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -7641,43 +7027,37 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "columns",
         "type": "1 | 2 | 3 | 4",
         "optional": true,
-        "description": "响应式列数：移动端单列，`sm` 起按该值分栏。",
-        "default": "2"
+        "description": "响应式列数：移动端单列，`sm` 起按该值分栏。"
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "标题 / 描述。",
-        "default": "undefined"
+        "description": "标题 / 描述。"
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "bordered",
         "type": "boolean",
         "optional": true,
-        "description": "描边表格样式（项之间显示分隔线）。",
-        "default": "false"
+        "description": "描边表格样式（项之间显示分隔线）。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
         "type": "ClassValue",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       }
     ],
     "emits": [],
@@ -7704,43 +7084,37 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "orientation",
         "type": "\"vertical\" | \"horizontal\"",
         "optional": true,
-        "description": "",
-        "default": "\"vertical\""
+        "description": ""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"value\""
+        "description": ""
       },
       {
         "name": "reverse",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -7773,50 +7147,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "",
-        "default": "\"primary\""
+        "description": ""
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "optional": true,
-        "description": "",
-        "default": "\"horizontal\""
+        "description": ""
       },
       {
         "name": "valueKey",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"value\""
+        "description": ""
       },
       {
         "name": "linear",
         "type": "boolean",
         "optional": true,
-        "description": "是否必须按顺序推进，默认开启。",
-        "default": "true"
+        "description": "是否必须按顺序推进，默认开启。"
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -7849,8 +7216,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "value",
@@ -7862,78 +7228,67 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "prefix",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "suffix",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "precision",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "0"
+        "description": ""
       },
       {
         "name": "separator",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\""
+        "description": ""
       },
       {
         "name": "hint",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "icon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "tone",
         "type": "StatisticTone",
         "optional": true,
-        "description": "",
-        "default": "\"default\""
+        "description": ""
       },
       {
         "name": "trend",
         "type": "StatisticTrend",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "animated",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "duration",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "1200"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -7959,50 +7314,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "from",
         "type": "number",
         "optional": true,
-        "description": "动画起点，默认 0。",
-        "default": "0"
+        "description": "动画起点，默认 0。"
       },
       {
         "name": "duration",
         "type": "number",
         "optional": true,
-        "description": "动画时长（毫秒），默认 1200。",
-        "default": "1200"
+        "description": "动画时长（毫秒），默认 1200。"
       },
       {
         "name": "precision",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "0"
+        "description": ""
       },
       {
         "name": "separator",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\""
+        "description": ""
       },
       {
         "name": "prefix",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "suffix",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "animated",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       }
     ],
     "emits": [],
@@ -8016,78 +7364,67 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "max",
         "type": "number",
         "optional": true,
-        "description": "最大值，默认 100。",
-        "default": "100"
+        "description": "最大值，默认 100。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "尺寸，与 Nuxt UI 的 `size` 对齐。",
-        "default": "\"md\""
+        "description": "尺寸，与 Nuxt UI 的 `size` 对齐。"
       },
       {
         "name": "color",
         "type": "ControlColor",
         "optional": true,
-        "description": "语义色。",
-        "default": "\"primary\""
+        "description": "语义色。"
       },
       {
         "name": "orientation",
         "type": "\"horizontal\" | \"vertical\"",
         "optional": true,
-        "description": "",
-        "default": "\"horizontal\""
+        "description": ""
       },
       {
         "name": "status",
         "type": "boolean",
         "optional": true,
-        "description": "强制显示数值；未传 `label` 时默认显示。",
-        "default": "false"
+        "description": "强制显示数值；未传 `label` 时默认显示。"
       },
       {
         "name": "inverted",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "animation",
         "type": "\"carousel\" | \"carousel-inverse\" | \"swing\" | \"elastic\"",
         "optional": true,
-        "description": "",
-        "default": "\"carousel\""
+        "description": ""
       },
       {
         "name": "label",
         "type": "string",
         "optional": true,
-        "description": "状态区文案（通常放在进度条末端）。",
-        "default": "undefined"
+        "description": "状态区文案（通常放在进度条末端）。"
       },
       {
         "name": "showValue",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示百分比，默认 `true`。",
-        "default": "true"
+        "description": "是否显示百分比，默认 `true`。"
       },
       {
         "name": "format",
         "type": "(percent: number) => string",
         "optional": true,
-        "description": "自定义百分比文案。",
-        "default": "undefined"
+        "description": "自定义百分比文案。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8113,78 +7450,67 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "rootLabel",
         "type": "string",
         "optional": true,
-        "description": "根节点标签，默认 `root`。",
-        "default": "\"root\""
+        "description": "根节点标签，默认 `root`。"
       },
       {
         "name": "defaultExpandedDepth",
         "type": "number",
         "optional": true,
-        "description": "初始展开层数：0 仅根收起，1 展开根，2 再展开第一层，默认 1。",
-        "default": "1"
+        "description": "初始展开层数：0 仅根收起，1 展开根，2 再展开第一层，默认 1。"
       },
       {
         "name": "maxHeight",
         "type": "string",
         "optional": true,
-        "description": "内容区最大高度，默认 `24rem`。",
-        "default": "\"24rem\""
+        "description": "内容区最大高度，默认 `24rem`。"
       },
       {
         "name": "copyable",
         "type": "boolean",
         "optional": true,
-        "description": "显示复制按钮，默认 `true`。",
-        "default": "true"
+        "description": "显示复制按钮，默认 `true`。"
       },
       {
         "name": "bordered",
         "type": "boolean",
         "optional": true,
-        "description": "是否带边框与底色，默认 `true`。",
-        "default": "true"
+        "description": "是否带边框与底色，默认 `true`。"
       },
       {
         "name": "copyLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "copiedLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "expandLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "collapseLabel",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8217,141 +7543,121 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "size",
         "type": "number | string",
         "optional": true,
-        "description": "展示尺寸，数字按 px 处理，默认 180。",
-        "default": "180"
+        "description": "展示尺寸，数字按 px 处理，默认 180。"
       },
       {
         "name": "level",
         "type": "QrCodeLevel",
         "optional": true,
-        "description": "纠错等级，默认 `M`。",
-        "default": "\"M\""
+        "description": "纠错等级，默认 `M`。"
       },
       {
         "name": "margin",
         "type": "number",
         "optional": true,
-        "description": "静区宽度（模块数），默认 2。",
-        "default": "2"
+        "description": "静区宽度（模块数），默认 2。"
       },
       {
         "name": "minVersion",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "maxVersion",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "maskPattern",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "boostEcc",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "invert",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "foreground",
         "type": "string",
         "optional": true,
-        "description": "深色模块颜色。",
-        "default": "\"#000000\""
+        "description": "深色模块颜色。"
       },
       {
         "name": "background",
         "type": "string",
         "optional": true,
-        "description": "浅色模块颜色。",
-        "default": "\"#ffffff\""
+        "description": "浅色模块颜色。"
       },
       {
         "name": "alt",
         "type": "string",
         "optional": true,
-        "description": "无障碍名称，缺省走 `uiConfig.qrcode.alt`。",
-        "default": "undefined"
+        "description": "无障碍名称，缺省走 `uiConfig.qrcode.alt`。"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "生成中：覆盖二维码并显示加载态。",
-        "default": "false"
+        "description": "生成中：覆盖二维码并显示加载态。"
       },
       {
         "name": "expired",
         "type": "boolean",
         "optional": true,
-        "description": "已过期：覆盖二维码并提供刷新操作。",
-        "default": "false"
+        "description": "已过期：覆盖二维码并提供刷新操作。"
       },
       {
         "name": "loadingText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "expiredText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "refreshText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "errorText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "downloadable",
         "type": "boolean",
         "optional": true,
-        "description": "是否显示下载按钮。",
-        "default": "false"
+        "description": "是否显示下载按钮。"
       },
       {
         "name": "downloadName",
         "type": "string",
         "optional": true,
-        "description": "下载文件名，默认 `qrcode.svg`。",
-        "default": "undefined"
+        "description": "下载文件名，默认 `qrcode.svg`。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8396,141 +7702,121 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "itemKey",
         "type": "ListKey",
         "optional": true,
-        "description": "列表项主键：字段路径或函数；缺省用索引。",
-        "default": "undefined"
+        "description": "列表项主键：字段路径或函数；缺省用索引。"
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "description",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loadingText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "loadingRows",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "3"
+        "description": ""
       },
       {
         "name": "error",
         "type": "string | Error | boolean | null",
         "optional": true,
-        "description": "",
-        "default": "null"
+        "description": ""
       },
       {
         "name": "errorText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "retryable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "retryText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyDescription",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyIcon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"i-lucide-inbox\""
+        "description": ""
       },
       {
         "name": "bordered",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "divided",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "dense",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "selectable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8612,120 +7898,103 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "itemHeight",
         "type": "number",
         "optional": true,
-        "description": "固定行高（像素），默认 44。",
-        "default": "44"
+        "description": "固定行高（像素），默认 44。"
       },
       {
         "name": "height",
         "type": "number | string",
         "optional": true,
-        "description": "视口高度：数字按 px，字符串原样作为 CSS 值。",
-        "default": "320"
+        "description": "视口高度：数字按 px，字符串原样作为 CSS 值。"
       },
       {
         "name": "overscan",
         "type": "number",
         "optional": true,
-        "description": "视口上下额外渲染的条目数，默认 3。",
-        "default": "3"
+        "description": "视口上下额外渲染的条目数，默认 3。"
       },
       {
         "name": "itemKey",
         "type": "ListKey",
         "optional": true,
-        "description": "列表项主键：字段路径或函数；缺省用索引。",
-        "default": "undefined"
+        "description": "列表项主键：字段路径或函数；缺省用索引。"
       },
       {
         "name": "loading",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "loadingText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "error",
         "type": "string | Error | boolean | null",
         "optional": true,
-        "description": "",
-        "default": "null"
+        "description": ""
       },
       {
         "name": "errorText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "retryable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "retryText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyDescription",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "emptyIcon",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"i-lucide-inbox\""
+        "description": ""
       },
       {
         "name": "selectable",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "multiple",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8801,50 +8070,43 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "locale",
         "type": "string",
         "optional": true,
-        "description": "区域语言，用于月份与星期文案。",
-        "default": "\"zh-CN\""
+        "description": "区域语言，用于月份与星期文案。"
       },
       {
         "name": "firstDayOfWeek",
         "type": "number",
         "optional": true,
-        "description": "一周起始：0 = 周日，1 = 周一。",
-        "default": "1"
+        "description": "一周起始：0 = 周日，1 = 周一。"
       },
       {
         "name": "min",
         "type": "CalendarDate",
         "optional": true,
-        "description": "可选最早日期。",
-        "default": "undefined"
+        "description": "可选最早日期。"
       },
       {
         "name": "max",
         "type": "CalendarDate",
         "optional": true,
-        "description": "可选最晚日期。",
-        "default": "undefined"
+        "description": "可选最晚日期。"
       },
       {
         "name": "disabledDate",
         "type": "(date: CalendarDate) => boolean",
         "optional": true,
-        "description": "自定义禁用规则。",
-        "default": "undefined"
+        "description": "自定义禁用规则。"
       },
       {
         "name": "showToday",
         "type": "boolean",
         "optional": true,
-        "description": "是否展示「今天」快捷按钮。",
-        "default": "true"
+        "description": "是否展示「今天」快捷按钮。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8883,71 +8145,61 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "src",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "alt",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "fit",
         "type": "ImageFit",
         "optional": true,
-        "description": "对应 `object-fit`。",
-        "default": "\"cover\""
+        "description": "对应 `object-fit`。"
       },
       {
         "name": "width",
         "type": "number | string",
         "optional": true,
-        "description": "容器宽度：数字按 px，字符串原样作为 CSS 值。",
-        "default": "undefined"
+        "description": "容器宽度：数字按 px，字符串原样作为 CSS 值。"
       },
       {
         "name": "height",
         "type": "number | string",
         "optional": true,
-        "description": "容器高度：数字按 px，字符串原样作为 CSS 值。",
-        "default": "undefined"
+        "description": "容器高度：数字按 px，字符串原样作为 CSS 值。"
       },
       {
         "name": "radius",
         "type": "\"none\" | \"sm\" | \"md\" | \"lg\" | \"full\"",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "lazy",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "preview",
         "type": "boolean",
         "optional": true,
-        "description": "点击是否打开灯箱预览。",
-        "default": "false"
+        "description": "点击是否打开灯箱预览。"
       },
       {
         "name": "placeholder",
         "type": "string",
         "optional": true,
-        "description": "加载中的占位图地址。",
-        "default": "undefined"
+        "description": "加载中的占位图地址。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -8986,64 +8238,55 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "src",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "alt",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "\"\""
+        "description": ""
       },
       {
         "name": "minScale",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "0.5"
+        "description": ""
       },
       {
         "name": "maxScale",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "4"
+        "description": ""
       },
       {
         "name": "zoomStep",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "0.25"
+        "description": ""
       },
       {
         "name": "rotateStep",
         "type": "number",
         "optional": true,
-        "description": "",
-        "default": "90"
+        "description": ""
       },
       {
         "name": "downloadable",
         "type": "boolean",
         "optional": true,
-        "description": "是否提供下载按钮。",
-        "default": "true"
+        "description": "是否提供下载按钮。"
       },
       {
         "name": "closeOnOverlay",
         "type": "boolean",
         "optional": true,
-        "description": "点击遮罩是否关闭。",
-        "default": "true"
+        "description": "点击遮罩是否关闭。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -9076,22 +8319,19 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "max",
         "type": "number",
         "optional": true,
-        "description": "最多展示的头像数，超出折叠。",
-        "default": "4"
+        "description": "最多展示的头像数，超出折叠。"
       },
       {
         "name": "size",
         "type": "ControlSize",
         "optional": true,
-        "description": "",
-        "default": "\"md\""
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -9118,64 +8358,55 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "before",
         "type": "string",
         "optional": true,
-        "description": "变更前文本。",
-        "default": "\"\""
+        "description": "变更前文本。"
       },
       {
         "name": "after",
         "type": "string",
         "optional": true,
-        "description": "变更后文本。",
-        "default": "\"\""
+        "description": "变更后文本。"
       },
       {
         "name": "mode",
         "type": "\"unified\" | \"split\"",
         "optional": true,
-        "description": "统一视图（单列）或并排视图（左右两列）。",
-        "default": "\"unified\""
+        "description": "统一视图（单列）或并排视图（左右两列）。"
       },
       {
         "name": "title",
         "type": "string",
         "optional": true,
-        "description": "顶部标题，通常为文件名。",
-        "default": "\"\""
+        "description": "顶部标题，通常为文件名。"
       },
       {
         "name": "showLineNumbers",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "showStats",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "true"
+        "description": ""
       },
       {
         "name": "emptyText",
         "type": "string",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "maxHeight",
         "type": "string | number",
         "optional": true,
-        "description": "内容区最大高度（数字按 px 处理），超出滚动。",
-        "default": "undefined"
+        "description": "内容区最大高度（数字按 px 处理），超出滚动。"
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。",
-        "default": "undefined"
+        "description": "逐槽位覆写类名：root / header / title / stats / body / line / lineNumbers / lineNumber / marker / content / empty / splitRow / splitCell。"
       },
       {
         "name": "class",
@@ -9208,15 +8439,13 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "disabled",
         "type": "boolean",
         "optional": true,
-        "description": "",
-        "default": "false"
+        "description": ""
       },
       {
         "name": "ui",
         "type": "UIProp",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "class",
@@ -9249,29 +8478,25 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "permission",
         "type": "string | readonly string[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "role",
         "type": "string | readonly string[]",
         "optional": true,
-        "description": "",
-        "default": "undefined"
+        "description": ""
       },
       {
         "name": "mode",
         "type": "AccessMode",
         "optional": true,
-        "description": "",
-        "default": "\"any\""
+        "description": ""
       },
       {
         "name": "reverse",
         "type": "boolean",
         "optional": true,
-        "description": "反转判定：不具备权限时渲染默认插槽。",
-        "default": "false"
+        "description": "反转判定：不具备权限时渲染默认插槽。"
       }
     ],
     "emits": [],

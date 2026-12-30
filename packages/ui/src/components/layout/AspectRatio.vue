@@ -7,29 +7,27 @@
 import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    /** 宽高比，例如 `16 / 9`、`1`、`4 / 3`。 */
-    ratio?: number;
-    /** 渲染标签。 */
-    as?: string;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    ratio: 16 / 9,
-    as: "div",
-    ui: undefined,
-  },
-);
+const {
+  ratio = 16 / 9,
+  as = "div",
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 宽高比，例如 `16 / 9`、`1`、`4 / 3`。 */
+  ratio?: number;
+  /** 渲染标签。 */
+  as?: string;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const safeRatio = computed(() => {
-  const ratio = Number(props.ratio);
-  return Number.isFinite(ratio) && ratio > 0 ? ratio : 16 / 9;
+  const num = Number(ratio);
+  return Number.isFinite(num) && num > 0 ? num : 16 / 9;
 });
 
 const resolvedUi = computed(() =>
-  resolveUi({ root: "relative w-full overflow-hidden" }, props.ui, props.class),
+  resolveUi({ root: "relative w-full overflow-hidden" }, ui, klass),
 );
 </script>
 

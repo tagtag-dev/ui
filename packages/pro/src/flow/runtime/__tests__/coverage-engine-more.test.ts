@@ -43,7 +43,7 @@ function simpleApproval(extra: Partial<FlowNode> = {}): FlowSchemaV1 {
     id: "simple",
     nodes: [
       node("s", "start"),
-      node("a", "approval", { assignee: "alice", ...extra }),
+      node("a", "approval", { assignees: [{ type: "user", value: "alice" }], ...extra }),
       node("e", "end"),
     ],
     edges: [edge("e1", "s", "a"), edge("e2", "a", "e")],
@@ -74,7 +74,10 @@ describe("引擎补充边界一：顺序、分支与克隆", () => {
     const schema: FlowSchemaV1 = {
       version: 1,
       id: "mode-fallback",
-      nodes: [node("a", "approval", { assignee: "alice" }), node("e", "end")],
+      nodes: [
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("e", "end"),
+      ],
       edges: [edge("e1", "a", "e")],
     };
     const instance = rawInstance({
@@ -104,7 +107,7 @@ describe("引擎补充边界一：顺序、分支与克隆", () => {
       nodes: [
         node("s", "start"),
         node("f", "fork"),
-        node("a", "approval", { assignee: "alice" }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
         node("e", "end"),
       ],
       edges: [
@@ -142,8 +145,8 @@ describe("引擎补充边界一：顺序、分支与克隆", () => {
       id: "multi",
       nodes: [
         node("s", "start"),
-        node("a", "approval", { assignee: "alice" }),
-        node("b", "approval", { assignee: "bob" }),
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("b", "approval", { assignees: [{ type: "user", value: "bob" }] }),
         node("e", "end"),
       ],
       edges: [edge("e1", "s", "a"), edge("e2", "a", "b"), edge("e3", "b", "e")],
@@ -328,7 +331,10 @@ describe("引擎补充边界二：权限与协作", () => {
     const schema: FlowSchemaV1 = {
       version: 1,
       id: "sign",
-      nodes: [node("a", "approval", { assignee: "alice" }), node("e", "end")],
+      nodes: [
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("e", "end"),
+      ],
       edges: [edge("e1", "a", "e")],
     };
     const instance = rawInstance({
@@ -364,7 +370,10 @@ describe("引擎补充边界二：权限与协作", () => {
     const schema: FlowSchemaV1 = {
       version: 1,
       id: "remaining",
-      nodes: [node("a", "approval", { assignee: "alice" }), node("e", "end")],
+      nodes: [
+        node("a", "approval", { assignees: [{ type: "user", value: "alice" }] }),
+        node("e", "end"),
+      ],
       edges: [edge("e1", "a", "e")],
     };
     const instance = rawInstance({

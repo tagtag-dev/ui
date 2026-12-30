@@ -1,10 +1,4 @@
-import type {
-  FlowApprovalMode,
-  FlowAssigneeRule,
-  FlowEdge,
-  FlowNode,
-  FlowSchemaV1,
-} from "../types";
+import type { FlowApprovalMode, FlowEdge, FlowNode, FlowSchemaV1 } from "../types";
 import { resolveFlowAssignees } from "./assignee";
 import { tryEvaluateFlowExpression } from "./expression";
 import {
@@ -169,11 +163,6 @@ function nextTokenId(instance: FlowInstance): string {
   return `tk${max + 1}`;
 }
 
-function legacyRule(assignee: string | undefined): FlowAssigneeRule[] {
-  const value = (assignee ?? "").trim();
-  return value ? [{ type: "user", value }] : [];
-}
-
 interface AdvanceContext {
   directory?: FlowDirectoryProvider;
   resolver?: StartFlowOptions["resolver"];
@@ -231,8 +220,7 @@ function resolveNodeAssignees(
   ctx: AdvanceContext,
   at: number,
 ): string[] {
-  const explicit = node.assignees?.length ? node.assignees : undefined;
-  const rules = explicit ?? legacyRule(node.assignee);
+  const rules = node.assignees ?? [];
   if (rules.length === 0) return [];
   const result = resolveFlowAssignees(
     rules,
@@ -243,16 +231,14 @@ function resolveNodeAssignees(
     },
     ctx.resolver,
   );
-  if (explicit) {
-    for (const issue of result.issues) {
-      const message = `节点「${node.label}」：${issue.message}`;
-      addIssue(instance, { code: "unresolved-assignee", nodeKey: node.key, message }, at);
-      emitEvent(instance, "assignee-unresolved", at, {
-        nodeKey: node.key,
-        message,
-        data: { ruleIndex: issue.ruleIndex },
-      });
-    }
+  for (const issue of result.issues) {
+    const message = `节点「${node.label}」：${issue.message}`;
+    addIssue(instance, { code: "unresolved-assignee", nodeKey: node.key, message }, at);
+    emitEvent(instance, "assignee-unresolved", at, {
+      nodeKey: node.key,
+      message,
+      data: { ruleIndex: issue.ruleIndex },
+    });
   }
   return result.users;
 }

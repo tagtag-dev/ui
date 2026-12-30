@@ -12,31 +12,29 @@ import { uiConfig } from "../../config";
 
 type ResultStatus = "success" | "error" | "warning" | "info" | "403" | "404" | "500" | "empty";
 
-const props = withDefaults(
-  defineProps<{
-    status?: ResultStatus;
-    title?: string;
-    description?: string;
-    /** 覆盖默认图标。 */
-    icon?: string;
-    /** 是否带边框底色（默认不带，适合整页居中）。 */
-    bordered?: boolean;
-    /** 标题的语义层级，块级结果默认 h3；整页 404 可提升为 h1。 */
-    level?: "h1" | "h2" | "h3";
-    /** 逐槽位覆写。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    status: "info",
-    title: "",
-    description: "",
-    icon: undefined,
-    bordered: false,
-    level: "h3",
-    ui: undefined,
-  },
-);
+const {
+  status = "info",
+  title = "",
+  description = "",
+  icon,
+  bordered = false,
+  level = "h3",
+  ui,
+  class: klass,
+} = defineProps<{
+  status?: ResultStatus;
+  title?: string;
+  description?: string;
+  /** 覆盖默认图标。 */
+  icon?: string;
+  /** 是否带边框底色（默认不带，适合整页居中）。 */
+  bordered?: boolean;
+  /** 标题的语义层级，块级结果默认 h3；整页 404 可提升为 h1。 */
+  level?: "h1" | "h2" | "h3";
+  /** 逐槽位覆写。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const META: Record<
   ResultStatus,
@@ -65,18 +63,17 @@ const META: Record<
 };
 
 const meta = computed(() => {
-  const entry =
-    (META as Record<string, (typeof META)["info"] | undefined>)[props.status] ?? META.info;
+  const entry = (META as Record<string, (typeof META)["info"] | undefined>)[status] ?? META.info;
   return { ...entry, title: uiConfig.result[entry.titleKey] };
 });
-const resolvedIcon = computed(() => props.icon ?? meta.value.icon);
+const resolvedIcon = computed(() => icon ?? meta.value.icon);
 
 const resolvedUi = computed(() =>
   resolveUi(
     {
       root: [
         "flex flex-col items-center justify-center px-6 py-12 text-center",
-        props.bordered ? "rounded-xl border border-default bg-elevated/30" : "",
+        bordered ? "rounded-xl border border-default bg-elevated/30" : "",
       ],
       iconWrap: ["grid size-14 place-items-center rounded-2xl", meta.value.tile],
       icon: "size-7",
@@ -84,8 +81,8 @@ const resolvedUi = computed(() =>
       description: "mt-1.5 max-w-md text-sm leading-relaxed text-muted",
       extra: "mt-5 flex flex-wrap items-center justify-center gap-2",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

@@ -8,30 +8,28 @@
 import { computed, useSlots } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    loading?: boolean;
-    /** 遮罩中央文案；为空时只显示转圈。 */
-    label?: string;
-    /** 是否磨砂背景。 */
-    blur?: boolean;
-    /** 覆盖整个视口（fixed）而非父容器。 */
-    fullscreen?: boolean;
-    /** 透出底层内容（无底色），只保留指示器。 */
-    transparent?: boolean;
-    /** 逐槽位覆写。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    loading: true,
-    label: "",
-    blur: false,
-    fullscreen: false,
-    transparent: false,
-    ui: undefined,
-  },
-);
+const {
+  loading = true,
+  label = "",
+  blur = false,
+  fullscreen = false,
+  transparent = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  loading?: boolean;
+  /** 遮罩中央文案；为空时只显示转圈。 */
+  label?: string;
+  /** 是否磨砂背景。 */
+  blur?: boolean;
+  /** 覆盖整个视口（fixed）而非父容器。 */
+  fullscreen?: boolean;
+  /** 透出底层内容（无底色），只保留指示器。 */
+  transparent?: boolean;
+  /** 逐槽位覆写。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const slots = useSlots();
 const standalone = computed(() => !slots.default);
@@ -41,22 +39,22 @@ const resolvedUi = computed(() =>
     {
       root: ["relative", standalone.value ? "min-h-40" : ""],
       overlay: [
-        props.fullscreen ? "fixed inset-0 z-modal" : "absolute inset-0 z-overlay",
+        fullscreen ? "fixed inset-0 z-modal" : "absolute inset-0 z-overlay",
         "flex items-center justify-center rounded-[inherit]",
-        props.transparent ? "bg-transparent" : "bg-default/70",
-        props.blur ? "backdrop-blur-sm" : "",
+        transparent ? "bg-transparent" : "bg-default/70",
+        blur ? "backdrop-blur-sm" : "",
       ],
       panel: [
         "flex flex-col items-center gap-2 rounded-xl border px-4 py-3 shadow-sm",
-        props.transparent
+        transparent
           ? "border-transparent bg-transparent shadow-none"
           : "border-default bg-elevated",
       ],
       icon: "size-5 animate-spin text-primary",
       label: "text-xs font-medium text-muted",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 </script>

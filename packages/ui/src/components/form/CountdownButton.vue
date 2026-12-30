@@ -17,41 +17,39 @@ import {
   type UIProp,
 } from "../../ui";
 
-const props = withDefaults(
-  defineProps<{
-    /** 倒计时秒数，默认 60。 */
-    seconds?: number;
-    /** 发送前钩子：返回 false 或抛错则取消发送与倒计时。 */
-    beforeSend?: () => boolean | Promise<boolean>;
-    /** 空闲时按钮文案，默认读 `uiConfig.countdown.send`。 */
-    label?: string;
-    /** 倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。 */
-    resendLabel?: string;
-    icon?: string;
-    size?: ControlSize;
-    color?: ControlColor;
-    variant?: Exclude<InputVariant, "none">;
-    disabled?: boolean;
-    loading?: boolean;
-    block?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    seconds: 60,
-    beforeSend: undefined,
-    label: undefined,
-    resendLabel: undefined,
-    icon: undefined,
-    size: "md",
-    color: "primary",
-    variant: "soft",
-    disabled: false,
-    loading: false,
-    block: false,
-    ui: undefined,
-  },
-);
+const {
+  seconds = 60,
+  beforeSend,
+  label,
+  resendLabel,
+  icon,
+  size = "md",
+  color = "primary",
+  variant = "soft",
+  disabled = false,
+  loading = false,
+  block = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  /** 倒计时秒数，默认 60。 */
+  seconds?: number;
+  /** 发送前钩子：返回 false 或抛错则取消发送与倒计时。 */
+  beforeSend?: () => boolean | Promise<boolean>;
+  /** 空闲时按钮文案，默认读 `uiConfig.countdown.send`。 */
+  label?: string;
+  /** 倒计时文案模板，`{seconds}` 为剩余秒数，默认读 `uiConfig.countdown.resend`。 */
+  resendLabel?: string;
+  icon?: string;
+  size?: ControlSize;
+  color?: ControlColor;
+  variant?: Exclude<InputVariant, "none">;
+  disabled?: boolean;
+  loading?: boolean;
+  block?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   /** 通过 beforeSend 校验并开始倒计时。 */
@@ -66,10 +64,10 @@ const remaining = ref(0);
 const pending = ref(false);
 const counting = computed(() => remaining.value > 0);
 const resolvedSeconds = computed(() =>
-  Number.isFinite(props.seconds) && props.seconds > 0 ? Math.ceil(props.seconds) : 60,
+  Number.isFinite(seconds) && seconds > 0 ? Math.ceil(seconds) : 60,
 );
 
-const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({}, ui, klass));
 
 let timer: ReturnType<typeof setInterval> | null = null;
 let disposed = false;
@@ -99,11 +97,11 @@ function reset(): void {
 }
 
 async function handleClick(): Promise<void> {
-  if (props.disabled || pending.value || counting.value) return;
-  if (props.beforeSend) {
+  if (disabled || pending.value || counting.value) return;
+  if (beforeSend) {
     pending.value = true;
     try {
-      const allowed = await props.beforeSend();
+      const allowed = await beforeSend();
       if (allowed === false) return;
     } catch (error) {
       emit("error", error);
@@ -119,10 +117,10 @@ async function handleClick(): Promise<void> {
 
 const buttonLabel = computed(() => {
   if (counting.value) {
-    const template = props.resendLabel ?? uiConfig.countdown.resend;
+    const template = resendLabel ?? uiConfig.countdown.resend;
     return template.replace("{seconds}", String(remaining.value));
   }
-  return props.label ?? uiConfig.countdown.send;
+  return label ?? uiConfig.countdown.send;
 });
 
 onScopeDispose(() => {
@@ -144,7 +142,7 @@ defineExpose({ start, reset, remaining, counting });
     :loading="loading || pending"
     :block="block"
     :ui="resolvedUi"
-    :class="props.class"
+    :class="klass"
     data-slot="countdown-button"
     @click="handleClick"
   />

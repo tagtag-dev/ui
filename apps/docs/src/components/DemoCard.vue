@@ -4,36 +4,34 @@ import { copyText } from "@/lib/clipboard";
 import { slugify } from "@/lib/slug";
 import CodeBlock from "./CodeBlock.vue";
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    description?: string;
-    code?: string;
-    lang?: string;
-    filename?: string;
-    id?: string;
-    /** 预览区去掉内边距（表格类组件用）。 */
-    flush?: boolean;
-    /** 预览区不加边框、背景与内边距（演示组件自带外框时用）。 */
-    bare?: boolean;
-    /** 标题层级：默认 h3（嵌在章节内），独立成节时用 2。 */
-    level?: 2 | 3;
-  }>(),
-  {
-    description: undefined,
-    code: "",
-    lang: "vue",
-    filename: undefined,
-    id: undefined,
-    flush: false,
-    bare: false,
-    level: 3,
-  },
-);
+const {
+  description,
+  code = "",
+  lang = "vue",
+  filename,
+  id,
+  flush = false,
+  bare = false,
+  level = 3,
+  title,
+} = defineProps<{
+  title: string;
+  description?: string;
+  code?: string;
+  lang?: string;
+  filename?: string;
+  id?: string;
+  /** 预览区去掉内边距（表格类组件用）。 */
+  flush?: boolean;
+  /** 预览区不加边框、背景与内边距（演示组件自带外框时用）。 */
+  bare?: boolean;
+  /** 标题层级：默认 h3（嵌在章节内），独立成节时用 2。 */
+  level?: 2 | 3;
+}>();
 
 const showCode = ref(false);
 const copiedAnchor = ref(false);
-const anchorId = computed(() => props.id ?? slugify(props.title));
+const anchorId = computed(() => id ?? slugify(title));
 let copyTimer: number | undefined;
 
 async function copyAnchor(event: MouseEvent): Promise<void> {

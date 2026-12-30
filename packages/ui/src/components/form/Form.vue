@@ -5,7 +5,7 @@
  * <p>底层仍是 Nuxt UI 的 `UForm`（支持 Standard Schema / zod / 自定义 validate），
  * 这里只补三件事：栅格布局、统一的提交/取消按钮、以及可被外部调用的表单 API。
  */
-import { computed, ref } from "vue";
+import { computed, useTemplateRef } from "vue";
 import type { ClassValue, UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 
@@ -16,49 +16,48 @@ interface FormApi {
   setErrors: (errors: { name: string; message: string }[]) => void;
 }
 
-const props = withDefaults(
-  defineProps<{
-    /** 表单数据对象（响应式）。 */
-    state: Record<string, unknown>;
-    /** Standard Schema（zod / valibot 等）或 Nuxt UI 支持的 schema。 */
-    schema?: unknown;
-    /** 自定义校验函数，返回 `{ name, message }[]`。 */
-    validate?: (state: Record<string, unknown>) => unknown;
-    validateOn?: ("blur" | "change" | "input")[];
-    loading?: boolean;
-    disabled?: boolean;
-    /** 字段栅格列数（>=640px 生效；1–4 使用预设类，其余走 CSS 栅格）。 */
-    columns?: number;
-    showFooter?: boolean;
-    submitLabel?: string;
-    cancelLabel?: string;
-    showCancel?: boolean;
-    align?: "start" | "end" | "between";
-    submitIcon?: string;
-    /** 提交时自动禁用所有字段。 */
-    loadingAuto?: boolean;
-    /** 逐槽位覆写 `UForm`。 */
-    ui?: UIProp;
-    /** 合并到 `UForm` 根节点，后写优先。 */
-    class?: ClassValue;
-  }>(),
-  {
-    schema: undefined,
-    validate: undefined,
-    validateOn: undefined,
-    loading: false,
-    disabled: false,
-    columns: 1,
-    showFooter: true,
-    submitLabel: undefined,
-    cancelLabel: undefined,
-    showCancel: true,
-    align: "end",
-    submitIcon: undefined,
-    loadingAuto: false,
-    ui: undefined,
-  },
-);
+const {
+  class: klass,
+  schema,
+  validate,
+  validateOn,
+  loading = false,
+  disabled = false,
+  columns = 1,
+  showFooter = true,
+  submitLabel,
+  cancelLabel,
+  showCancel = true,
+  align = "end",
+  submitIcon,
+  loadingAuto = false,
+  ui,
+  state,
+} = defineProps<{
+  /** 表单数据对象（响应式）。 */
+  state: Record<string, unknown>;
+  /** Standard Schema（zod / valibot 等）或 Nuxt UI 支持的 schema。 */
+  schema?: unknown;
+  /** 自定义校验函数，返回 `{ name, message }[]`。 */
+  validate?: (state: Record<string, unknown>) => unknown;
+  validateOn?: ("blur" | "change" | "input")[];
+  loading?: boolean;
+  disabled?: boolean;
+  /** 字段栅格列数（>=640px 生效；1–4 使用预设类，其余走 CSS 栅格）。 */
+  columns?: number;
+  showFooter?: boolean;
+  submitLabel?: string;
+  cancelLabel?: string;
+  showCancel?: boolean;
+  align?: "start" | "end" | "between";
+  submitIcon?: string;
+  /** 提交时自动禁用所有字段。 */
+  loadingAuto?: boolean;
+  /** 逐槽位覆写 `UForm`。 */
+  ui?: UIProp;
+  /** 合并到 `UForm` 根节点，后写优先。 */
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   submit: [event: unknown];
@@ -77,17 +76,16 @@ defineSlots<{
   submit?: () => unknown;
 }>();
 
-const formRef = ref<FormApi | null>(null);
+const formRef = useTemplateRef<FormApi | null>("formRef");
 
-const submitText = computed(() => props.submitLabel ?? uiConfig.formDialog.submit);
-const cancelText = computed(() => props.cancelLabel ?? uiConfig.formDialog.cancel);
+const submitText = computed(() => submitLabel ?? uiConfig.formDialog.submit);
+const cancelText = computed(() => cancelLabel ?? uiConfig.formDialog.cancel);
 
-const formState = computed(() => props.state as never);
-const formSchema = computed(() => props.schema as never);
-const formValidate = computed(() => props.validate as never);
+const formState = computed(() => state as never);
+const formSchema = computed(() => schema as never);
+const formValidate = computed(() => validate as never);
 
 const resolvedColumns = computed(() => {
-  const columns = props.columns;
   return Number.isFinite(columns) && columns >= 1 ? Math.floor(columns) : 1;
 });
 
@@ -106,8 +104,8 @@ const gridStyle = computed<Record<string, string> | undefined>(() =>
 );
 
 const alignClass = computed(() => {
-  if (props.align === "start") return "justify-start";
-  if (props.align === "between") return "justify-between";
+  if (align === "start") return "justify-start";
+  if (align === "between") return "justify-between";
   return "justify-end";
 });
 
@@ -133,7 +131,7 @@ defineExpose({
     :disabled="disabled"
     :loading-auto="loadingAuto"
     :ui="ui"
-    :class="props.class"
+    :class="klass"
     @submit="handleSubmit"
     @error="emit('error', $event)"
   >

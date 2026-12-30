@@ -1,21 +1,18 @@
 <script setup lang="ts">
-withDefaults(
-  defineProps<{
-    title: string;
-    subtitle?: string;
-    icon?: string;
-    /** 右上角实时状态文案；非运行中可传 Ready 等中性状态。 */
-    status?: string;
-    /** 是否点亮绿色 Live 指示点。 */
-    live?: boolean;
-  }>(),
-  {
-    subtitle: "",
-    icon: "i-lucide-monitor",
-    status: "Live",
-    live: true,
-  },
-);
+const {
+  subtitle = "",
+  icon = "i-lucide-monitor",
+  status = "Live",
+  live = true,
+} = defineProps<{
+  title: string;
+  subtitle?: string;
+  icon?: string;
+  /** 右上角实时状态文案；非运行中可传 Ready 等中性状态。 */
+  status?: string;
+  /** 是否点亮绿色 Live 指示点。 */
+  live?: boolean;
+}>();
 </script>
 
 <template>

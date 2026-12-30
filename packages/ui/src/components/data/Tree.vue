@@ -6,7 +6,7 @@
  * 传入 `searchable` 显示搜索框并自动展开命中分支；`checkable` 渲染勾选框并启用多选；
  * 传入 `loadData` 后，标记 `lazy: true`（或 `leaf: false`）的节点展开时按需加载子节点。
  */
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, useTemplateRef } from "vue";
 import {
   resolveUi,
   type ClassValue,
@@ -155,7 +155,7 @@ function handleExpandClick(event: MouseEvent): void {
   handleExpandedUpdate(opened ? list.filter((entry) => String(entry) !== key) : [...list, key]);
 }
 
-const root = ref<HTMLElement | null>(null);
+const root = useTemplateRef<HTMLElement | null>("root");
 
 interface VisibleNode {
   item: TreeNode;
@@ -455,7 +455,7 @@ watch(
       v-else
       v-bind="$attrs"
       :model-value="treeModel"
-      :expanded="currentExpanded"
+      :expanded="currentExpanded as string[]"
       :items="displayItems"
       :multiple="isMultiple"
       :nested="nested"

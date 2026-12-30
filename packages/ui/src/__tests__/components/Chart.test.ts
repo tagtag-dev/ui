@@ -309,13 +309,6 @@ describe("Chart 生命周期扩展", () => {
     wrapper.unmount();
   });
 
-  it("缺少 IntersectionObserver 时 lazy 直接初始化", async () => {
-    vi.stubGlobal("IntersectionObserver", undefined);
-    const wrapper = await mountChart({ lazy: true });
-    expect(mocks.init).toHaveBeenCalledTimes(1);
-    wrapper.unmount();
-  });
-
   it("容器为 0×0 时等待 ResizeObserver 报告尺寸后再初始化", async () => {
     const callbacks: (() => void)[] = [];
     const observe = vi.fn();

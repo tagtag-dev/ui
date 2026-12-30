@@ -31,7 +31,7 @@ export interface NotificationInput extends Omit<NotificationItem, "id" | "read" 
 
 /** 按创建时间倒序（纯函数，返回新数组）。 */
 export function sortNotifications(items: readonly NotificationItem[]): NotificationItem[] {
-  return [...items].sort((a, b) => b.createdAt - a.createdAt);
+  return items.toSorted((a, b) => b.createdAt - a.createdAt);
 }
 
 /** 统计未读数量（纯函数）。 */

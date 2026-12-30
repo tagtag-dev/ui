@@ -4,22 +4,24 @@ import type { ClassValue, PageTabItem, UIProp } from "../../ui";
 import PageHeader from "./PageHeader.vue";
 import PageTabs from "./PageTabs.vue";
 
-const props = withDefaults(
-  defineProps<{
-    title: string;
-    description?: string;
-    tabs?: PageTabItem[];
-    tab?: string;
-    back?: boolean;
-    size?: "md" | "sm";
-    /** 透传给 `PageHeader` 的标题层级，页面级默认 h1。 */
-    level?: "h1" | "h2" | "h3";
-    /** 透传给内部 `PageHeader` 的 `ui`。 */
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  { size: "md", back: false, level: "h1" },
-);
+const {
+  class: klass,
+  size = "md",
+  back = false,
+  level = "h1",
+} = defineProps<{
+  title: string;
+  description?: string;
+  tabs?: PageTabItem[];
+  tab?: string;
+  back?: boolean;
+  size?: "md" | "sm";
+  /** 透传给 `PageHeader` 的标题层级，页面级默认 h1。 */
+  level?: "h1" | "h2" | "h3";
+  /** 透传给内部 `PageHeader` 的 `ui`。 */
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   back: [];
@@ -40,7 +42,7 @@ defineSlots<{
   <div
     data-slot="root"
     class="animate-page-enter flex flex-col gap-4 motion-reduce:animate-none"
-    :class="props.class"
+    :class="klass"
   >
     <PageHeader
       :title="title"

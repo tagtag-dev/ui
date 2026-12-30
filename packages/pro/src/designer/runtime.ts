@@ -25,7 +25,7 @@ function pickKnownValues(
 ): Record<string, unknown> {
   const values: Record<string, unknown> = {};
   for (const field of leafFields(schema.fields)) {
-    if (Object.prototype.hasOwnProperty.call(source, field.name)) {
+    if (Object.hasOwn(source, field.name)) {
       values[field.name] = source[field.name];
     }
   }

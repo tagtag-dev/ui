@@ -188,7 +188,7 @@ describe("Anchor", () => {
     expect(root.classes()).toContain("anchor-extra");
   });
 
-  it("目标不存在或缺少 scrollIntoView 时安全跳过", async () => {
+  it("目标不存在时安全跳过", async () => {
     const wrapper = mountComponent(Anchor, {
       props: { items: [{ title: "缺失", href: "#missing" }] },
     });

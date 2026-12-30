@@ -17,32 +17,30 @@ import {
 
 const model = defineModel<string | number>();
 
-const props = withDefaults(
-  defineProps<{
-    items: TimelineItem[];
-    size?: ControlSize;
-    color?: ControlColor;
-    orientation?: "vertical" | "horizontal";
-    valueKey?: string;
-    reverse?: boolean;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    size: "md",
-    color: "primary",
-    orientation: "vertical",
-    valueKey: "value",
-    reverse: false,
-    ui: undefined,
-  },
-);
+const {
+  size = "md",
+  color = "primary",
+  orientation = "vertical",
+  valueKey = "value",
+  reverse = false,
+  ui,
+  class: klass,
+} = defineProps<{
+  items: TimelineItem[];
+  size?: ControlSize;
+  color?: ControlColor;
+  orientation?: "vertical" | "horizontal";
+  valueKey?: string;
+  reverse?: boolean;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
 const emit = defineEmits<{
   select: [event: Event, item: TimelineItem];
 }>();
 
-const resolvedUi = computed(() => resolveUi({}, props.ui, props.class));
+const resolvedUi = computed(() => resolveUi({}, ui, klass));
 
 function handleSelect(event: Event, item: TimelineItem): void {
   emit("select", event, item);

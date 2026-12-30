@@ -9,49 +9,48 @@ import { computed, onBeforeUnmount, onMounted, ref, watch } from "vue";
 import { resolveUi, type AnchorItem, type ClassValue, type UIProp } from "../../ui";
 import { anchorKey, flattenAnchorItems, resolveActiveAnchor } from "./anchor";
 
-const props = withDefaults(
-  defineProps<{
-    items: AnchorItem[];
-    /** 激活判定与定位预留的顶部偏移（px）。 */
-    offsetTop?: number;
-    /** 滚动容器选择器或元素；缺省监听窗口。 */
-    target?: string | HTMLElement;
-    /** 是否吸顶展示（仅视觉）。 */
-    affix?: boolean;
-    /** 自定义滚动定位行为。 */
-    scrollIntoView?: (element: HTMLElement) => void;
-    ui?: UIProp;
-    class?: ClassValue;
-  }>(),
-  {
-    offsetTop: 0,
-    target: undefined,
-    affix: false,
-    scrollIntoView: undefined,
-    ui: undefined,
-  },
-);
+const {
+  offsetTop = 0,
+  target,
+  affix = false,
+  scrollIntoView,
+  ui,
+  items,
+  class: klass,
+} = defineProps<{
+  items: AnchorItem[];
+  /** 激活判定与定位预留的顶部偏移（px）。 */
+  offsetTop?: number;
+  /** 滚动容器选择器或元素；缺省监听窗口。 */
+  target?: string | HTMLElement;
+  /** 是否吸顶展示（仅视觉）。 */
+  affix?: boolean;
+  /** 自定义滚动定位行为。 */
+  scrollIntoView?: (element: HTMLElement) => void;
+  ui?: UIProp;
+  class?: ClassValue;
+}>();
 
-const resolvedOffsetTop = computed(() => (Number.isFinite(props.offsetTop) ? props.offsetTop : 0));
+const resolvedOffsetTop = computed(() => (Number.isFinite(offsetTop) ? offsetTop : 0));
 
 const emit = defineEmits<{
   change: [key: string, item: AnchorItem];
 }>();
 
 const activeKey = ref<string | undefined>(undefined);
-const flat = computed(() => flattenAnchorItems(props.items));
+const flat = computed(() => flattenAnchorItems(items));
 
 const resolvedUi = computed(() =>
   resolveUi(
     {
-      root: ["text-sm", props.affix ? "sticky top-0" : ""],
+      root: ["text-sm", affix ? "sticky top-0" : ""],
       list: "flex flex-col gap-0.5",
       item: "block rounded-md px-2 py-1 leading-5 text-muted transition-colors hover:bg-elevated hover:text-default",
       active: "bg-primary/10 font-medium text-primary",
       disabled: "cursor-not-allowed opacity-50 hover:bg-transparent",
     },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 
@@ -60,9 +59,9 @@ let frame = 0;
 
 function resolveTarget(): Window | HTMLElement | undefined {
   if (typeof window === "undefined") return undefined;
-  if (!props.target) return window;
-  if (typeof props.target !== "string") return props.target;
-  return findElement(props.target) ?? window;
+  if (!target) return window;
+  if (typeof target !== "string") return target;
+  return findElement(target) ?? window;
 }
 
 /** 锚点 href 可能是 `#123` 这类非合法 CSS 选择器，按 id 优先查找并兜底。 */
@@ -113,14 +112,7 @@ function measure(): void {
 
 function onScroll(): void {
   if (frame) return;
-  const raf =
-    typeof requestAnimationFrame === "function"
-      ? requestAnimationFrame
-      : (callback: FrameRequestCallback) => {
-          callback(0);
-          return 0;
-        };
-  frame = raf(() => {
+  frame = requestAnimationFrame(() => {
     frame = 0;
     measure();
   });
@@ -135,9 +127,9 @@ function handleClick(event: MouseEvent, item: AnchorItem): void {
   const element = findElement(item.href);
   if (!element) return;
   event.preventDefault();
-  if (props.scrollIntoView) {
-    props.scrollIntoView(element);
-  } else if (typeof element.scrollIntoView === "function") {
+  if (scrollIntoView) {
+    scrollIntoView(element);
+  } else {
     element.scrollIntoView({ behavior: "smooth", block: "start" });
   }
   const key = anchorKey(item);
@@ -154,14 +146,14 @@ function bind(): void {
 function unbind(): void {
   scrollTarget?.removeEventListener("scroll", onScroll);
   scrollTarget = undefined;
-  if (frame && typeof cancelAnimationFrame === "function") cancelAnimationFrame(frame);
+  if (frame) cancelAnimationFrame(frame);
   frame = 0;
 }
 
 onMounted(bind);
 onBeforeUnmount(unbind);
 watch(
-  () => props.items,
+  () => items,
   () => {
     if (
       activeKey.value &&
@@ -174,7 +166,7 @@ watch(
   { deep: true, flush: "post" },
 );
 watch(
-  () => props.target,
+  () => target,
   () => {
     unbind();
     bind();
