@@ -1,5 +1,15 @@
 # @tagjs/core
 
+## 0.1.7
+
+### Patch Changes
+
+- 组件 API 现代化与历史兼容清理：全量迁移到 Vue 3.5 响应式 props 解构 / useTemplateRef / defineModel，移除现代浏览器 API 存在性守卫，改用 `Object.hasOwn` / `toSorted` / `structuredClone` 等原生 API。
+
+  破坏性变更：删除 `FlowNode.assignee` 旧字段与 v1 流程实例快照迁移（仅支持 `version: 2`）；删除表格筛选条件的字符串 DSL 解析（请传结构化对象）；删除 `DataTableRowReorderEvent` 废弃的 `from` / `to` 字段；删除 `SlideSection` 的 `tone` / `wide` 兼容 props。
+
+  另含依赖升级（vite-plus 1.12.0、vue-tsc 3.4.5、vue-router 5.7.7、shiki 4.8.3 等）、apps/pro 类型检查修复与 13 处 Nuxt UI 类型偏差修正、表单设计器列宽把手与流程画布 UX 优化及设计令牌合规。
+
 ## 0.1.6
 
 ### Patch Changes

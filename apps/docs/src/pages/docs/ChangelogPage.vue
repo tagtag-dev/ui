@@ -20,9 +20,42 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: "0.1.6",
+    version: "0.1.7",
     date: "2026-12-30",
     latest: true,
+    summary:
+      "组件全面迁移到 Vue 3.5 响应式 props 解构 / useTemplateRef / defineModel 并移除旧浏览器降级；删除 Flow 旧字段与 v1 快照、表格筛选字符串 DSL 等历史兼容代码；修复 apps/pro 类型检查与设计器 UX 细节。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.7",
+    groups: [
+      {
+        title: "组件 API 现代化",
+        icon: "i-lucide-sparkles",
+        items: [
+          "全量 withDefaults 迁移为 Vue 3.5 响应式 props 解构，仅保留 4 个整体转发 props 的组件；15 处模板引用迁移到 useTemplateRef，PortalLayoutSwitch 迁移到 defineModel。",
+          "删除 ResizeObserver / matchMedia / structuredClone 等现代浏览器 API 的存在性守卫与降级分支，改用 Object.hasOwn / toSorted 等原生 API。",
+        ],
+      },
+      {
+        title: "破坏性变更",
+        icon: "i-lucide-triangle-alert",
+        items: [
+          "Flow 删除 FlowNode.assignee 旧字段（统一 assignees 规则数组）与 v1 实例快照迁移，parseFlowInstance 仅接受 version 2。",
+          "DataTable 删除行重排废弃 from/to 字段与筛选字符串 DSL 解析；SlideSection 删除 tone / wide 兼容 props；CLI 模板菜单删除历史数据平铺分支。",
+        ],
+      },
+      {
+        title: "类型与 UX",
+        icon: "i-lucide-shield-check",
+        items: [
+          "apps/pro 补齐 ui 源码检查环境，修复 13 处被通配 *.vue 声明掩盖的 Nuxt UI 类型偏差，全仓 typecheck 4/4 通过。",
+          "设计器列宽把手 focus-inset 内缩焦点环、拖拽浮层对齐 z-modal 令牌，样式令牌违规清零；依赖升级 vite-plus 1.12.0 / vue-tsc 3.4.5 / vue-router 5.7.7 / shiki 4.8.3。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.6",
+    date: "2026-12-30",
     summary:
       "修复主题设置侧栏背景预览缩略图发白不显示的问题，提升预览渐变浓度；CLI 生成项目将顶栏标题与页签后缀一并改写为项目名。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.6",
