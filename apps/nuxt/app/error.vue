@@ -4,9 +4,9 @@ import { useRouter } from "vue-router";
 import { BrandMark } from "@tagjs/ui";
 
 const router = useRouter();
-const props = defineProps<{ error: { statusCode?: number; statusMessage?: string } }>();
+const { error } = defineProps<{ error: { statusCode?: number; statusMessage?: string } }>();
 
-const statusCode = computed(() => props.error?.statusCode ?? 500);
+const statusCode = computed(() => error?.statusCode ?? 500);
 const isNotFound = computed(() => statusCode.value === 404);
 const heading = computed(() => (isNotFound.value ? "页面走丢了" : "页面出了点问题"));
 const description = computed(() =>
