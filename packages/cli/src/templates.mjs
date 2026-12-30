@@ -23,16 +23,16 @@ export const FRAMEWORK_VERSION = "^0.1.6";
 export const VERSIONS = {
   nuxtUi: "^4.13.3",
   tailwindcss: "^4.3.5",
-  iconifyLucide: "^1.2.168",
+  iconifyLucide: "^1.2.170",
   pluginVue: "^6.1.2",
   // 例外：模板面向外部项目，刻意保留 TS 5.x（catalog 已升到 6.x）。
   typescript: "^5.9.3",
-  // 精确锁定：vite-plus 内部依赖的 vite 也是精确版本（npm:@voidzero-dev/vite-plus-core@8.4.4001），
+  // 精确锁定：vite-plus 内部依赖的 vite 也是精确版本（npm:@voidzero-dev/vite-plus-core@8.4.5000），
   // 用 ^ 会在它发新版时引入第二份内核，和下方 vite 别名不再一致。
-  vitePlus: "1.11.1",
-  vite: "npm:@voidzero-dev/vite-plus-core@8.4.4001",
+  vitePlus: "1.12.0",
+  vite: "npm:@voidzero-dev/vite-plus-core@8.4.5000",
   vue: "^3.5.48",
-  vueRouter: "^5.7.6",
+  vueRouter: "^5.7.7",
   pinia: "^4.1.1",
   ofetch: "^1.5.1",
   echarts: "^6.1.0",
@@ -41,7 +41,7 @@ export const VERSIONS = {
   typeNode: "^26.6.12",
   nuxt: "^4.7.1",
   piniaNuxt: "^1.0.4",
-  vueTsc: "^3.4.3",
+  vueTsc: "^3.4.5",
 };
 
 /** 轻量模板目录（vue-lite / nuxt-lite）；完整示例由 `examples/` 仓库目录与 `tagtag example` 提供。 */
