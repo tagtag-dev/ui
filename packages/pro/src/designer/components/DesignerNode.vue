@@ -27,20 +27,21 @@ import {
   type DesignerDropTarget,
 } from "../types";
 
-const props = defineProps<{
-  field: DesignField;
-  index: number;
-  parentKey: string | null;
-  depth: number;
-  selectedKey: string | null;
-  selectedKeys?: string[];
-  addTargetKey?: string | null;
-  insertAfterKey?: string | null;
-  dropTarget: DesignerDropTarget | null;
-  state: Record<string, unknown>;
-  activeTabs?: Record<string, string>;
-  parentTab?: string;
-}>();
+const { field, index, parentKey, selectedKey, selectedKeys, dropTarget, activeTabs, parentTab } =
+  defineProps<{
+    field: DesignField;
+    index: number;
+    parentKey: string | null;
+    depth: number;
+    selectedKey: string | null;
+    selectedKeys?: string[];
+    addTargetKey?: string | null;
+    insertAfterKey?: string | null;
+    dropTarget: DesignerDropTarget | null;
+    state: Record<string, unknown>;
+    activeTabs?: Record<string, string>;
+    parentTab?: string;
+  }>();
 
 const emit = defineEmits<{
   select: [key: string, additive?: boolean];
@@ -65,32 +66,30 @@ const KIND_META: Record<ContainerKind, { label: string; icon: string; tone: stri
   },
 };
 
-const isContainer = computed(() => Boolean(props.field.container));
-const meta = computed(() => (props.field.container ? KIND_META[props.field.container] : null));
-const children = computed(() => props.field.children ?? []);
+const isContainer = computed(() => Boolean(field.container));
+const meta = computed(() => (field.container ? KIND_META[field.container] : null));
+const children = computed(() => field.children ?? []);
 const isSelected = computed(() =>
-  props.selectedKeys && props.selectedKeys.length > 0
-    ? props.selectedKeys.includes(props.field.key)
-    : props.selectedKey === props.field.key,
+  selectedKeys && selectedKeys.length > 0
+    ? selectedKeys.includes(field.key)
+    : selectedKey === field.key,
 );
 const expanded = ref(true);
 const localTab = ref("");
 
 const tabs = computed(() =>
-  props.field.tabs && props.field.tabs.length > 0
-    ? props.field.tabs
-    : [{ key: "default", label: "默认分组" }],
+  field.tabs && field.tabs.length > 0 ? field.tabs : [{ key: "default", label: "默认分组" }],
 );
 
 const currentTabKey = computed(() => {
   const available = tabs.value;
-  const candidate = props.activeTabs?.[props.field.key] || localTab.value;
+  const candidate = activeTabs?.[field.key] || localTab.value;
   if (candidate && available.some((tab) => tab.key === candidate)) return candidate;
   return available[0]!.key;
 });
 
 watch(
-  () => props.field.key,
+  () => field.key,
   () => {
     localTab.value = "";
   },
@@ -102,7 +101,7 @@ const visibleTabFields = computed(() => {
 });
 
 const designField = computed<FormFieldSchema>(() => {
-  const compiled = toFormField(props.field);
+  const compiled = toFormField(field);
   return {
     ...compiled,
     label: undefined,
@@ -114,7 +113,7 @@ const designField = computed<FormFieldSchema>(() => {
   };
 });
 
-const nodeSpan = computed(() => normalizeSpanValue(props.field.span));
+const nodeSpan = computed(() => normalizeSpanValue(field.span));
 const resizePreview = shallowRef<number | null>(null);
 const isResizing = shallowRef(false);
 const displaySpan = computed(() => resizePreview.value ?? nodeSpan.value);
@@ -217,7 +216,7 @@ function finishSpanResize(commit: boolean): void {
   resizePreview.value = null;
   stopResizeTracking();
   if (commit && nextSpan !== session.startSpan) {
-    emit("resize-span", props.field.key, nextSpan, false);
+    emit("resize-span", field.key, nextSpan, false);
   }
 }
 
@@ -273,7 +272,7 @@ function onResizePointerDown(event: PointerEvent): void {
   const hadDraggableAttr = root.hasAttribute("draggable");
   const rootDraggable = root.draggable;
   root.draggable = false;
-  emit("select", props.field.key);
+  emit("select", field.key);
 
   activeResize = {
     pointerId: event.pointerId,
@@ -314,9 +313,9 @@ function onResizePointerDown(event: PointerEvent): void {
 }
 
 function onResizeHandleDblclick(): void {
-  emit("select", props.field.key);
+  emit("select", field.key);
   if (nodeSpan.value !== FORM_GRID_COLUMNS) {
-    emit("resize-span", props.field.key, FORM_GRID_COLUMNS, false);
+    emit("resize-span", field.key, FORM_GRID_COLUMNS, false);
   }
 }
 
@@ -329,7 +328,7 @@ function onResizeHandleKeydown(event: KeyboardEvent): void {
   else if (event.key === "End") next = FORM_GRID_COLUMNS;
   if (next === null) return;
   event.preventDefault();
-  if (next !== nodeSpan.value) emit("resize-span", props.field.key, next, true);
+  if (next !== nodeSpan.value) emit("resize-span", field.key, next, true);
 }
 
 onBeforeUnmount(() => {
@@ -346,35 +345,35 @@ function resolveDropIndex(event: DragEvent, index: number): number {
 function onDragStart(event: DragEvent): void {
   if (event.dataTransfer) {
     event.dataTransfer.effectAllowed = "move";
-    event.dataTransfer.setData("text/plain", props.field.key);
+    event.dataTransfer.setData("text/plain", field.key);
   }
-  const keys = props.selectedKeys?.includes(props.field.key) ? [...props.selectedKeys] : [];
+  const keys = selectedKeys?.includes(field.key) ? [...selectedKeys] : [];
   emit("drag-start", {
     type: "move",
-    key: props.field.key,
+    key: field.key,
     ...(keys.length > 1 ? { keys } : {}),
   });
 }
 
 function onSelectClick(event: MouseEvent): void {
   const additive = event.shiftKey || event.metaKey || event.ctrlKey;
-  emit("select", props.field.key, additive);
+  emit("select", field.key, additive);
 }
 
 function onTabClick(key: string): void {
   localTab.value = key;
-  emit("tab-change", props.field.key, key);
-  emit("select", props.field.key);
+  emit("tab-change", field.key, key);
+  emit("select", field.key);
 }
 
 function tabOfDrop(): string | undefined {
-  return props.parentTab;
+  return parentTab;
 }
 
 function onDragOver(event: DragEvent, index: number): void {
   const resolved = resolveDropIndex(event, index);
   emit("drop-index", {
-    parentKey: props.parentKey,
+    parentKey: parentKey,
     index: resolved,
     ...(tabOfDrop() ? { tab: tabOfDrop() } : {}),
   });
@@ -382,7 +381,7 @@ function onDragOver(event: DragEvent, index: number): void {
 
 function onDrop(event: DragEvent, index: number): void {
   emit("drop-at", {
-    parentKey: props.parentKey,
+    parentKey: parentKey,
     index: resolveDropIndex(event, index),
     ...(tabOfDrop() ? { tab: tabOfDrop() } : {}),
   });
@@ -393,38 +392,38 @@ function childIndex(child: DesignField): number {
 }
 
 function onContainerDragOver(): void {
-  if (props.field.container === "tabs") {
+  if (field.container === "tabs") {
     emit("drop-index", {
-      parentKey: props.field.key,
+      parentKey: field.key,
       index: children.value.length,
       tab: currentTabKey.value,
     });
     return;
   }
   if (children.value.length === 0) {
-    emit("drop-index", { parentKey: props.field.key, index: 0 });
+    emit("drop-index", { parentKey: field.key, index: 0 });
   }
 }
 
 function onContainerDrop(event: DragEvent): void {
   event.preventDefault();
   event.stopPropagation();
-  if (props.field.container === "tabs") {
+  if (field.container === "tabs") {
     emit("drop-at", {
-      parentKey: props.field.key,
+      parentKey: field.key,
       index: children.value.length,
       tab: currentTabKey.value,
     });
     return;
   }
   emit("drop-at", {
-    parentKey: props.field.key,
+    parentKey: field.key,
     index: children.value.length,
   });
 }
 
 const isDropBefore = computed(
-  () => props.dropTarget?.parentKey === props.parentKey && props.dropTarget.index === props.index,
+  () => dropTarget?.parentKey === parentKey && dropTarget.index === index,
 );
 </script>
 

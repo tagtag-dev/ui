@@ -11,7 +11,7 @@ import DesignerLogicPanel from "./DesignerLogicPanel.vue";
 import DesignerPageSettings from "./DesignerPageSettings.vue";
 import DesignerRulesPanel from "./DesignerRulesPanel.vue";
 
-const props = defineProps<{
+const { field, valueType } = defineProps<{
   field: DesignField | null;
   fields: FormFieldSchema[];
   title?: string;
@@ -35,7 +35,7 @@ const emit = defineEmits<{
 }>();
 
 function emitPatch(patch: Partial<Omit<DesignField, "key">>, tag: string): void {
-  emit("update", patch, props.field ? `${props.field.key}:${tag}` : tag);
+  emit("update", patch, field ? `${field.key}:${tag}` : tag);
 }
 
 type TabKey = "basic" | "rules" | "logic";
@@ -53,7 +53,7 @@ const currentTab = computed<TabKey>(() =>
 );
 
 const typeIcon = computed(() => {
-  switch (props.valueType) {
+  switch (valueType) {
     case "text":
       return "i-lucide-text-cursor-input";
     case "number":
@@ -71,14 +71,11 @@ const typeIcon = computed(() => {
   }
 });
 
-const isContainer = computed(() => Boolean(props.field?.container));
+const isContainer = computed(() => Boolean(field?.container));
 
-const containerMeta = computed(() =>
-  props.field?.container ? CONTAINER_META[props.field.container] : null,
-);
+const containerMeta = computed(() => (field?.container ? CONTAINER_META[field.container] : null));
 
 const activeConditionCount = computed(() => {
-  const field = props.field;
   if (!field) return 0;
   let count = 0;
   if (field.visible && typeof field.visible === "object") count += 1;

@@ -4,7 +4,7 @@ import UButton from "@nuxt/ui/components/Button.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
 import type { DesignField } from "../types";
 
-const props = defineProps<{
+const { field } = defineProps<{
   field: DesignField;
 }>();
 
@@ -15,10 +15,10 @@ const emit = defineEmits<{
 const tabDrafts = ref<Array<{ key: string; label: string }>>([]);
 
 function syncTabs(): void {
-  tabDrafts.value = (props.field.tabs ?? []).map((tab) => ({ ...tab }));
+  tabDrafts.value = (field.tabs ?? []).map((tab) => ({ ...tab }));
 }
 
-watch(() => [props.field.key, props.field.tabs] as const, syncTabs, {
+watch(() => [field.key, field.tabs] as const, syncTabs, {
   immediate: true,
   deep: true,
 });
@@ -48,7 +48,7 @@ function addTab(): void {
 function removeTab(key: string): void {
   const remaining = tabDrafts.value.filter((tab) => tab.key !== key);
   const fallback = remaining[0]?.key ?? "default";
-  const children = (props.field.children ?? []).map((child) =>
+  const children = (field.children ?? []).map((child) =>
     child.tab === key ? { ...child, tab: fallback } : child,
   );
   tabDrafts.value = remaining.map((tab) => ({ ...tab }));

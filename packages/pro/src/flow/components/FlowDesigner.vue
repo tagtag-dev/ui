@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useTemplateRef } from "vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
@@ -20,7 +20,7 @@ import FlowCanvas from "./FlowCanvas.vue";
 import FlowInspector from "./FlowInspector.vue";
 import FlowPalette from "./FlowPalette.vue";
 
-const props = defineProps<{
+const { initialSchema } = defineProps<{
   initialSchema?: Partial<FlowSchemaV1>;
   runtime?: FlowRuntimeOverlay;
   /** 可选表单列表，用于在属性面板中配置字段权限。 */
@@ -37,7 +37,7 @@ const emit = defineEmits<{
 }>();
 
 const designer = useFlowDesigner({
-  schema: props.initialSchema,
+  schema: initialSchema,
   onChange: (next) => emit("change", next),
 });
 
@@ -54,7 +54,7 @@ const {
   canRedo,
 } = designer;
 
-const canvasRef = ref<InstanceType<typeof FlowCanvas> | null>(null);
+const canvasRef = useTemplateRef<InstanceType<typeof FlowCanvas>>("canvasRef");
 const snapToGrid = ref(true);
 const exportHint = ref("");
 let exportTimer: number | undefined;

@@ -91,6 +91,8 @@ export const useNotificationStore = defineStore("tagtag-notifications", () => {
     return counts;
   });
 
+  // 数据域唯一标识（存 store、用于查找/去重，可持久化）——不要换成 useId：
+  // useId 生成的是 SSR 水合安全 id（:rN: 格式），每次会话不同，仅适用于 DOM/aria 关联。
   function nextId(): string {
     cursor += 1;
     return `n_${Date.now().toString(36)}_${cursor}`;

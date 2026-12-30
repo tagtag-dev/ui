@@ -21,7 +21,7 @@ import {
 } from "./panel-labels";
 import { uiConfig } from "../../config";
 
-const props = defineProps<{
+const { tabsScope } = defineProps<{
   /** 是否存在侧栏：决定是否显示标签栏开关。 */
   hasSidebar: boolean;
   /** 标签页 scope（按作用域独立持久化显隐）。 */
@@ -32,9 +32,9 @@ const theme = useThemeStore();
 const tagTabs = useTagTabsStore();
 
 /** 当前外壳的标签栏显隐（按 scope 独立持久化）。 */
-const tabsBarVisible = computed(() => tagTabs.barVisibleOf(props.tabsScope));
+const tabsBarVisible = computed(() => tagTabs.barVisibleOf(tabsScope));
 function onTabsBarVisible(value: boolean): void {
-  tagTabs.setBarVisible(props.tabsScope, value);
+  tagTabs.setBarVisible(tabsScope, value);
 }
 
 /** 装饰性渐变开关（氛围光 / 侧栏 / 顶栏 / 导航选中）。 */

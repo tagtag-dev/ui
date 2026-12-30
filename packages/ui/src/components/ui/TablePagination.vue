@@ -7,7 +7,12 @@ import { uiConfig } from "../../config";
 const page = defineModel<number>("page", { required: true });
 const pageSize = defineModel<number>("pageSize", { required: true });
 
-const props = defineProps<{
+const {
+  total,
+  unitLabel,
+  ui,
+  class: klass,
+} = defineProps<{
   total: number;
   unitLabel?: string;
   sizeOptions?: number[];
@@ -17,8 +22,8 @@ const props = defineProps<{
 }>();
 
 const safeTotal = computed(() => {
-  const total = Math.trunc(props.total);
-  return Number.isFinite(props.total) && total > 0 ? total : 0;
+  const value = Math.trunc(total);
+  return Number.isFinite(value) && value > 0 ? value : 0;
 });
 
 const safePage = computed(() => {
@@ -39,7 +44,7 @@ const rangeText = computed(() => {
   if (from > total) return "";
   const to = Math.min(safePage.value * size, total);
   const { rangePrefix, rangeDash } = uiConfig.pagination;
-  const unit = props.unitLabel ?? uiConfig.pagination.unit;
+  const unit = unitLabel ?? uiConfig.pagination.unit;
   return `${rangePrefix} ${from}${rangeDash}${to} ${unit}`;
 });
 
@@ -51,16 +56,16 @@ function setPageSize(value: number | string): void {
 const resolvedUi = computed(() =>
   resolveUi(
     { root: "flex flex-wrap items-center justify-between gap-x-4 gap-y-2 pt-3" },
-    props.ui,
-    props.class,
+    ui,
+    klass,
   ),
 );
 const slotMap = (value: ClassValue): UIProp | undefined =>
   typeof value === "object" && value !== null && !Array.isArray(value)
     ? (value as UIProp)
     : undefined;
-const selectUi = computed(() => slotMap(props.ui?.select));
-const paginationUi = computed(() => slotMap(props.ui?.pagination));
+const selectUi = computed(() => slotMap(ui?.select));
+const paginationUi = computed(() => slotMap(ui?.pagination));
 </script>
 
 <template>

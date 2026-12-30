@@ -11,7 +11,7 @@ import ThemeSettingsButton from "../ThemeSettingsButton.vue";
 import { uiConfig } from "../../config";
 import type { ShellBrand, ShellLauncherBind, ShellTopNav } from "./shell-types";
 
-const props = defineProps<{
+const { topNav } = defineProps<{
   brand: ShellBrand;
   navLabel: string;
   topNav?: ShellTopNav;
@@ -35,7 +35,7 @@ const router = useRouter();
 /** 分组节点只要有一个后代命中当前路由，就保持高亮。 */
 function isItemActive(item: TagTagNavItem): boolean {
   if (item.children?.length) return item.children.some(isItemActive);
-  return Boolean(item.to) && (props.topNav?.active(item.to) ?? false);
+  return Boolean(item.to) && (topNav?.active(item.to) ?? false);
 }
 
 /** 递归映射为下拉菜单项：有子级即二级菜单，叶子点击后跳转。 */

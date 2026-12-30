@@ -6,7 +6,7 @@ import { uiConfig } from "../../config";
 import { sidebarLabel } from "./panel-labels";
 import { tileClass } from "./theme-panel-shared";
 
-const props = defineProps<{
+defineProps<{
   /** 与外壳侧栏右缘拖拽把手共用的宽度配置。 */
   cfg: { widthKey: string; defaultWidth: number; minWidth: number; maxWidth: number };
   width: number;

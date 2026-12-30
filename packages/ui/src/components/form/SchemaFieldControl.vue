@@ -27,7 +27,7 @@ import {
   TIME_SEGMENT_UI,
 } from "./temporal";
 
-const props = defineProps<{
+const { state, setValue } = defineProps<{
   field: FormFieldSchema;
   state: Record<string, unknown>;
   disabled: boolean;
@@ -47,7 +47,7 @@ function controlProps(field: FormFieldSchema): Record<string, unknown> {
 
 /** 日期输入只取日期部分。 */
 function datePart(field: FormFieldSchema): DateValue | null {
-  const raw = String(props.state[field.name] ?? "").slice(0, 10);
+  const raw = String(state[field.name] ?? "").slice(0, 10);
   if (!raw) return null;
   try {
     return parseDate(raw);
@@ -58,7 +58,7 @@ function datePart(field: FormFieldSchema): DateValue | null {
 
 /** 日期+时间单框的值：把 `YYYY-MM-DDTHH:mm` 还原成带分钟的日期时间。 */
 function dateTimeValue(field: FormFieldSchema): DateValue | null {
-  const raw = String(props.state[field.name] ?? "");
+  const raw = String(state[field.name] ?? "");
   if (!raw) return null;
   try {
     const date = parseDate(raw.slice(0, 10));
@@ -79,7 +79,7 @@ function todayText(): string {
 
 /** 时间输入只取时间部分，兼容 `HH:mm` 与 `YYYY-MM-DDTHH:mm`。 */
 function timePart(field: FormFieldSchema): Time | null {
-  const raw = String(props.state[field.name] ?? "");
+  const raw = String(state[field.name] ?? "");
   const text = raw.includes("T") ? raw.slice(11, 16) : raw.slice(0, 5);
   if (!text) return null;
   try {
@@ -91,7 +91,7 @@ function timePart(field: FormFieldSchema): Time | null {
 
 /** 当前时间文本，用于高亮时间列表。 */
 function timeText(field: FormFieldSchema): string {
-  const raw = String(props.state[field.name] ?? "");
+  const raw = String(state[field.name] ?? "");
   const text = raw.includes("T") ? raw.slice(11, 16) : raw.slice(0, 5);
   return /^\d{2}:\d{2}$/.test(text) ? text : "";
 }
@@ -119,44 +119,44 @@ function setMinute(field: FormFieldSchema, minute: string): void {
 /** 写回日期部分；`datetime` 保留已选时间。 */
 function setDatePart(field: FormFieldSchema, value: unknown): void {
   if (!value) {
-    props.setValue("");
+    setValue("");
     return;
   }
   const date = String(value).slice(0, 10);
   if (field.widget !== "datetime") {
-    props.setValue(date);
+    setValue(date);
     return;
   }
-  const raw = String(props.state[field.name] ?? "");
+  const raw = String(state[field.name] ?? "");
   const time = raw.includes("T")
     ? raw.slice(11, 16)
     : /^\d{2}:\d{2}/.test(raw)
       ? raw.slice(0, 5)
       : "00:00";
-  props.setValue(`${date}T${time}`);
+  setValue(`${date}T${time}`);
 }
 
 /** 单框日期+时间写回，保持 `YYYY-MM-DDTHH:mm`。 */
 function setDateTimeValue(value: unknown): void {
   if (!value) {
-    props.setValue("");
+    setValue("");
     return;
   }
   const text = String(value);
   const date = text.slice(0, 10);
   const time = text.includes("T") && text.length >= 16 ? text.slice(11, 16) : "00:00";
-  props.setValue(`${date}T${time}`);
+  setValue(`${date}T${time}`);
 }
 
 /** 写回时间部分；`datetime` 保留已选日期，未选日期时落到今天。 */
 function setTimePart(field: FormFieldSchema, value: unknown): void {
   const time = value ? String(value).slice(0, 5) : "";
   if (field.widget !== "datetime") {
-    props.setValue(time);
+    setValue(time);
     return;
   }
-  const date = String(props.state[field.name] ?? "").slice(0, 10) || todayText();
-  props.setValue(time ? `${date}T${time}` : date);
+  const date = String(state[field.name] ?? "").slice(0, 10) || todayText();
+  setValue(time ? `${date}T${time}` : date);
 }
 
 /** 日期/时间控件不接受原生的 `placeholder`/`min`/`max`，转成组件自己的属性。 */

@@ -9,7 +9,19 @@ import { computed } from "vue";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { buildWatermarkDataUrl, resolveWatermarkOptions } from "./watermark";
 
-const props = defineProps<{
+const {
+  text,
+  fontSize,
+  color,
+  opacity,
+  rotate,
+  gapX,
+  gapY,
+  position,
+  zIndex,
+  ui,
+  class: klass,
+} = defineProps<{
   /** 水印文本。 */
   text: string;
   fontSize?: number;
@@ -24,13 +36,16 @@ const props = defineProps<{
   class?: ClassValue;
 }>();
 const resolvedUi = computed(() =>
-  resolveUi({ root: "pointer-events-none inset-0 select-none" }, props.ui, props.class),
+  resolveUi({ root: "pointer-events-none inset-0 select-none" }, ui, klass),
 );
 
-const resolved = computed(() => resolveWatermarkOptions(props));
+// computed 内重建 options 字面量：依赖变化时重新求值解构变量，响应性完整。
+const resolved = computed(() =>
+  resolveWatermarkOptions({ text, fontSize, color, opacity, rotate, gapX, gapY }),
+);
 const style = computed(() => ({
-  position: props.position ?? "absolute",
-  zIndex: Number.isFinite(props.zIndex) ? props.zIndex : 10,
+  position: position ?? "absolute",
+  zIndex: Number.isFinite(zIndex) ? zIndex : 10,
   backgroundImage: `url("${buildWatermarkDataUrl(resolved.value)}")`,
   backgroundRepeat: "repeat",
   backgroundSize: `${resolved.value.gapX}px ${resolved.value.gapY}px`,

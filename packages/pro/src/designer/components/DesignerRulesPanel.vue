@@ -5,7 +5,7 @@ import { SchemaForm } from "@tagjs/ui/form";
 import { fromRuleDraft, ruleFieldsFor, toRuleDraft, type RuleDraft } from "../inspector";
 import type { DesignField, WidgetValueType } from "../types";
 
-const props = defineProps<{
+const { field, valueType } = defineProps<{
   field: DesignField;
   valueType?: WidgetValueType;
 }>();
@@ -15,23 +15,23 @@ const emit = defineEmits<{
 }>();
 
 const validationFields = computed<FormFieldSchema[]>(() =>
-  props.valueType ? ruleFieldsFor(props.valueType) : [],
+  valueType ? ruleFieldsFor(valueType) : [],
 );
 
 const ruleState = reactive<Record<string, unknown>>({});
 
 function syncRules(): void {
   for (const key of Object.keys(ruleState)) delete ruleState[key];
-  Object.assign(ruleState, toRuleDraft(props.field.rules));
+  Object.assign(ruleState, toRuleDraft(field.rules));
 }
 
-watch(() => [props.field.key, props.field.rules] as const, syncRules, {
+watch(() => [field.key, field.rules] as const, syncRules, {
   immediate: true,
   deep: true,
 });
 
 function onRuleChange(): void {
-  if (!props.valueType) return;
+  if (!valueType) return;
   const draft: RuleDraft = {
     min: ruleState.min as number | null,
     max: ruleState.max as number | null,
@@ -40,7 +40,7 @@ function onRuleChange(): void {
     pattern: String(ruleState.pattern ?? ""),
     message: String(ruleState.message ?? ""),
   };
-  emit("patch", { rules: fromRuleDraft(draft, props.valueType) }, "rules");
+  emit("patch", { rules: fromRuleDraft(draft, valueType) }, "rules");
 }
 </script>
 

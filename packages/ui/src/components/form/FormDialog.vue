@@ -5,7 +5,7 @@
  * <p>传入可选的 `onSubmit` 时，内部自动管理提交 loading、成功关闭与异常上报；
  * 不传则仅抛出 `submit` 事件，由宿主决定后续流程。
  */
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import type { FormDialogProps } from "../../props";
 import { uiConfig } from "../../config";
 import Dialog from "../feedback/Dialog.vue";
@@ -55,7 +55,7 @@ defineSlots<{
   footer?: () => unknown;
 }>();
 
-const formRef = ref<FormApi | null>(null);
+const formRef = useTemplateRef<FormApi>("formRef");
 const submitting = ref(false);
 const validating = ref(false);
 const busy = computed(() => loading || submitting.value || validating.value);

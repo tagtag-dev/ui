@@ -24,7 +24,7 @@ import type {
   FlowNodeDefinition,
 } from "../types";
 
-const props = defineProps<{
+const { node, edge, nodes, definition, forms } = defineProps<{
   node: FlowNode | null;
   edge: FlowEdge | null;
   nodes?: FlowNode[];
@@ -47,30 +47,30 @@ const emit = defineEmits<{
 }>();
 
 const resolvedDefinition = computed<FlowNodeDefinition | undefined>(() => {
-  if (props.definition) return props.definition;
-  return props.node ? getFlowNodeDefinition(props.node.type) : undefined;
+  if (definition) return definition;
+  return node ? getFlowNodeDefinition(node.type) : undefined;
 });
 
-const isHumanNode = computed(() => props.node?.type === "approval" || props.node?.type === "task");
-const isCondition = computed(() => props.node?.type === "condition");
-const isService = computed(() => props.node?.type === "service");
+const isHumanNode = computed(() => node?.type === "approval" || node?.type === "task");
+const isCondition = computed(() => node?.type === "condition");
+const isService = computed(() => node?.type === "service");
 const serviceHandler = computed(() => {
-  const handler = props.node?.props?.handler;
+  const handler = node?.props?.handler;
   return typeof handler === "string" ? handler : "";
 });
 
 function setServiceHandler(value: unknown): void {
-  if (!props.node) return;
+  if (!node) return;
   const handler = String(value ?? "").trim();
-  const next: Record<string, unknown> = { ...props.node.props };
+  const next: Record<string, unknown> = { ...node.props };
   if (handler) next.handler = handler;
   else delete next.handler;
   updateNode({ props: Object.keys(next).length > 0 ? next : undefined }, "serviceHandler");
 }
 
 function updateNode(patch: Partial<Omit<FlowNode, "key">>, field: string): void {
-  if (!props.node) return;
-  emit("update-node", patch, `node:${props.node.key}:${field}`);
+  if (!node) return;
+  emit("update-node", patch, `node:${node.key}:${field}`);
 }
 
 function updateCustomNode(patch: Partial<Omit<FlowNode, "key">>, field = "custom"): void {
@@ -78,13 +78,13 @@ function updateCustomNode(patch: Partial<Omit<FlowNode, "key">>, field = "custom
 }
 
 function updateEdge(patch: Partial<Pick<FlowEdge, "label" | "condition">>, field: string): void {
-  if (!props.edge) return;
-  emit("update-edge", patch, `edge:${props.edge.key}:${field}`);
+  if (!edge) return;
+  emit("update-edge", patch, `edge:${edge.key}:${field}`);
 }
 
 function edgeNodeOptions(kind: "source" | "target"): Array<{ label: string; value: string }> {
-  const current = props.edge;
-  return (props.nodes ?? [])
+  const current = edge;
+  return (nodes ?? [])
     .filter((node) => {
       if (kind === "source") {
         if (!hasFlowOutput(node.type)) return false;
@@ -101,13 +101,13 @@ const targetOptions = computed(() => edgeNodeOptions("target"));
 
 function setEdgeSource(value: unknown): void {
   const from = String(value ?? "");
-  if (!props.edge || !from || from === props.edge.from) return;
+  if (!edge || !from || from === edge.from) return;
   emit("reconnect-edge", { from });
 }
 
 function setEdgeTarget(value: unknown): void {
   const to = String(value ?? "");
-  if (!props.edge || !to || to === props.edge.to) return;
+  if (!edge || !to || to === edge.to) return;
   emit("reconnect-edge", { to });
 }
 
@@ -126,10 +126,9 @@ const BINDING_MODE_OPTIONS: Array<{ label: string; value: "" | "create" | "edit"
   { label: "只读", value: "readonly" },
 ];
 
-const approvalMode = computed(() => props.node?.approvalMode ?? "any");
+const approvalMode = computed(() => node?.approvalMode ?? "any");
 
 const assigneeRules = computed<FlowAssigneeRule[]>(() => {
-  const node = props.node;
   if (!node) return [];
   return node.assignees ?? [];
 });
@@ -187,20 +186,20 @@ function setDueInMinutes(value: unknown): void {
   );
 }
 
-const formBinding = computed<FlowFormBinding>(() => props.node?.formBinding ?? {});
+const formBinding = computed<FlowFormBinding>(() => node?.formBinding ?? {});
 const fieldPermissions = computed<Record<string, FlowFieldAccess>>(
   () => formBinding.value.fieldPermissions ?? {},
 );
-const hasFormOptions = computed(() => (props.forms?.length ?? 0) > 0);
+const hasFormOptions = computed(() => (forms?.length ?? 0) > 0);
 const formOptions = computed(() => {
   const list = [
     { label: "未绑定表单", value: "" },
-    ...(props.forms ?? []).map((form) => ({
+    ...(forms ?? []).map((form) => ({
       label: form.label ? `${form.label}（${form.value}）` : form.value,
       value: form.value,
     })),
   ];
-  const current = props.node?.formId ?? "";
+  const current = node?.formId ?? "";
   if (current && !list.some((item) => item.value === current)) {
     list.push({ label: `${current}（当前）`, value: current });
   }
@@ -209,7 +208,7 @@ const formOptions = computed(() => {
 const bindingFormOptions = computed(() => {
   const list = [
     { label: "继承节点表单", value: "" },
-    ...(props.forms ?? []).map((form) => ({
+    ...(forms ?? []).map((form) => ({
       label: form.label ? `${form.label}（${form.value}）` : form.value,
       value: form.value,
     })),
@@ -221,10 +220,10 @@ const bindingFormOptions = computed(() => {
   return list;
 });
 
-const bindingFormId = computed(() => formBinding.value.formId ?? props.node?.formId ?? "");
+const bindingFormId = computed(() => formBinding.value.formId ?? node?.formId ?? "");
 const bindingFields = computed<Array<{ name: string; label: string }>>(() => {
   const formId = bindingFormId.value;
-  const form = props.forms?.find((item) => item.value === formId);
+  const form = forms?.find((item) => item.value === formId);
   const list: Array<{ name: string; label: string }> = [];
   const seen = new Set<string>();
   for (const field of form?.fields ?? []) {

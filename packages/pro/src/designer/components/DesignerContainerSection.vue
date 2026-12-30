@@ -8,7 +8,7 @@ import { FORM_GRID_COLUMNS, type DesignField } from "../types";
 import { normalizeSpanValue, spanFractionLabel } from "../grid";
 import DesignerTabsEditor from "./DesignerTabsEditor.vue";
 
-const props = defineProps<{
+const { field } = defineProps<{
   field: DesignField;
 }>();
 
@@ -16,11 +16,9 @@ const emit = defineEmits<{
   patch: [patch: Partial<Omit<DesignField, "key">>, tag: string];
 }>();
 
-const containerMeta = computed(() =>
-  props.field.container ? CONTAINER_META[props.field.container] : null,
-);
+const containerMeta = computed(() => (field.container ? CONTAINER_META[field.container] : null));
 
-const currentSpan = computed(() => normalizeSpanValue(props.field.span));
+const currentSpan = computed(() => normalizeSpanValue(field.span));
 const spanFraction = computed(() => spanFractionLabel(currentSpan.value));
 const spanRatio = computed(() => Math.round((currentSpan.value / FORM_GRID_COLUMNS) * 100));
 

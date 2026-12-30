@@ -1,9 +1,9 @@
 <script setup lang="ts">
 import { computed } from "vue";
 
-const props = defineProps<{ text: string }>();
+const { text } = defineProps<{ text: string }>();
 
-const segments = computed(() => props.text.split("`"));
+const segments = computed(() => text.split("`"));
 </script>
 
 <template>

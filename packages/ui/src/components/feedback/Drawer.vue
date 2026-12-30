@@ -19,6 +19,9 @@ import { useOverlayFocus } from "./useOverlayFocus";
 
 const open = defineModel<boolean>("open", { default: false });
 
+// 注意：此处刻意保留 withDefaults 与 props 对象——整体转发给组合式函数的
+// props 必须保持响应式对象引用；若改为解构再打包成对象字面量传参，
+// 字面量会在 setup 执行时求值一次，丢失响应性（事件处理器内读到过期快照）。
 const props = withDefaults(
   defineProps<{
     title?: string;

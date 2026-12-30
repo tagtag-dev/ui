@@ -23,7 +23,7 @@ import {
 /** Nuxt UI 的 Select 不接受空字符串 value，用哨兵值代表「全部」。 */
 const ALL_FILTER_VALUE = "__tagtag_all__";
 
-const props = defineProps<{
+const { column, filters } = defineProps<{
   column: DataTableColumn;
   filters: Ref<DataTableFilterState>;
 }>();
@@ -33,15 +33,15 @@ const emit = defineEmits<{
   keydown: [event: KeyboardEvent, key: string];
 }>();
 
-const key = computed(() => props.column.key);
-const rawValue = computed<DataTableFilterValue>(() => props.filters.value[key.value]);
-const normalizedValue = computed(() => normalizeFilterValue(props.column, rawValue.value));
-const kind = computed(() => resolveFilterKind(props.column));
-const multiple = computed(() => isMultipleSelectFilter(props.column));
+const key = computed(() => column.key);
+const rawValue = computed<DataTableFilterValue>(() => filters.value[key.value]);
+const normalizedValue = computed(() => normalizeFilterValue(column, rawValue.value));
+const kind = computed(() => resolveFilterKind(column));
+const multiple = computed(() => isMultipleSelectFilter(column));
 const label = computed(() =>
-  uiConfig.dataTable.filterLabel.replace("{label}", props.column.label ?? props.column.key),
+  uiConfig.dataTable.filterLabel.replace("{label}", column.label ?? column.key),
 );
-const columnLabel = computed(() => props.column.label ?? props.column.key);
+const columnLabel = computed(() => column.label ?? column.key);
 
 const textValue = computed(() => {
   const value = normalizedValue.value;
@@ -71,14 +71,14 @@ const dateValue = computed(() => {
 
 const selectItems = computed(() => [
   { label: uiConfig.dataTable.filterAll, value: ALL_FILTER_VALUE },
-  ...(props.column.filterOptions ?? []).map((option) => ({
+  ...(column.filterOptions ?? []).map((option) => ({
     label: option.label,
     value: String(option.value),
   })),
 ]);
 
 const multiSelectItems = computed(() =>
-  (props.column.filterOptions ?? []).map((option) => ({
+  (column.filterOptions ?? []).map((option) => ({
     label: option.label,
     value: String(option.value),
   })),
@@ -94,7 +94,7 @@ const multiValue = computed<string[]>(() => {
 });
 
 function emitNormalized(next: unknown): void {
-  const normalized = normalizeFilterValue(props.column, next);
+  const normalized = normalizeFilterValue(column, next);
   emit("change", key.value, normalized === undefined ? null : normalized);
 }
 

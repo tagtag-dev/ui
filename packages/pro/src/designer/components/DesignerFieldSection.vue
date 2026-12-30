@@ -7,7 +7,7 @@ import { FORM_GRID_COLUMNS, type DesignField, type WidgetValueType } from "../ty
 import { normalizeSpanValue, spanFractionLabel } from "../grid";
 import DesignerOptionsEditor from "./DesignerOptionsEditor.vue";
 
-const props = defineProps<{
+const { field, fields, propFields, parent } = defineProps<{
   field: DesignField;
   fields: FormFieldSchema[];
   valueType?: WidgetValueType;
@@ -31,36 +31,36 @@ const state = reactive<Record<string, unknown>>({});
 
 function sync(): void {
   for (const key of Object.keys(state)) delete state[key];
-  const record = props.field as unknown as Record<string, unknown>;
-  for (const item of props.fields) {
+  const record = field as unknown as Record<string, unknown>;
+  for (const item of fields) {
     state[item.name] = record[item.name] ?? defaultValue(item);
   }
 }
 
-watch(() => [props.field.key, props.fields] as const, sync, { immediate: true, deep: true });
+watch(() => [field.key, fields] as const, sync, { immediate: true, deep: true });
 
 function onChange(name: string, value: unknown): void {
   emit("patch", { [name]: value } as Partial<Omit<DesignField, "key">>, `base:${name}`);
 }
 
-const extraFields = computed<FormFieldSchema[]>(() => props.propFields ?? []);
+const extraFields = computed<FormFieldSchema[]>(() => propFields ?? []);
 const extraState = reactive<Record<string, unknown>>({});
 
 function syncExtra(): void {
   for (const key of Object.keys(extraState)) delete extraState[key];
-  const record = props.field.props ?? {};
+  const record = field.props ?? {};
   for (const item of extraFields.value) {
     extraState[item.name] = record[item.name] ?? defaultValue(item);
   }
 }
 
-watch(() => [props.field.key, props.field.props, extraFields.value] as const, syncExtra, {
+watch(() => [field.key, field.props, extraFields.value] as const, syncExtra, {
   immediate: true,
   deep: true,
 });
 
 function onExtraChange(): void {
-  const next = { ...props.field.props };
+  const next = { ...field.props };
   for (const item of extraFields.value) {
     const value = extraState[item.name];
     if (value === "" || value === null || value === undefined) delete next[item.name];
@@ -69,26 +69,21 @@ function onExtraChange(): void {
   emit("patch", { props: Object.keys(next).length > 0 ? next : undefined }, "props");
 }
 
-const baseFields = computed<FormFieldSchema[]>(() =>
-  props.fields.filter((item) => item.name !== "span"),
-);
+const baseFields = computed<FormFieldSchema[]>(() => fields.filter((item) => item.name !== "span"));
 
 const parentLabel = computed(() => {
-  if (!props.parent) return "顶层";
-  return props.parent.label || props.parent.name || "未命名容器";
+  if (!parent) return "顶层";
+  return parent.label || parent.name || "未命名容器";
 });
 
-const parentTabs = computed(() =>
-  props.parent?.container === "tabs" ? (props.parent.tabs ?? []) : [],
-);
+const parentTabs = computed(() => (parent?.container === "tabs" ? (parent.tabs ?? []) : []));
 
 const currentTabLabel = computed(() => {
-  const field = props.field;
   if (!field?.tab) return "";
   return parentTabs.value.find((tab) => tab.key === field.tab)?.label ?? field.tab;
 });
 
-const currentSpan = computed(() => normalizeSpanValue(props.field.span));
+const currentSpan = computed(() => normalizeSpanValue(field.span));
 const spanFraction = computed(() => spanFractionLabel(currentSpan.value));
 const spanRatio = computed(() => Math.round((currentSpan.value / FORM_GRID_COLUMNS) * 100));
 
@@ -97,7 +92,7 @@ function setTab(key: string): void {
 }
 
 function selectParent(): void {
-  if (props.parent) emit("select", props.parent.key);
+  if (parent) emit("select", parent.key);
 }
 </script>
 

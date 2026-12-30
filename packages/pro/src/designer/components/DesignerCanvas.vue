@@ -14,7 +14,7 @@ import {
 } from "../types";
 import DesignerNode from "./DesignerNode.vue";
 
-const props = defineProps<{
+const { fields, dropTarget, mode, previewState } = defineProps<{
   fields: DesignField[];
   selectedKey: string | null;
   selectedKeys?: string[];
@@ -41,7 +41,7 @@ const emit = defineEmits<{
   "resize-span": [key: string, span: number, coalesce: boolean];
 }>();
 
-const designState = computed(() => createFormState(props.fields));
+const designState = computed(() => createFormState(fields));
 
 const previewMessage = ref("");
 
@@ -73,11 +73,7 @@ onBeforeUnmount(() => {
 
 function onPreviewSubmit(): void {
   previewMessage.value = "校验通过，表单可以提交";
-  submitted.value = JSON.stringify(
-    toSubmitData({ fields: props.fields }, props.previewState),
-    null,
-    2,
-  );
+  submitted.value = JSON.stringify(toSubmitData({ fields: fields }, previewState), null, 2);
 }
 
 function onPreviewError(): void {
@@ -107,13 +103,13 @@ async function copySubmitted(): Promise<void> {
 }
 
 function onRootDragOver(): void {
-  if (props.mode !== "design") return;
-  emit("drop-index", { parentKey: null, index: props.fields.length });
+  if (mode !== "design") return;
+  emit("drop-index", { parentKey: null, index: fields.length });
 }
 
 function onRootDrop(): void {
-  if (props.mode !== "design") return;
-  emit("drop-at", { parentKey: null, index: props.fields.length });
+  if (mode !== "design") return;
+  emit("drop-at", { parentKey: null, index: fields.length });
 }
 
 const dotGrid = {
@@ -122,10 +118,7 @@ const dotGrid = {
 };
 
 const isRootDrop = computed(
-  () =>
-    props.dropTarget?.parentKey === null &&
-    props.dropTarget.index === props.fields.length &&
-    props.fields.length > 0,
+  () => dropTarget?.parentKey === null && dropTarget.index === fields.length && fields.length > 0,
 );
 </script>
 

@@ -5,7 +5,7 @@ import type { TagTab } from "@tagjs/core";
 import { computed } from "vue";
 import { uiConfig } from "../../config";
 
-const props = defineProps<{
+const { tab, affix } = defineProps<{
   tab: TagTab;
   inline: boolean;
   active: boolean;
@@ -15,7 +15,7 @@ const props = defineProps<{
   items: ContextMenuItem[][];
 }>();
 
-const closeLabel = computed(() => uiConfig.tabs.closeTab.replace("{title}", props.tab.title));
+const closeLabel = computed(() => uiConfig.tabs.closeTab.replace("{title}", tab.title));
 
 const emit = defineEmits<{
   select: [];
@@ -29,7 +29,7 @@ const emit = defineEmits<{
 
 /** Alt + 左右方向键：键盘用户无需拖拽即可调整标签顺序。 */
 function onKeydown(event: KeyboardEvent): void {
-  if (props.affix || !event.altKey || event.ctrlKey || event.metaKey) return;
+  if (affix || !event.altKey || event.ctrlKey || event.metaKey) return;
   if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
   event.preventDefault();
   emit("move", event.key === "ArrowLeft" ? -1 : 1);

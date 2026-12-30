@@ -20,6 +20,9 @@ const {
   class?: ClassValue;
 }>();
 
+// 注意：刻意不用 defineModel——defineModel 赋值会先改本地值（乐观更新），
+// 而本组件是纯受控契约：选中态严格跟随父组件回流的 modelValue（典型场景
+// 是路由/URL 驱动的页签，路由守卫拒绝跳转时 UI 不应先变）。仅抛出事件。
 const emit = defineEmits<{ "update:modelValue": [value: string] }>();
 
 const resolvedUi = computed(() => resolveUi({ root: "min-w-0" }, ui, klass));

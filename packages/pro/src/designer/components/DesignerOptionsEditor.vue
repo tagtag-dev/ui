@@ -6,7 +6,7 @@ import UTextarea from "@nuxt/ui/components/Textarea.vue";
 import { parseOptionLines } from "../inspector";
 import type { DesignField } from "../types";
 
-const props = defineProps<{
+const { field } = defineProps<{
   field: DesignField;
 }>();
 
@@ -37,14 +37,14 @@ function coerceValue(
 }
 
 function syncOptions(): void {
-  options.value = (props.field.options ?? []).map((option) => ({
+  options.value = (field.options ?? []).map((option) => ({
     label: String(option.label ?? ""),
     value: option.value == null ? "" : String(option.value),
     source: option.value,
   }));
 }
 
-watch(() => [props.field.key, props.field.options] as const, syncOptions, {
+watch(() => [field.key, field.options] as const, syncOptions, {
   immediate: true,
   deep: true,
 });

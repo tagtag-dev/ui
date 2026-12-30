@@ -14,6 +14,7 @@ import {
   onMounted,
   ref,
   useSlots,
+  useTemplateRef,
   watch,
   type PropType,
   type VNodeChild,
@@ -120,6 +121,9 @@ const currentRowKey = defineModel<string | number | null>("currentRowKey", {
 const pinningTouched = ref(false);
 const { isFullscreen } = useFullscreen();
 
+// 注意：此处刻意保留 withDefaults 与 props 对象——整体转发给组合式函数的
+// props 必须保持响应式对象引用；若改为解构再打包成对象字面量传参，
+// 字面量会在 setup 执行时求值一次，丢失响应性（事件处理器内读到过期快照）。
 const props = withDefaults(defineProps<DataTableProps>(), {
   rowId: undefined,
   loading: false,
@@ -411,7 +415,7 @@ const cellSlotNames = computed(
   () => new Set(cellSlotColumns.value.map((column) => `${column.key}-cell`)),
 );
 
-const scrollEl = ref<HTMLElement | null>(null);
+const scrollEl = useTemplateRef<HTMLElement>("scrollEl");
 const bodyWidth = ref(0);
 let bodyResizeObserver: ResizeObserver | undefined;
 

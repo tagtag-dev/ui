@@ -5,7 +5,7 @@
  * <p>适合字段较多、需要保留列表上下文或侧边编辑的场景；传入 `onSubmit` 时
  * 内部自动管理提交 loading、成功关闭与异常上报。
  */
-import { computed, ref } from "vue";
+import { computed, ref, useTemplateRef } from "vue";
 import type { FormDrawerProps } from "../../props";
 import { uiConfig } from "../../config";
 import Drawer from "../feedback/Drawer.vue";
@@ -58,7 +58,7 @@ defineSlots<{
   footer?: () => unknown;
 }>();
 
-const formRef = ref<FormApi | null>(null);
+const formRef = useTemplateRef<FormApi>("formRef");
 const submitting = ref(false);
 const validating = ref(false);
 const busy = computed(() => loading || submitting.value || validating.value);

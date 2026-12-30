@@ -4,7 +4,7 @@ import UIcon from "@nuxt/ui/components/Icon.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
 import type { WidgetDefinition } from "../registry";
 
-const props = defineProps<{
+const { groups } = defineProps<{
   groups: Array<{ key: string; label: string; widgets: WidgetDefinition[] }>;
   hint?: string;
 }>();
@@ -16,12 +16,12 @@ const emit = defineEmits<{
 }>();
 
 const query = ref("");
-const total = computed(() => props.groups.reduce((sum, group) => sum + group.widgets.length, 0));
+const total = computed(() => groups.reduce((sum, group) => sum + group.widgets.length, 0));
 
 const filteredGroups = computed(() => {
   const keyword = query.value.trim().toLowerCase();
-  if (!keyword) return props.groups;
-  return props.groups
+  if (!keyword) return groups;
+  return groups
     .map((group) => ({
       ...group,
       widgets: group.widgets.filter((widget) => {

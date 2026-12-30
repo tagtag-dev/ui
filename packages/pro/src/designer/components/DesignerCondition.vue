@@ -15,7 +15,7 @@ import {
 } from "../inspector";
 import type { DesignField, SchemaRule } from "../types";
 
-const props = defineProps<{
+const { rule, siblings, selfKey } = defineProps<{
   label: string;
   hint?: string;
   rule?: boolean | SchemaRule;
@@ -35,10 +35,10 @@ const draft = reactive<ConditionDraft>({
 });
 
 function sync(): void {
-  Object.assign(draft, toConditionDraft(props.rule));
+  Object.assign(draft, toConditionDraft(rule));
 }
 
-watch(() => [props.selfKey, props.rule] as const, sync, { immediate: true, deep: true });
+watch(() => [selfKey, rule] as const, sync, { immediate: true, deep: true });
 
 function flattenFields(fields: DesignField[]): DesignField[] {
   const result: DesignField[] = [];
@@ -49,7 +49,7 @@ function flattenFields(fields: DesignField[]): DesignField[] {
   return result;
 }
 
-const targetGroups = computed(() => buildConditionTargetGroups(props.siblings, props.selfKey));
+const targetGroups = computed(() => buildConditionTargetGroups(siblings, selfKey));
 
 interface ConditionSelectItem {
   label: string;
@@ -80,7 +80,7 @@ const firstSelectableField = computed(() => {
 });
 
 const referenceField = computed(() =>
-  flattenFields(props.siblings).find(
+  flattenFields(siblings).find(
     (field) => !field.container && (field.name ?? "").trim() === draft.field,
   ),
 );

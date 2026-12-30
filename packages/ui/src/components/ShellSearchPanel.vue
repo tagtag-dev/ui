@@ -7,14 +7,14 @@ import { computed } from "vue";
 import type { CommandPaletteGroup, CommandPaletteItem } from "@nuxt/ui";
 import { uiConfig } from "../config";
 
-const props = defineProps<{
+const { placeholder } = defineProps<{
   groups: CommandPaletteGroup<CommandPaletteItem>[];
   placeholder?: string;
 }>();
 
 const open = defineModel<boolean>("open", { default: false });
 
-const resolvedPlaceholder = computed(() => props.placeholder ?? uiConfig.shell.searchPages);
+const resolvedPlaceholder = computed(() => placeholder ?? uiConfig.shell.searchPages);
 </script>
 
 <template>

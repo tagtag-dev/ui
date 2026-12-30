@@ -3,7 +3,7 @@ import { computed, onBeforeUnmount, onMounted, provide, shallowRef, useTemplateR
 import ProHeader from "@/components/ProHeader.vue";
 import { proDeckKey } from "./deck";
 
-const props = defineProps<{
+const { total, label, chapters } = defineProps<{
   /** 幻灯片总页数。 */
   total: number;
   /** 当前页面的主题名称，用于页脚与导航。 */
@@ -17,8 +17,8 @@ const active = shallowRef(0);
 let ticking = false;
 
 const chapterLabels = computed(() => {
-  if (props.chapters && props.chapters.length > 0) return props.chapters;
-  return Array.from({ length: props.total }, (_, index) => `第 ${index + 1} 页`);
+  if (chapters && chapters.length > 0) return chapters;
+  return Array.from({ length: total }, (_, index) => `第 ${index + 1} 页`);
 });
 
 function padLabel(value: number): string {
@@ -30,7 +30,7 @@ function slides(): HTMLElement[] {
 }
 
 function goTo(index: number): void {
-  if (index < 0 || index >= props.total) return;
+  if (index < 0 || index >= total) return;
   const target = slides()[index];
   if (!target) return;
   active.value = index;
@@ -58,9 +58,9 @@ function onScroll(): void {
 }
 
 provide(proDeckKey, {
-  label: props.label,
+  label: label,
   active,
-  total: computed(() => props.total),
+  total: computed(() => total),
   goTo,
 });
 

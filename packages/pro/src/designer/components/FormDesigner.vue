@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, reactive, ref } from "vue";
+import { computed, nextTick, onBeforeUnmount, reactive, ref, useTemplateRef } from "vue";
 import UButton from "@nuxt/ui/components/Button.vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
 import UInput from "@nuxt/ui/components/Input.vue";
@@ -21,7 +21,7 @@ import DesignerInspector from "./DesignerInspector.vue";
 import DesignerOutline from "./DesignerOutline.vue";
 import DesignerPalette from "./DesignerPalette.vue";
 
-const props = defineProps<{
+const { initialSchema, registry } = defineProps<{
   initialSchema?: Partial<FormSchemaV1>;
   registry?: WidgetRegistry;
 }>();
@@ -32,8 +32,8 @@ const emit = defineEmits<{
 }>();
 
 const designer = useFormDesigner({
-  schema: props.initialSchema,
-  registry: props.registry,
+  schema: initialSchema,
+  registry: registry,
   onChange: (next) => emit("change", next),
 });
 
@@ -68,7 +68,7 @@ const activeTabs = reactive<Record<string, string>>({});
 const importOpen = ref(false);
 const importText = ref("");
 const importError = ref("");
-const fileInput = ref<HTMLInputElement | null>(null);
+const fileInput = useTemplateRef<HTMLInputElement>("fileInput");
 const shortcutsOpen = ref(false);
 const sideTab = ref<"widgets" | "outline">("widgets");
 const showGuides = ref(false);

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import type { DocsMode } from "@/composables/useDocsMode";
 
-const props = defineProps<{ mode: DocsMode }>();
+const { mode } = defineProps<{ mode: DocsMode }>();
 
 const PATHS: Record<DocsMode, string> = {
   vue: "M24,1.61H14.06L12,5.16,9.94,1.61H0L12,22.39ZM12,14.08,5.16,2.23H9.59L12,6.41l2.41-4.18h4.43Z",
@@ -17,6 +17,6 @@ const PATHS: Record<DocsMode, string> = {
     class="size-3.5 shrink-0"
     v-bind="$attrs"
   >
-    <path :d="PATHS[props.mode]" />
+    <path :d="PATHS[mode]" />
   </svg>
 </template>
