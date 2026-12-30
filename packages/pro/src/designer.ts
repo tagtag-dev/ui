@@ -1,6 +1,7 @@
 export * from "./designer/types";
 export * from "./designer/rules";
 export * from "./designer/runtime";
+export * from "./designer/binding";
 export * from "./designer/operations";
 export * from "./designer/serialize";
 export * from "./designer/registry";

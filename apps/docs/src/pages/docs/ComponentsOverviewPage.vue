@@ -1,18 +1,15 @@
 <script setup lang="ts">
-import { Grid, PageShell } from "@tagjs/ui";
+import PageTitle from "@/components/PageTitle.vue";
 import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
+
+/** 每张卡片只预览前 12 个组件名，避免超长标签墙把卡片拉得过长。 */
+const PREVIEW_COUNT = 12;
 </script>
 
 <template>
-  <PageShell
+  <PageTitle
     title="组件总览"
     :description="`按使用场景分为 ${COMPONENT_CATEGORIES.length} 个组件域，每个组件都满足业务无关、令牌化与可覆盖的泛用性契约。`"
-    size="md"
-    :ui="{
-      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
-      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
-      wrapper: 'gap-5',
-    }"
   >
     <template #actions>
       <UButton
@@ -22,9 +19,18 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
         icon="i-lucide-braces"
         label="API 参考"
       />
-      <UButton to="/docs/getting-started" icon="i-lucide-rocket" label="快速开始" />
+      <UButton
+        to="/docs/getting-started"
+        icon="i-lucide-rocket"
+        label="快速开始"
+        color="neutral"
+        variant="outline"
+        class="rounded-none"
+      />
     </template>
+  </PageTitle>
 
+  <div class="mt-8 space-y-10">
     <div class="flex flex-wrap gap-2 text-xs text-muted">
       <UBadge color="primary" variant="subtle" size="sm">{{ TOTAL_COMPONENTS }} 个组件</UBadge>
       <UBadge color="neutral" variant="subtle" size="sm">
@@ -35,32 +41,39 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
       <UBadge color="neutral" variant="subtle" size="sm">内置中英文案</UBadge>
     </div>
 
-    <Grid :columns="1" :sm="2" :lg="3" :gap="5" class="mt-10">
+    <!-- 双列网格 + items-start：卡片按内容自然撑高，不做跨行等高拉伸。 -->
+    <div class="grid grid-cols-1 items-start gap-5 sm:grid-cols-2">
       <RouterLink
         v-for="category in COMPONENT_CATEGORIES"
         :key="category.key"
         :to="`/docs/components/${category.key}`"
-        class="group flex flex-col rounded-2xl border border-default bg-default p-6 transition hover:border-primary/40 hover:shadow-pop"
+        class="docs-anchor group block rounded-none border border-default bg-default p-6 transition hover:border-primary/50"
       >
         <div class="flex items-start justify-between gap-3">
-          <span class="grid size-11 place-items-center rounded-xl bg-primary/10 text-primary">
+          <span class="grid size-11 place-items-center rounded-none bg-primary/10 text-primary">
             <UIcon :name="category.icon" class="size-5" />
           </span>
           <span class="rounded-full border border-default px-2 py-0.5 text-11 text-dimmed">
             {{ category.components.length }} 个
           </span>
         </div>
-        <h2 class="mt-5 text-base font-semibold text-highlighted">{{ category.title }}</h2>
-        <p class="mt-2 flex-1 text-15 leading-7 text-pretty text-muted">
+        <h2 class="mt-4 text-base font-semibold text-highlighted">{{ category.title }}</h2>
+        <p class="mt-2 text-14 leading-6 text-pretty text-muted">
           {{ category.summary }}
         </p>
-        <div class="mt-5 flex flex-wrap gap-1.5">
+        <div class="mt-4 flex flex-wrap items-center gap-1.5">
           <span
-            v-for="name in category.components"
+            v-for="name in category.components.slice(0, PREVIEW_COUNT)"
             :key="name"
-            class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted"
+            class="rounded-none bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted"
           >
             {{ name }}
+          </span>
+          <span
+            v-if="category.components.length > PREVIEW_COUNT"
+            class="rounded-none border border-default px-1.5 py-0.5 font-mono text-11 text-dimmed"
+          >
+            +{{ category.components.length - PREVIEW_COUNT }}
           </span>
         </div>
         <div class="mt-5 flex items-center gap-1 text-xs font-medium text-primary">
@@ -71,13 +84,15 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
           />
         </div>
       </RouterLink>
-    </Grid>
+    </div>
 
     <RouterLink
       to="/docs/i18n"
-      class="group mt-5 flex flex-col gap-5 rounded-2xl border border-default bg-default p-6 transition hover:border-primary/40 hover:shadow-pop sm:flex-row sm:items-center sm:p-7"
+      class="group flex flex-col gap-5 rounded-none border border-default bg-default p-6 transition hover:border-primary/50 sm:flex-row sm:items-center sm:p-7"
     >
-      <span class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 text-primary">
+      <span
+        class="grid size-11 shrink-0 place-items-center rounded-none bg-primary/10 text-primary"
+      >
         <UIcon name="i-lucide-languages" class="size-5" />
       </span>
       <div class="min-w-0 flex-1">
@@ -95,16 +110,16 @@ import { COMPONENT_CATEGORIES, TOTAL_COMPONENTS } from "@/config/site";
         </p>
       </div>
       <div class="flex flex-wrap gap-1.5 sm:justify-end">
-        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted">
+        <span class="rounded-none bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted">
           setUiLocale
         </span>
-        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted"
+        <span class="rounded-none bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted"
           >uiConfig</span
         >
-        <span class="rounded-md bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted">
+        <span class="rounded-none bg-elevated px-1.5 py-0.5 font-mono text-11 text-muted">
           zh-CN / en-US
         </span>
       </div>
     </RouterLink>
-  </PageShell>
+  </div>
 </template>

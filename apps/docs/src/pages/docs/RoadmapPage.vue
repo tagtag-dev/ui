@@ -170,13 +170,15 @@ const nonGoals = [
     action-icon="i-lucide-arrow-left"
   />
 
-  <div class="mt-6 space-y-8">
+  <div class="mt-8 space-y-10">
     <Timeline :items="milestones" />
 
-    <section class="space-y-4">
+    <section class="docs-anchor space-y-4">
       <div class="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <h2 class="text-base font-semibold tracking-tight text-highlighted">当前进度</h2>
+          <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+            当前进度
+          </h2>
           <p class="mt-1 text-sm leading-relaxed text-muted">
             按状态汇总已落地能力与后续安排；版本节奏以上方时间线为准。
           </p>
@@ -186,10 +188,10 @@ const nonGoals = [
 
       <StatStrip :items="progressStats" />
 
-      <article class="rounded-xl border border-default bg-default p-5">
+      <article class="rounded-none border border-default bg-default p-5">
         <div class="flex items-center gap-3">
           <span
-            class="grid size-9 shrink-0 place-items-center rounded-xl bg-success/10 text-success"
+            class="grid size-9 shrink-0 place-items-center rounded-none bg-success/10 text-success"
           >
             <UIcon name="i-lucide-circle-check" class="size-4.5" />
           </span>
@@ -223,14 +225,14 @@ const nonGoals = [
         <article
           v-for="column in columns.slice(1)"
           :key="column.title"
-          class="flex flex-col rounded-xl border p-5"
+          class="flex flex-col rounded-none border p-5"
           :class="
             column.tone === 'run' ? 'border-primary/25 bg-primary/5' : 'border-default bg-default'
           "
         >
           <div class="flex items-center gap-2.5">
             <span
-              class="grid size-8 shrink-0 place-items-center rounded-lg"
+              class="grid size-8 shrink-0 place-items-center rounded-none"
               :class="
                 column.tone === 'run' ? 'bg-primary/10 text-primary' : 'bg-elevated text-muted'
               "
@@ -265,9 +267,9 @@ const nonGoals = [
       </div>
 
       <div
-        class="flex flex-col gap-3 rounded-xl border border-dashed border-default bg-elevated/30 p-4 sm:flex-row sm:items-start"
+        class="flex flex-col gap-3 rounded-none border border-dashed border-default bg-elevated/30 p-4 sm:flex-row sm:items-start"
       >
-        <span class="grid size-8 shrink-0 place-items-center rounded-lg bg-default text-dimmed">
+        <span class="grid size-8 shrink-0 place-items-center rounded-none bg-default text-dimmed">
           <UIcon name="i-lucide-circle-slash" class="size-4" />
         </span>
         <div class="min-w-0">
@@ -288,8 +290,10 @@ const nonGoals = [
       </div>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">反馈与贡献</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        反馈与贡献
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         组件缺口、API 设计与文档问题都可以直接提 issue。新增组件请先在
         <code class="rounded-sm bg-elevated px-1 py-0.5 text-xs">packages/ui</code>

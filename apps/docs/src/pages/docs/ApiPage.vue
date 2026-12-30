@@ -1,6 +1,6 @@
 <script setup lang="ts">
+import PageTitle from "@/components/PageTitle.vue";
 import { computed, ref } from "vue";
-import { PageShell } from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import { API_COMPONENTS, type ApiComponent } from "@/data/api.generated";
 
@@ -38,24 +38,20 @@ function propRows(component: ApiComponent) {
 </script>
 
 <template>
-  <PageShell
+  <PageTitle
     title="API 参考"
     :description="`覆盖 ${API_COMPONENTS.length} 个公开组件的 props / emits / slots 契约，直接由组件源码解析生成，并随发布门禁校验漂移。`"
-    size="md"
-    :ui="{
-      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
-      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
-      wrapper: 'gap-5',
-    }"
   >
     <template #actions>
-      <UBadge color="primary" variant="subtle" size="sm">
+      <UBadge color="primary" variant="subtle" size="sm" class="rounded-none">
         {{ filtered.length }} / {{ API_COMPONENTS.length }} 个组件
       </UBadge>
     </template>
+  </PageTitle>
 
+  <div class="mt-8 space-y-10">
     <div
-      class="sticky top-18 z-10 rounded-xl border border-default bg-default/90 p-2 backdrop-blur"
+      class="docs-api-sticky sticky rounded-none border border-default bg-default/95 p-2 backdrop-blur"
     >
       <UInput
         v-model="query"
@@ -68,7 +64,7 @@ function propRows(component: ApiComponent) {
 
     <p
       v-if="!filtered.length"
-      class="rounded-2xl border border-dashed border-default p-8 text-center text-sm text-muted"
+      class="rounded-none border border-dashed border-default p-8 text-center text-sm text-muted"
     >
       没有匹配「{{ query }}」的组件或成员。
     </p>
@@ -78,7 +74,7 @@ function propRows(component: ApiComponent) {
         v-for="component in filtered"
         :id="anchor(component.name)"
         :key="component.name"
-        class="scroll-mt-24 rounded-2xl border border-default bg-default p-5 sm:p-6"
+        class="docs-anchor rounded-none border border-default bg-default p-5 sm:p-6"
       >
         <div class="flex flex-wrap items-baseline justify-between gap-2">
           <h2 class="font-mono text-base font-semibold text-highlighted">{{ component.name }}</h2>
@@ -95,7 +91,7 @@ function propRows(component: ApiComponent) {
               <UIcon name="i-lucide-zap" class="size-3.5" />
               Emits
             </h3>
-            <div class="overflow-x-auto rounded-xl border border-default">
+            <div class="overflow-x-auto rounded-none border border-default">
               <table class="w-full min-w-112 text-left text-sm">
                 <thead class="bg-elevated/60 text-xs text-muted">
                   <tr>
@@ -124,7 +120,7 @@ function propRows(component: ApiComponent) {
               <UIcon name="i-lucide-layers" class="size-3.5" />
               Slots
             </h3>
-            <div class="overflow-x-auto rounded-xl border border-default">
+            <div class="overflow-x-auto rounded-none border border-default">
               <table class="w-full min-w-96 text-left text-sm">
                 <thead class="bg-elevated/60 text-xs text-muted">
                   <tr>
@@ -153,5 +149,12 @@ function propRows(component: ApiComponent) {
         </div>
       </section>
     </div>
-  </PageShell>
+  </div>
 </template>
+
+<style scoped>
+.docs-api-sticky {
+  top: calc(var(--docs-header-h) + 0.75rem);
+  z-index: var(--z-sticky);
+}
+</style>

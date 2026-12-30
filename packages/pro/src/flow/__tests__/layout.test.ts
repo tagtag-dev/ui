@@ -16,9 +16,9 @@ describe("连线几何", () => {
   });
   it("生成贝塞尔路径与标签坐标", () => {
     expect(flowEdgePath({ x: 0, y: 0 }, { x: 400, y: 100 })).toBe(
-      "M 184 38 C 292 38, 292 138, 400 138",
+      "M 190 38 C 292 38, 292 138, 394 138",
     );
-    expect(flowEdgePath({ x: 0, y: 0 }, { x: 190, y: 0 })).toContain("C 220 38");
+    expect(flowEdgePath({ x: 0, y: 0 }, { x: 190, y: 0 })).toContain("C 226 38");
     expect(flowEdgeLabelPoint({ x: 0, y: 0 }, { x: 400, y: 100 })).toEqual({
       x: 292,
       y: 88,

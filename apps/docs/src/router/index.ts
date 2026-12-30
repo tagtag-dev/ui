@@ -11,7 +11,14 @@ function prefersReducedMotion(): boolean {
 const scrollBehavior: RouterScrollBehavior = (to, _from, savedPosition) => {
   const behavior = prefersReducedMotion() ? "auto" : "smooth";
   if (savedPosition) return savedPosition;
-  if (to.hash) return { el: to.hash, top: 88, behavior };
+  const headerH =
+    typeof document !== "undefined"
+      ? Number.parseFloat(
+          getComputedStyle(document.documentElement).getPropertyValue("--docs-header-h"),
+        ) || 64
+      : 64;
+  const offset = headerH + 16;
+  if (to.hash) return { el: to.hash, top: offset, behavior };
   return { top: 0 };
 };
 

@@ -11,14 +11,17 @@ export interface AutoLayoutOptions {
   gapY?: number;
 }
 
+/** 连线与节点边框之间保留的留白，避免线条与卡片贴在一起。 */
+export const FLOW_EDGE_GAP = 6;
+
 /** 生成节点之间带箭头的三次贝塞尔路径。 */
 export function flowEdgePath(
   from: Pick<FlowNode, "x" | "y">,
   to: Pick<FlowNode, "x" | "y">,
 ): string {
-  const x1 = finiteCoord(from.x) + FLOW_NODE_WIDTH;
+  const x1 = finiteCoord(from.x) + FLOW_NODE_WIDTH + FLOW_EDGE_GAP;
   const y1 = finiteCoord(from.y) + FLOW_NODE_HEIGHT / 2;
-  const x2 = finiteCoord(to.x);
+  const x2 = finiteCoord(to.x) - FLOW_EDGE_GAP;
   const y2 = finiteCoord(to.y) + FLOW_NODE_HEIGHT / 2;
   const delta = Math.max(36, Math.abs(x2 - x1) * 0.5);
   return `M ${x1} ${y1} C ${x1 + delta} ${y1}, ${x2 - delta} ${y2}, ${x2} ${y2}`;
@@ -67,24 +70,24 @@ export function autoLayoutFlow(
   }
   for (const edge of schema.edges) {
     if (!known.has(edge.from) || !known.has(edge.to) || edge.from === edge.to) continue;
-    outgoing.get(edge.from)?.push(edge.to);
-    indegree.set(edge.to, (indegree.get(edge.to) ?? 0) + 1);
+    outgoing.get(edge.from)!.push(edge.to);
+    indegree.set(edge.to, indegree.get(edge.to)! + 1);
   }
 
   const layer = new Map<string, number>();
   const starts = nodes.filter((node) => node.type === "start").map((node) => node.key);
   const roots = starts.length
     ? starts
-    : nodes.filter((node) => (indegree.get(node.key) ?? 0) === 0).map((node) => node.key);
+    : nodes.filter((node) => indegree.get(node.key) === 0).map((node) => node.key);
   const queue = [...(roots.length ? roots : [nodes[0]!.key])];
   for (const key of queue) layer.set(key, 0);
 
   while (queue.length > 0) {
     const key = queue.shift()!;
-    for (const next of outgoing.get(key) ?? []) {
-      const depth = (layer.get(key) ?? 0) + 1;
+    for (const next of outgoing.get(key)!) {
+      const depth = layer.get(key)! + 1;
       if ((layer.get(next) ?? -1) < depth) layer.set(next, depth);
-      const remaining = (indegree.get(next) ?? 0) - 1;
+      const remaining = indegree.get(next)! - 1;
       indegree.set(next, remaining);
       if (remaining === 0) queue.push(next);
     }
@@ -97,7 +100,7 @@ export function autoLayoutFlow(
 
   const grouped = new Map<number, FlowNode[]>();
   for (const node of nodes) {
-    const depth = layer.get(node.key) ?? 0;
+    const depth = layer.get(node.key)!;
     const list = grouped.get(depth) ?? [];
     list.push(node);
     grouped.set(depth, list);
@@ -105,7 +108,7 @@ export function autoLayoutFlow(
 
   const positioned = new Map<string, Pick<FlowNode, "x" | "y">>();
   for (const [depth, list] of grouped) {
-    list.sort((a, b) => (order.get(a.key) ?? 0) - (order.get(b.key) ?? 0));
+    list.sort((a, b) => order.get(a.key)! - order.get(b.key)!);
     list.forEach((node, index) => {
       positioned.set(node.key, {
         x: originX + depth * gapX,

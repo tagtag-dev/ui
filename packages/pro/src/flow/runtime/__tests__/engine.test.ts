@@ -62,7 +62,10 @@ describe("completeFlowTask", () => {
   it("条件为真时走人事审批，抄送自动通过后结束", () => {
     const schema = leaveSchema();
     const started = startFlowInstance(schema, { id: "f2", now: 1000, variables: { days: 5 } });
-    const afterManager = completeFlowTask(started, schema, "t1", { now: 2000, operator: "alice" });
+    const afterManager = completeFlowTask(started, schema, "t1", {
+      now: 2000,
+      operator: "manager",
+    });
     expect(afterManager.currentNodeKey).toBe("m2");
     expect(afterManager.completedNodeKeys).toContain("m1");
     expect(afterManager.completedNodeKeys).toContain("c1");

@@ -40,7 +40,7 @@ const iconName = computed(() => props.icon ?? style.value.icon);
 </script>
 
 <template>
-  <aside class="rounded-xl border p-4" :class="style.box">
+  <aside class="rounded-none border p-4" :class="style.box">
     <p class="flex items-center gap-1.5 text-sm font-medium" :class="style.label">
       <UIcon :name="iconName" class="size-4" />
       {{ title }}

@@ -206,7 +206,7 @@ const isDropBefore = computed(
   <div
     v-if="isContainer"
     :data-field-key="field.key"
-    class="node-span group/container min-w-0 rounded-2xl border bg-default transition"
+    class="group/container min-w-0 rounded-2xl border bg-default transition sm:[grid-column:span_var(--span,1)/span_var(--span,1)]"
     :class="
       isSelected
         ? 'border-primary/60 shadow-card ring-4 ring-primary/10'
@@ -302,7 +302,7 @@ const isDropBefore = computed(
 
     <div
       v-show="expanded"
-      class="node-grid gap-2.5 rounded-b-2xl bg-elevated/10 p-2.5"
+      class="grid grid-cols-1 gap-2.5 rounded-b-2xl bg-elevated/10 p-2.5 sm:grid-cols-[repeat(var(--cols,1),minmax(0,1fr))]"
       :style="{ '--cols': FORM_GRID_COLUMNS }"
       @dragover.prevent.stop="onContainerDragOver"
       @drop="onContainerDrop"
@@ -311,7 +311,7 @@ const isDropBefore = computed(
         v-for="child in field.container === 'tabs' ? visibleTabFields : children"
         :key="child.key"
         :style="{ '--span': childrenSpan(child) }"
-        class="node-span min-w-0"
+        class="min-w-0 sm:[grid-column:span_var(--span,1)/span_var(--span,1)]"
       >
         <DesignerNode
           :field="child"
@@ -367,7 +367,7 @@ const isDropBefore = computed(
   <div
     v-else
     :data-field-key="field.key"
-    class="node-span group relative min-w-0 cursor-grab rounded-xl border bg-default transition duration-fast active:cursor-grabbing"
+    class="group relative min-w-0 cursor-grab rounded-xl border bg-default transition duration-fast active:cursor-grabbing sm:[grid-column:span_var(--span,1)/span_var(--span,1)]"
     :class="[
       depth > 0 ? 'p-2.5' : 'p-3',
       isSelected
@@ -468,24 +468,3 @@ const isDropBefore = computed(
     </div>
   </div>
 </template>
-
-<style scoped>
-.node-grid {
-  display: grid;
-  grid-template-columns: repeat(1, minmax(0, 1fr));
-}
-
-.node-span {
-  min-width: 0;
-}
-
-@media (min-width: 640px) {
-  .node-grid {
-    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
-  }
-
-  .node-span {
-    grid-column: span var(--span, 1) / span var(--span, 1);
-  }
-}
-</style>

@@ -62,21 +62,21 @@ function onDragStart(event: DragEvent, widget: string): void {
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-4 lg:block lg:space-y-4"
+      class="grid min-h-0 flex-1 grid-cols-3 content-start gap-1.5 overflow-y-auto pr-0.5 sm:grid-cols-4 @min-[620px]:block @min-[620px]:space-y-4"
     >
       <div
         v-for="group in filteredGroups"
         :key="group.key"
-        class="contents lg:block lg:space-y-1.5"
+        class="contents @min-[620px]:block @min-[620px]:space-y-1.5"
       >
-        <div class="hidden items-center gap-1.5 px-0.5 lg:flex">
+        <div class="hidden items-center gap-1.5 px-0.5 @min-[620px]:flex">
           <p class="text-10 font-semibold tracking-[0.1em] text-dimmed uppercase">
             {{ group.label }}
           </p>
           <span class="h-px flex-1 bg-default" />
           <span class="text-10 text-dimmed">{{ group.widgets.length }}</span>
         </div>
-        <div class="contents lg:grid lg:grid-cols-2 lg:gap-1.5">
+        <div class="contents @min-[620px]:grid @min-[620px]:grid-cols-2 @min-[620px]:gap-1.5">
           <button
             v-for="widget in group.widgets"
             :key="widget.widget"

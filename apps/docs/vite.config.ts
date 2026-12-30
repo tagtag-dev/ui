@@ -50,8 +50,8 @@ function createConfig(configEnv: ConfigEnv): UserConfig {
         scanPackages: ["@tagjs/pro"],
         ui: {
           colors: {
-            primary: env.VITE_PRIMARY_COLOR || "indigo",
-            neutral: env.VITE_NEUTRAL_COLOR || "slate",
+            primary: env.VITE_PRIMARY_COLOR || "amber",
+            neutral: env.VITE_NEUTRAL_COLOR || "stone",
           } as UiColors,
         },
         icon: {

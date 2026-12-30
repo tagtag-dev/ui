@@ -289,7 +289,9 @@ defineExpose({ designer });
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-card">
+  <div
+    class="@container flex flex-col overflow-hidden rounded-2xl border border-default bg-default shadow-card"
+  >
     <div
       class="relative border-b border-default/70 bg-linear-to-r from-primary/5 via-default to-default px-3 py-2.5 sm:px-4"
     >
@@ -461,12 +463,16 @@ defineExpose({ designer });
     </div>
 
     <div
-      class="grid"
-      :class="mode === 'design' ? 'lg:grid-cols-[216px_minmax(0,1fr)_318px]' : 'grid-cols-1'"
+      class="grid min-h-0 flex-1"
+      :class="
+        mode === 'design'
+          ? 'grid-cols-1 @min-[620px]:grid-cols-[168px_minmax(0,1fr)_236px] @min-[1040px]:grid-cols-[216px_minmax(0,1fr)_318px]'
+          : 'grid-cols-1'
+      "
     >
       <aside
         v-if="mode === 'design'"
-        class="flex min-w-0 flex-col gap-2 border-b border-default/60 bg-elevated/20 p-3 lg:border-r lg:border-b-0"
+        class="flex min-h-0 min-w-0 flex-col gap-2 overflow-hidden border-b border-default/60 bg-elevated/20 p-3 @min-[620px]:border-r @min-[620px]:border-b-0"
       >
         <div class="flex rounded-lg bg-elevated/70 p-0.5">
           <button
@@ -495,7 +501,7 @@ defineExpose({ designer });
             @drag-start="onPaletteDragStart"
             @drag-end="designer.endDrag"
           />
-          <div v-else class="max-h-[70vh] overflow-y-auto pr-0.5">
+          <div v-else class="h-full overflow-y-auto pr-0.5">
             <div class="mb-2 flex items-center justify-between gap-2">
               <p class="text-11 font-semibold tracking-[0.08em] text-dimmed uppercase">结构大纲</p>
               <span class="rounded-full bg-elevated px-1.5 py-0.5 text-10 font-medium text-dimmed">
@@ -520,7 +526,7 @@ defineExpose({ designer });
       </aside>
 
       <section
-        class="min-w-0"
+        class="min-h-0 min-w-0 overflow-y-auto"
         :class="mode === 'design' ? 'p-3 sm:p-4' : 'bg-elevated/20 p-3 sm:p-5'"
       >
         <DesignerCanvas
@@ -548,7 +554,7 @@ defineExpose({ designer });
 
       <aside
         v-if="mode === 'design'"
-        class="min-w-0 border-t border-default/60 bg-elevated/20 p-3 lg:border-t-0 lg:border-l"
+        class="min-h-0 min-w-0 overflow-hidden border-t border-default/60 bg-elevated/20 p-3 @min-[620px]:border-t-0 @min-[620px]:border-l"
       >
         <DesignerInspector
           :field="selectedField"

@@ -20,9 +20,48 @@ interface Release {
 
 const releases: Release[] = [
   {
+    version: "0.1.4",
+    date: "2026-12-30",
+    latest: true,
+    summary:
+      "Pro BPM 能力升级：流程设计器新增并行分支 / 汇聚、或签 / 会签 / 依次审批、处理人规则与连线重连，运行态补齐认领 / 转办 / 委派 / 加签 / 撤回 / 超时 / 抄送已读、流程定义版本与 v2 实例快照、节点表单绑定与字段权限；补充移动端触控适配，Pro 演示站改为 macOS 风格并扩容文档页。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.4",
+    groups: [
+      {
+        title: "流程设计器",
+        icon: "i-lucide-workflow",
+        items: [
+          "新增并行分支 / 汇聚（fork / join）节点与并行度校验；审批节点支持或签 / 会签 / 依次审批与处理人规则解析。",
+          "支持连线重连、条件分支与默认分支校验、属性面板按节点类型配置，并可选择表单以配置字段权限。",
+          "画布支持多选、框选、批量移动、8px 网格吸附（可关）与只读进度图模式；新增 focusNode(key, zoom?) 聚焦指定节点。",
+          "移动端适配：触摸平移、节点拖动、双指缩放与点按取消选择，窄屏设计器与运行态组件自适应并放大触控目标。",
+        ],
+      },
+      {
+        title: "运行态引擎",
+        icon: "i-lucide-git-branch",
+        items: [
+          "待办协作补齐认领、转办、委派、加签、撤回、超时与抄送已读，实例历史与时间线记录完整操作轨迹。",
+          "新增流程定义版本与乐观锁存储；实例快照升级至 v2 并兼容 v1 迁移，保留并行令牌、任务状态与变量快照。",
+          "节点表单绑定：按绑定的表单与字段权限（只读 / 必填 / 隐藏）约束运行态字段，设计态与运行态共享同一模型。",
+          "新增 FlowProgress / FlowTimeline / FlowTaskList / FlowApprovalPanel 运行态组件，FlowRuntimePanel 整合审批、进度与时间线。",
+        ],
+      },
+      {
+        title: "工程、演示站与文档",
+        icon: "i-lucide-book-open",
+        items: [
+          "Pro 新增 @tagjs/pro/styles.css 样式入口与 style 字段，sideEffects 声明 **/*.css，修复宿主构建中的样式打包与扫描。",
+          "SchemaRenderer 新增 binding 属性支持只读字段与字段权限；SchemaFields 栅格容器补齐 gap-4 字段间距。",
+          "Pro 演示站切换为 macOS 风格（系统蓝、分段控件、vibrancy 顶栏、Xcode Dark 代码窗、交通灯窗口），亮暗主题与一屏落点收口。",
+          "文档站 Pro 页扩容并隐藏右侧目录释放画布宽度，重新生成 API 参考、示例与 CLI 模板；FRAMEWORK_VERSION 同步至 ^0.1.4。",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.1.3",
     date: "2026-12-28",
-    latest: true,
     summary:
       "设计令牌与 Nuxt UI 主题规范收口：语义色自动选档、密度 / 字体族 / 高对比度维度、首屏主题缓存、统一字号 / 阴影 / 动效 / 层级 / 焦点令牌；通过官方 ui 配置覆写全部交互组件焦点环；拆分 DataTable 与远程下拉实现并补齐令牌与 Changelog 门禁。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.3",
@@ -531,16 +570,16 @@ const releases: Release[] = [
     action-label="查看路线图"
   />
 
-  <div class="mt-6 space-y-10">
+  <div class="mt-8 space-y-10">
     <Alert
       tone="primary"
       :title="`当前版本 ${SITE.version}`"
       description="@tagjs/core、@tagjs/ui、@tagjs/pro、@tagjs/cli 四包版本保持同步，发布说明以本页与仓库 docs/release-notes 为准。"
     />
 
-    <section v-for="release in releases" :key="release.version" class="space-y-3">
+    <section v-for="release in releases" :key="release.version" class="docs-anchor space-y-4">
       <div class="flex flex-wrap items-center gap-2">
-        <h2 class="text-base font-semibold tracking-tight text-highlighted">
+        <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
           v{{ release.version }}
         </h2>
         <UBadge v-if="release.latest" color="primary" variant="subtle" size="xs">最新</UBadge>
@@ -561,10 +600,15 @@ const releases: Release[] = [
 
       <p class="text-sm leading-relaxed text-muted">{{ release.summary }}</p>
 
-      <Grid :columns="1" :md="2" :gap="4">
-        <DataPanel v-for="group in release.groups" :key="group.title" padding="md">
+      <Grid :columns="1" :md="2" :gap="4" align="start">
+        <DataPanel
+          v-for="group in release.groups"
+          :key="group.title"
+          padding="md"
+          class="rounded-none"
+        >
           <div class="flex items-center gap-2">
-            <span class="grid size-7 place-items-center rounded-lg bg-elevated text-muted">
+            <span class="grid size-7 place-items-center rounded-none bg-elevated text-muted">
               <UIcon :name="group.icon" class="size-4" />
             </span>
             <h3 class="text-sm font-semibold text-highlighted">{{ group.title }}</h3>

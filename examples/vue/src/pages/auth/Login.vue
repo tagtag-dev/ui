@@ -113,114 +113,100 @@ async function demoLogin(): Promise<void> {
   }
 }
 
+const mascotVars = {
+  "--ui-bg": "var(--ui-color-primary-50)",
+  "--ui-text-highlighted": "var(--ui-color-primary-950)",
+};
+
 const features = [
-  {
-    icon: "i-lucide-layers",
-    title: "统一外壳",
-    desc: "侧栏、标签页、启动器与全局搜索开箱即用",
-  },
-  {
-    icon: "i-lucide-palette",
-    title: "主题令牌",
-    desc: "明暗模式与主色在运行时自由切换",
-  },
-  {
-    icon: "i-lucide-plug",
-    title: "分层可扩",
-    desc: "Core / UI / Admin 解耦，按需组合",
-  },
+  { icon: "i-lucide-layout-template", title: "统一外壳", desc: "多标签与全局搜索" },
+  { icon: "i-lucide-palette", title: "主题令牌", desc: "亮暗与主色切换" },
+  { icon: "i-lucide-shield-check", title: "权限体系", desc: "路由与按钮鉴权" },
 ];
 </script>
 
 <template>
-  <AuthLayout mode="split" split-at="xl" max-width="md" :ui="{ main: 'relative p-6 sm:p-10' }">
+  <AuthLayout
+    mode="split"
+    split-at="xl"
+    max-width="sm"
+    :ui="{ main: 'relative px-6 py-16 sm:px-10 sm:py-20' }"
+  >
     <template #brand>
-      <div class="relative flex flex-1 flex-col justify-between gap-12">
-        <div aria-hidden="true" class="pointer-events-none absolute -inset-10">
-          <div
-            class="absolute -right-56 top-1/2 size-152 -translate-y-1/2 rounded-full border border-primary-50/10"
-          />
-          <div
-            class="absolute -right-40 top-1/2 size-112 -translate-y-1/2 rounded-full border border-primary-50/5"
-          />
-          <div class="absolute -right-56 top-1/2 size-152">
-            <div class="relative size-full motion-safe:animate-[spin_80s_linear_infinite]">
-              <div
-                class="absolute inset-10 rounded-full border border-dashed border-primary-50/10"
-              />
-              <div
-                class="absolute left-1/2 top-10 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary-100 shadow-glow"
-              />
-            </div>
-          </div>
-        </div>
-
-        <header class="relative flex items-center justify-between gap-4">
-          <div class="flex items-center gap-3">
+      <div class="relative flex min-h-full flex-1 flex-col justify-between gap-10">
+        <header class="flex items-center justify-between gap-4">
+          <div class="flex items-center gap-3.5">
             <span
-              class="grid size-11 place-items-center rounded-2xl border border-primary-50/20 bg-primary-50/10 shadow-well backdrop-blur"
+              class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-50 shadow-sm"
+              :style="mascotVars"
             >
-              <BrandMark class="size-5" />
+              <BrandMark class="size-7" />
             </span>
             <div class="leading-tight">
-              <p class="text-lg font-bold tracking-tight">{{ config.adminTitle }}</p>
-              <p class="text-11 uppercase tracking-[0.28em] text-primary-300">
-                Framework · v{{ appVersion }}
-              </p>
+              <div class="flex items-center gap-2">
+                <p class="text-base font-semibold tracking-tight text-primary-50">
+                  {{ config.adminTitle }}
+                </p>
+                <span
+                  class="rounded-md border border-primary-50/15 px-1.5 py-0.5 font-mono text-10 text-primary-300"
+                >
+                  v{{ appVersion }}
+                </span>
+              </div>
+              <p class="mt-1 text-xs text-primary-300">{{ config.adminSubtitle }}</p>
             </div>
           </div>
-          <span
-            class="hidden items-center gap-1.5 rounded-full border border-primary-50/15 bg-primary-50/5 px-3.5 py-1.5 text-11 font-medium text-primary-300 backdrop-blur lg:inline-flex"
-          >
-            <span class="size-1.5 rounded-full bg-success" />
-            Enterprise ready
-          </span>
         </header>
 
-        <section class="relative max-w-xl space-y-8">
+        <section class="relative space-y-8">
           <div class="space-y-5">
             <p
-              class="inline-flex items-center gap-2.5 text-11 font-semibold uppercase tracking-[0.28em] text-primary-300"
+              class="inline-flex items-center gap-2 rounded-full border border-primary-50/15 bg-primary-50/5 px-3 py-1 text-11 font-medium text-primary-200"
             >
-              <span class="h-px w-8 bg-primary-50/30" />
-              Design system platform
+              <span class="size-1.5 rounded-full bg-primary-300" aria-hidden="true" />
+              TAGTAG UI 企业级前端框架
             </p>
-            <h1 class="text-5xl font-bold leading-[1.06] tracking-tight xl:text-6xl">
+            <h1 class="text-display-sm font-bold leading-[1.15] tracking-tight text-primary-50">
               一套外壳，<br />
-              <span
-                class="bg-linear-to-r from-primary-50 via-primary-100 to-primary-300 bg-clip-text text-transparent"
-              >
-                装下整个后台。
-              </span>
+              装下整个后台。
             </h1>
-            <p class="max-w-md text-base leading-relaxed text-primary-200">
-              Core 提供配置与鉴权，UI 沉淀设计令牌与外壳，Admin 组装成可直接交付的企业控制台。
+            <p class="max-w-md text-sm leading-relaxed text-primary-200">
+              Core 负责配置与鉴权，UI 沉淀设计令牌与组件库，开箱组装为可直接交付的企业控制台。
             </p>
           </div>
 
-          <div class="grid gap-6 sm:grid-cols-3">
-            <div v-for="feature in features" :key="feature.title" class="space-y-2.5">
+          <div class="grid grid-cols-3 gap-4">
+            <div v-for="feature in features" :key="feature.title" class="flex items-start gap-2.5">
               <span
-                class="grid size-9 place-items-center rounded-xl bg-primary-50/10 text-primary-200"
+                class="grid size-8 shrink-0 place-items-center rounded-lg bg-primary-50/10 text-primary-200"
               >
                 <UIcon :name="feature.icon" class="size-4" />
               </span>
-              <p class="text-sm font-semibold text-primary-50">{{ feature.title }}</p>
-              <p class="text-xs leading-relaxed text-primary-300">{{ feature.desc }}</p>
+              <div class="min-w-0 leading-tight">
+                <p class="text-xs font-semibold whitespace-nowrap text-primary-50">
+                  {{ feature.title }}
+                </p>
+                <p class="mt-1.5 text-11 whitespace-nowrap text-primary-300">{{ feature.desc }}</p>
+              </div>
             </div>
           </div>
         </section>
 
         <footer
-          class="relative flex flex-wrap items-center justify-between gap-2 text-11 text-primary-300"
+          class="flex flex-wrap items-center justify-between gap-3 border-t border-primary-50/10 pt-5 text-11 text-primary-300"
         >
-          <span>© {{ year }} {{ config.adminTitle }} · MIT License</span>
-          <span class="font-mono tracking-tight">Vue 3 · Nuxt UI · Vite+</span>
+          <span class="font-mono">Vue 3 · Nuxt UI · Vite+</span>
+          <span class="inline-flex items-center gap-1.5">
+            <UIcon name="i-lucide-lock-keyhole" class="size-3" aria-hidden="true" />
+            安全连接 · MIT License
+          </span>
         </footer>
       </div>
     </template>
 
-    <div class="fixed end-4 top-4 z-20 flex items-center gap-1">
+    <div
+      class="fixed end-4 top-4 z-20 flex items-center gap-0.5 rounded-xl border border-default bg-default/85 p-1 shadow-control backdrop-blur sm:end-6 sm:top-6"
+    >
       <ProjectLinksButton />
       <UDropdownMenu :items="modeItems" :content="{ align: 'end', side: 'bottom' }">
         <UButton
@@ -235,156 +221,140 @@ const features = [
       </UDropdownMenu>
     </div>
 
-    <div class="relative animate-page-enter motion-reduce:animate-none">
-      <div
-        aria-hidden="true"
-        class="pointer-events-none absolute inset-x-0 -top-16 h-48 rounded-full bg-primary/5 blur-3xl"
-      />
-
-      <div class="relative mb-10 flex items-center gap-3 lg:hidden">
-        <span class="grid size-10 place-items-center rounded-2xl bg-primary text-inverted">
-          <BrandMark class="size-5" />
+    <div class="animate-page-enter motion-reduce:animate-none">
+      <div class="mb-10 flex items-center gap-3.5 @5xl:hidden">
+        <span
+          class="grid size-11 shrink-0 place-items-center rounded-xl bg-primary/10 ring-1 ring-inset ring-primary/20"
+        >
+          <BrandMark class="size-7" />
         </span>
-        <div class="leading-tight">
-          <p class="text-base font-bold tracking-tight text-highlighted">{{ config.adminTitle }}</p>
-          <p class="text-11 uppercase tracking-[0.24em] text-dimmed">
-            {{ config.adminSubtitle }} · v{{ appVersion }}
+        <div class="min-w-0 leading-tight">
+          <p class="truncate text-base font-semibold tracking-tight text-highlighted">
+            {{ config.adminTitle }}
           </p>
+          <p class="mt-1 text-xs text-muted">{{ config.adminSubtitle }}</p>
         </div>
       </div>
 
-      <div class="relative space-y-8">
-        <div class="space-y-3">
-          <p
-            class="inline-flex items-center gap-2.5 text-11 font-semibold uppercase tracking-[0.24em] text-primary"
+      <div class="mb-8 space-y-2.5">
+        <h2 class="text-2xl font-bold tracking-tight text-highlighted sm:text-display-xs">
+          欢迎回来
+        </h2>
+        <p class="text-sm leading-relaxed text-muted">登录以进入企业管理控制台，继续今天的工作。</p>
+      </div>
+
+      <form class="space-y-5" novalidate @submit.prevent="submit">
+        <div class="space-y-2">
+          <label class="text-sm font-medium text-highlighted" for="username">账号</label>
+          <UInput
+            id="username"
+            v-model="username"
+            placeholder="请输入账号"
+            size="lg"
+            variant="outline"
+            class="w-full"
+            autocomplete="username"
+            autocapitalize="off"
+            spellcheck="false"
+            enterkeyhint="next"
+            :disabled="auth.loading"
+            :aria-invalid="Boolean(error)"
+            autofocus
           >
-            <span class="h-px w-6 bg-primary/40" />
-            Secure access
-          </p>
-          <h2 class="text-4xl font-bold tracking-tight text-highlighted">欢迎回来</h2>
-          <p class="text-sm text-muted">登录以进入企业管理控制台，继续今天的工作。</p>
+            <template #leading>
+              <UIcon name="i-lucide-user-round" class="size-4 text-dimmed" />
+            </template>
+          </UInput>
         </div>
 
-        <form class="space-y-5" novalidate @submit.prevent="submit">
-          <div class="space-y-2">
-            <label class="text-sm font-medium text-default" for="username">账号</label>
-            <UInput
-              id="username"
-              v-model="username"
-              placeholder="请输入账号"
-              size="xl"
-              variant="soft"
-              class="w-full"
-              autocomplete="username"
-              autocapitalize="off"
-              spellcheck="false"
-              enterkeyhint="next"
-              :disabled="auth.loading"
-              :aria-invalid="Boolean(error)"
-              autofocus
-            >
-              <template #leading>
-                <UIcon name="i-lucide-user-round" class="size-4 text-dimmed" />
-              </template>
-            </UInput>
-          </div>
-
-          <div class="space-y-2">
-            <label class="text-sm font-medium text-default" for="password">密码</label>
-            <PasswordInput
-              id="password"
-              v-model="password"
-              placeholder="请输入密码"
-              size="lg"
-              variant="soft"
-              class="w-full"
-              autocomplete="current-password"
-              enterkeyhint="go"
-              :disabled="auth.loading"
-              :aria-invalid="Boolean(error)"
-              @keydown="trackCapsLock"
-              @keyup="trackCapsLock"
-              @blur="capsLock = false"
-            >
-              <template #leading>
-                <UIcon name="i-lucide-lock" class="size-4 text-dimmed" />
-              </template>
-            </PasswordInput>
-          </div>
-
-          <div class="flex min-h-5 items-center justify-between gap-3">
-            <UCheckbox v-model="remember" label="记住账号" :disabled="auth.loading" />
-            <span
-              v-if="capsLock"
-              role="status"
-              class="inline-flex items-center gap-1 text-11 font-medium text-warning"
-            >
-              <UIcon name="i-lucide-arrow-big-up" class="size-3.5" />
-              大写锁定已开启
-            </span>
-          </div>
-
-          <UAlert
-            v-if="error"
-            color="error"
-            variant="subtle"
-            icon="i-lucide-circle-alert"
-            :title="error"
-            role="alert"
-            aria-live="assertive"
-          />
-
-          <UButton
-            type="submit"
-            block
-            size="xl"
-            :loading="auth.loading"
-            class="group justify-between"
+        <div class="space-y-2">
+          <label class="text-sm font-medium text-highlighted" for="password">密码</label>
+          <PasswordInput
+            id="password"
+            v-model="password"
+            placeholder="请输入密码"
+            size="lg"
+            variant="outline"
+            class="w-full"
+            autocomplete="current-password"
+            enterkeyhint="go"
+            :disabled="auth.loading"
+            :aria-invalid="Boolean(error)"
+            @keydown="trackCapsLock"
+            @keyup="trackCapsLock"
+            @blur="capsLock = false"
           >
-            <span class="ps-1">进入控制台</span>
-            <span
-              v-if="!auth.loading"
-              class="grid size-7 place-items-center rounded-full bg-inverted/15 transition-transform duration-normal group-hover:translate-x-0.5"
-            >
-              <UIcon name="i-lucide-arrow-right" class="size-4" />
-            </span>
-          </UButton>
+            <template #leading>
+              <UIcon name="i-lucide-lock" class="size-4 text-dimmed" />
+            </template>
+          </PasswordInput>
+        </div>
 
-          <template v-if="config.demo">
-            <div class="flex items-center gap-3 text-11 uppercase tracking-[0.18em] text-dimmed">
-              <span class="h-px flex-1 bg-default" />
-              或
-              <span class="h-px flex-1 bg-default" />
+        <div class="flex min-h-5 items-center justify-between gap-3">
+          <UCheckbox v-model="remember" label="记住账号" :disabled="auth.loading" />
+          <span
+            v-if="capsLock"
+            role="status"
+            class="inline-flex items-center gap-1 text-11 font-medium text-warning"
+          >
+            <UIcon name="i-lucide-arrow-big-up" class="size-3.5" />
+            大写锁定已开启
+          </span>
+        </div>
+
+        <UAlert
+          v-if="error"
+          color="error"
+          variant="subtle"
+          icon="i-lucide-circle-alert"
+          :title="error"
+          role="alert"
+          aria-live="assertive"
+        />
+
+        <UButton type="submit" block size="xl" :loading="auth.loading">
+          <span>进入控制台</span>
+          <template #trailing>
+            <UIcon v-if="!auth.loading" name="i-lucide-arrow-right" class="size-4" />
+          </template>
+        </UButton>
+
+        <template v-if="config.demo">
+          <div
+            class="flex items-center justify-between gap-3 rounded-lg border border-default bg-muted/50 px-3.5 py-2.5"
+          >
+            <div class="min-w-0 leading-snug">
+              <p class="text-xs font-medium text-highlighted">演示模式</p>
+              <p class="mt-1 truncate text-11 text-dimmed">
+                默认 <span class="font-mono">admin</span> /
+                <span class="font-mono">admin123</span>，任意账号可登录
+              </p>
             </div>
-
             <UButton
               color="neutral"
-              variant="outline"
-              block
-              size="lg"
+              variant="soft"
+              size="sm"
               icon="i-lucide-flask-conical"
-              label="演示账号快速进入"
+              label="一键登录"
               :loading="demoLoading"
               :disabled="auth.loading"
               @click="demoLogin"
             />
+          </div>
+        </template>
 
-            <p class="text-center text-11 text-dimmed">
-              演示模式任意账号均可登录 · 默认 <span class="font-mono">admin / admin123</span>
-            </p>
-          </template>
+        <p v-else class="text-center text-xs text-dimmed">账号由管理员统一分配与找回</p>
+      </form>
 
-          <p v-else class="text-center text-11 text-dimmed">账号由管理员统一分配与找回</p>
-        </form>
-      </div>
-
-      <p class="mt-12 flex items-center justify-between gap-3 text-11 text-dimmed">
+      <div
+        class="mt-8 flex items-center justify-between gap-3 border-t border-muted pt-5 text-11 text-dimmed"
+      >
         <span>© {{ year }} {{ config.adminTitle }}</span>
         <span class="inline-flex items-center gap-1.5">
-          <span class="size-1.5 rounded-full bg-success" />
-          All systems operational
+          <span class="size-1.5 rounded-full bg-success" aria-hidden="true" />
+          服务运行正常
         </span>
-      </p>
+      </div>
     </div>
   </AuthLayout>
 </template>

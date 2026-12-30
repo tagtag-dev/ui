@@ -1,21 +1,14 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import UIcon from "@nuxt/ui/components/Icon.vue";
-import { FLOW_NODE_DEFINITIONS } from "../registry";
+import { flowNodeToneClasses, getFlowNodeDefinitions } from "../registry";
 import type { FlowNodeType } from "../types";
 
 const emit = defineEmits<{
   add: [type: FlowNodeType];
 }>();
 
-const TONE: Record<FlowNodeType, string> = {
-  start: "bg-success/10 text-success ring-success/20",
-  end: "bg-elevated text-muted ring-default",
-  task: "bg-primary/10 text-primary ring-primary/20",
-  approval: "bg-primary/10 text-primary ring-primary/20",
-  condition: "bg-warning/10 text-warning ring-warning/20",
-  cc: "bg-info/10 text-info ring-info/20",
-  service: "bg-success/10 text-success ring-success/20",
-};
+const definitions = computed(() => getFlowNodeDefinitions({ paletteOnly: true }));
 
 function onDragStart(event: DragEvent, type: FlowNodeType): void {
   if (!event.dataTransfer) return;
@@ -29,29 +22,33 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
     <div class="flex items-center justify-between gap-2">
       <div>
         <p class="text-11 font-semibold tracking-[0.08em] text-dimmed uppercase">节点</p>
-        <p class="mt-0.5 text-10 text-dimmed">拖入画布，或点击追加</p>
+        <p class="mt-0.5 text-10 text-dimmed">
+          <span class="pointer-coarse:hidden">拖入画布，或点击追加</span>
+          <span class="pointer-coarse:inline hidden">点击添加到画布</span>
+        </p>
       </div>
       <span class="rounded-full bg-default px-1.5 py-0.5 text-10 font-medium text-dimmed">
-        {{ FLOW_NODE_DEFINITIONS.length }}
+        {{ definitions.length }}
       </span>
     </div>
 
     <div
-      class="grid min-h-0 flex-1 grid-cols-2 content-start gap-1 overflow-y-auto pr-0.5 lg:grid-cols-1"
+      class="flex min-h-0 flex-1 gap-1.5 overflow-x-auto pb-1 @min-[620px]:grid @min-[620px]:grid-cols-1 @min-[620px]:content-start @min-[620px]:gap-1 @min-[620px]:overflow-x-hidden @min-[620px]:overflow-y-auto @min-[620px]:pb-0 @min-[620px]:pr-0.5"
+      data-flow-palette-list
     >
       <button
-        v-for="definition in FLOW_NODE_DEFINITIONS"
+        v-for="definition in definitions"
         :key="definition.type"
         type="button"
         draggable="true"
         :data-flow-palette="definition.type"
-        class="group flex w-full cursor-grab items-center gap-2.5 rounded-xl border border-transparent bg-default/60 p-2 text-left transition hover:-translate-y-px hover:border-primary/25 hover:bg-default hover:shadow-sm active:cursor-grabbing"
+        class="group flex w-40 shrink-0 cursor-grab items-center gap-2.5 rounded-xl border border-transparent bg-default/60 p-2 text-left transition hover:-translate-y-px hover:border-primary/25 hover:bg-default hover:shadow-sm active:cursor-grabbing @min-[620px]:w-full @min-[620px]:shrink"
         @click="emit('add', definition.type)"
         @dragstart="onDragStart($event, definition.type)"
       >
         <span
           class="flex size-8 shrink-0 items-center justify-center rounded-lg ring-1 transition-transform group-hover:scale-105"
-          :class="TONE[definition.type]"
+          :class="flowNodeToneClasses(definition.type).badge"
         >
           <UIcon :name="definition.icon" class="size-4" />
         </span>
@@ -73,7 +70,7 @@ function onDragStart(event: DragEvent, type: FlowNodeType): void {
         <UIcon name="i-lucide-link" class="mt-0.5 size-3 shrink-0" />
         点击节点右侧圆点，再点目标节点左侧圆点即可连线。
       </p>
-      <p class="flex items-start gap-1.5 text-10 leading-4 text-dimmed">
+      <p class="pointer-coarse:hidden flex items-start gap-1.5 text-10 leading-4 text-dimmed">
         <UIcon name="i-lucide-keyboard" class="mt-0.5 size-3 shrink-0" />
         Delete 删除选中，Alt + 方向键微调位置。
       </p>

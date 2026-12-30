@@ -84,6 +84,17 @@ export interface SchemaIssue {
   key?: string;
 }
 
+/** 节点 / 场景对表单字段的访问权限。 */
+export type FormFieldAccess = "visible" | "readonly" | "required" | "hidden";
+
+/** 表单绑定：声明只读模式与按字段 name 的访问权限。 */
+export interface FormBinding {
+  formId?: string;
+  mode?: "create" | "edit" | "readonly";
+  /** 以表单字段 `name`（不是设计期 `key`）为键。 */
+  permissions?: Record<string, FormFieldAccess>;
+}
+
 /** 画布拖拽载荷：从物料面板新增或画布内移动。 */
 export type DesignerDragPayload =
   | { type: "widget"; widget: string }

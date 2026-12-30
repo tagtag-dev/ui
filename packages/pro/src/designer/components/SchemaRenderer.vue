@@ -7,11 +7,14 @@
  */
 import { computed, reactive, ref, watch } from "vue";
 import { SchemaForm } from "@tagjs/ui/form";
+import { applyFormBinding } from "../binding";
 import { toRuntimeForm, toSubmitData } from "../runtime";
-import type { FormSchemaV1 } from "../types";
+import type { FormBinding, FormSchemaV1 } from "../types";
 const props = withDefaults(
   defineProps<{
     schema: FormSchemaV1;
+    /** 节点 / 场景表单绑定：只读模式与字段访问权限。 */
+    binding?: FormBinding;
     /** 覆盖默认值的初始数据（例如编辑已有记录）。 */
     initialState?: Record<string, unknown>;
     /** 覆盖 Schema 的列数（默认 24 栅格）。 */
@@ -27,6 +30,7 @@ const props = withDefaults(
     resetLabel?: string;
   }>(),
   {
+    binding: undefined,
     initialState: undefined,
     columns: undefined,
     title: undefined,
@@ -50,8 +54,9 @@ const emit = defineEmits<{
 const state = reactive<Record<string, unknown>>({});
 const formKey = ref(0);
 
-const fields = computed(() => toRuntimeForm(props.schema).fields);
-const columns = computed(() => props.columns ?? props.schema.columns);
+const effectiveSchema = computed(() => applyFormBinding(props.schema, props.binding));
+const fields = computed(() => toRuntimeForm(effectiveSchema.value).fields);
+const columns = computed(() => props.columns ?? effectiveSchema.value.columns);
 
 function applyState(next: Record<string, unknown>): void {
   for (const key of Object.keys(state)) delete state[key];
@@ -65,7 +70,7 @@ function applyState(next: Record<string, unknown>): void {
  * 需要重新套用初始值时可调用暴露的 `reset()`。
  */
 watch(
-  () => props.schema,
+  effectiveSchema,
   (schema) => {
     applyState(toRuntimeForm(schema, { initialState: props.initialState }).state);
     formKey.value += 1;
@@ -76,13 +81,13 @@ watch(
 watch(state, () => emit("change", { ...state }), { deep: true });
 
 function reset(): void {
-  applyState(toRuntimeForm(props.schema, { initialState: props.initialState }).state);
+  applyState(toRuntimeForm(effectiveSchema.value, { initialState: props.initialState }).state);
   formKey.value += 1;
   emit("reset");
 }
 
 function onSubmit(): void {
-  emit("submit", toSubmitData(props.schema, state), { ...state });
+  emit("submit", toSubmitData(effectiveSchema.value, state), { ...state });
 }
 
 function onError(event: unknown): void {

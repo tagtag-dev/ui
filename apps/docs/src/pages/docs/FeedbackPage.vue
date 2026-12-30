@@ -286,7 +286,7 @@ const related = [
     action-label="下一组：布局与导航"
   />
 
-  <div class="mt-8 space-y-12">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="概述"
       description="反馈组件按「打断程度」分层：内联提示不打断操作，弹层要求用户回应，结果页与错误边界接管整块内容。选择时优先用打扰最小的那一种。"
@@ -415,7 +415,7 @@ const related = [
           <LoadingOverlay
             :loading="true"
             label="正在同步数据"
-            class="rounded-lg border border-default"
+            class="rounded-none border border-default"
           >
             <div class="grid h-32 place-items-center text-sm text-muted">底层内容</div>
           </LoadingOverlay>
@@ -437,13 +437,13 @@ const related = [
         filename="Result.vue"
       >
         <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          <div class="rounded-lg border border-default">
+          <div class="rounded-none border border-default">
             <Result status="success" description="数据已保存并同步。" />
           </div>
-          <div class="rounded-lg border border-default">
+          <div class="rounded-none border border-default">
             <Result status="403" description="请联系管理员开通权限。" />
           </div>
-          <div class="rounded-lg border border-default">
+          <div class="rounded-none border border-default">
             <Result status="404" description="你访问的页面不存在。" />
           </div>
         </div>
@@ -458,7 +458,7 @@ const related = [
       >
         <ErrorBoundary title="片区加载失败" description="刷新即可恢复。">
           <div
-            class="rounded-lg border border-dashed border-default p-6 text-center text-sm text-muted"
+            class="rounded-none border border-dashed border-default p-6 text-center text-sm text-muted"
           >
             正常渲染的子树内容
           </div>
@@ -602,7 +602,7 @@ const related = [
       >
         <ContextMenu :items="contextMenuItems" @select="onContextSelect">
           <div
-            class="grid h-28 cursor-context-menu place-items-center rounded-lg border border-dashed border-default text-sm text-muted"
+            class="grid h-28 cursor-context-menu place-items-center rounded-none border border-dashed border-default text-sm text-muted"
           >
             在此区域右键打开菜单
           </div>

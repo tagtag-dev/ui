@@ -151,7 +151,7 @@ const apiRows = [
     action-label="下一节：组件总览"
   />
 
-  <div class="mt-6 space-y-8">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="内置语言包"
       description="默认提供 zh-CN 与 en-US，覆盖组件操作文案、空态 / 错误态、表单占位符、无障碍标签、主题设置面板与图表 / 二维码状态。"

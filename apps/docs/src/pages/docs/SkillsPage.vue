@@ -148,15 +148,17 @@ const treeCode = `skills/
     action-label="下一节：架构与约定"
   />
 
-  <div class="mt-6 space-y-8">
+  <div class="mt-8 space-y-10">
     <Alert
       tone="info"
       title="按模块按需加载"
       description="每个技能的 SKILL.md 只保留概览与模块映射，细节拆分到 references/。AI 命中任务时先读映射表，再按需要加载对应模块，避免整份文档占用上下文。"
     />
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">什么是 Skills</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        什么是 Skills
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         Skills 是结构化的知识文件，为 AI 编程助手提供库、框架或代码库的上下文。与提供实时工具调用的
         MCP 不同，Skills 会直接加载进对话上下文，助手在整个会话中都能引用。
@@ -170,8 +172,10 @@ const treeCode = `skills/
       </p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">三个技能</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        三个技能
+      </h2>
       <Grid :columns="1" :md="3" :gap="4">
         <DataPanel v-for="skill in skills" :key="skill.name" padding="md">
           <code class="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-xs text-primary">
@@ -183,8 +187,8 @@ const treeCode = `skills/
       </Grid>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">用法</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">用法</h2>
       <p class="text-sm leading-relaxed text-muted">
         安装后开启新会话，助手会在匹配任务时自动加载对应 Skill；也可以显式点名，例如「用
         tagjs-ui-usage 帮我写一个用户列表页」。
@@ -193,7 +197,7 @@ const treeCode = `skills/
         <li
           v-for="skill in skills"
           :key="skill.name"
-          class="rounded-lg border border-default bg-default p-3"
+          class="rounded-none border border-default bg-default p-3"
         >
           <code class="font-mono text-xs text-primary">{{ skill.name }}</code>
           <p class="mt-1 text-xs leading-relaxed text-muted">{{ skill.ask }}</p>
@@ -201,8 +205,8 @@ const treeCode = `skills/
       </ul>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">安装</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">安装</h2>
       <h3 class="pt-2 text-sm font-semibold text-highlighted">Skills CLI</h3>
       <p class="text-sm leading-relaxed text-muted">
         用
@@ -238,8 +242,10 @@ const treeCode = `skills/
       <CodeBlock :code="degitCode" lang="bash" filename="terminal" />
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">模块划分</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        模块划分
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         三个技能共 16 个模块文件，各自聚焦一组 API 与示例。SKILL.md
         里的模块表与下表一致，新增模块时两处同步。
@@ -249,7 +255,7 @@ const treeCode = `skills/
           {{ group.skill }}
           <span class="text-12 font-normal text-dimmed">{{ group.label }}</span>
         </h3>
-        <div class="overflow-hidden rounded-xl border border-default">
+        <div class="overflow-hidden rounded-none border border-default">
           <table class="w-full text-left text-sm">
             <thead class="bg-elevated/60 text-xs text-muted">
               <tr>
@@ -272,8 +278,10 @@ const treeCode = `skills/
       </div>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">目录约定</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        目录约定
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         新增技能时在
         <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">skills/</code>

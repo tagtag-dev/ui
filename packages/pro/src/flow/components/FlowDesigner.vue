@@ -15,6 +15,12 @@ import FlowPalette from "./FlowPalette.vue";
 const props = defineProps<{
   initialSchema?: Partial<FlowSchemaV1>;
   runtime?: FlowRuntimeOverlay;
+  /** 可选表单列表，用于在属性面板中配置字段权限。 */
+  forms?: Array<{
+    value: string;
+    label?: string;
+    fields?: Array<{ name: string; label?: string }>;
+  }>;
 }>();
 
 const emit = defineEmits<{
@@ -27,9 +33,21 @@ const designer = useFlowDesigner({
   onChange: (next) => emit("change", next),
 });
 
-const { schema, nodes, edges, selection, selectedNode, selectedEdge, issues, canUndo, canRedo } =
-  designer;
+const {
+  schema,
+  nodes,
+  edges,
+  selection,
+  selectedNode,
+  selectedNodes,
+  selectedEdge,
+  issues,
+  canUndo,
+  canRedo,
+} = designer;
 
+const canvasRef = ref<InstanceType<typeof FlowCanvas> | null>(null);
+const snapToGrid = ref(true);
 const exportHint = ref("");
 let exportTimer: number | undefined;
 let exportToken = 0;
@@ -72,6 +90,18 @@ function onInspectorEdgeUpdate(
   tag: string,
 ): void {
   if (selectedEdge.value) designer.updateEdge(selectedEdge.value.key, patch, tag);
+}
+
+function onInspectorReconnect(patch: { from?: string; to?: string }): void {
+  if (selectedEdge.value) designer.reconnectEdge(selectedEdge.value.key, patch);
+}
+
+function alignSelection(mode: "left" | "center-x" | "right" | "top" | "middle-y" | "bottom"): void {
+  designer.alignSelection(mode);
+}
+
+function distributeSelection(axis: "x" | "y"): void {
+  designer.distributeSelection(axis);
 }
 
 async function handleExport(): Promise<void> {
@@ -166,11 +196,22 @@ onBeforeUnmount(() => {
   if (exportTimer !== undefined) window.clearTimeout(exportTimer);
 });
 
-defineExpose({ designer });
+function fitView(): void {
+  canvasRef.value?.fitView();
+}
+
+function focusNode(key: string, zoom?: number): void {
+  canvasRef.value?.focusNode(key, zoom);
+}
+
+defineExpose({ designer, fitView, focusNode });
 </script>
 
 <template>
-  <div class="overflow-hidden rounded-2xl border border-default bg-default shadow-card">
+  <div
+    class="@container flex flex-col overflow-hidden rounded-2xl border border-default bg-default shadow-card"
+    data-flow-designer
+  >
     <div
       class="relative border-b border-default/70 bg-linear-to-r from-primary/5 via-default to-default px-3 py-2.5 sm:px-4"
     >
@@ -203,7 +244,10 @@ defineExpose({ designer });
           </p>
         </div>
 
-        <div class="ml-auto flex flex-wrap items-center gap-1.5">
+        <div
+          class="flex w-full items-center gap-1.5 overflow-x-auto pb-1 @min-[620px]:ml-auto @min-[620px]:w-auto @min-[620px]:flex-wrap @min-[620px]:overflow-visible @min-[620px]:pb-0 [&>*]:shrink-0"
+          data-flow-toolbar
+        >
           <UButton
             icon="i-lucide-undo-2"
             color="neutral"
@@ -229,6 +273,25 @@ defineExpose({ designer });
             variant="soft"
             size="sm"
             @click="designer.autoLayout"
+          />
+          <UButton
+            icon="i-lucide-grid-3x3"
+            :color="snapToGrid ? 'primary' : 'neutral'"
+            :variant="snapToGrid ? 'soft' : 'ghost'"
+            size="sm"
+            :aria-pressed="snapToGrid"
+            aria-label="网格与对齐吸附"
+            title="网格与对齐吸附"
+            @click="snapToGrid = !snapToGrid"
+          />
+          <UButton
+            icon="i-lucide-maximize-2"
+            color="neutral"
+            variant="ghost"
+            size="sm"
+            aria-label="适应画布"
+            title="适应画布"
+            @click="canvasRef?.fitView()"
           />
           <UButton
             icon="i-lucide-keyboard"
@@ -264,17 +327,62 @@ defineExpose({ designer });
     >
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-mouse-pointer-2" class="size-3.5" />
-        拖入节点编排
+        <span class="pointer-coarse:hidden">拖入节点编排</span>
+        <span class="pointer-coarse:inline hidden">点选节点添加</span>
       </span>
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-link" class="size-3.5" />
-        圆点连线
+        <span class="pointer-coarse:hidden">圆点连线</span>
+        <span class="pointer-coarse:inline hidden">点按圆点连线</span>
       </span>
       <span class="inline-flex items-center gap-1.5">
         <UIcon name="i-lucide-layout-dashboard" class="size-3.5" />
         自动布局一键整理
       </span>
+      <span v-if="selectedNodes.length > 1" class="inline-flex items-center gap-1.5 text-primary">
+        <UIcon name="i-lucide-box-select" class="size-3.5" />
+        已选 {{ selectedNodes.length }} 个节点 · Shift 点击增减
+      </span>
+      <div v-if="selectedNodes.length > 1" class="ml-auto flex flex-wrap items-center gap-1">
+        <button
+          v-for="item in [
+            { label: '左对齐', mode: 'left' as const },
+            { label: '水平居中', mode: 'center-x' as const },
+            { label: '右对齐', mode: 'right' as const },
+            { label: '顶对齐', mode: 'top' as const },
+            { label: '垂直居中', mode: 'middle-y' as const },
+            { label: '底对齐', mode: 'bottom' as const },
+          ]"
+          :key="item.mode"
+          type="button"
+          class="rounded-md border border-default bg-default px-1.5 py-0.5 text-10 font-medium text-muted transition hover:border-primary/30 hover:text-primary"
+          :data-flow-align="item.mode"
+          @click="alignSelection(item.mode)"
+        >
+          {{ item.label }}
+        </button>
+        <template v-if="selectedNodes.length > 2">
+          <span class="mx-0.5 h-3 w-px bg-default" />
+          <button
+            type="button"
+            class="rounded-md border border-default bg-default px-1.5 py-0.5 text-10 font-medium text-muted transition hover:border-primary/30 hover:text-primary"
+            data-flow-distribute="x"
+            @click="distributeSelection('x')"
+          >
+            水平分布
+          </button>
+          <button
+            type="button"
+            class="rounded-md border border-default bg-default px-1.5 py-0.5 text-10 font-medium text-muted transition hover:border-primary/30 hover:text-primary"
+            data-flow-distribute="y"
+            @click="distributeSelection('y')"
+          >
+            垂直分布
+          </button>
+        </template>
+      </div>
       <button
+        v-else
         type="button"
         class="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 font-medium text-primary transition-colors hover:bg-primary/10"
         @click="shortcutsOpen = true"
@@ -314,36 +422,151 @@ defineExpose({ designer });
       <span class="ml-auto text-dimmed">已走过的连线转为绿色</span>
     </div>
 
-    <div class="grid gap-3 p-3 lg:grid-cols-[200px_minmax(0,1fr)_288px]">
-      <FlowPalette class="min-w-0" @add="(type: FlowNodeType) => designer.addNode(type)" />
+    <div
+      class="grid min-h-0 flex-1 grid-cols-1 gap-2 p-2 @min-[620px]:grid-cols-[152px_minmax(0,1fr)_212px] @min-[620px]:gap-3 @min-[620px]:p-3 @min-[1040px]:grid-cols-[200px_minmax(0,1fr)_288px]"
+      data-flow-workspace
+    >
+      <FlowPalette class="min-h-0 min-w-0" @add="(type: FlowNodeType) => designer.addNode(type)" />
 
-      <section class="min-w-0">
+      <section class="flex min-h-0 min-w-0 flex-col">
         <FlowCanvas
+          ref="canvasRef"
+          class="min-h-0 flex-1"
           :schema="schema"
           :selection="selection"
           :runtime="runtime"
+          :snap-to-grid="snapToGrid"
           @select-node="designer.selectNode"
+          @select-nodes="designer.selectNodes"
+          @toggle-node="designer.toggleNodeSelection"
           @select-edge="designer.selectEdge"
           @clear="designer.clearSelection"
-          @move-node="designer.moveNode"
+          @move-nodes="designer.moveNodes"
           @move-end="designer.breakEdit"
           @connect="designer.connect"
           @add-node="(type: FlowNodeType, x: number, y: number) => designer.addNode(type, { x, y })"
-        />
+        >
+          <template v-if="$slots.node" #node="slotProps">
+            <slot name="node" v-bind="slotProps" />
+          </template>
+        </FlowCanvas>
       </section>
 
-      <aside class="min-w-0">
+      <aside class="min-h-0 min-w-0 overflow-hidden">
+        <div
+          v-if="selection?.kind === 'nodes'"
+          class="flex h-full flex-col rounded-2xl border border-default bg-elevated/20 p-3"
+          data-flow-multi-inspector
+        >
+          <div class="flex items-start gap-2.5">
+            <span
+              class="flex size-8 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary ring-1 ring-primary/20"
+            >
+              <UIcon name="i-lucide-box-select" class="size-4" />
+            </span>
+            <div class="min-w-0 flex-1">
+              <p class="truncate text-sm font-semibold text-highlighted">
+                批量操作 · {{ selectedNodes.length }} 个节点
+              </p>
+              <p class="truncate text-10 text-dimmed">拖动任一选中节点可整体移动</p>
+            </div>
+          </div>
+          <div class="mt-4 min-h-0 flex-1 space-y-3 overflow-y-auto pr-0.5">
+            <div class="space-y-1.5 rounded-xl bg-default/60 p-2.5">
+              <p class="text-10 font-semibold tracking-[0.08em] text-dimmed uppercase">对齐</p>
+              <div class="grid grid-cols-3 gap-1">
+                <UButton
+                  v-for="item in [
+                    { label: '左对齐', mode: 'left' as const },
+                    { label: '水平居中', mode: 'center-x' as const },
+                    { label: '右对齐', mode: 'right' as const },
+                    { label: '顶对齐', mode: 'top' as const },
+                    { label: '垂直居中', mode: 'middle-y' as const },
+                    { label: '底对齐', mode: 'bottom' as const },
+                  ]"
+                  :key="item.mode"
+                  :label="item.label"
+                  color="neutral"
+                  variant="soft"
+                  size="xs"
+                  :data-flow-align="item.mode"
+                  @click="alignSelection(item.mode)"
+                />
+              </div>
+            </div>
+            <div class="space-y-1.5 rounded-xl bg-default/60 p-2.5">
+              <p class="text-10 font-semibold tracking-[0.08em] text-dimmed uppercase">分布</p>
+              <div class="grid grid-cols-2 gap-1">
+                <UButton
+                  label="水平分布"
+                  icon="i-lucide-arrow-left-right"
+                  color="neutral"
+                  variant="soft"
+                  size="xs"
+                  :disabled="selectedNodes.length < 3"
+                  data-flow-distribute="x"
+                  @click="distributeSelection('x')"
+                />
+                <UButton
+                  label="垂直分布"
+                  icon="i-lucide-arrow-up-down"
+                  color="neutral"
+                  variant="soft"
+                  size="xs"
+                  :disabled="selectedNodes.length < 3"
+                  data-flow-distribute="y"
+                  @click="distributeSelection('y')"
+                />
+              </div>
+            </div>
+            <ul class="space-y-1 rounded-xl bg-default/60 p-2.5 text-11 text-muted">
+              <li v-for="node in selectedNodes" :key="node.key" class="flex items-center gap-1.5">
+                <span class="size-1.5 rounded-full bg-primary" />
+                <span class="truncate">{{ node.label }}</span>
+                <span class="ml-auto font-mono text-10 text-dimmed">{{ node.key }}</span>
+              </li>
+            </ul>
+          </div>
+          <div class="mt-3 flex gap-1.5 border-t border-default/70 pt-3">
+            <UButton
+              icon="i-lucide-copy-plus"
+              label="复制"
+              color="neutral"
+              variant="soft"
+              size="xs"
+              block
+              @click="designer.duplicateSelection"
+            />
+            <UButton
+              icon="i-lucide-trash-2"
+              label="删除"
+              color="error"
+              variant="soft"
+              size="xs"
+              block
+              @click="designer.removeSelection"
+            />
+          </div>
+        </div>
         <FlowInspector
+          v-else
           :node="selectedNode"
           :edge="selectedEdge"
+          :nodes="nodes"
           :upstream="upstream"
           :downstream="downstream"
           :definition="selectedDefinition"
+          :forms="forms"
           @update-node="onInspectorNodeUpdate"
           @update-edge="onInspectorEdgeUpdate"
+          @reconnect-edge="onInspectorReconnect"
           @remove="designer.removeSelection"
           @duplicate="designer.duplicateSelection"
-        />
+        >
+          <template v-if="$slots.inspector" #inspector="slotProps">
+            <slot name="inspector" v-bind="slotProps" />
+          </template>
+        </FlowInspector>
       </aside>
     </div>
 

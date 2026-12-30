@@ -1,5 +1,8 @@
 import type { FlowEdge, FlowIssue, FlowNode, FlowNodeType, FlowSchemaV1 } from "./types";
+import { FLOW_NODE_HEIGHT, FLOW_NODE_WIDTH } from "./layout";
 import { getFlowNodeDefinition, hasFlowInput, hasFlowOutput, isFlowNodeType } from "./registry";
+import { validateAssigneeRules } from "./runtime/assignee";
+import { tryEvaluateFlowExpression } from "./runtime/expression";
 
 /** 深拷贝纯 JSON Schema，避免历史栈之间共享引用。 */
 export function cloneFlowSchema<T>(value: T): T {
@@ -28,7 +31,7 @@ export function createFlowSchema(input: Partial<FlowSchemaV1> = {}): FlowSchemaV
       label:
         typeof copy.label === "string" && copy.label.trim()
           ? copy.label.trim()
-          : (getFlowNodeDefinition(type)?.label ?? type),
+          : getFlowNodeDefinition(type)!.label,
       x: finite(copy.x, 40 + (index % 3) * 240),
       y: finite(copy.y, 60 + Math.floor(index / 3) * 120),
     } as FlowNode;
@@ -146,6 +149,102 @@ export function moveFlowNode(
   });
 }
 
+/** 批量移动节点；非法坐标沿用节点原位置，未提供的节点保持不变。 */
+export function moveFlowNodes(
+  schema: FlowSchemaV1,
+  positions: Record<string, { x?: number; y?: number }>,
+): FlowSchemaV1 {
+  let changed = false;
+  const nodes = schema.nodes.map((node) => {
+    const position = positions[node.key];
+    if (!position) return node;
+    const nextX = finite(position.x, node.x);
+    const nextY = finite(position.y, node.y);
+    const x = Math.max(0, Math.round(nextX));
+    const y = Math.max(0, Math.round(nextY));
+    if (x === node.x && y === node.y) return node;
+    changed = true;
+    return { ...node, x, y };
+  });
+  return changed ? { ...schema, nodes } : schema;
+}
+
+/** 批量删除节点，并移除与它们相连的所有连线。 */
+export function removeFlowNodes(schema: FlowSchemaV1, keys: string[]): FlowSchemaV1 {
+  const removing = new Set(keys.filter((key) => schema.nodes.some((node) => node.key === key)));
+  if (removing.size === 0) return schema;
+  return {
+    ...schema,
+    nodes: schema.nodes.filter((node) => !removing.has(node.key)),
+    edges: schema.edges.filter((edge) => !removing.has(edge.from) && !removing.has(edge.to)),
+  };
+}
+
+/** 批量复制节点；副本依次偏移 32px 并插在原节点之后。 */
+export function duplicateFlowNodes(schema: FlowSchemaV1, keys: string[]): FlowSchemaV1 {
+  let next = schema;
+  for (const key of keys) {
+    if (!next.nodes.some((node) => node.key === key)) continue;
+    next = duplicateFlowNode(next, key);
+  }
+  return next;
+}
+
+export type FlowAlignMode = "left" | "center-x" | "right" | "top" | "middle-y" | "bottom";
+export type FlowDistributeAxis = "x" | "y";
+
+/** 对齐多个节点（至少 2 个）。 */
+export function alignFlowNodes(
+  schema: FlowSchemaV1,
+  keys: string[],
+  mode: FlowAlignMode,
+): FlowSchemaV1 {
+  const selected = schema.nodes.filter((node) => keys.includes(node.key));
+  if (selected.length < 2) return schema;
+  const minX = Math.min(...selected.map((node) => finite(node.x, 0)));
+  const maxX = Math.max(...selected.map((node) => finite(node.x, 0) + FLOW_NODE_WIDTH));
+  const minY = Math.min(...selected.map((node) => finite(node.y, 0)));
+  const maxY = Math.max(...selected.map((node) => finite(node.y, 0) + FLOW_NODE_HEIGHT));
+  const centerX = (minX + maxX) / 2;
+  const centerY = (minY + maxY) / 2;
+  const positions: Record<string, { x?: number; y?: number }> = {};
+  for (const node of selected) {
+    if (mode === "left") positions[node.key] = { x: minX };
+    else if (mode === "center-x") positions[node.key] = { x: centerX - FLOW_NODE_WIDTH / 2 };
+    else if (mode === "right") positions[node.key] = { x: maxX - FLOW_NODE_WIDTH };
+    else if (mode === "top") positions[node.key] = { y: minY };
+    else if (mode === "middle-y") positions[node.key] = { y: centerY - FLOW_NODE_HEIGHT / 2 };
+    else positions[node.key] = { y: maxY - FLOW_NODE_HEIGHT };
+  }
+  return moveFlowNodes(schema, positions);
+}
+
+/** 按节点中心均匀分布（至少 3 个）；首尾节点位置保持不变。 */
+export function distributeFlowNodes(
+  schema: FlowSchemaV1,
+  keys: string[],
+  axis: FlowDistributeAxis,
+): FlowSchemaV1 {
+  const selected = schema.nodes.filter((node) => keys.includes(node.key));
+  if (selected.length < 3) return schema;
+  const origin = axis === "x" ? "x" : "y";
+  const sorted = [...selected].sort((a, b) => {
+    const diff = finite(a[origin], 0) - finite(b[origin], 0);
+    if (diff !== 0) return diff;
+    return a.key.localeCompare(b.key);
+  });
+  const first = finite(sorted[0]![origin], 0);
+  const last = finite(sorted[sorted.length - 1]![origin], 0);
+  const span = last - first;
+  const positions: Record<string, { x?: number; y?: number }> = {};
+  sorted.forEach((node, index) => {
+    if (index === 0 || index === sorted.length - 1) return;
+    const value = Math.round(first + (span * index) / (sorted.length - 1));
+    positions[node.key] = axis === "x" ? { x: value } : { y: value };
+  });
+  return moveFlowNodes(schema, positions);
+}
+
 /** 删除节点，并移除与它相连的所有连线。 */
 export function removeFlowNode(schema: FlowSchemaV1, key: string): FlowSchemaV1 {
   if (!schema.nodes.some((node) => node.key === key)) return schema;
@@ -160,8 +259,7 @@ export function removeFlowNode(schema: FlowSchemaV1, key: string): FlowSchemaV1 
 export function duplicateFlowNode(schema: FlowSchemaV1, key: string): FlowSchemaV1 {
   const index = schema.nodes.findIndex((node) => node.key === key);
   if (index < 0) return schema;
-  const source = schema.nodes[index];
-  if (!source) return schema;
+  const source = schema.nodes[index]!;
   const copy: FlowNode = {
     ...cloneFlowSchema(source),
     key: nextNodeKey(schema),
@@ -213,6 +311,33 @@ export function updateFlowEdge(
   return changed ? { ...schema, edges } : schema;
 }
 
+/** 重连连线端点：非法改动（自环、端口不匹配、重复连线）返回原 Schema。 */
+export function reconnectFlowEdge(
+  schema: FlowSchemaV1,
+  key: string,
+  patch: { from?: string; to?: string },
+): FlowSchemaV1 {
+  const edge = schema.edges.find((item) => item.key === key);
+  if (!edge) return schema;
+  const from = patch.from ?? edge.from;
+  const to = patch.to ?? edge.to;
+  if (from === edge.from && to === edge.to) return schema;
+  if (from === to) return schema;
+  const source = schema.nodes.find((node) => node.key === from);
+  const target = schema.nodes.find((node) => node.key === to);
+  if (!source || !target) return schema;
+  if (!hasFlowOutput(source.type) || !hasFlowInput(target.type)) return schema;
+  if (schema.edges.some((item) => item.key !== key && item.from === from && item.to === to)) {
+    return schema;
+  }
+  return {
+    ...schema,
+    edges: schema.edges.map((item) =>
+      item.key === key ? { ...item, from, to, key: item.key } : item,
+    ),
+  };
+}
+
 /** 删除连线。 */
 export function removeFlowEdge(schema: FlowSchemaV1, key: string): FlowSchemaV1 {
   if (!schema.edges.some((edge) => edge.key === key)) return schema;
@@ -242,6 +367,85 @@ export function validateFlowSchema(schema: FlowSchemaV1): FlowIssue[] {
         code: "empty-label",
         path: `nodes[${index}].label`,
         message: "节点标题不能为空",
+      });
+    }
+    if (node.assignees) {
+      for (const problem of validateAssigneeRules(node.assignees)) {
+        issues.push({
+          code: "invalid-assignee",
+          path: `nodes[${index}].assignees`,
+          message: `节点 “${node.label}” ${problem}`,
+        });
+      }
+    }
+    const customValidate = getFlowNodeDefinition(node.type)?.validate;
+    if (customValidate) {
+      try {
+        for (const message of customValidate(node, schema)) {
+          issues.push({ code: "custom-node", path: `nodes[${index}]`, message });
+        }
+      } catch (error) {
+        issues.push({
+          code: "custom-node",
+          path: `nodes[${index}]`,
+          message: `节点 “${node.label}” 自定义校验失败：${error instanceof Error ? error.message : String(error)}`,
+        });
+      }
+    }
+    if (node.type === "fork") {
+      const outDegree = schema.edges.filter((edge) => edge.from === node.key).length;
+      if (outDegree < 2) {
+        issues.push({
+          code: "fork-degree",
+          path: `nodes[${index}]`,
+          message: `并行分支 “${node.label}” 至少需要 2 条出边`,
+        });
+      }
+    }
+    if (node.type === "join") {
+      const inDegree = schema.edges.filter((edge) => edge.to === node.key).length;
+      if (inDegree < 2) {
+        issues.push({
+          code: "join-degree",
+          path: `nodes[${index}]`,
+          message: `并行汇聚 “${node.label}” 至少需要 2 条入边`,
+        });
+      }
+    }
+    if (node.type === "condition") {
+      const expression = (node.expression ?? "").trim();
+      if (expression) {
+        const result = tryEvaluateFlowExpression(expression, {});
+        if (!result.ok) {
+          issues.push({
+            code: "invalid-condition",
+            path: `nodes[${index}].expression`,
+            message: `节点 “${node.label}” 条件表达式无效：${result.issue.message}`,
+          });
+        }
+      }
+      const outgoing = schema.edges.filter((edge) => edge.from === node.key);
+      const hasConditional = outgoing.some((edge) => (edge.condition ?? "").trim() !== "");
+      const hasDefault = outgoing.some((edge) => (edge.condition ?? "").trim() === "");
+      if (hasConditional && !hasDefault && !expression) {
+        issues.push({
+          code: "default-branch",
+          path: `nodes[${index}]`,
+          message: `节点 “${node.label}” 缺少默认分支（无条件出边）`,
+        });
+      }
+    }
+  });
+
+  schema.edges.forEach((edge, index) => {
+    const condition = (edge.condition ?? "").trim();
+    if (!condition) return;
+    const result = tryEvaluateFlowExpression(condition, {});
+    if (!result.ok) {
+      issues.push({
+        code: "invalid-condition",
+        path: `edges[${index}].condition`,
+        message: `连线 “${edge.key}” 条件无效：${result.issue.message}`,
       });
     }
   });

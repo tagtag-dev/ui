@@ -300,7 +300,7 @@ const related = [
     action-label="下一组：反馈"
   />
 
-  <div class="mt-8 space-y-12">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="概述"
       description="数据展示组件分为「结构」「过程」「指标」「查看」四类。选择时先判断信息是层级、流程还是数值，再决定用哪一种，避免一个页面里堆叠互相竞争的展示方式。"

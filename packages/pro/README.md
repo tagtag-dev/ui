@@ -33,7 +33,13 @@ function onExport(json: string) {
 </template>
 ```
 
-宿主已通过 `@tagjs/ui` 安装 Nuxt UI 插件时可直接使用；组件内部只依赖 `@nuxt/ui` 原语与 `@tagjs/ui/form` 的 `SchemaForm`。
+宿主已通过 `@tagjs/ui` 安装 Nuxt UI 插件时可直接使用。请在宿主 CSS 中 `@import "@tagjs/ui";` 之后追加：
+
+```css
+@import "@tagjs/pro/styles.css";
+```
+
+该入口会让 Tailwind 扫描 Pro 组件使用的类名，无需在宿主再手写 `@source`。组件内部只依赖 `@nuxt/ui` 原语与 `@tagjs/ui/form` 的 `SchemaForm`。
 
 ### 设计器能力
 
@@ -131,11 +137,50 @@ function onChange(next: FlowSchemaV1) {
 
 ### 流程能力
 
-- **节点**：开始、结束、任务、审批、条件分支、抄送、服务调用；支持拖入画布或点击追加。
+- **节点**：开始、结束、任务、审批、条件分支、并行分支（fork）、并行汇聚（join）、抄送、服务调用；支持拖入画布或点击追加，并可通过注册表扩展自定义节点。
+- **自定义节点**：`registerFlowNodeDefinition` 注册新类型，可配置标题、说明、图标、色调（`tone`）、出入端口（`inputs` / `outputs`）、是否进入物料面板（`palette`）、默认值（`defaults`）、画布渲染组件（`renderer`）、属性面板组件（`inspector`）与自定义校验（`validate`）；`FlowDesigner` 还提供 `#node` / `#inspector` 插槽做整体替换，返回的注销函数或 `unregisterFlowNodeDefinition` / `resetFlowNodeRegistry` 可回收定义。
+
+```ts
+import { defineComponent, h } from "vue";
+import { registerFlowNodeDefinition, type FlowNode } from "@tagjs/pro/flow";
+
+const RiskInspector = defineComponent({
+  props: { node: { type: Object as () => FlowNode, required: true } },
+  emits: ["update"],
+  setup(props, { emit }) {
+    return () =>
+      h("input", {
+        value: String(props.node.props?.level ?? ""),
+        placeholder: "审核级别",
+        onInput: (event: Event) =>
+          emit("update", {
+            props: {
+              ...props.node.props,
+              level: (event.target as HTMLInputElement).value,
+            },
+          }),
+      });
+  },
+});
+
+registerFlowNodeDefinition({
+  type: "risk-check",
+  label: "风控校验",
+  description: "宿主自定义节点",
+  icon: "i-lucide-shield-check",
+  tone: "error",
+  defaults: { props: { level: "L1" } },
+  inspector: RiskInspector,
+  validate: (node) => (node.props?.level ? [] : ["请填写审核级别"]),
+});
+```
+
+> 自定义节点需在同一运行环境先完成注册再解析 / 导入 Schema；未注册类型会在导入时被丢弃。运行态引擎对未内置的自定义节点按自动通过处理，业务动作可在 `props` 中声明并由宿主或运行态回调接管。
+
 - **连线**：点击节点右侧圆点，再点目标节点左侧圆点；自动拒绝自环、重复连线与开始 / 结束端口不匹配。
-- **属性面板**：标题、说明、处理人 / 角色、绑定表单 ID、条件表达式；连线可编辑标签与分支条件。
-- **画布交互**：拖拽节点、`Delete` 删除、`⌘/Ctrl + D` 复制、`Alt + 方向键` 微调、`Escape` 取消；自动布局按开始节点分层。
-- **校验**：缺少开始 / 结束、重复开始、不可达节点、未知端点、自环与重复连线实时提示。
+- **属性面板**：标题、说明、审批模式（或签 / 会签 / 依次审批）、处理人规则（用户 / 角色 / 部门 / 发起人 / 发起人主管 / 表单字段 / 表达式）、处理时限、绑定表单与字段权限（按字段 `name`）、条件表达式；连线可编辑标签与分支条件。
+- **画布交互**：拖拽节点、`Delete` 删除、`⌘/Ctrl + D` 复制、`Alt + 方向键` 微调、`Escape` 取消；滚轮 / 工具栏缩放、按住空格或中键平移、一键适应画布；空白处框选多选、Shift 点击增减，选中后整体拖动并支持六向对齐与水平 / 垂直分布；拖动时按 8px 网格吸附并显示对齐参考线；属性面板可重连连线起点 / 终点；自动布局按开始节点分层。触摸设备支持单指平移 / 拖动节点、双指捏合缩放与点按空白取消选择；设计器与运行态组件在窄屏自动单列堆叠并放大触控目标。
+- **校验**：缺少开始 / 结束、重复开始、不可达节点、未知端点、自环与重复连线、fork / join 出入度、处理人规则完整性与自定义节点校验器实时提示。
 - **导入导出**：Flow Schema 保留节点 key（连线依赖 key），导入时重新归一化并丢弃非法连线。
 
 ```ts
@@ -185,13 +230,60 @@ const saved = serializeFlowInstanceToString(instance);
 instance = parseFlowInstance(saved);
 ```
 
-- **自动推进**：开始、条件、抄送、服务节点自动通过；`task` / `approval` 生成待办并暂停。
+- **自动推进**：开始、条件、抄送、服务、fork、join 节点自动通过；`task` / `approval` 生成待办并暂停。
+- **并行与审批模式**：`fork` 把令牌复制到所有出边，`join` 等待全部入边到达后汇聚；人工节点支持 `any`（或签）、`all`（会签）、`sequential`（依次审批），实例以 `tokens` 记录多令牌进度。
+- **处理人规则**：节点 `assignees` 支持 `user` / `role` / `dept` / `initiator` / `initiatorLeader` / `formField` / `expression`；角色、部门与主管由宿主注入 `directory`（`expandRole` / `expandDept` / `getLeader`），也支持 `resolver` 自定义解析；解析失败写入 `unresolved-assignee`。
 - **条件分支**：连线 `condition` 优先，其次条件节点 `expression`；支持 `&&`、`||`、`!`、比较运算、括号与 `a.b` 路径取值，不执行 `eval`。
-- **审批结果**：`approve` / `submit` 继续推进；`reject` 配合 `rejectTo` 回退到指定任务 / 审批节点并重置其下游进度，缺省 `rejectTo` 时直接取消；也可 `cancelFlowInstance` 手动取消。
-- **可观测**：实例包含 `history` 轨迹、`issues` 运行问题、`completedNodeKeys` 与 `variables`，整体可 JSON 持久化。
-- **持久化**：`serializeFlowInstanceToString` / `parseFlowInstance` 提供版本化快照，恢复时逐项校验并丢弃非法任务、轨迹与问题。
-- **画布联动**：把实例派生的 `FlowRuntimeOverlay` 传给 `FlowDesigner`（或 `FlowCanvas`），即可高亮当前 / 已完成 / 异常节点，并把已走过的连线转为绿色。
+- **审批结果**：`approve` / `submit` / `skip` 继续推进；`reject` 配合 `rejectTo` 回退到指定任务 / 审批节点并开启新一轮 `attempt`，历史、任务与 `nodeData` 表单快照都会保留，缺省 `rejectTo` 时直接取消；也可 `cancelFlowInstance` 手动取消。
+- **任务协作**：`claimTask` 认领、`transferTask` 转办、`delegateTask` 委派（处理后返回原处理人）、`addSignTask` 加签、`withdrawFlowInstance` 撤回、`expireTask` 超时取消 / 自动通过、`markCcRead` 抄送已读回执；`getPendingTasks` / `getPendingTasksFor` / `listPendingTasks` 用于待办查询。
+- **表单绑定**：节点 `formBinding` 声明表单、模式（create / edit / readonly）与字段权限（visible / readonly / required / hidden）；运行态 `SchemaRenderer` 接收 `binding` 后自动套用，`applyFormBinding` 可单独使用。
+- **领域事件与存储**：实例追加 `events`（`task-created`、`task-completed`、`instance-withdrawn` 等）；`createProcessDefinition` / `publishProcessDefinition` 管理不可变发布版本与校验和，`InMemoryFlowDefinitionStore` / `InMemoryFlowInstanceStore` 提供版本化定义与带 `revision` 乐观锁的实例存储。
+- **可观测**：实例包含 `tokens`、`history` 轨迹、`issues` 运行问题、`ccs` 抄送记录、`nodeData` 节点数据、`completedNodeKeys` 与 `variables`，整体可 JSON 持久化。
+- **持久化**：`serializeFlowInstanceToString` / `parseFlowInstance` 提供 v2 快照，并兼容读取 v1 旧快照（自动迁移为单令牌）；恢复时逐项校验并丢弃非法任务、轨迹与问题。
+- **画布联动**：把实例派生的 `FlowRuntimeOverlay` 传给 `FlowDesigner`（或 `FlowCanvas`），即可高亮当前 / 已完成 / 异常节点，并把已走过的连线转为绿色；`buildFlowRuntimeOverlay` 可直接生成该叠加。
+- **前端服务节点**：`startFlowInstance` / `completeFlowTask` 支持传入 `services` 执行器表（键为节点 `props.handler` 或节点 key），同步执行宿主接口并可写回变量与审计输出；抛错记录 `service-error` 并暂停令牌，设计器属性面板可直接配置 handler 名称。
+- **运行态组件**：`FlowRuntimePanel` 组合进度图、待办列表、审批面板、时间线与变量快照；亦可按需单独使用 `FlowProgress`（只读进度图）、`FlowTaskList`（状态 / 关键词筛选、批量通过 / 驳回）、`FlowApprovalPanel`（表单字段权限、意见、驳回到上游、认领 / 转办 / 委派 / 加签）、`FlowTimeline`（审批记录）。辅助函数 `filterFlowTasks`、`findFlowRejectTargets`、`toFlowFormBinding`、`getNodeLatestData`、`batchCompleteFlowTasks`、`summarizeFlowInstance` 可脱离组件独立使用。
 - **异常兜底**：缺少开始节点抛 `FlowRuntimeError`；环路触发 `loop-guard`，死胡同与表达式错误写入 `issues` 而不丢轨迹。
+
+```vue
+<script setup lang="ts">
+import {
+  FlowRuntimePanel,
+  completeFlowTask,
+  type CompleteTaskOptions,
+  type FlowInstance,
+  type FlowSchemaV1,
+} from "@tagjs/pro/flow";
+import type { FormSchemaV1 } from "@tagjs/pro/designer";
+
+const props = defineProps<{
+  instance: FlowInstance;
+  schema: FlowSchemaV1;
+  formSchemas: Record<string, FormSchemaV1>;
+}>();
+
+function onComplete(taskKey: string, options: CompleteTaskOptions) {
+  // 推演新实例并持久化，父组件回传新的 instance
+  const next = completeFlowTask(props.instance, props.schema, taskKey, options);
+  emit("update:instance", next);
+}
+</script>
+
+<template>
+  <FlowRuntimePanel
+    :instance="instance"
+    :schema="schema"
+    :form-schemas="formSchemas"
+    @complete="onComplete"
+    @batch-complete="onBatchComplete"
+    @claim="onClaim"
+    @transfer="onTransfer"
+    @delegate="onDelegate"
+    @add-sign="onAddSign"
+    @cancel="onCancel"
+  />
+</template>
+```
 
 ## Schema v1
 

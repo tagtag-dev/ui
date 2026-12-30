@@ -1,13 +1,12 @@
 <script setup lang="ts">
-import { computed } from "vue";
-import { GALLERY_PRESETS, PRESETS, swatchColors, useThemeStore, type ThemeMode } from "@tagjs/core";
-import { Alert, Grid, PageShell, StatusDot, ThemeSettingsButton } from "@tagjs/ui";
+import PageTitle from "@/components/PageTitle.vue";
+import { useThemeStore, type ThemeMode } from "@tagjs/core";
+import { Alert, Grid, StatusDot } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
 import DemoCard from "@/components/DemoCard.vue";
 import { isNuxtMode } from "@/composables/useDocsMode";
 
 const theme = useThemeStore();
-const presets = [...PRESETS, ...GALLERY_PRESETS];
 
 const modeOptions: { value: ThemeMode; label: string; icon: string }[] = [
   { value: "light", label: "浅色", icon: "i-lucide-sun" },
@@ -15,7 +14,11 @@ const modeOptions: { value: ThemeMode; label: string; icon: string }[] = [
   { value: "system", label: "跟随系统", icon: "i-lucide-monitor" },
 ];
 
-const activePreset = computed(() => presets.find((preset) => preset.id === theme.settings.preset));
+const brandSwatches = [
+  { name: "曜石黑 Obsidian", hex: "#121210", role: "深色画布" },
+  { name: "纯白 Pure White", hex: "#ffffff", role: "浅色画布" },
+  { name: "香槟金 Champagne Gold", hex: "#d4af37", role: "品牌主色" },
+];
 
 const tokens = [
   {
@@ -158,20 +161,12 @@ export default {
 </script>
 
 <template>
-  <PageShell
+  <PageTitle
     title="主题与令牌"
     description="组件只消费语义 token：配色沿用 Nuxt UI 的 --ui-* 变量，主题引擎在运行时改写并自动挑选达标档位；TagTag 仅补充画布、字号坡道、层次、动效等派生别名，完整清单见仓库 docs/DESIGN-TOKENS.md。"
-    size="md"
-    :ui="{
-      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
-      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
-      wrapper: 'gap-5',
-    }"
-  >
-    <template #actions>
-      <ThemeSettingsButton />
-    </template>
+  />
 
+  <div class="mt-8 space-y-10">
     <Alert
       tone="primary"
       title="只改一处，全站生效"
@@ -179,17 +174,16 @@ export default {
     />
 
     <DemoCard
-      title="实时主题预览"
+      title="外观模式与品牌色板"
       :level="2"
-      description="下面的预设、明暗模式与令牌全部作用于当前页面。点右上角的调色板按钮也可以打开完整主题面板。"
+      description="文档站采用固定的 Imperial Gold 黑金商务配色（曜石黑、纯白与香槟金），这里可以直接验证浅色、深色与跟随系统三种外观模式。"
       :code="`import { useThemeStore } from &quot;@tagjs/core&quot;;
 
 const theme = useThemeStore();
-theme.applyPreset(&quot;ocean&quot;);
 theme.setMode(&quot;dark&quot;);`"
       lang="ts"
       filename="theme.ts"
-      class="mt-6"
+      class=""
     >
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div class="flex flex-wrap items-center gap-2">
@@ -209,52 +203,35 @@ theme.setMode(&quot;dark&quot;);`"
             :label="theme.resolvedMode === 'dark' ? '当前渲染：深色' : '当前渲染：浅色'"
             :tone="theme.resolvedMode === 'dark' ? 'idle' : 'done'"
           />
-          <span class="font-mono text-11 text-dimmed">
-            {{ theme.settings.primary }} / {{ theme.settings.neutral }} ·
-            {{ theme.settings.radius }}rem
-          </span>
         </div>
       </div>
 
-      <div class="mt-5 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
-        <button
-          v-for="preset in presets"
-          :key="preset.id"
-          type="button"
-          class="flex items-center gap-3 rounded-lg border px-3 py-2.5 text-left transition"
-          :class="
-            theme.settings.preset === preset.id
-              ? 'border-primary/50 bg-primary/5'
-              : 'border-default bg-default hover:border-primary/30'
-          "
-          @click="theme.applyPreset(preset.id)"
+      <div class="mt-5 grid gap-2 sm:grid-cols-3">
+        <div
+          v-for="swatch in brandSwatches"
+          :key="swatch.hex"
+          class="flex items-center gap-3 rounded-none border border-default bg-default px-3 py-2.5"
         >
           <span
-            class="size-8 shrink-0 rounded-lg border border-default/50"
-            :style="{
-              background: `linear-gradient(135deg, ${swatchColors(preset.colors.primary).light}, ${swatchColors(preset.colors.primary).dark})`,
-            }"
+            class="size-8 shrink-0 rounded-none border border-default"
+            :style="{ backgroundColor: swatch.hex }"
           />
-          <span class="min-w-0 flex-1">
-            <span class="flex items-center gap-1.5 text-xs font-medium text-highlighted">
-              {{ preset.name }}
-              <UIcon
-                v-if="theme.settings.preset === preset.id"
-                name="i-lucide-check"
-                class="size-3 text-primary"
-              />
-            </span>
-            <span class="block truncate text-11 text-dimmed">{{ preset.subtitle }}</span>
+          <span class="min-w-0">
+            <span class="block text-xs font-medium text-highlighted">{{ swatch.name }}</span>
+            <span class="block font-mono text-11 text-dimmed"
+              >{{ swatch.hex }} · {{ swatch.role }}</span
+            >
           </span>
-        </button>
+        </div>
       </div>
     </DemoCard>
 
-    <section class="mt-8">
-      <h2 class="text-sm font-semibold text-highlighted">语义令牌</h2>
-      <p class="mt-1 text-sm text-muted">
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        语义令牌
+      </h2>
+      <p class="text-base leading-[1.75] text-muted">
         组件里禁止写死颜色。下表是文档站与组件库共用的高频令牌，暗色模式自动适配。
-        <span v-if="activePreset" class="text-dimmed">当前预设：{{ activePreset.name }}。</span>
       </p>
 
       <Alert
@@ -268,9 +245,9 @@ theme.setMode(&quot;dark&quot;);`"
         <div
           v-for="item in tokens"
           :key="item.token"
-          class="rounded-xl border border-default bg-default p-3"
+          class="rounded-none border border-default bg-default p-3"
         >
-          <div class="flex h-12 items-center justify-center rounded-lg bg-elevated/40">
+          <div class="flex h-12 items-center justify-center rounded-none bg-elevated/40">
             <span
               v-if="item.token.startsWith('text-')"
               class="text-lg font-semibold"
@@ -287,7 +264,7 @@ theme.setMode(&quot;dark&quot;);`"
         </div>
       </Grid>
 
-      <div class="mt-5 overflow-hidden rounded-xl border border-default bg-default">
+      <div class="mt-5 overflow-hidden rounded-none border border-default bg-default">
         <p class="border-b border-default px-4 py-2.5 text-xs font-semibold text-highlighted">
           TagTag 补充令牌（非配色类）
         </p>
@@ -304,8 +281,10 @@ theme.setMode(&quot;dark&quot;);`"
       </div>
     </section>
 
-    <section class="mt-8 space-y-3">
-      <h2 class="text-sm font-semibold text-highlighted">在宿主中初始化主题</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        在宿主中初始化主题
+      </h2>
       <div class="grid gap-4 lg:grid-cols-2">
         <CodeBlock
           :code="initCode"
@@ -337,8 +316,10 @@ theme.setMode(&quot;dark&quot;);`"
       />
     </section>
 
-    <section class="mt-8 space-y-3">
-      <h2 class="text-sm font-semibold text-highlighted">Nuxt UI 组件主题覆写</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        Nuxt UI 组件主题覆写
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         Button
         的对比度与各交互组件（输入、选择、勾选、开关、标签页、表格、日历、列表、树、导航、面包屑、Toast
@@ -360,10 +341,10 @@ theme.setMode(&quot;dark&quot;);`"
       :code="copyCode"
       lang="ts"
       filename="ui-config.ts"
-      class="mt-8"
+      class=""
     >
       <div class="grid gap-3 sm:grid-cols-2">
-        <div class="rounded-lg border border-default bg-elevated/30 p-3">
+        <div class="rounded-none border border-default bg-elevated/30 p-3">
           <p class="text-xs font-medium text-highlighted">分区</p>
           <div class="mt-2 flex flex-wrap gap-1.5">
             <UBadge
@@ -387,7 +368,7 @@ theme.setMode(&quot;dark&quot;);`"
             </UBadge>
           </div>
         </div>
-        <div class="rounded-lg border border-default bg-elevated/30 p-3">
+        <div class="rounded-none border border-default bg-elevated/30 p-3">
           <p class="text-xs font-medium text-highlighted">语言包</p>
           <p class="mt-2 text-xs leading-relaxed text-muted">
             内置 <code class="font-mono text-11">zh-CN</code> /
@@ -420,5 +401,5 @@ theme.setMode(&quot;dark&quot;);`"
         icon="i-lucide-network"
       />
     </div>
-  </PageShell>
+  </div>
 </template>

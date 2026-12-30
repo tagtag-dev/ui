@@ -1,5 +1,12 @@
 # @tagjs/ui
 
+## 0.1.4
+
+### Patch Changes
+
+- Updated dependencies []:
+  - @tagjs/core@0.1.4
+
 ## 0.1.3
 
 ### Patch Changes

@@ -81,15 +81,17 @@ const faqs = [
     action-label="下一节：快速开始"
   />
 
-  <div class="mt-6 space-y-8">
+  <div class="mt-8 space-y-10">
     <Alert
       tone="info"
       title="推荐从这里开始"
       description="新项目不必手动抄接入步骤：CLI 生成的 main.ts 只有 6 行，配置、Pinia、主题、UI 插件与路由都由 createTagTagApp 装配，doctor 还能在 CI 里守住入口与依赖。"
     />
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">一键创建</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        一键创建
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         无需全局安装，用
         <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">pnpm dlx</code>
@@ -121,8 +123,10 @@ const faqs = [
       </p>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">三个轻量模板</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        三个轻量模板
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         三个模板共用同一套运行时与样式入口，区别只在外壳与页面多少；别名可以让习惯旧命令的脚本继续工作。
       </p>
@@ -140,8 +144,10 @@ const faqs = [
       </Grid>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">完整示例</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        完整示例
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         需要可直接改成业务代码的全量实例时，使用
         <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]"
@@ -155,9 +161,11 @@ const faqs = [
       <CodeBlock :code="exampleCode" lang="bash" filename="terminal" />
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">init 选项</h2>
-      <div class="overflow-hidden rounded-xl border border-default">
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        init 选项
+      </h2>
+      <div class="overflow-hidden rounded-none border border-default">
         <table class="w-full text-left text-sm">
           <thead class="bg-elevated/60 text-xs text-muted">
             <tr>
@@ -179,8 +187,10 @@ const faqs = [
       </div>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">生成的项目</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        生成的项目
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         {{
           isNuxtMode
@@ -203,8 +213,10 @@ const faqs = [
       />
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">doctor 自检</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        doctor 自检
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         生成后或接入完成后，用
         <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">tagtag doctor</code>
@@ -220,7 +232,7 @@ const faqs = [
       <CodeBlock code="tagtag doctor --json > doctor.json" lang="bash" filename="CI" />
     </section>
 
-    <section class="rounded-xl border border-default bg-default p-5">
+    <section class="rounded-none border border-default bg-default p-5">
       <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
         <UIcon name="i-lucide-badge-help" class="size-4 text-primary" />
         常见问题
@@ -228,7 +240,7 @@ const faqs = [
       <div class="mt-3 divide-y divide-default">
         <details v-for="faq in faqs" :key="faq.title" class="group py-3">
           <summary
-            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default [&::-webkit-details-marker]:hidden"
+            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-none text-sm text-default [&::-webkit-details-marker]:hidden"
           >
             {{ faq.title }}
             <UIcon

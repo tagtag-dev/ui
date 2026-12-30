@@ -294,6 +294,32 @@ class Parser {
   }
 }
 
+/** 求值表达式并返回原始值（用于处理人表达式等非布尔场景）；空表达式返回 true。 */
+export function evaluateFlowExpressionValue(
+  expression: string,
+  variables: Record<string, unknown> = {},
+): unknown {
+  const trimmed = expression.trim();
+  if (trimmed === "") return true;
+  return new Parser(tokenize(trimmed), variables).parse();
+}
+
+/** 安全求值原始值：语法错误时返回问题描述。 */
+export function tryEvaluateFlowExpressionValue(
+  expression: string,
+  variables: Record<string, unknown> = {},
+): { ok: true; value: unknown } | { ok: false; issue: FlowRuntimeIssue } {
+  try {
+    return { ok: true, value: evaluateFlowExpressionValue(expression, variables) };
+  } catch (error) {
+    const message = error instanceof Error ? error.message : String(error);
+    return {
+      ok: false,
+      issue: { code: "expression-error", message: `条件表达式无法解析：${message}` },
+    };
+  }
+}
+
 /** 求值布尔表达式；空表达式视为 true。语法错误时抛出 FlowExpressionError。 */
 export function evaluateFlowExpression(
   expression: string,

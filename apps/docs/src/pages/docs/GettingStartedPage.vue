@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import PageTitle from "@/components/PageTitle.vue";
 import { computed } from "vue";
 import { Alert, PageShell } from "@tagjs/ui";
 import CodeBlock from "@/components/CodeBlock.vue";
@@ -157,30 +158,27 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
 </script>
 
 <template>
-  <PageShell
+  <PageTitle
     title="快速开始"
     :description="
       isNuxtMode
         ? '把 @tagjs/ui 接入一个 Nuxt 4 项目：安装依赖、注册一个模块、引入样式，Tag* 即自动可用。'
         : '把 @tagjs/ui 接入一个已有的 Vite+ / Vue 3 项目，只需要安装一个包、两处注册和一行样式。'
     "
-    size="md"
-    :ui="{
-      title: 'text-3xl leading-[1.12] tracking-[-0.03em] sm:text-4xl',
-      description: 'mt-2.5 max-w-3xl text-base leading-[1.75]',
-      wrapper: 'gap-5',
-    }"
   >
     <template #actions>
       <UButton
         to="/docs/theming"
         color="neutral"
-        variant="soft"
+        variant="outline"
         icon="i-lucide-palette"
         label="下一步：主题"
+        class="rounded-none"
       />
     </template>
+  </PageTitle>
 
+  <div class="mt-8 space-y-10">
     <Alert
       tone="info"
       title="先看结论"
@@ -192,7 +190,7 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
     />
 
     <div
-      class="mt-4 flex flex-col gap-3 rounded-xl border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between"
+      class="mt-4 flex flex-col gap-3 rounded-none border border-primary/20 bg-primary/5 p-4 sm:flex-row sm:items-center sm:justify-between"
     >
       <div class="flex items-start gap-3">
         <UIcon name="i-lucide-terminal" class="mt-0.5 size-4 shrink-0 text-primary" />
@@ -254,7 +252,7 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
       </section>
     </div>
 
-    <section class="mt-10 rounded-xl border border-default bg-default p-5">
+    <section class="mt-10 rounded-none border border-default bg-default p-5">
       <h2 class="flex items-center gap-2 text-sm font-semibold text-highlighted">
         <UIcon name="i-lucide-badge-help" class="size-4 text-primary" />
         常见问题
@@ -262,7 +260,7 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
       <div class="mt-3 divide-y divide-default">
         <details v-for="faq in faqs" :key="faq.title" class="group py-3">
           <summary
-            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-lg text-sm text-default [&::-webkit-details-marker]:hidden"
+            class="flex cursor-pointer list-none items-center justify-between gap-3 rounded-none text-sm text-default [&::-webkit-details-marker]:hidden"
           >
             {{ faq.title }}
             <UIcon
@@ -292,5 +290,5 @@ const faqs = computed(() => (isNuxtMode.value ? nuxtFaqs : vueFaqs));
         icon="i-lucide-network"
       />
     </div>
-  </PageShell>
+  </div>
 </template>

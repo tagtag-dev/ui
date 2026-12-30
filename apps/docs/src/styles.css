@@ -1,7 +1,24 @@
 @import "@tagjs/ui";
+@import "@tagjs/pro/styles.css";
 
-/* 扫描文档站自身的类名；组件库源码由 @tagjs/ui 的样式入口负责扫描。 */
+/* 扫描文档站自身的类名；组件库源码由各自包的样式入口负责扫描。 */
 @source "./**/*.{vue,ts}";
+
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/geist-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/geist-mono-latin-wght-normal.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
 
 @theme {
   --animate-float-slow: float-slow 14s var(--ease-in-out) infinite;
@@ -14,6 +31,330 @@
     }
     50% {
       transform: translate3d(0, -10px, 0);
+    }
+  }
+}
+
+/*
+ * Imperial Gold 黑金商务配色：曜石黑 #121210 + 纯白 #ffffff + 香槟金 #d4af37。
+ * 浅色主色用深古金保证白字对比度（5.04:1），深色主色用亮香槟金配深字（10.6:1）。
+ * html:root / html.light / html.dark 特异性高于主题引擎，仅明暗模式随用户偏好切换。
+ */
+html:root {
+  --ui-radius: 0.375rem;
+
+  --ui-color-primary-50: oklch(97.5% 0.025 91.1);
+  --ui-color-primary-100: oklch(94.5% 0.047 91.1);
+  --ui-color-primary-200: oklch(89% 0.078 91.1);
+  --ui-color-primary-300: oklch(81% 0.105 91.1);
+  --ui-color-primary-400: oklch(72% 0.125 91.1);
+  --ui-color-primary-500: oklch(62% 0.139 91.1);
+  --ui-color-primary-600: oklch(53% 0.133 91.1);
+  --ui-color-primary-700: oklch(45% 0.114 91.1);
+  --ui-color-primary-800: oklch(39% 0.092 91.1);
+  --ui-color-primary-900: oklch(33% 0.069 91.1);
+  --ui-color-primary-950: oklch(24% 0.042 91.1);
+
+  --ui-color-neutral-50: oklch(98.5% 0.001 106.423);
+  --ui-color-neutral-100: oklch(97% 0.001 106.424);
+  --ui-color-neutral-200: oklch(92.3% 0.003 48.717);
+  --ui-color-neutral-300: oklch(86.9% 0.005 56.366);
+  --ui-color-neutral-400: oklch(70.9% 0.01 56.259);
+  --ui-color-neutral-500: oklch(55.3% 0.013 58.071);
+  --ui-color-neutral-600: oklch(44.4% 0.011 73.639);
+  --ui-color-neutral-700: oklch(37.4% 0.01 67.558);
+  --ui-color-neutral-800: oklch(26.8% 0.007 34.298);
+  --ui-color-neutral-900: oklch(21.6% 0.006 56.043);
+  --ui-color-neutral-950: oklch(14.7% 0.004 49.25);
+}
+
+html.light {
+  --ui-bg: #ffffff;
+  --ui-bg-muted: #f6f5f3;
+  --ui-bg-elevated: #ffffff;
+  --ui-bg-accented: #ebe9e4;
+  --ui-bg-inverted: #121210;
+  --ui-border: #e5e3de;
+  --ui-border-muted: #eeece8;
+  --ui-border-accented: #cfccc3;
+  --ui-border-inverted: #121210;
+  --ui-text: #292722;
+  --ui-text-muted: #57534e;
+  --ui-text-dimmed: #78716c;
+  --ui-text-highlighted: #141311;
+  --ui-text-inverted: #ffffff;
+  --ui-primary: #946610;
+
+  --vz-bg: #ffffff;
+  --vz-surface: #ffffff;
+  --vz-ceramic: #f8f7f5;
+  --vz-ceramic-soft: #f8f7f5;
+  --vz-elevated: #f3f1ec;
+  --vz-ink: #141311;
+  --vz-muted: #57534e;
+  --vz-dimmed: #78716c;
+  --vz-line: rgb(20 19 17 / 0.11);
+  --vz-line-strong: rgb(20 19 17 / 0.22);
+}
+
+html.dark {
+  --ui-bg: #121210;
+  --ui-bg-muted: #201e1a;
+  --ui-bg-elevated: #191815;
+  --ui-bg-accented: #2b2822;
+  --ui-bg-inverted: #faf8f3;
+  --ui-border: #2e2b25;
+  --ui-border-muted: #211f1b;
+  --ui-border-accented: #454035;
+  --ui-border-inverted: #faf8f3;
+  --ui-text: #d6d3cd;
+  --ui-text-muted: #a8a29a;
+  --ui-text-dimmed: #78736b;
+  --ui-text-highlighted: #faf8f3;
+  --ui-text-inverted: #141311;
+  --ui-primary: #e5c158;
+
+  --vz-bg: #121210;
+  --vz-surface: #191815;
+  --vz-ceramic: #171612;
+  --vz-ceramic-soft: #151411;
+  --vz-elevated: #22201b;
+  --vz-ink: #faf8f3;
+  --vz-muted: #a8a29a;
+  --vz-dimmed: #78736b;
+  --vz-line: rgb(250 248 243 / 0.1);
+  --vz-line-strong: rgb(229 193 88 / 0.3);
+}
+
+:root {
+  --vz-font-sans:
+    "Geist", "PingFang SC", "Hiragino Sans GB", "Noto Sans SC", "Microsoft YaHei", sans-serif;
+  --vz-font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --vz-carbon: #121210;
+  --docs-header-h: 4rem;
+  /* 站点吸顶头层级：高于页内 sticky / Affix(20) / dropdown(30) / overlay(40)，低于弹窗 modal(60)。 */
+  --z-docs-header: 50;
+}
+
+@media (min-width: 48rem) {
+  :root {
+    --docs-header-h: 4rem;
+  }
+}
+
+/* 兼容主题引擎的字体族属性，默认仍使用 Geist。 */
+html[data-font="serif"],
+html[data-font="mono"] {
+  --vz-font-sans: var(--ui-font-sans);
+}
+
+.vz-root {
+  font-family: var(--vz-font-sans);
+  background-color: var(--vz-bg);
+  color: var(--vz-ink);
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+/* 固定深色带（公告条 / Open Source 矩阵 / 页脚）：曜石黑金，不随明暗模式改变。 */
+.vz-dark {
+  --vz-bg: #121210;
+  --vz-surface: #191815;
+  --vz-ceramic: #0c0b0a;
+  --vz-ceramic-soft: #151412;
+  --vz-elevated: #24211b;
+  --vz-ink: #faf8f3;
+  --vz-muted: #a8a29a;
+  --vz-dimmed: #78736b;
+  --vz-line: rgb(250 248 243 / 0.11);
+  --vz-line-strong: rgb(229 193 88 / 0.34);
+
+  --ui-bg: #121210;
+  --ui-bg-muted: #201e1a;
+  --ui-bg-elevated: #191815;
+  --ui-bg-inverted: #faf8f3;
+  --ui-border: rgb(250 248 243 / 0.14);
+  --ui-text: #d6d3cd;
+  --ui-text-muted: #a8a29a;
+  --ui-text-dimmed: #78736b;
+  --ui-text-highlighted: #faf8f3;
+  --ui-text-inverted: #141311;
+  --ui-primary: #e5c158;
+
+  position: relative;
+  background-color: #121210;
+  color: #faf8f3;
+}
+
+@layer components {
+  /* VoidZero wrapper：桌面两侧留出轨道空隙，宽屏封顶 1440px，边框贯通各区块。 */
+  .vz-wrap {
+    position: relative;
+    width: 100%;
+    margin-inline: auto;
+    overflow-x: clip;
+  }
+
+  @media (min-width: 48rem) {
+    .vz-wrap {
+      width: calc(100% - 2rem);
+      max-width: 90rem;
+      border-inline: 1px solid var(--vz-line);
+    }
+  }
+
+  /* 区块交界处的工程角标，替代装饰性圆角与大阴影。 */
+  .vz-ticks::before,
+  .vz-ticks::after {
+    content: "";
+    position: absolute;
+    z-index: 2;
+    top: -1px;
+    width: 9px;
+    height: 9px;
+    pointer-events: none;
+    border-color: var(--vz-line-strong);
+    border-style: solid;
+    border-width: 0;
+  }
+
+  .vz-ticks::before {
+    left: -1px;
+    border-top-width: 1px;
+    border-left-width: 1px;
+  }
+
+  .vz-ticks::after {
+    right: -1px;
+    border-top-width: 1px;
+    border-right-width: 1px;
+  }
+
+  .vz-mono {
+    font-family: var(--vz-font-mono);
+  }
+
+  .vz-label {
+    font-family: var(--vz-font-mono);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    font-weight: 500;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--vz-dimmed);
+  }
+
+  .vz-rule-t {
+    border-top: 1px solid var(--vz-line);
+  }
+
+  .vz-rule-b {
+    border-bottom: 1px solid var(--vz-line);
+  }
+
+  .vz-hairline-grid {
+    display: grid;
+    gap: 1px;
+    background-color: var(--vz-line);
+    border: 1px solid var(--vz-line);
+  }
+
+  .vz-cell {
+    background-color: var(--vz-bg);
+    color: var(--vz-ink);
+    transition:
+      background-color var(--duration-normal) var(--ease-out-expo),
+      color var(--duration-normal) var(--ease-out-expo);
+  }
+
+  .vz-cell:hover {
+    background-color: var(--vz-ceramic-soft);
+  }
+
+  .vz-blueprint {
+    background-image:
+      linear-gradient(to right, var(--vz-line) 1px, transparent 1px),
+      linear-gradient(to bottom, var(--vz-line) 1px, transparent 1px);
+    background-size: 32px 32px;
+    mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 20%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 80% at 50% 50%, #000 20%, transparent 78%);
+  }
+
+  .vz-status-dot {
+    display: inline-block;
+    flex-shrink: 0;
+    width: 7px;
+    height: 7px;
+    background-color: var(--ui-primary);
+  }
+
+  /* 方角终端式按钮，不依赖 UButton 默认胶囊/圆角主题。 */
+  .vz-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    min-height: 2.5rem;
+    padding: 0.5rem 1rem;
+    border: 1px solid transparent;
+    border-radius: 0;
+    font-family: var(--vz-font-sans);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--duration-normal) var(--ease-out-expo),
+      border-color var(--duration-normal) var(--ease-out-expo),
+      color var(--duration-normal) var(--ease-out-expo),
+      transform var(--duration-fast) var(--ease-out-expo);
+  }
+
+  .vz-btn:active {
+    transform: translateY(1px);
+  }
+
+  .vz-btn-primary {
+    background-color: var(--vz-ink);
+    color: var(--vz-bg);
+    border-color: var(--vz-ink);
+  }
+
+  .vz-btn-primary:hover {
+    opacity: 0.88;
+  }
+
+  .vz-btn-secondary {
+    background-color: var(--vz-surface);
+    color: var(--vz-ink);
+    border-color: var(--vz-line-strong);
+  }
+
+  .vz-btn-secondary:hover {
+    background-color: var(--vz-elevated);
+    border-color: var(--vz-ink);
+  }
+
+  /* 滚动入场：一次性由 IntersectionObserver 加上 .is-visible。 */
+  .vz-reveal {
+    opacity: 0;
+    transform: translate3d(0, 18px, 0);
+    transition:
+      opacity 0.65s var(--ease-out-expo),
+      transform 0.65s var(--ease-out-expo);
+  }
+
+  .vz-reveal.is-visible {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .vz-reveal {
+      opacity: 1;
+      transform: none;
+      transition: none;
     }
   }
 }
@@ -47,7 +388,6 @@
     -webkit-mask-image: radial-gradient(ellipse 70% 60% at 50% 40%, #000 10%, transparent 70%);
   }
 
-  /* 首屏光晕从页面顶端向下铺开，浮动顶栏在未滚动时融进这层背景。 */
   .docs-glow {
     background: radial-gradient(
       ellipse 65% 75% at 76% -8%,
@@ -57,9 +397,7 @@
   }
 
   .docs-ring-glow {
-    box-shadow:
-      0 0 0 1px color-mix(in oklab, var(--ui-primary) 12%, transparent),
-      0 18px 50px -32px color-mix(in oklab, var(--ui-primary) 28%, transparent);
+    box-shadow: none;
   }
 
   .docs-prose {
@@ -85,7 +423,7 @@
 
   .docs-prose code {
     border: 1px solid var(--ui-border);
-    border-radius: 0.375rem;
+    border-radius: 2px;
     background: var(--ui-bg-elevated);
     padding: 0.1rem 0.35rem;
     font-size: 0.8125em;
@@ -93,125 +431,80 @@
   }
 
   .docs-anchor {
-    scroll-margin-top: 7rem;
+    scroll-margin-top: calc(var(--docs-header-h) + 1rem);
   }
 
-  /* BigModel 风格视觉层：全部由语义令牌派生，随主题预设与明暗模式联动。 */
+  /*
+   * 旧类名保留给文档内页与未改模板兜底，但去掉 BigModel 渐变，
+   * 统一退化为语义令牌驱动的平面浅色表面。
+   */
   .bm-aura {
-    background:
-      radial-gradient(
-        ellipse 42% 34% at 26% 36%,
-        color-mix(in oklab, var(--ui-color-info-400) 13%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        ellipse 38% 34% at 72% 30%,
-        color-mix(in oklab, var(--ui-primary) 15%, transparent),
-        transparent 72%
-      ),
-      radial-gradient(
-        ellipse 28% 24% at 54% 58%,
-        color-mix(in oklab, var(--ui-color-error-400) 7%, transparent),
-        transparent 74%
-      );
+    background: none;
   }
 
   .bm-command-glow {
-    background: linear-gradient(
-      90deg,
-      var(--ui-color-info-400),
-      var(--ui-primary),
-      var(--ui-color-error-400)
-    );
-    filter: blur(28px);
-    opacity: 0.3;
+    display: none;
   }
 
   .bm-command-ring {
-    background: linear-gradient(
-      90deg,
-      color-mix(in oklab, var(--ui-color-info-400) 45%, transparent),
-      color-mix(in oklab, var(--ui-primary) 45%, transparent),
-      color-mix(in oklab, var(--ui-color-error-400) 35%, transparent)
-    );
+    background: var(--ui-border);
   }
 
-  .bm-tile-blue {
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--ui-color-info-500) 42%, var(--ui-bg-inverted)),
-      color-mix(in oklab, var(--ui-primary) 32%, var(--ui-bg-inverted))
-    );
-  }
-
-  .bm-tile-purple {
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--ui-color-info-500) 44%, var(--ui-bg-inverted)),
-      color-mix(in oklab, var(--ui-color-error-400) 18%, var(--ui-bg-inverted))
-    );
-  }
-
+  .bm-tile-blue,
+  .bm-tile-purple,
   .bm-tile-cyan {
-    background: linear-gradient(
-      135deg,
-      color-mix(in oklab, var(--ui-primary) 44%, var(--ui-bg-inverted)),
-      color-mix(in oklab, var(--ui-color-info-600) 30%, var(--ui-bg-inverted))
-    );
+    background: var(--ui-bg-elevated);
+    color: var(--ui-text-highlighted);
   }
 
-  .bm-soft-blue {
-    background: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--ui-color-info-500) 14%, var(--ui-bg-elevated)),
-      color-mix(in oklab, var(--ui-primary) 6%, var(--ui-bg))
-    );
-  }
-
+  .bm-soft-blue,
   .bm-soft-primary {
-    background: linear-gradient(
-      145deg,
-      color-mix(in oklab, var(--ui-primary) 14%, var(--ui-bg-elevated)),
-      color-mix(in oklab, var(--ui-color-info-400) 6%, var(--ui-bg))
-    );
+    background: var(--ui-bg-elevated);
   }
 
   .bm-band {
-    background: var(--ui-bg-inverted);
-    color: var(--ui-text-inverted);
+    background: #121210;
+    color: #faf8f3;
   }
 
   .bm-band-glow {
-    background:
-      radial-gradient(
-        ellipse 55% 65% at 50% -10%,
-        color-mix(in oklab, var(--ui-primary) 30%, transparent),
-        transparent 70%
-      ),
-      radial-gradient(
-        ellipse 30% 45% at 85% 20%,
-        color-mix(in oklab, var(--ui-color-info-500) 18%, transparent),
-        transparent 72%
-      );
+    background: none;
   }
 
-  /* 暗色模式里 inverted 指向浅色；深色收尾带与渐变卡仍须保持深色基调，故在容器内局部反转。 */
   .dark :is(.bm-band, .bm-tile-blue, .bm-tile-purple, .bm-tile-cyan) {
-    --ui-bg-inverted: var(--ui-bg);
-    --ui-border-inverted: var(--ui-text-highlighted);
-    --ui-text-inverted: var(--ui-text-highlighted);
+    --ui-bg-inverted: #121210;
+    --ui-border-inverted: #faf8f3;
+    --ui-text-inverted: #faf8f3;
   }
 }
 
 /* 置于 utilities 层之后，稳定覆盖 UButton 自带的背景工具类。 */
 .bm-band-primary {
-  background: var(--ui-bg-elevated);
-  color: var(--ui-text-highlighted);
+  background: #e5c158;
+  color: #141311;
 }
 
 .dark .bm-band-primary {
-  background: var(--ui-text-highlighted);
-  color: var(--ui-bg);
+  background: #e5c158;
+  color: #141311;
+}
+
+/* 文档侧栏：去掉横向渐变选中态，改为平面浅底与细左边线。 */
+.docs-sidebar [data-sidebar-active] {
+  background-image: none;
+  background-color: var(--vz-elevated);
+  color: var(--vz-ink);
+}
+
+.docs-sidebar nav a {
+  border-radius: 0;
+}
+
+.vz-sidebar-card {
+  border: 1px solid var(--vz-line);
+  border-radius: 0;
+  background-color: var(--vz-ceramic-soft);
+  color: var(--vz-ink);
 }
 
 /* Shiki 双主题：同一段高亮 HTML 内同时携带 light / dark 变量，这里按根节点切换。 */
@@ -231,13 +524,20 @@
 
 /* 锚点跳转时给吸顶导航留出空间。 */
 #docs-content :is(h1, h2, h3)[id] {
-  scroll-margin-top: 7rem;
+  scroll-margin-top: calc(var(--docs-header-h) + 1rem);
 }
 
 /* 移动端基础排版：避免 iOS 旋转后字号被放大，并让正文更易读。 */
 html {
   -webkit-text-size-adjust: 100%;
-  scroll-padding-top: 6.5rem;
+  scroll-padding-top: calc(var(--docs-header-h) + 1rem);
+  scroll-behavior: smooth;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
 }
 
 @media (max-width: 639px) {

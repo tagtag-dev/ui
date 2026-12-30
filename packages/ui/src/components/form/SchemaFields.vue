@@ -229,7 +229,7 @@ function LeafContent(p: { field: FormFieldSchema }): VNode | VNode[] | null {
 
     <div
       v-else-if="field.container === 'grid'"
-      class="schema-grid schema-span min-w-0"
+      class="schema-grid schema-span min-w-0 gap-4"
       :style="containerStyle(field)"
     >
       <SchemaFields

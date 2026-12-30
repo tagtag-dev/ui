@@ -30,7 +30,7 @@ function midFlowInstance() {
   return completeFlowTask(started, schema(), "t1", {
     now: 2000,
     outcome: "approve",
-    operator: "alice",
+    operator: "manager",
   });
 }
 
@@ -105,7 +105,7 @@ describe("parseFlowInstance", () => {
   it("拒绝非法输入", () => {
     expect(() => parseFlowInstance("{")).toThrow("JSON 格式无效");
     expect(() => parseFlowInstance(null)).toThrow("必须是对象");
-    expect(() => parseFlowInstance({ version: 2 })).toThrow("仅支持 version 1");
+    expect(() => parseFlowInstance({ version: 3 })).toThrow("仅支持 version 1 / 2");
     expect(() => parseFlowInstance({ version: 1, status: "running" })).toThrow("缺少 id");
     expect(() => parseFlowInstance({ version: 1, id: "f", schemaId: "s", status: "bad" })).toThrow(
       "状态无效",

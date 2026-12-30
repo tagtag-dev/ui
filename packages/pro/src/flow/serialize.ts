@@ -1,6 +1,50 @@
 import { cloneFlowSchema, createFlowSchema } from "./operations";
+import { FLOW_ASSIGNEE_RULE_TYPE_VALUES, assigneeRuleNeedsValue } from "./runtime/assignee";
 import { isFlowNodeType } from "./registry";
-import type { FlowEdge, FlowNode, FlowSchemaV1 } from "./types";
+import type {
+  FlowAssigneeRule,
+  FlowFieldAccess,
+  FlowFormBinding,
+  FlowEdge,
+  FlowNode,
+  FlowSchemaV1,
+} from "./types";
+
+const FIELD_ACCESS: FlowFieldAccess[] = ["visible", "readonly", "required", "hidden"];
+
+function parseAssignees(value: unknown): FlowAssigneeRule[] | undefined {
+  if (!Array.isArray(value)) return undefined;
+  const rules: FlowAssigneeRule[] = [];
+  for (const item of value) {
+    if (!isRecord(item)) continue;
+    const type = item.type as FlowAssigneeRule["type"];
+    if (!FLOW_ASSIGNEE_RULE_TYPE_VALUES.includes(type)) continue;
+    const ruleValue = text(item.value);
+    if (assigneeRuleNeedsValue(type) && !ruleValue) continue;
+    rules.push(ruleValue ? { type, value: ruleValue } : { type });
+  }
+  return rules.length > 0 ? rules : undefined;
+}
+
+function parseFormBinding(value: unknown): FlowFormBinding | undefined {
+  if (!isRecord(value)) return undefined;
+  const binding: FlowFormBinding = {};
+  const formId = text(value.formId);
+  if (formId) binding.formId = formId;
+  if (value.mode === "create" || value.mode === "edit" || value.mode === "readonly") {
+    binding.mode = value.mode;
+  }
+  if (isRecord(value.fieldPermissions)) {
+    const permissions: Record<string, FlowFieldAccess> = {};
+    for (const [field, access] of Object.entries(value.fieldPermissions)) {
+      if (FIELD_ACCESS.includes(access as FlowFieldAccess)) {
+        permissions[field] = access as FlowFieldAccess;
+      }
+    }
+    if (Object.keys(permissions).length > 0) binding.fieldPermissions = permissions;
+  }
+  return Object.keys(binding).length > 0 ? binding : undefined;
+}
 
 export interface SerializedFlowSchema {
   version: 1;
@@ -70,8 +114,21 @@ export function parseFlowSchema(input: unknown): FlowSchemaV1 {
     if (y !== undefined) node.y = y;
     const assignee = text(item.assignee);
     if (assignee) node.assignee = assignee;
+    const assignees = parseAssignees(item.assignees);
+    if (assignees) node.assignees = assignees;
+    if (
+      item.approvalMode === "any" ||
+      item.approvalMode === "all" ||
+      item.approvalMode === "sequential"
+    ) {
+      node.approvalMode = item.approvalMode;
+    }
+    const dueInMinutes = numberOrUndefined(item.dueInMinutes);
+    if (dueInMinutes !== undefined && dueInMinutes > 0) node.dueInMinutes = dueInMinutes;
     const formId = text(item.formId);
     if (formId) node.formId = formId;
+    const formBinding = parseFormBinding(item.formBinding);
+    if (formBinding) node.formBinding = formBinding;
     const expression = text(item.expression);
     if (expression) node.expression = expression;
     if (isRecord(item.props)) node.props = item.props;

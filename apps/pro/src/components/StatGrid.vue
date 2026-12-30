@@ -2,45 +2,26 @@
 interface StatItem {
   label: string;
   value: string | number;
-  icon: string;
+  icon?: string;
   tone?: "primary" | "success" | "info" | "warning";
 }
 
-const props = defineProps<{ items: StatItem[] }>();
-
-const toneClass: Record<NonNullable<StatItem["tone"]>, string> = {
-  primary: "bg-primary/10 text-primary",
-  success: "bg-success/10 text-success",
-  info: "bg-info/10 text-info",
-  warning: "bg-warning/10 text-warning",
-};
-
-function toneOf(item: StatItem): string {
-  return toneClass[item.tone ?? "primary"];
-}
+defineProps<{ items: StatItem[] }>();
 </script>
 
 <template>
-  <div
-    class="grid grid-cols-2 gap-px overflow-hidden rounded-2xl border border-default bg-default shadow-xs sm:grid-cols-4"
+  <dl
+    class="grid grid-cols-2 gap-x-4 gap-y-5 border-y border-default py-5 sm:grid-cols-4 sm:gap-x-0 sm:divide-x sm:divide-default sm:py-4"
   >
     <div
-      v-for="item in props.items"
+      v-for="item in items"
       :key="item.label"
-      class="flex items-center gap-3 bg-default px-4 py-4"
+      class="flex min-w-0 flex-col sm:px-4 sm:first:pl-0 sm:last:pr-0"
     >
-      <span
-        class="flex size-9 shrink-0 items-center justify-center rounded-xl"
-        :class="toneOf(item)"
-      >
-        <UIcon :name="item.icon" class="size-4" />
-      </span>
-      <div class="min-w-0">
-        <p class="truncate text-xl font-semibold tracking-tight text-highlighted">
-          {{ item.value }}
-        </p>
-        <p class="truncate text-11 text-muted">{{ item.label }}</p>
-      </div>
+      <dt class="order-2 mt-1 text-xs text-muted">{{ item.label }}</dt>
+      <dd class="biz-stat-value order-1 text-2xl font-semibold text-highlighted tabular-nums">
+        {{ item.value }}
+      </dd>
     </div>
-  </div>
+  </dl>
 </template>

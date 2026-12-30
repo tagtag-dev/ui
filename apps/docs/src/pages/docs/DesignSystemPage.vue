@@ -267,7 +267,7 @@ const related = [
     action-label="下一组：表单"
   />
 
-  <div class="mt-8 space-y-12">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="概述"
       description="设计系统组件是后台页面的「骨架层」：它们决定标题、面板、指标与数据表如何摆放，而不是业务字段本身。页面应先确定骨架，再填充业务组件。"

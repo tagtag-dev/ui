@@ -1,0 +1,50 @@
+/* 让宿主的 Tailwind 扫描 @tagjs/pro 自身使用的类名。
+   宿主在 `@import "@tagjs/ui";` 之后追加 `@import "@tagjs/pro/styles.css";` 即可。 */
+@source "./**/*.{vue,ts}";
+
+@media (pointer: coarse) {
+  [data-flow-viewport] {
+    -webkit-touch-callout: none;
+    overscroll-behavior: contain;
+  }
+  [data-flow-viewport] [data-flow-input],
+  [data-flow-viewport] [data-flow-output] {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  [data-flow-viewport] [data-flow-input] {
+    left: -0.75rem;
+  }
+  [data-flow-viewport] [data-flow-output] {
+    right: -0.75rem;
+  }
+  [data-flow-control] button {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+  [data-flow-toolbar] button,
+  [data-flow-toolbar] a {
+    min-width: 2.25rem;
+    min-height: 2.25rem;
+  }
+  [data-flow-align],
+  [data-flow-distribute],
+  [data-flow-filter-status],
+  [data-flow-task] button,
+  [data-flow-batch-approve],
+  [data-flow-batch-reject],
+  [data-flow-approval-panel] button,
+  [data-flow-runtime-cancel] {
+    min-height: 2.25rem;
+  }
+  [data-flow-task-list] input[type="checkbox"] {
+    width: 1.125rem;
+    height: 1.125rem;
+  }
+  [data-flow-task-list] label {
+    min-height: 2.25rem;
+  }
+  #flow-reject-target {
+    min-height: 2.25rem;
+  }
+}

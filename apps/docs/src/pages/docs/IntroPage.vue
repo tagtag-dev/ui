@@ -57,116 +57,103 @@ const structure = `TagTag-Framework/
 </script>
 
 <template>
-  <div class="space-y-12">
+  <div class="space-y-14">
     <section
-      class="relative overflow-hidden rounded-3xl border border-default bm-soft-blue px-6 py-10 sm:px-10 sm:py-12"
+      class="intro-hero relative overflow-hidden rounded-none border border-default px-6 py-8 sm:px-10 sm:py-12"
     >
       <div
-        class="pointer-events-none absolute -top-20 -right-16 size-64 rounded-full bg-primary/10 blur-3xl"
+        class="pointer-events-none absolute inset-y-0 right-0 hidden w-1/3 vz-blueprint lg:block"
         aria-hidden="true"
       />
       <div class="relative">
-        <p class="text-13 font-bold tracking-[0.18em] text-primary uppercase">Documentation</p>
+        <p class="vz-label flex items-center gap-2">
+          <span class="vz-status-dot" aria-hidden="true" />
+          Documentation / v{{ SITE.version }}
+        </p>
         <h1
-          class="mt-4 text-3xl font-bold tracking-[-0.04em] text-balance text-highlighted sm:text-4xl lg:text-display-lg"
+          class="mt-5 text-3xl font-semibold tracking-[-0.04em] text-balance text-highlighted sm:text-4xl lg:text-display-lg"
         >
           TAGTAG UI 文档
         </h1>
-        <p class="mt-4 max-w-3xl text-base leading-[1.85] text-pretty text-muted sm:text-lg">
+        <p class="mt-4 max-w-2xl text-base leading-relaxed text-pretty text-muted sm:text-lg">
           一套建立在 Nuxt UI 之上、同时支持 Vite+ / Vue 3 与 Nuxt 4
           的企业级组件库。文档站本身也完全由
-          <code class="rounded-sm bg-default/70 px-1.5 py-0.5 font-mono text-sm">@tagjs/ui</code>
+          <code class="vz-mono rounded-sm border border-default bg-default px-1.5 py-0.5 text-sm"
+            >@tagjs/ui</code
+          >
           构建。
         </p>
         <div class="mt-8 flex flex-wrap gap-2.5">
-          <UButton
-            to="/docs/getting-started"
-            label="快速开始"
-            icon="i-lucide-arrow-right"
-            trailing
-            class="rounded-full bg-inverted px-5 text-inverted hover:opacity-85"
-          />
-          <UButton
-            to="/docs/cli"
-            color="neutral"
-            variant="outline"
-            label="用 CLI 创建项目"
-            icon="i-lucide-terminal"
-            class="rounded-full"
-          />
+          <RouterLink to="/docs/getting-started" class="vz-btn vz-btn-primary px-5">
+            快速开始
+            <UIcon name="i-lucide-arrow-right" class="size-3.5" />
+          </RouterLink>
+          <RouterLink to="/docs/cli" class="vz-btn vz-btn-secondary">
+            <UIcon name="i-lucide-terminal" class="size-4" />
+            用 CLI 创建项目
+          </RouterLink>
         </div>
       </div>
     </section>
 
     <section aria-labelledby="docs-start-title">
-      <h2
-        id="docs-start-title"
-        class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl"
-      >
-        从哪里开始
-      </h2>
-      <p class="mt-2 text-15 leading-[1.8] text-muted">
-        按目标挑一条路径：先跑起来，再逐步深入组件、令牌与工程约定。
-      </p>
-      <div class="mt-6 grid gap-4 sm:grid-cols-2">
-        <RouterLink
-          v-for="(entry, index) in entries.slice(0, 2)"
-          :key="entry.to"
-          :to="entry.to"
-          class="group relative flex min-h-44 flex-col overflow-hidden rounded-2xl border border-default p-6 transition-transform duration-slow hover:-translate-y-0.5 sm:p-7"
-          :class="index === 0 ? 'bm-soft-blue' : 'bm-soft-primary'"
-        >
-          <span
-            class="grid size-10 place-items-center rounded-xl bg-default/80 text-primary shadow-card"
+      <div class="flex flex-col justify-between gap-2 sm:flex-row sm:items-end">
+        <div>
+          <h2
+            id="docs-start-title"
+            class="text-xl font-semibold tracking-[-0.025em] text-highlighted sm:text-2xl"
           >
-            <UIcon :name="entry.icon" class="size-5" />
-          </span>
-          <h3 class="mt-7 text-lg font-semibold tracking-[-0.02em] text-highlighted">
-            {{ entry.title }}
-          </h3>
-          <p class="mt-1.5 flex-1 text-15 leading-[1.8] text-muted">{{ entry.description }}</p>
-          <span class="mt-4 inline-flex items-center gap-1 text-xs font-medium text-primary">
-            阅读文档
-            <UIcon
-              name="i-lucide-arrow-right"
-              class="size-3.5 transition-transform duration-normal group-hover:translate-x-0.5"
-            />
-          </span>
-        </RouterLink>
+            从哪里开始
+          </h2>
+          <p class="mt-2 text-sm leading-relaxed text-muted sm:text-base">
+            按目标挑一条路径：先跑起来，再逐步深入组件、令牌与工程约定。
+          </p>
+        </div>
+        <p class="vz-mono text-11 text-dimmed">6 PATHS</p>
       </div>
 
-      <div class="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div class="entry-grid mt-6 rounded-none">
         <RouterLink
-          v-for="entry in entries.slice(2)"
+          v-for="(entry, index) in entries"
           :key="entry.to"
           :to="entry.to"
-          class="group flex flex-col rounded-2xl border border-default bg-default p-5 transition-[transform,box-shadow,border-color] hover:border-primary/30 hover:shadow-pop motion-safe:hover:-translate-y-0.5"
+          class="entry-cell group flex flex-col p-6"
         >
-          <span class="grid size-9 place-items-center rounded-xl bg-elevated text-primary">
-            <UIcon :name="entry.icon" class="size-4.5" />
-          </span>
-          <h3 class="mt-5 flex items-center gap-1 text-sm font-semibold text-highlighted">
+          <div class="flex items-center justify-between gap-3">
+            <span
+              class="grid size-9 place-items-center rounded-none border border-default bg-default text-primary"
+            >
+              <UIcon :name="entry.icon" class="size-4" />
+            </span>
+            <span class="vz-mono text-10 text-dimmed">0{{ index + 1 }}</span>
+          </div>
+          <h3
+            class="mt-6 flex items-center gap-1.5 text-base font-semibold tracking-[-0.015em] text-highlighted"
+          >
             {{ entry.title }}
             <UIcon
-              name="i-lucide-arrow-right"
-              class="size-3.5 text-primary opacity-0 transition group-hover:translate-x-0.5 group-hover:opacity-100"
+              name="i-lucide-arrow-up-right"
+              class="size-3.5 text-dimmed transition-transform duration-normal group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
             />
           </h3>
-          <p class="mt-1.5 flex-1 text-13 leading-[1.75] text-muted">{{ entry.description }}</p>
+          <p class="mt-2 flex-1 text-sm leading-relaxed text-muted">{{ entry.description }}</p>
         </RouterLink>
       </div>
     </section>
 
-    <div class="grid gap-5 lg:grid-cols-[1.1fr_0.9fr]">
-      <section class="min-w-0 rounded-2xl border border-default bg-default p-6">
-        <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
-          <UIcon name="i-lucide-folder-tree" class="size-4 text-primary" />
-          仓库结构
-        </h2>
-        <p class="mt-2 text-sm text-muted">
-          文档站位于 <code class="font-mono text-xs">apps/docs</code>，与
-          <code class="font-mono text-xs">admin</code>、
-          <code class="font-mono text-xs">nuxt</code> 同级，共享工作区版本目录。
+    <div class="grid gap-4 lg:grid-cols-[1.1fr_0.9fr]">
+      <section class="min-w-0 rounded-none border border-default bg-default p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
+            <UIcon name="i-lucide-folder-tree" class="size-4 text-primary" />
+            仓库结构
+          </h2>
+          <span class="vz-mono text-10 text-dimmed">MONOREPO</span>
+        </div>
+        <p class="mt-3 text-sm leading-relaxed text-muted">
+          文档站位于 <code class="vz-mono text-xs">apps/docs</code>，与
+          <code class="vz-mono text-xs">admin</code>、<code class="vz-mono text-xs">nuxt</code>
+          同级，共享工作区版本目录。
           <a
             :href="SITE.repoUrl"
             target="_blank"
@@ -174,22 +161,25 @@ const structure = `TagTag-Framework/
             class="inline-flex items-center gap-1 font-medium text-primary hover:underline"
           >
             <UIcon name="i-lucide-github" class="size-3.5" />
-            在 GitHub 查看源码
+            GitHub
           </a>
         </p>
         <pre
           tabindex="0"
           aria-label="仓库结构"
-          class="mt-3 max-w-full overflow-x-auto rounded-lg border border-default bg-elevated/40 px-4 py-3 font-mono text-xs leading-6 text-muted"
+          class="vz-mono mt-4 max-w-full overflow-x-auto rounded-none border border-default bg-elevated/40 px-4 py-3 text-xs leading-6 text-muted"
           >{{ structure }}</pre>
       </section>
 
-      <section class="min-w-0 rounded-2xl border border-default bg-default p-6">
-        <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
-          <UIcon name="i-lucide-compass" class="size-4 text-primary" />
-          阅读建议
-        </h2>
-        <ul class="mt-3 space-y-3">
+      <section class="min-w-0 rounded-none border border-default bg-default p-6 sm:p-7">
+        <div class="flex items-center justify-between gap-2">
+          <h2 class="flex items-center gap-2 text-base font-semibold text-highlighted">
+            <UIcon name="i-lucide-compass" class="size-4 text-primary" />
+            阅读建议
+          </h2>
+          <span class="vz-mono text-10 text-dimmed">GUIDE</span>
+        </div>
+        <ul class="mt-4 space-y-3.5">
           <li
             v-for="(item, index) in [
               '第一次接触：用 CLI 一键生成模板，或读快速开始手动接入。',
@@ -200,33 +190,66 @@ const structure = `TagTag-Framework/
               '要扩展框架：读架构与约定，先满足组件泛用性契约。',
             ]"
             :key="item"
-            class="flex gap-2.5 text-sm"
+            class="flex gap-3 text-sm"
           >
-            <span
-              class="mt-0.5 grid size-5 shrink-0 place-items-center rounded-full bg-elevated text-11 font-medium text-muted"
-            >
-              {{ index + 1 }}
-            </span>
+            <span class="vz-mono mt-0.5 text-11 font-semibold text-dimmed">0{{ index + 1 }}</span>
             <span class="leading-relaxed text-muted">{{ item }}</span>
           </li>
         </ul>
       </section>
     </div>
 
-    <section aria-labelledby="docs-domains-title">
-      <h2 id="docs-domains-title" class="text-base font-semibold text-highlighted">组件域</h2>
-      <div class="mt-3 flex flex-wrap gap-2">
+    <section aria-labelledby="docs-domains-title" class="border-t border-default pt-8">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <h2 id="docs-domains-title" class="text-base font-semibold text-highlighted">组件域</h2>
+        <span class="vz-mono text-11 text-dimmed">{{ TOTAL_COMPONENTS }} COMPONENTS</span>
+      </div>
+      <div class="mt-4 flex flex-wrap gap-2">
         <RouterLink
           v-for="category in COMPONENT_CATEGORIES"
           :key="category.key"
           :to="`/docs/components/${category.key}`"
-          class="inline-flex items-center gap-1.5 rounded-lg border border-default bg-default px-2.5 py-1.5 text-xs text-muted transition-colors hover:border-primary/40 hover:text-primary"
+          class="inline-flex items-center gap-2 rounded-none border border-default bg-default px-3 py-2 text-xs font-medium text-muted transition-colors duration-fast hover:border-primary/50 hover:text-primary"
         >
           <UIcon :name="category.icon" class="size-3.5" />
           {{ category.title }}
-          <span class="text-11 text-dimmed">{{ category.components.length }}</span>
+          <span class="vz-mono text-10 text-dimmed">{{ category.components.length }}</span>
         </RouterLink>
       </div>
     </section>
   </div>
 </template>
+
+<style scoped>
+.intro-hero {
+  background-color: var(--vz-ceramic-soft);
+}
+
+.entry-grid {
+  display: grid;
+  gap: 1px;
+  border: 1px solid var(--vz-line);
+  background-color: var(--vz-line);
+}
+
+@media (min-width: 40rem) {
+  .entry-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .entry-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+.entry-cell {
+  background-color: var(--vz-bg);
+  transition: background-color var(--duration-normal) var(--ease-out-expo);
+}
+
+.entry-cell:hover {
+  background-color: var(--vz-ceramic-soft);
+}
+</style>

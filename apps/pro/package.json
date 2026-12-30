@@ -2,7 +2,7 @@
   "name": "@tagjs/pro-example",
   "version": "0.1.0",
   "private": true,
-  "description": "TagTag Pro 演示站 —— 低代码表单设计器实例",
+  "description": "TAGTAG PRO 演示站 —— 低代码表单设计器实例",
   "type": "module",
   "scripts": {
     "dev": "vp dev",

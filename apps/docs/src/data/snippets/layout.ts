@@ -201,7 +201,7 @@ export const backTopCode = vueSfc(
 );
 
 export const affixCode = vueSfc(
-  `<Affix :offset-top="12" @change="onAffix">
+  `<Affix :offset-top="64" :z-index="10" @change="onAffix">
   <div class="flex items-center justify-between gap-4 rounded-lg border border-default bg-default px-4 py-2 shadow-sm">
     <span>批量操作栏 · 已选 {{ selected }} 项</span>
     <UButton size="xs" label="执行操作" />

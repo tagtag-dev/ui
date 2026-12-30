@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, ref } from "vue";
+import { computed, onBeforeUnmount, shallowRef } from "vue";
 import { SITE } from "@/config/site";
 import { isNuxtMode } from "@/composables/useDocsMode";
 import { copyText } from "@/lib/clipboard";
+import HeroStack from "./HeroStack.vue";
 
 const installCommand = computed(() =>
   isNuxtMode.value
@@ -10,34 +11,7 @@ const installCommand = computed(() =>
     : "pnpm add @tagjs/ui @nuxt/ui tailwindcss vue vue-router pinia ofetch @tagjs/core",
 );
 
-const heroCards = [
-  {
-    title: "企业级外壳",
-    description: "AppShell 统一门户与后台：多级导航、页签、启动器、全局搜索与主题设置开箱即用。",
-    icon: "i-lucide-layout-template",
-    to: "/docs/components/shell",
-    action: "立即查看",
-    tone: "bm-tile-blue",
-  },
-  {
-    title: `${SITE.version} · 全量组件`,
-    description: "从设计系统、声明式表单到生产级数据表与主题化图表，业务页高频组合一次到位。",
-    icon: "i-lucide-blocks",
-    to: "/docs/components",
-    action: "浏览组件",
-    tone: "bm-tile-purple",
-  },
-  {
-    title: "语义令牌与主题引擎",
-    description: "主色、中性色、圆角、字号与明暗模式全部落到 --ui-* 令牌，切换即时生效。",
-    icon: "i-lucide-palette",
-    to: "/docs/theming",
-    action: "阅读文档",
-    tone: "bm-tile-cyan",
-  },
-] as const;
-
-const copyState = ref<"idle" | "copied" | "failed">("idle");
+const copyState = shallowRef<"idle" | "copied" | "failed">("idle");
 let copyTimer: number | undefined;
 
 async function copyInstall(): Promise<void> {
@@ -71,141 +45,169 @@ const copyMessage = computed(
       idle: "",
     })[copyState.value],
 );
+
+const heroEntries = [
+  {
+    title: "企业级外壳",
+    code: "APP SHELL",
+    description: "多级导航、页签、启动器与全局搜索开箱即用。",
+    icon: "i-lucide-layout-template",
+    to: "/docs/components/shell",
+  },
+  {
+    title: `${SITE.version} · 全量组件`,
+    code: "UI LIBRARY",
+    description: "设计系统、声明式表单与生产级数据表。",
+    icon: "i-lucide-blocks",
+    to: "/docs/components",
+  },
+  {
+    title: "语义令牌与主题",
+    code: "DESIGN TOKENS",
+    description: "主色、圆角、字号与明暗模式即时联动。",
+    icon: "i-lucide-palette",
+    to: "/docs/theming",
+  },
+] as const;
 </script>
 
 <template>
-  <section class="relative overflow-hidden" aria-labelledby="hero-title">
-    <div class="pointer-events-none absolute inset-0 bm-aura" aria-hidden="true" />
-    <div class="pointer-events-none absolute inset-0 docs-grid opacity-60" aria-hidden="true" />
+  <section aria-labelledby="hero-title">
+    <div class="vz-wrap">
+      <div class="relative px-4 pt-12 pb-8 sm:px-6 sm:pt-16 lg:px-10 lg:pt-20">
+        <div
+          class="pointer-events-none absolute inset-0 vz-blueprint opacity-40"
+          aria-hidden="true"
+        />
 
-    <div
-      class="relative mx-auto w-full max-w-375 px-4 pt-16 pb-20 sm:px-6 sm:pt-24 sm:pb-24 lg:px-8 lg:pt-28"
-    >
-      <div class="mx-auto max-w-4xl text-center">
-        <p
-          class="inline-flex items-center gap-2 rounded-full border border-default bg-default/70 px-3.5 py-1.5 text-xs font-medium text-muted backdrop-blur"
-        >
-          <span aria-hidden="true" class="size-1.5 rounded-full bg-primary" />
-          {{ SITE.tagline }}
-        </p>
+        <div class="relative mx-auto max-w-4xl text-center">
+          <p
+            class="vz-mono inline-flex items-center gap-2.5 rounded-none border border-default bg-default px-2.5 py-1.5 text-11 font-medium text-muted"
+          >
+            <span class="vz-status-dot" aria-hidden="true" />
+            <span class="text-highlighted">tagtag / framework</span>
+            <span aria-hidden="true" class="text-dimmed">/</span>
+            <span>v{{ SITE.version }}</span>
+          </p>
 
-        <h1
-          id="hero-title"
-          class="mt-7 text-display font-bold tracking-[-0.045em] text-balance text-highlighted sm:text-5xl lg:text-display-xl xl:text-6xl 2xl:text-display-2xl"
-        >
-          <span class="whitespace-nowrap">不止组件，</span
-          ><span class="whitespace-nowrap">构建<span class="text-primary">可信界面</span></span>
-        </h1>
+          <h1 id="hero-title" class="vz-hero-title text-balance text-highlighted">
+            <span class="block">不止组件，</span>
+            <span class="block">构建可信界面</span>
+          </h1>
 
-        <p
-          class="mx-auto mt-6 max-w-2xl text-base leading-[1.85] text-pretty text-muted sm:text-lg"
-        >
-          从外壳、设计系统到表单、表格与主题令牌，一套建立在 Nuxt UI 语义令牌之上、可直接落地的 Vue
-          3 组件库。网站本身也完全由它构建。
-        </p>
+          <p
+            class="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-pretty text-muted sm:text-lg"
+          >
+            从外壳、设计系统到表单、表格与主题令牌，一套建立在 Nuxt UI 语义令牌之上、同时支持 Vue 3
+            与 Nuxt 4 的组件库。本站也完全由它构建。
+          </p>
 
-        <!--  BIGMODEL 风格命令条：渐变光晕 + 胶囊输入框  -->
-        <div class="relative mx-auto mt-10 max-w-4xl">
-          <div
-            class="pointer-events-none absolute -inset-x-6 -bottom-4 top-4 rounded-full bm-command-glow"
-            aria-hidden="true"
-          />
-          <div class="relative rounded-full bm-command-ring p-px shadow-pop">
-            <div class="flex items-center gap-2 rounded-full bg-default py-2 ps-5 pe-2 text-start">
-              <UIcon name="i-lucide-terminal" class="size-4 shrink-0 text-primary" />
-              <span class="min-w-0 flex-1 truncate font-mono text-11 text-muted sm:text-13">{{
-                installCommand
-              }}</span>
+          <div class="mx-auto mt-8 max-w-3xl">
+            <div
+              class="flex items-center gap-2 rounded-none border border-default bg-default p-1.5 ps-3.5 text-start sm:ps-4"
+            >
+              <span class="vz-mono shrink-0 text-sm font-semibold text-primary" aria-hidden="true">
+                $
+              </span>
+              <code
+                class="vz-mono min-w-0 flex-1 truncate text-11 text-highlighted sm:text-13"
+                :title="installCommand"
+              >
+                {{ installCommand }}
+              </code>
               <button
                 type="button"
                 :title="installCommand"
                 :aria-label="copyState === 'copied' ? '安装命令已复制' : '复制安装命令'"
-                class="inline-flex shrink-0 items-center gap-1 rounded-full px-2.5 py-1.5 text-12 text-dimmed transition-colors hover:bg-elevated hover:text-default active:scale-95"
-                :class="copyState === 'copied' ? 'text-success' : ''"
+                class="inline-flex h-9 shrink-0 items-center gap-1.5 rounded-none px-2.5 text-xs font-medium text-muted transition-colors duration-fast hover:bg-elevated hover:text-highlighted"
                 @click="copyInstall"
               >
                 <UIcon :name="copyIcon" class="size-3.5" />
                 <span class="hidden sm:inline">{{ copyLabel }}</span>
               </button>
-              <UButton
+              <RouterLink
                 to="/docs/getting-started"
-                label="快速开始"
-                icon="i-lucide-arrow-right"
-                trailing
-                size="sm"
-                class="shrink-0 rounded-full bg-inverted px-4 text-inverted hover:opacity-85"
-              />
+                class="vz-btn vz-btn-primary shrink-0 px-3.5 sm:px-4"
+              >
+                <span class="hidden sm:inline">快速开始</span>
+                <span class="sm:hidden">开始</span>
+                <UIcon name="i-lucide-arrow-right" class="size-3.5" />
+              </RouterLink>
+            </div>
+            <span class="sr-only" aria-live="polite">{{ copyMessage }}</span>
+
+            <div
+              class="vz-mono mt-4 flex flex-wrap items-center justify-center gap-x-4 gap-y-2 text-11 text-muted"
+            >
+              <RouterLink
+                to="/docs/cli"
+                class="inline-flex items-center gap-1.5 rounded-none transition-colors duration-fast hover:text-primary"
+              >
+                <UIcon name="i-lucide-terminal" class="size-3.5" />
+                pnpm dlx @tagjs/cli init my-admin
+                <UIcon name="i-lucide-arrow-right" class="size-3" />
+              </RouterLink>
+              <span class="hidden sm:inline text-dimmed" aria-hidden="true">/</span>
+              <span>MIT License</span>
+              <span class="hidden text-dimmed sm:inline" aria-hidden="true">·</span>
+              <span>Semantic Tokens</span>
+              <span class="hidden text-dimmed sm:inline" aria-hidden="true">·</span>
+              <a
+                :href="SITE.repoUrl"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="inline-flex items-center gap-1 rounded-none transition-colors duration-fast hover:text-primary"
+              >
+                GitHub
+                <UIcon name="i-lucide-arrow-up-right" class="size-3" />
+              </a>
             </div>
           </div>
-          <span class="sr-only" aria-live="polite">{{ copyMessage }}</span>
         </div>
 
-        <div
-          class="mt-6 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-dimmed"
-        >
-          <RouterLink
-            to="/docs/cli"
-            class="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
-          >
-            <UIcon name="i-lucide-sparkles" class="size-3.5" />
-            pnpm dlx @tagjs/cli init my-admin
-            <UIcon name="i-lucide-arrow-right" class="size-3" />
-          </RouterLink>
-          <span class="hidden sm:inline" aria-hidden="true">·</span>
-          <span class="inline-flex items-center gap-1.5">
-            <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
-            MIT 开源
-          </span>
-          <span class="inline-flex items-center gap-1.5">
-            <UIcon name="i-lucide-circle-check" class="size-3.5 text-success" />
-            100% 语义令牌
-          </span>
-          <a
-            :href="SITE.repoUrl"
-            target="_blank"
-            rel="noopener noreferrer"
-            class="inline-flex items-center gap-1.5 transition-colors hover:text-primary"
-          >
-            <UIcon name="i-lucide-github" class="size-3.5" />
-            GitHub
-          </a>
+        <div class="mt-4 -mb-2 sm:mt-0">
+          <HeroStack />
         </div>
       </div>
 
-      <!-- 旗舰卡片：参考 BigModel 首屏三色渐变卡片  -->
-      <div class="mt-16 grid gap-4 sm:mt-20 md:grid-cols-3 lg:gap-5">
+      <div class="grid border-t border-default md:grid-cols-3 md:divide-x md:divide-default">
         <RouterLink
-          v-for="card in heroCards"
-          :key="card.title"
-          :to="card.to"
-          class="group relative flex min-h-56 flex-col overflow-hidden rounded-2xl p-6 text-inverted ring-1 ring-inset ring-inverted/10 transition-[transform,box-shadow] duration-slow hover:-translate-y-1 hover:shadow-pop sm:p-7"
-          :class="card.tone"
+          v-for="item in heroEntries"
+          :key="item.title"
+          :to="item.to"
+          class="group flex items-center justify-between gap-4 border-b border-default px-5 py-5 transition-colors duration-normal last:border-b-0 hover:bg-elevated/60 md:border-b-0 sm:px-6 sm:py-6"
         >
-          <div
-            class="pointer-events-none absolute -top-12 -right-12 size-40 rounded-full bg-inverted/10 blur-2xl"
-            aria-hidden="true"
-          />
-          <div class="relative flex items-center justify-between gap-3">
-            <span class="grid size-10 place-items-center rounded-xl bg-inverted/10">
-              <UIcon :name="card.icon" class="size-5" />
+          <div class="flex min-w-0 items-start gap-3.5">
+            <span
+              class="grid size-10 shrink-0 place-items-center rounded-none border border-default bg-default text-primary"
+            >
+              <UIcon :name="item.icon" class="size-4.5" />
             </span>
-            <UIcon
-              name="i-lucide-arrow-up-right"
-              class="size-4 opacity-70 transition-transform duration-normal group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:opacity-100"
-            />
+            <div class="min-w-0">
+              <p class="vz-mono text-10 font-medium tracking-widest text-dimmed">{{ item.code }}</p>
+              <h2 class="mt-0.5 text-base font-semibold tracking-tight text-highlighted">
+                {{ item.title }}
+              </h2>
+              <p class="mt-1 text-xs leading-relaxed text-muted">{{ item.description }}</p>
+            </div>
           </div>
-          <h2 class="relative mt-8 text-xl font-semibold tracking-[-0.02em] sm:text-2xl">
-            {{ card.title }}
-          </h2>
-          <p class="relative mt-2.5 flex-1 text-13 leading-[1.7] opacity-85">
-            {{ card.description }}
-          </p>
-          <span class="relative mt-5 inline-flex items-center gap-1 text-xs font-medium">
-            {{ card.action }}
-            <UIcon name="i-lucide-arrow-right" class="size-3.5" />
-          </span>
+          <UIcon
+            name="i-lucide-arrow-up-right"
+            class="size-4 shrink-0 text-dimmed transition-[transform,color] duration-normal group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary"
+          />
         </RouterLink>
       </div>
     </div>
   </section>
 </template>
+
+<style scoped>
+.vz-hero-title {
+  margin-top: 1.5rem;
+  font-family: var(--vz-font-sans);
+  font-size: clamp(2.5rem, 5.8vw, 4.5rem);
+  font-weight: 600;
+  line-height: 1.06;
+  letter-spacing: -0.045em;
+}
+</style>

@@ -101,7 +101,7 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
 
 <template>
   <div
-    class="code-block group relative overflow-hidden rounded-xl border border-default bg-elevated/40"
+    class="code-block group relative overflow-hidden rounded-none border border-default bg-elevated/40"
     :class="bare ? '' : 'my-3'"
   >
     <div

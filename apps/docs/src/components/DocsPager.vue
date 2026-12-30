@@ -31,15 +31,17 @@ const next = computed(() =>
     <RouterLink
       v-if="prev"
       :to="prev.to"
-      class="group flex min-w-0 flex-1 items-center gap-3 rounded-2xl border border-default bg-default p-4 transition-[border-color,background-color,box-shadow] hover:border-primary/40 hover:bg-elevated/40 hover:shadow-pop"
+      class="group flex min-w-0 flex-1 items-center gap-3 rounded-none border border-default bg-default p-4 transition-colors duration-normal hover:border-primary/40 hover:bg-elevated/40"
     >
       <UIcon
         name="i-lucide-arrow-left"
-        class="size-4 shrink-0 text-dimmed transition-colors group-hover:text-primary"
+        class="size-4 shrink-0 text-dimmed transition-colors duration-fast group-hover:text-primary"
       />
       <span class="min-w-0">
-        <span class="block text-12 text-dimmed">上一篇</span>
-        <span class="mt-0.5 block truncate text-15 font-medium text-default">{{ prev.label }}</span>
+        <span class="vz-mono block text-10 tracking-wider text-dimmed uppercase">Previous</span>
+        <span class="mt-1 block truncate text-sm font-semibold text-highlighted sm:text-base">{{
+          prev.label
+        }}</span>
       </span>
     </RouterLink>
     <span v-else class="hidden flex-1 sm:block" />
@@ -47,15 +49,17 @@ const next = computed(() =>
     <RouterLink
       v-if="next"
       :to="next.to"
-      class="group flex min-w-0 flex-1 items-center justify-end gap-3 rounded-2xl border border-default bg-default p-4 text-right transition-[border-color,background-color,box-shadow] hover:border-primary/40 hover:bg-elevated/40 hover:shadow-pop"
+      class="group flex min-w-0 flex-1 items-center justify-end gap-3 rounded-none border border-default bg-default p-4 text-right transition-colors duration-normal hover:border-primary/40 hover:bg-elevated/40"
     >
       <span class="min-w-0">
-        <span class="block text-12 text-dimmed">下一篇</span>
-        <span class="mt-0.5 block truncate text-15 font-medium text-default">{{ next.label }}</span>
+        <span class="vz-mono block text-10 tracking-wider text-dimmed uppercase">Next</span>
+        <span class="mt-1 block truncate text-sm font-semibold text-highlighted sm:text-base">{{
+          next.label
+        }}</span>
       </span>
       <UIcon
         name="i-lucide-arrow-right"
-        class="size-4 shrink-0 text-dimmed transition-colors group-hover:text-primary"
+        class="size-4 shrink-0 text-dimmed transition-colors duration-fast group-hover:text-primary"
       />
     </RouterLink>
   </nav>

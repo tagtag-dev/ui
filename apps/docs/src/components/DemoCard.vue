@@ -14,6 +14,8 @@ const props = withDefaults(
     id?: string;
     /** 预览区去掉内边距（表格类组件用）。 */
     flush?: boolean;
+    /** 预览区不加边框、背景与内边距（演示组件自带外框时用）。 */
+    bare?: boolean;
     /** 标题层级：默认 h3（嵌在章节内），独立成节时用 2。 */
     level?: 2 | 3;
   }>(),
@@ -24,6 +26,7 @@ const props = withDefaults(
     filename: undefined,
     id: undefined,
     flush: false,
+    bare: false,
     level: 3,
   },
 );
@@ -89,8 +92,15 @@ onBeforeUnmount(() => window.clearTimeout(copyTimer));
 
     <div
       data-docs-preview
-      class="rounded-xl border border-default bg-default"
-      :class="flush ? 'overflow-hidden' : 'p-4 sm:p-5'"
+      class="@container min-w-0"
+      :class="
+        bare
+          ? ''
+          : [
+              'rounded-none border border-default bg-default',
+              flush ? 'overflow-hidden' : 'p-4 sm:p-5',
+            ]
+      "
     >
       <slot />
     </div>

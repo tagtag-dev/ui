@@ -47,6 +47,13 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "description": ""
       },
       {
+        "name": "binding",
+        "type": "FormBinding",
+        "optional": true,
+        "description": "节点 / 场景表单绑定：只读模式与字段访问权限。",
+        "default": "undefined"
+      },
+      {
         "name": "initialState",
         "type": "Record<string, unknown>",
         "optional": true,
@@ -466,6 +473,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "type": "FlowRuntimeOverlay",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "forms",
+        "type": "Array<{ value: string; label?: string; fields?: Array<{ name: string; label?: string }>; }>",
+        "optional": true,
+        "description": "可选表单列表，用于在属性面板中配置字段权限。"
       }
     ],
     "emits": [
@@ -504,12 +517,46 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "name": "runtime",
         "type": "FlowRuntimeOverlay",
         "optional": true,
-        "description": ""
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "readonly",
+        "type": "boolean",
+        "optional": true,
+        "description": "只读进度图模式：禁用编辑交互，仅保留缩放 / 平移 / 适应画布。",
+        "default": "false"
+      },
+      {
+        "name": "snapToGrid",
+        "type": "boolean",
+        "optional": true,
+        "description": "拖拽时是否吸附 8px 网格，默认开启。",
+        "default": "true"
+      },
+      {
+        "name": "height",
+        "type": "string",
+        "optional": true,
+        "description": "画布视口高度，支持任意 CSS 长度。",
+        "default": "\"560px\""
       }
     ],
     "emits": [
       {
         "name": "select-node",
+        "type": "[key: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "select-nodes",
+        "type": "[keys: string[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "toggle-node",
         "type": "[key: string]",
         "optional": false,
         "description": ""
@@ -533,6 +580,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "description": ""
       },
       {
+        "name": "move-nodes",
+        "type": "[positions: Record<string, { x: number; y: number }>]",
+        "optional": false,
+        "description": ""
+      },
+      {
         "name": "move-end",
         "type": "[]",
         "optional": false,
@@ -547,6 +600,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
       {
         "name": "add-node",
         "type": "[type: FlowNodeType, x: number, y: number]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "view-change",
+        "type": "[view: FlowViewport]",
         "optional": false,
         "description": ""
       }
@@ -584,6 +643,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "description": ""
       },
       {
+        "name": "nodes",
+        "type": "FlowNode[]",
+        "optional": true,
+        "description": ""
+      },
+      {
         "name": "upstream",
         "type": "FlowNode | null",
         "optional": true,
@@ -598,6 +663,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
       {
         "name": "definition",
         "type": "FlowNodeDefinition",
+        "optional": true,
+        "description": ""
+      },
+      {
+        "name": "forms",
+        "type": "Array<{ value: string; label?: string; fields?: Array<{ name: string; label?: string }>; }>",
         "optional": true,
         "description": ""
       }
@@ -616,6 +687,12 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
         "description": ""
       },
       {
+        "name": "reconnect-edge",
+        "type": "[patch: { from?: string; to?: string }]",
+        "optional": false,
+        "description": ""
+      },
+      {
         "name": "remove",
         "type": "[]",
         "optional": false,
@@ -623,6 +700,379 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "duplicate",
+        "type": "[]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "FlowProgress",
+    "source": "packages/pro/src/flow/runtime/components/FlowProgress.vue",
+    "props": [
+      {
+        "name": "schema",
+        "type": "FlowSchemaV1",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "instance",
+        "type": "FlowInstance | null",
+        "optional": true,
+        "description": "",
+        "default": "null"
+      },
+      {
+        "name": "runtime",
+        "type": "FlowRuntimeOverlay",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "height",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"420px\""
+      },
+      {
+        "name": "autoFit",
+        "type": "boolean",
+        "optional": true,
+        "description": "挂载与实例切换时自动适应画布，默认开启。",
+        "default": "true"
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "FlowTaskList",
+    "source": "packages/pro/src/flow/runtime/components/FlowTaskList.vue",
+    "props": [
+      {
+        "name": "tasks",
+        "type": "readonly FlowTask[]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"待办任务\""
+      },
+      {
+        "name": "defaultStatus",
+        "type": "FlowTaskFilterStatus",
+        "optional": true,
+        "description": "",
+        "default": "\"open\""
+      },
+      {
+        "name": "assignee",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "nodeKey",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "selectable",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "showFilters",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "emptyText",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"当前没有符合条件的任务\""
+      }
+    ],
+    "emits": [
+      {
+        "name": "action",
+        "type": "[action: \"approve\" | \"reject\" | \"claim\", task: FlowTask]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "batch-action",
+        "type": "[action: \"approve\" | \"reject\", tasks: FlowTask[]]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "open",
+        "type": "[task: FlowTask]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "FlowApprovalPanel",
+    "source": "packages/pro/src/flow/runtime/components/FlowApprovalPanel.vue",
+    "props": [
+      {
+        "name": "task",
+        "type": "FlowTask | null",
+        "optional": true,
+        "description": "",
+        "default": "null"
+      },
+      {
+        "name": "schema",
+        "type": "FlowSchemaV1",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "formSchema",
+        "type": "FormSchemaV1 | null",
+        "optional": true,
+        "description": "",
+        "default": "null"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "disabled",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "showActions",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "true"
+      },
+      {
+        "name": "submitLabel",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"通过并提交\""
+      }
+    ],
+    "emits": [
+      {
+        "name": "submit",
+        "type": "[ payload: { taskKey: string; outcome: FlowOutcome; comment?: string; formData?: Record<string, unknown>; attachments?: FlowAttachment[]; rejectTo?: string; }, ]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "claim",
+        "type": "[taskKey: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "transfer",
+        "type": "[payload: { taskKey: string; to: string }]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "delegate",
+        "type": "[payload: { taskKey: string; to: string }]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "addSign",
+        "type": "[payload: { taskKey: string; to: string }]",
+        "optional": false,
+        "description": ""
+      }
+    ],
+    "slots": []
+  },
+  {
+    "name": "FlowTimeline",
+    "source": "packages/pro/src/flow/runtime/components/FlowTimeline.vue",
+    "props": [
+      {
+        "name": "instance",
+        "type": "FlowInstance | null",
+        "optional": true,
+        "description": "",
+        "default": "null"
+      },
+      {
+        "name": "entries",
+        "type": "FlowHistoryEntry[]",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"审批时间线\""
+      },
+      {
+        "name": "reverse",
+        "type": "boolean",
+        "optional": true,
+        "description": "倒序展示（最新在最上）。",
+        "default": "false"
+      },
+      {
+        "name": "limit",
+        "type": "number",
+        "optional": true,
+        "description": "",
+        "default": "undefined"
+      }
+    ],
+    "emits": [],
+    "slots": []
+  },
+  {
+    "name": "FlowRuntimePanel",
+    "source": "packages/pro/src/flow/runtime/components/FlowRuntimePanel.vue",
+    "props": [
+      {
+        "name": "instance",
+        "type": "FlowInstance",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "schema",
+        "type": "FlowSchemaV1",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "formSchemas",
+        "type": "Record<string, FormSchemaV1>",
+        "optional": true,
+        "description": "表单 Schema 字典：键为表单 id。",
+        "default": "() => ({})"
+      },
+      {
+        "name": "loading",
+        "type": "boolean",
+        "optional": true,
+        "description": "",
+        "default": "false"
+      },
+      {
+        "name": "error",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"\""
+      },
+      {
+        "name": "operator",
+        "type": "string",
+        "optional": true,
+        "description": "单任务操作时透传给引擎的操作人。",
+        "default": "undefined"
+      },
+      {
+        "name": "title",
+        "type": "string",
+        "optional": true,
+        "description": "",
+        "default": "\"流程实例\""
+      }
+    ],
+    "emits": [
+      {
+        "name": "complete",
+        "type": "[taskKey: string, options: CompleteTaskOptions]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "batch-complete",
+        "type": "[taskKeys: string[], options: CompleteTaskOptions]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "claim",
+        "type": "[taskKey: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "transfer",
+        "type": "[taskKey: string, to: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "delegate",
+        "type": "[taskKey: string, to: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "addSign",
+        "type": "[taskKey: string, to: string]",
+        "optional": false,
+        "description": ""
+      },
+      {
+        "name": "cancel",
         "type": "[]",
         "optional": false,
         "description": ""

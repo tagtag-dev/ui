@@ -25,11 +25,11 @@ withDefaults(
       <div
         v-for="row in rows"
         :key="row.prop"
-        class="rounded-xl border border-default bg-elevated/20 p-3"
+        class="rounded-none border border-default bg-elevated/20 p-3"
       >
         <div class="flex flex-wrap items-center justify-between gap-2">
           <code class="font-mono text-xs font-semibold text-highlighted">{{ row.prop }}</code>
-          <code class="rounded-md bg-default px-1.5 py-0.5 font-mono text-11 text-muted">
+          <code class="rounded-sm bg-default px-1.5 py-0.5 font-mono text-11 text-muted">
             {{ row.type }}
           </code>
         </div>
@@ -40,7 +40,7 @@ withDefaults(
       </div>
     </div>
 
-    <div class="hidden overflow-x-auto rounded-xl border border-default sm:block">
+    <div class="hidden overflow-x-auto rounded-none border border-default sm:block">
       <table class="w-full min-w-144 text-left text-sm">
         <caption class="sr-only">
           {{ title }}

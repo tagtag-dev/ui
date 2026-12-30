@@ -234,7 +234,7 @@ const related = [
     action-label="下一节：架构与约定"
   />
 
-  <div class="mt-8 space-y-12">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="概述"
       description="外壳组件不负责业务数据，只提供稳定的插槽与布局位置。应用侧把用户、权限、通知与应用列表准备好后传入，外壳负责一致的外观与交互。"
@@ -272,7 +272,7 @@ const related = [
         lang="vue"
         filename="AppShellDemo.vue"
       >
-        <div class="h-128 overflow-hidden rounded-xl border border-default">
+        <div class="h-128 overflow-hidden rounded-none border border-default">
           <AppShell
             class="h-full!"
             scroll="contained"
@@ -287,7 +287,7 @@ const related = [
             :breadcrumb="shellBreadcrumb"
             :footer="shellFooter"
           >
-            <div class="rounded-xl border border-default bg-default p-5">
+            <div class="rounded-none border border-default bg-default p-5">
               <h2 class="text-base font-semibold text-highlighted">内容区</h2>
               <p class="mt-1 text-sm text-muted">
                 通过默认插槽注入页面内容，或交给内置路由出口渲染。
@@ -304,7 +304,7 @@ const related = [
         lang="vue"
         filename="TabsBarDemo.vue"
       >
-        <div class="overflow-hidden rounded-xl border border-default">
+        <div class="overflow-hidden rounded-none border border-default">
           <TabsBar scope="admin" />
         </div>
       </DemoCard>
@@ -337,7 +337,7 @@ const related = [
         filename="BrandMarkDemo.vue"
       >
         <div class="flex items-center gap-4">
-          <span class="grid size-10 place-items-center rounded-xl bg-primary text-inverted">
+          <span class="grid size-10 place-items-center rounded-none bg-primary text-inverted">
             <BrandMark class="size-5" />
           </span>
           <BrandMark class="size-8 text-primary" />
@@ -447,7 +447,7 @@ const related = [
         lang="vue"
         filename="UserMenuDemo.vue"
       >
-        <div class="max-w-xs rounded-lg border border-default p-2">
+        <div class="max-w-xs rounded-none border border-default p-2">
           <ShellUserMenu :items="userItems" name="林可" username="lin" role="管理员" />
         </div>
       </DemoCard>
@@ -459,7 +459,7 @@ const related = [
         lang="vue"
         filename="NavListDemo.vue"
       >
-        <div class="max-w-xs rounded-lg border border-default p-2">
+        <div class="max-w-xs rounded-none border border-default p-2">
           <ShellNavList :sections="navSections" :active="navActive" />
         </div>
       </DemoCard>

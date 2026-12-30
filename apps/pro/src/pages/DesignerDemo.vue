@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, shallowRef } from "vue";
 import {
   FormDesigner,
   SchemaRenderer,
@@ -7,15 +7,18 @@ import {
   createFormSchema,
   leafFields,
   serializeFormSchemaToString,
+  toSubmitData,
   validateFormSchema,
   type FormSchemaV1,
 } from "@tagjs/pro/designer";
-import ProHeader from "@/components/ProHeader.vue";
+import SlideDeck from "@/components/SlideDeck.vue";
+import SlideSection from "@/components/SlideSection.vue";
+import DeckPoster from "@/components/DeckPoster.vue";
+import StageFrame from "@/components/StageFrame.vue";
 import StatGrid from "@/components/StatGrid.vue";
 import StepList from "@/components/StepList.vue";
-import SectionHeading from "@/components/SectionHeading.vue";
-import CapabilityPanel from "@/components/CapabilityPanel.vue";
 import CodeCard from "@/components/CodeCard.vue";
+import InstallBar from "@/components/InstallBar.vue";
 
 const sampleSchema = createFormSchema({
   id: "leave-request",
@@ -150,18 +153,22 @@ const sampleSchema = createFormSchema({
   ],
 });
 
-const resetKey = ref(0);
-const latest = ref<FormSchemaV1>(sampleSchema);
-const schemaJson = ref(serializeFormSchemaToString(sampleSchema));
-const runtimeMessage = ref("");
+const resetKey = shallowRef(0);
+const latest = shallowRef<FormSchemaV1>(sampleSchema);
+const schemaJson = shallowRef(serializeFormSchemaToString(sampleSchema));
+const runtimeMessage = shallowRef("");
 
-const runtimeInitialState = {
+const runtimeInitialState: Record<string, unknown> = {
   applicant: "张三",
   leaveType: "annual",
   startDate: "2026-12-20",
   endDate: "2026-12-21",
   reason: "家中有事，申请年假两天。",
 };
+const runtimeState = shallowRef<Record<string, unknown>>({ ...runtimeInitialState });
+const runtimePayload = computed(() => toSubmitData(latest.value, runtimeState.value));
+const visibleFieldCount = computed(() => Object.keys(runtimePayload.value).length);
+const visibleStateJson = computed(() => JSON.stringify(runtimePayload.value, null, 2));
 
 const issues = computed(() => validateFormSchema(latest.value));
 const fieldCount = computed(() => leafFields(latest.value.fields).length);
@@ -252,12 +259,28 @@ function reset(): void {
   resetKey.value += 1;
   latest.value = sampleSchema;
   schemaJson.value = serializeFormSchemaToString(sampleSchema);
+  runtimeState.value = { ...runtimeInitialState };
+  runtimeMessage.value = "";
+}
+
+function onRuntimeChange(state: Record<string, unknown>): void {
+  runtimeState.value = state;
+}
+
+function onRuntimeReset(): void {
+  runtimeState.value = { ...runtimeInitialState };
   runtimeMessage.value = "";
 }
 
 function onRuntimeSubmit(data: Record<string, unknown>): void {
-  runtimeMessage.value = `运行态已提交 ${Object.keys(data).length} 个可见字段：${Object.keys(data).join("、")}`;
+  runtimeMessage.value = `校验通过并已提交 ${Object.keys(data).length} 个可见字段。`;
 }
+
+const integrationPoints = [
+  "设计态与运行态共用同一份 Schema，导出自动剥离设计期 key。",
+  "声明式 visible / disabled 规则在渲染前编译为函数，无 eval 开销。",
+  "支持通过 registerWidget 注册业务自定义物料并扩展属性面板。",
+];
 
 const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
 
@@ -269,213 +292,291 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
 </script>
 
 <template>
-  <div class="min-h-dvh bg-default">
-    <ProHeader />
-
-    <main class="relative overflow-hidden">
-      <div aria-hidden="true" class="pointer-events-none absolute inset-x-0 top-0 h-110">
-        <div
-          class="absolute -top-55 left-1/2 size-140 -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
-        />
-        <div class="absolute top-16 right-[6%] size-48 rounded-full bg-info/10 blur-3xl" />
-        <div class="absolute top-24 left-[8%] size-40 rounded-full bg-success/10 blur-3xl" />
-      </div>
-
-      <UContainer class="relative py-10 sm:py-14">
-        <section
-          class="grid items-start gap-8 lg:grid-cols-[minmax(0,1.12fr)_minmax(0,0.88fr)] lg:gap-10"
-        >
-          <div class="min-w-0">
-            <span
-              class="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/5 px-2.5 py-1 text-11 font-medium text-primary"
-            >
-              <UIcon name="i-lucide-sparkles" class="size-3.5" />
-              免费开源 · MIT License
-            </span>
-            <h1
-              class="mt-4 text-3xl font-semibold tracking-tight text-balance text-highlighted sm:text-4xl lg:text-display-lg"
-            >
-              拖拽生成
-              <span class="bg-linear-to-r from-primary to-info bg-clip-text text-transparent">
-                表单 Schema
-              </span>
-            </h1>
-            <p class="mt-4 max-w-2xl text-base leading-7 text-muted">
-              左侧搜索或拖入物料，先放分组 / 分栏 /
-              标签页搭结构，再把字段拖进容器；右侧编辑栅格宽度、校验与显示条件。设计态产出纯
-              JSON，运行态交给
-              <code class="rounded-sm bg-elevated px-1.5 py-0.5 font-mono text-13 text-highlighted">
-                SchemaForm
-              </code>
-              渲染，条件与校验被编译成函数，不存在第二套运行时。
-            </p>
-            <div class="mt-6 flex flex-wrap items-center gap-2.5">
-              <a
-                href="#designer"
-                class="inline-flex h-9 items-center gap-1.5 rounded-lg bg-primary px-3.5 text-sm font-medium text-inverted shadow-xs transition-colors hover:bg-primary/90"
+  <SlideDeck
+    :total="4"
+    label="表单设计器"
+    :chapters="['产品概览', '在线设计器', '运行态渲染', '产物与接入']"
+  >
+    <main id="deck-main" class="relative">
+      <!-- 01 封面 -->
+      <SlideSection :index="1" eyebrow="FORM DESIGNER" title="企业级表单设计器" cover wide>
+        <div class="pt-1 lg:pt-3">
+          <div class="grid grid-cols-1 items-center gap-10 lg:grid-cols-12 lg:gap-12">
+            <div class="min-w-0 lg:col-span-5">
+              <span class="biz-eyebrow">Form Designer · Schema Driven</span>
+              <h1
+                class="mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-5xl xl:text-6xl"
               >
-                打开设计器
-                <UIcon name="i-lucide-arrow-down" class="size-4" />
-              </a>
-              <UButton
-                icon="i-lucide-github"
-                label="查看源码"
-                color="neutral"
-                variant="outline"
-                to="https://github.com/tagtag-dev/ui"
-                target="_blank"
-              />
-              <span class="text-11 text-dimmed">无需安装 · 打开即用</span>
+                拖拽构建<br />
+                <span class="text-primary">企业级表单</span>引擎
+              </h1>
+              <p class="mt-5 max-w-xl text-base leading-7 text-pretty text-muted">
+                容器嵌套、24 栅格、条件显隐与校验规则一次编排完成。设计态输出纯 JSON，运行态由
+                <code class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-highlighted"
+                  >SchemaRenderer</code
+                >
+                零转换直接渲染。
+              </p>
+
+              <div class="mt-7 flex flex-wrap items-center gap-3">
+                <a href="#designer" class="biz-btn biz-btn-primary">
+                  立即体验设计器
+                  <UIcon name="i-lucide-arrow-right" class="size-4" aria-hidden="true" />
+                </a>
+                <a href="#runtime" class="biz-btn biz-btn-secondary">查看运行态效果</a>
+              </div>
+
+              <div class="mt-8">
+                <StatGrid :items="stats" />
+              </div>
+            </div>
+
+            <div class="min-w-0 lg:col-span-7">
+              <DeckPoster variant="form" />
+              <div class="mt-6">
+                <StepList :items="steps" />
+              </div>
             </div>
           </div>
 
-          <CapabilityPanel
-            title="设计能力"
-            badge="Schema v1"
-            :items="capabilities"
-            footnote="设计态与运行态共用同一份 Schema，导出时自动剥离设计期 key。"
-          />
-        </section>
-
-        <StatGrid class="mt-8" :items="stats" />
-        <StepList class="mt-3" :items="steps" />
-
-        <section id="designer" class="mt-12 scroll-mt-24">
-          <SectionHeading
-            eyebrow="01 · LIVE PLAYGROUND"
-            title="设计器实例"
-            description="示例：分栏 + 标签页 + 折叠面板，含条件字段与校验"
-          >
-            <UBadge
-              v-if="issues.length === 0"
-              color="success"
-              variant="soft"
-              size="sm"
-              icon="i-lucide-circle-check"
-            >
-              Schema 校验通过
-            </UBadge>
-            <UBadge v-else color="warning" variant="soft" size="sm" icon="i-lucide-circle-alert">
-              {{ issues.length }} 个问题
-            </UBadge>
-            <UButton
-              icon="i-lucide-rotate-ccw"
-              label="重置示例"
-              color="neutral"
-              variant="ghost"
-              size="sm"
-              @click="reset"
-            />
-          </SectionHeading>
-
-          <FormDesigner
-            :key="resetKey"
-            :initial-schema="sampleSchema"
-            @change="onChange"
-            @export="onExport"
-          />
-
+          <!-- 底部核心能力通栏 -->
           <div
-            class="mt-2 flex flex-wrap items-center gap-x-4 gap-y-1 rounded-xl border border-default bg-elevated/30 px-3 py-2 text-11 text-dimmed"
+            class="mt-8 grid grid-cols-1 gap-5 border-t border-default pt-6 sm:grid-cols-2 lg:grid-cols-4 lg:gap-0 lg:divide-x lg:divide-default"
           >
-            <span class="inline-flex items-center gap-1.5">
-              <UIcon name="i-lucide-keyboard" class="size-3.5" />
-              Alt + ↑/↓ 调整顺序
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <UIcon name="i-lucide-undo-2" class="size-3.5" />
-              ⌘ / Ctrl + Z 撤销
-            </span>
-            <span class="inline-flex items-center gap-1.5">
-              <UIcon name="i-lucide-play" class="size-3.5" />
-              切到「预览」可校验必填与条件字段
-            </span>
+            <div
+              v-for="item in capabilities"
+              :key="item.title"
+              class="min-w-0 lg:px-5 lg:first:pl-0 lg:last:pr-0"
+            >
+              <div class="flex items-center gap-2.5">
+                <span class="biz-icon-box size-8 rounded-lg">
+                  <UIcon :name="item.icon" class="size-4" aria-hidden="true" />
+                </span>
+                <p class="text-sm font-semibold text-highlighted">{{ item.title }}</p>
+              </div>
+              <p class="mt-2 text-xs leading-5 text-muted">{{ item.description }}</p>
+            </div>
           </div>
-        </section>
+        </div>
+      </SlideSection>
 
-        <section class="mt-12">
-          <SectionHeading
-            eyebrow="02 · RUNTIME"
-            title="运行态渲染"
-            description="直接消费上方 Schema：条件、校验与 24 栅格自动生效"
+      <!-- 02 设计器 -->
+      <SlideSection
+        id="designer"
+        :index="2"
+        eyebrow="LIVE PLAYGROUND"
+        title="在线设计器"
+        description="内置分栏、标签页与折叠面板示例，支持条件显隐、必填与长度校验。"
+        tone="info"
+        wide
+      >
+        <template #actions>
+          <UBadge
+            v-if="issues.length === 0"
+            color="success"
+            variant="soft"
+            size="sm"
+            icon="i-lucide-circle-check"
           >
-            <UBadge color="primary" variant="soft" size="sm" icon="i-lucide-radio">
-              实时同步
-            </UBadge>
-          </SectionHeading>
-
-          <div class="rounded-2xl border border-default bg-default p-4 shadow-xs sm:p-5">
-            <SchemaRenderer
-              :schema="latest"
-              :initial-state="runtimeInitialState"
-              submit-label="提交申请"
-              show-reset
-              @submit="onRuntimeSubmit"
-              @reset="runtimeMessage = ''"
-            />
-            <p v-if="runtimeMessage" class="mt-3 text-xs text-primary">{{ runtimeMessage }}</p>
-          </div>
-        </section>
-
-        <section class="mt-12">
-          <SectionHeading
-            eyebrow="03 · OUTPUT"
-            title="产物与接入"
-            description="导出即用：同一份 Schema 同时驱动设计态与运行态"
+            Schema 校验通过
+          </UBadge>
+          <UBadge v-else color="warning" variant="soft" size="sm" icon="i-lucide-circle-alert">
+            {{ issues.length }} 个问题
+          </UBadge>
+          <UButton
+            icon="i-lucide-rotate-ccw"
+            label="重置示例"
+            color="neutral"
+            variant="outline"
+            size="sm"
+            @click="reset"
           />
+        </template>
 
-          <div class="grid gap-4 lg:grid-cols-2">
+        <FormDesigner
+          :key="resetKey"
+          class="pro-deck-designer"
+          :initial-schema="sampleSchema"
+          @change="onChange"
+          @export="onExport"
+        />
+
+        <div class="mt-3 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-muted">
+          <span class="inline-flex items-center gap-1.5">
+            <UIcon
+              name="i-lucide-mouse-pointer-2"
+              class="size-3.5 text-dimmed"
+              aria-hidden="true"
+            />
+            拖入物料到任意容器
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <kbd class="biz-kbd">Alt + ↑/↓</kbd>
+            调整顺序
+          </span>
+          <span class="inline-flex items-center gap-1.5">
+            <kbd class="biz-kbd">⌘/Ctrl + Z</kbd>
+            撤销
+          </span>
+          <a
+            href="#runtime"
+            class="ml-auto inline-flex items-center gap-1 rounded-md font-medium text-primary hover:underline"
+          >
+            下方实时查看运行态
+            <UIcon name="i-lucide-arrow-down" class="size-3.5" aria-hidden="true" />
+          </a>
+        </div>
+      </SlideSection>
+
+      <!-- 03 运行态 -->
+      <SlideSection
+        id="runtime"
+        :index="3"
+        eyebrow="RUNTIME ENGINE"
+        title="运行态渲染"
+        description="与设计器共享同一份 Schema，左侧填写表单，右侧实时核对提交的可见字段与联动规则。"
+        tone="success"
+        wide
+      >
+        <template #actions>
+          <span class="biz-pill">
+            <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            实时同步画布
+          </span>
+        </template>
+
+        <div class="grid grid-cols-1 items-stretch gap-5 lg:grid-cols-12">
+          <div class="min-w-0 lg:col-span-8">
+            <StageFrame
+              class="pro-stage-fit h-full"
+              title="SchemaRenderer 运行实例"
+              subtitle="生产环境同款渲染器，无需维护第二套表单模板"
+              icon="i-lucide-layout-template"
+            >
+              <template #meta>
+                <span
+                  class="rounded-md border border-default px-2 py-0.5 font-mono text-10 text-muted"
+                >
+                  {{ fieldCount }} 个叶子字段
+                </span>
+              </template>
+
+              <SchemaRenderer
+                :schema="latest"
+                :initial-state="runtimeInitialState"
+                class="pro-runtime-form"
+                submit-label="提交申请"
+                show-reset
+                @change="onRuntimeChange"
+                @submit="onRuntimeSubmit"
+                @reset="onRuntimeReset"
+              />
+            </StageFrame>
+          </div>
+
+          <aside
+            class="flex min-w-0 flex-col gap-3.5 biz-panel border border-default bg-default p-4 shadow-2xs sm:p-5 lg:col-span-4"
+            aria-label="实时数据与规则说明"
+          >
+            <div class="flex items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5">
+                <span class="biz-icon-box size-8 rounded-lg">
+                  <UIcon name="i-lucide-braces" class="size-4" aria-hidden="true" />
+                </span>
+                <div>
+                  <p class="text-13 font-semibold text-highlighted">可见数据快照</p>
+                  <p class="text-11 text-muted">仅包含当前满足显隐条件的字段</p>
+                </div>
+              </div>
+              <span
+                class="rounded-md border border-default bg-muted/50 px-2 py-0.5 font-mono text-10 text-muted tabular-nums"
+              >
+                {{ visibleFieldCount }} keys
+              </span>
+            </div>
+
+            <div class="min-w-0 overflow-hidden rounded-lg border border-default bg-muted/30">
+              <pre
+                class="max-h-[248px] overflow-auto p-3 font-mono text-11 leading-5 text-highlighted"
+                >{{ visibleStateJson }}</pre>
+            </div>
+
+            <div
+              class="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted"
+            >
+              <p class="flex items-center gap-1.5 font-semibold text-highlighted">
+                <UIcon name="i-lucide-sparkles" class="size-3.5 text-primary" aria-hidden="true" />
+                试试条件显隐联动
+              </p>
+              <p class="mt-1">
+                把「请假类型」切换为<strong class="font-semibold text-highlighted">病假</strong
+                >，再打开「补充说明」页签，即可看到动态出现的病假证明字段。
+              </p>
+            </div>
+
+            <div
+              v-if="runtimeMessage"
+              role="status"
+              aria-live="polite"
+              class="flex items-start gap-2 rounded-lg border border-success/25 bg-success/10 p-3 text-xs leading-5 text-success"
+            >
+              <UIcon
+                name="i-lucide-circle-check"
+                class="mt-0.5 size-4 shrink-0"
+                aria-hidden="true"
+              />
+              <span>{{ runtimeMessage }}</span>
+            </div>
+          </aside>
+        </div>
+      </SlideSection>
+
+      <!-- 04 产物与接入 -->
+      <SlideSection
+        :index="4"
+        eyebrow="DEVELOPER EXPERIENCE"
+        title="导出产物与快速接入"
+        description="纯 JSON 协议，前后端通用；五分钟即可嵌入现有 Vue 3 工程。"
+        tone="warning"
+        wide
+      >
+        <div class="grid grid-cols-1 items-start gap-5 lg:grid-cols-12 lg:gap-6">
+          <div class="min-w-0 lg:col-span-6">
             <CodeCard
-              title="导出的 Schema"
-              icon="i-lucide-code-2"
+              title="leave-request.schema.json"
+              icon="i-lucide-file-json"
               language="JSON"
               :code="schemaJson"
               copyable
             />
+          </div>
 
-            <CodeCard title="接入方式" icon="i-lucide-layers" language="TS" :code="snippet">
-              <ul class="mt-4 space-y-2 text-sm text-muted">
-                <li class="flex gap-2">
-                  <UIcon name="i-lucide-circle-check" class="mt-0.5 size-4 shrink-0 text-primary" />
-                  设计态与运行态共用同一份 Schema，导出时自动剥离设计期 key。
-                </li>
-                <li class="flex gap-2">
-                  <UIcon name="i-lucide-circle-check" class="mt-0.5 size-4 shrink-0 text-primary" />
-                  声明式 <code class="font-mono text-13">visible</code> /
-                  <code class="font-mono text-13">disabled</code> 规则在渲染前编译为函数。
-                </li>
-                <li class="flex gap-2">
-                  <UIcon name="i-lucide-circle-check" class="mt-0.5 size-4 shrink-0 text-primary" />
-                  通过
-                  <code class="font-mono text-13">registerWidget</code> 注册业务物料即可扩展。
+          <div class="flex min-w-0 flex-col gap-4 lg:col-span-6">
+            <InstallBar />
+
+            <CodeCard
+              title="集成示例.vue"
+              icon="i-lucide-code-2"
+              language="Vue 3"
+              :code="snippet"
+            />
+
+            <div class="biz-panel border border-default bg-default p-4 shadow-2xs">
+              <p class="mb-2.5 text-xs font-semibold text-highlighted">集成要点</p>
+              <ul class="space-y-2 text-xs text-muted">
+                <li v-for="text in integrationPoints" :key="text" class="flex items-start gap-2">
+                  <UIcon
+                    name="i-lucide-circle-check"
+                    class="mt-0.5 size-3.5 shrink-0 text-primary"
+                    aria-hidden="true"
+                  />
+                  <span class="leading-5">{{ text }}</span>
                 </li>
               </ul>
-            </CodeCard>
+            </div>
           </div>
-        </section>
-
-        <footer
-          class="mt-12 flex flex-col items-center justify-between gap-3 border-t border-default/70 pt-6 text-xs text-muted sm:flex-row"
-        >
-          <p class="flex items-center gap-2">
-            <UIcon name="i-lucide-boxes" class="size-4 text-primary" />
-            TagTag Pro · MIT License
-          </p>
-          <div class="flex flex-wrap items-center justify-center gap-4">
-            <RouterLink to="/flow" class="transition-colors hover:text-highlighted">
-              流程设计器
-            </RouterLink>
-            <a
-              href="https://github.com/tagtag-dev/ui"
-              target="_blank"
-              class="transition-colors hover:text-highlighted"
-            >
-              GitHub
-            </a>
-            <span class="text-dimmed">Vite+ · Vue 3 · Nuxt UI</span>
-          </div>
-        </footer>
-      </UContainer>
+        </div>
+      </SlideSection>
     </main>
-  </div>
+  </SlideDeck>
 </template>

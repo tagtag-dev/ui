@@ -107,7 +107,7 @@ export default defineNuxtConfig({
     action-label="下一节：路线图"
   />
 
-  <div class="mt-6 space-y-8">
+  <div class="mt-8 space-y-10">
     <StatStrip
       :items="[
         { label: '核心包', value: '5', icon: 'i-lucide-package' },
@@ -117,8 +117,10 @@ export default defineNuxtConfig({
       ]"
     />
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">分层模型</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        分层模型
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         自上而下单向依赖：应用只依赖组件层，组件层只依赖运行时，Pro 与 CLI 按需挂载。
       </p>
@@ -126,7 +128,7 @@ export default defineNuxtConfig({
         <DataPanel v-for="layer in layers" :key="layer.key" padding="md">
           <div class="flex items-start gap-3">
             <span
-              class="grid size-9 shrink-0 place-items-center rounded-lg bg-primary/10 text-primary"
+              class="grid size-9 shrink-0 place-items-center rounded-none bg-primary/10 text-primary"
             >
               <UIcon :name="layer.icon" class="size-4" />
             </span>
@@ -144,20 +146,22 @@ export default defineNuxtConfig({
       </Grid>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">包职责</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">包职责</h2>
       <DataPanel padding="md">
         <KeyValueGrid :items="responsibilities" :columns="1" />
       </DataPanel>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">组件封装约定</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        组件封装约定
+      </h2>
       <div class="space-y-2">
         <div
           v-for="(rule, index) in rules"
           :key="rule"
-          class="flex items-start gap-3 rounded-xl border border-default bg-default p-4"
+          class="flex items-start gap-3 rounded-none border border-default bg-default p-4"
         >
           <span
             class="grid size-6 shrink-0 place-items-center rounded-full bg-elevated text-xs font-semibold tabular-nums text-muted"
@@ -171,8 +175,10 @@ export default defineNuxtConfig({
       </div>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">主题令牌流转</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        主题令牌流转
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         品牌色由
         <code class="rounded-sm bg-elevated px-1 py-0.5 font-mono text-[0.9em]">createTagTag</code>
@@ -188,8 +194,10 @@ export default defineNuxtConfig({
       <CodeBlock :code="tokenFlow" lang="css" filename="entry.css" />
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">应用启动顺序</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        应用启动顺序
+      </h2>
       <p class="text-sm leading-relaxed text-muted">
         {{
           isNuxtMode
@@ -213,8 +221,10 @@ export default defineNuxtConfig({
       </div>
     </section>
 
-    <section class="space-y-3">
-      <h2 class="text-base font-semibold tracking-tight text-highlighted">目录结构</h2>
+    <section class="docs-anchor space-y-4">
+      <h2 class="text-xl font-semibold tracking-[-0.02em] text-highlighted sm:text-2xl">
+        目录结构
+      </h2>
       <CodeBlock :code="directory" lang="text" filename="workspace" />
     </section>
   </div>

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref } from "vue";
 import {
   Affix,
   AspectRatio,
@@ -82,6 +82,32 @@ const authView = computed(() => {
 
 const affixDemo = ref(false);
 const affixStatus = ref(false);
+/** 演示固钉时停在吸顶导航下方，而不是压在导航条上。 */
+const affixOffsetTop = ref(120);
+let affixHeaderObserver: ResizeObserver | undefined;
+
+function syncAffixOffset(): void {
+  const headerH =
+    Number.parseFloat(
+      getComputedStyle(document.documentElement).getPropertyValue("--docs-header-h"),
+    ) || 104;
+  affixOffsetTop.value = Math.round(headerH) + 12;
+}
+
+onMounted(() => {
+  syncAffixOffset();
+  window.addEventListener("resize", syncAffixOffset);
+  const siteHeader = document.querySelector(".docs-site-header");
+  if (siteHeader && typeof ResizeObserver !== "undefined") {
+    affixHeaderObserver = new ResizeObserver(syncAffixOffset);
+    affixHeaderObserver.observe(siteHeader);
+  }
+});
+
+onBeforeUnmount(() => {
+  window.removeEventListener("resize", syncAffixOffset);
+  affixHeaderObserver?.disconnect();
+});
 
 const layoutRows = [
   {
@@ -238,7 +264,7 @@ const related = [
     action-label="下一组：外壳与权限"
   />
 
-  <div class="mt-8 space-y-12">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="概述"
       description="布局组件只解决结构，不引入新的设计语言：间距、圆角与边框仍然来自 Nuxt UI 语义令牌。页面应先搭骨架，再放业务内容，避免每个页面各写一套 flex / grid。"
@@ -293,7 +319,7 @@ const related = [
           <div
             v-for="n in 6"
             :key="n"
-            class="rounded-lg border border-default bg-elevated p-4 text-center text-sm text-muted"
+            class="rounded-none border border-default bg-elevated p-4 text-center text-sm text-muted"
           >
             单元格 {{ n }}
           </div>
@@ -308,10 +334,10 @@ const related = [
         filename="CenterDemo.vue"
       >
         <div class="grid gap-4 sm:grid-cols-2">
-          <Center min-height="8rem" class="rounded-lg border border-dashed border-default">
+          <Center min-height="8rem" class="rounded-none border border-dashed border-default">
             <UButton label="居中内容" size="sm" />
           </Center>
-          <Center min-height="8rem" class="rounded-lg border border-dashed border-default">
+          <Center min-height="8rem" class="rounded-none border border-dashed border-default">
             <div class="space-y-2 text-center">
               <p class="text-sm font-medium text-highlighted">空状态标题</p>
               <p class="text-xs text-muted">内容水平与垂直居中</p>
@@ -328,12 +354,12 @@ const related = [
         filename="AspectRatioDemo.vue"
       >
         <div class="grid gap-4 sm:grid-cols-[1fr_8rem]">
-          <AspectRatio :ratio="16 / 9" class="rounded-lg border border-default">
+          <AspectRatio :ratio="16 / 9" class="rounded-none border border-default">
             <div class="flex size-full items-center justify-center bg-elevated text-sm text-muted">
               16 : 9 内容区
             </div>
           </AspectRatio>
-          <AspectRatio :ratio="1" class="rounded-lg border border-default">
+          <AspectRatio :ratio="1" class="rounded-none border border-default">
             <div class="flex size-full items-center justify-center bg-elevated text-xs text-muted">
               1 : 1
             </div>
@@ -348,7 +374,7 @@ const related = [
         lang="vue"
         filename="ScrollAreaDemo.vue"
       >
-        <ScrollArea max-height="10rem" class="rounded-lg border border-default">
+        <ScrollArea max-height="10rem" class="rounded-none border border-default">
           <div
             v-for="n in 20"
             :key="n"
@@ -370,7 +396,7 @@ const related = [
           :default-size="180"
           :min="120"
           :min-second="120"
-          class="h-56 rounded-lg border border-default"
+          class="h-56 rounded-none border border-default"
         >
           <div class="h-full p-4 text-sm text-muted">第一栏（默认插槽）</div>
           <template #second>
@@ -388,7 +414,7 @@ const related = [
     >
       <DemoCard
         title="Affix 固钉"
-        description="滚动越过偏移后固定在顶部或底部，并用占位保持原文档流高度；支持窗口与局部滚动容器。"
+        description="滚动越过偏移后固定在顶部导航下方或视口底部，并用占位保持原文档流高度；支持窗口与局部滚动容器。"
         :code="affixCode"
         lang="vue"
         filename="AffixDemo.vue"
@@ -417,13 +443,13 @@ const related = [
           </div>
           <template v-if="affixDemo">
             <div
-              class="h-40 rounded-lg border border-dashed border-default bg-elevated/30 p-4 text-sm text-muted"
+              class="h-40 rounded-none border border-dashed border-default bg-elevated/30 p-4 text-sm text-muted"
             >
-              继续向下滚动，操作栏会固定在视口顶部 12px 处。
+              继续向下滚动，操作栏会固定在吸顶导航下方。
             </div>
-            <Affix :offset-top="12" @change="affixStatus = $event">
+            <Affix :offset-top="affixOffsetTop" :z-index="5" @change="affixStatus = $event">
               <div
-                class="flex items-center justify-between gap-4 rounded-lg border border-default bg-default px-4 py-2 shadow-sm"
+                class="flex items-center justify-between gap-4 rounded-none border border-default bg-default px-4 py-2 shadow-sm"
               >
                 <span class="text-sm font-medium text-highlighted">批量操作栏 · 已选 3 项</span>
                 <UButton
@@ -436,7 +462,7 @@ const related = [
               </div>
             </Affix>
             <div
-              class="h-40 rounded-lg border border-dashed border-default bg-elevated/30 p-4 text-sm text-muted"
+              class="h-40 rounded-none border border-dashed border-default bg-elevated/30 p-4 text-sm text-muted"
             >
               操作栏回到原位后恢复文档流，占位高度自动清除。
             </div>
@@ -455,7 +481,7 @@ const related = [
           <ScrollArea
             id="layout-backtop-demo"
             max-height="10rem"
-            class="rounded-lg border border-default"
+            class="rounded-none border border-default"
           >
             <div
               v-for="n in 20"
@@ -482,7 +508,7 @@ const related = [
         lang="vue"
         filename="WatermarkDemo.vue"
       >
-        <div class="relative h-40 overflow-hidden rounded-lg border border-default bg-elevated">
+        <div class="relative h-40 overflow-hidden rounded-none border border-default bg-elevated">
           <Watermark text="TAGTAG 内部资料" :opacity="0.12" :gap-x="200" :gap-y="120" />
           <div class="relative z-10 p-4 text-sm text-muted">内容层保持可读、可点击。</div>
         </div>
@@ -500,7 +526,7 @@ const related = [
         lang="vue"
         filename="AuthLayoutSplit.vue"
       >
-        <div class="h-160 overflow-hidden rounded-xl border border-default">
+        <div class="h-160 overflow-hidden rounded-none border border-default">
           <AuthLayout mode="split" v-bind="authBrand" class="min-h-0! h-full">
             <div class="mb-7 space-y-2">
               <h3 class="text-2xl font-bold tracking-tight text-highlighted">
@@ -582,7 +608,7 @@ const related = [
         lang="vue"
         filename="AuthLayoutCentered.vue"
       >
-        <div class="h-120 overflow-hidden rounded-xl border border-default">
+        <div class="h-120 overflow-hidden rounded-none border border-default">
           <AuthLayout
             mode="centered"
             title="欢迎回来"

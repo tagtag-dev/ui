@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, onBeforeUnmount, onMounted, ref, watch } from "vue";
+import { nextTick, onBeforeUnmount, onMounted, shallowRef, watch } from "vue";
 import { useRoute } from "vue-router";
 import { slugify } from "@/lib/slug";
 
@@ -13,9 +13,9 @@ const props = withDefaults(defineProps<{ variant?: "aside" | "inline" }>(), {
 });
 
 const route = useRoute();
-const items = ref<TocItem[]>([]);
-const activeId = ref("");
-const open = ref(false);
+const items = shallowRef<TocItem[]>([]);
+const activeId = shallowRef("");
+const open = shallowRef(false);
 
 function onToggle(event: Event): void {
   open.value = (event.target as HTMLDetailsElement).open;
@@ -40,7 +40,11 @@ function updateActive(): void {
   for (const item of items.value) {
     const heading = document.getElementById(item.id);
     if (!heading) continue;
-    if (heading.getBoundingClientRect().top <= 140) current = item.id;
+    const headerH =
+      Number.parseFloat(
+        getComputedStyle(document.documentElement).getPropertyValue("--docs-header-h"),
+      ) || 64;
+    if (heading.getBoundingClientRect().top <= headerH + 24) current = item.id;
     else break;
   }
   activeId.value = current;
@@ -115,7 +119,7 @@ watch(
 
 <template>
   <nav v-if="props.variant === 'aside' && items.length > 1" aria-label="本页目录">
-    <p class="mb-3 text-11 font-semibold tracking-widest text-dimmed uppercase">本页目录</p>
+    <p class="vz-label mb-3">On this page</p>
     <ul class="space-y-0.5 border-l border-default">
       <li v-for="item in items" :key="item.id">
         <a
@@ -138,11 +142,11 @@ watch(
   <details
     v-else-if="props.variant === 'inline' && items.length > 1"
     :open="open"
-    class="group/toc rounded-xl border border-default bg-default/60"
+    class="group/toc rounded-none border border-default bg-default/60"
     @toggle="onToggle"
   >
     <summary
-      class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-xl px-3 py-2 text-xs font-medium text-default [&::-webkit-details-marker]:hidden"
+      class="flex cursor-pointer list-none items-center justify-between gap-2 rounded-none px-3 py-2 text-xs font-medium text-default [&::-webkit-details-marker]:hidden"
     >
       <span class="flex items-center gap-1.5">
         <UIcon name="i-lucide-list" class="size-3.5 text-primary" />
@@ -159,7 +163,7 @@ watch(
         <a
           :href="`#${item.id}`"
           :aria-current="activeId === item.id ? 'location' : undefined"
-          class="block rounded-md px-1.5 py-1 text-xs leading-relaxed"
+          class="block rounded-sm px-1.5 py-1 text-xs leading-relaxed"
           :class="
             activeId === item.id
               ? 'bg-primary/10 font-medium text-primary'

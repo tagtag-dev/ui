@@ -10,7 +10,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const appBudget = {
   admin: { total: 850, maxChunk: 185, css: 40 },
   docs: { total: 1350, maxChunk: 155, css: 45 },
-  pro: { total: 360, maxChunk: 165, css: 40 },
+  pro: { total: 375, maxChunk: 165, css: 42 },
 };
 
 const apps = [

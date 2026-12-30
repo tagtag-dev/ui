@@ -266,7 +266,11 @@ const isRootDrop = computed(
       </ol>
     </div>
 
-    <div v-else class="canvas-grid relative z-10" :style="{ '--cols': FORM_GRID_COLUMNS }">
+    <div
+      v-else
+      class="relative z-10 grid grid-cols-1 gap-3 sm:grid-cols-[repeat(var(--cols,1),minmax(0,1fr))]"
+      :style="{ '--cols': FORM_GRID_COLUMNS }"
+    >
       <DesignerNode
         v-for="(field, index) in fields"
         :key="field.key"
@@ -302,17 +306,3 @@ const isRootDrop = computed(
     </div>
   </div>
 </template>
-
-<style scoped>
-.canvas-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-
-@media (min-width: 640px) {
-  .canvas-grid {
-    grid-template-columns: repeat(var(--cols, 1), minmax(0, 1fr));
-  }
-}
-</style>

@@ -185,7 +185,7 @@ const related = [
     action-label="下一组：数据展示"
   />
 
-  <div class="mt-8 space-y-12">
+  <div class="mt-8 space-y-10">
     <DocsSection
       title="概述"
       description="表单层由三部分组成：布局容器（Form / FormItem）、查询条（SearchForm / useSearchState）与声明式渲染（SchemaForm）。三者可以混用，但边界清晰：容器管布局，查询条管草稿与应用态，SchemaForm 管配置驱动的字段。"
