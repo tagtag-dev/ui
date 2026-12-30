@@ -305,25 +305,26 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
             <div class="min-w-0 lg:col-span-5">
               <span class="biz-eyebrow">Form Designer · Schema Driven</span>
               <h1
-                class="mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-5xl xl:text-6xl"
+                class="mt-5 text-4xl leading-[1.06] font-semibold tracking-[-0.045em] text-balance text-highlighted sm:text-5xl xl:text-6xl"
               >
                 拖拽构建<br />
                 <span class="text-primary">企业级表单</span>引擎
               </h1>
-              <p class="mt-5 max-w-xl text-base leading-7 text-pretty text-muted">
+              <p class="mt-5 max-w-xl text-base leading-[1.8] text-pretty text-muted">
                 容器嵌套、24 栅格、条件显隐与校验规则一次编排完成。设计态输出纯 JSON，运行态由
-                <code class="rounded-md bg-muted px-1.5 py-0.5 font-mono text-xs text-highlighted"
+                <code
+                  class="rounded-none border border-default bg-elevated px-1.5 py-0.5 font-mono text-xs text-highlighted"
                   >SchemaRenderer</code
                 >
                 零转换直接渲染。
               </p>
 
               <div class="mt-7 flex flex-wrap items-center gap-3">
-                <a href="#designer" class="biz-btn biz-btn-primary">
+                <a href="#designer" class="vz-btn vz-btn-primary">
                   立即体验设计器
                   <UIcon name="i-lucide-arrow-right" class="size-4" aria-hidden="true" />
                 </a>
-                <a href="#runtime" class="biz-btn biz-btn-secondary">查看运行态效果</a>
+                <a href="#runtime" class="vz-btn vz-btn-secondary">查看运行态效果</a>
               </div>
 
               <div class="mt-8">
@@ -349,7 +350,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
               class="min-w-0 lg:px-5 lg:first:pl-0 lg:last:pr-0"
             >
               <div class="flex items-center gap-2.5">
-                <span class="biz-icon-box size-8 rounded-lg">
+                <span class="biz-icon-box size-8 rounded-none">
                   <UIcon :name="item.icon" class="size-4" aria-hidden="true" />
                 </span>
                 <p class="text-sm font-semibold text-highlighted">{{ item.title }}</p>
@@ -374,13 +375,21 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
           <UBadge
             v-if="issues.length === 0"
             color="success"
-            variant="soft"
+            variant="outline"
             size="sm"
             icon="i-lucide-circle-check"
+            class="rounded-none"
           >
             Schema 校验通过
           </UBadge>
-          <UBadge v-else color="warning" variant="soft" size="sm" icon="i-lucide-circle-alert">
+          <UBadge
+            v-else
+            color="warning"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-circle-alert"
+            class="rounded-none"
+          >
             {{ issues.length }} 个问题
           </UBadge>
           <UButton
@@ -389,6 +398,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
             color="neutral"
             variant="outline"
             size="sm"
+            class="rounded-none"
             @click="reset"
           />
         </template>
@@ -420,7 +430,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
           </span>
           <a
             href="#runtime"
-            class="ml-auto inline-flex items-center gap-1 rounded-md font-medium text-primary hover:underline"
+            class="ml-auto inline-flex items-center gap-1 rounded-none font-medium text-primary hover:underline"
           >
             下方实时查看运行态
             <UIcon name="i-lucide-arrow-down" class="size-3.5" aria-hidden="true" />
@@ -440,7 +450,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
       >
         <template #actions>
           <span class="biz-pill">
-            <span class="size-1.5 rounded-full bg-primary" aria-hidden="true" />
+            <span class="size-1.5 rounded-none bg-primary" aria-hidden="true" />
             实时同步画布
           </span>
         </template>
@@ -455,7 +465,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
             >
               <template #meta>
                 <span
-                  class="rounded-md border border-default px-2 py-0.5 font-mono text-10 text-muted"
+                  class="rounded-none border border-default px-2 py-0.5 font-mono text-10 text-muted"
                 >
                   {{ fieldCount }} 个叶子字段
                 </span>
@@ -475,12 +485,12 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
           </div>
 
           <aside
-            class="flex min-w-0 flex-col gap-3.5 biz-panel border border-default bg-default p-4 shadow-2xs sm:p-5 lg:col-span-4"
+            class="biz-panel flex min-w-0 flex-col gap-3.5 border border-default bg-default p-4 sm:p-5 lg:col-span-4"
             aria-label="实时数据与规则说明"
           >
             <div class="flex items-center justify-between gap-3">
               <div class="flex items-center gap-2.5">
-                <span class="biz-icon-box size-8 rounded-lg">
+                <span class="biz-icon-box size-8 rounded-none">
                   <UIcon name="i-lucide-braces" class="size-4" aria-hidden="true" />
                 </span>
                 <div>
@@ -489,20 +499,20 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
                 </div>
               </div>
               <span
-                class="rounded-md border border-default bg-muted/50 px-2 py-0.5 font-mono text-10 text-muted tabular-nums"
+                class="vz-mono rounded-none border border-default bg-muted/50 px-2 py-0.5 text-10 text-muted tabular-nums"
               >
                 {{ visibleFieldCount }} keys
               </span>
             </div>
 
-            <div class="min-w-0 overflow-hidden rounded-lg border border-default bg-muted/30">
+            <div class="min-w-0 overflow-hidden rounded-none border border-default bg-muted/40">
               <pre
                 class="max-h-[248px] overflow-auto p-3 font-mono text-11 leading-5 text-highlighted"
                 >{{ visibleStateJson }}</pre>
             </div>
 
             <div
-              class="rounded-lg border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted"
+              class="rounded-none border border-primary/20 bg-primary/5 p-3 text-xs leading-5 text-muted"
             >
               <p class="flex items-center gap-1.5 font-semibold text-highlighted">
                 <UIcon name="i-lucide-sparkles" class="size-3.5 text-primary" aria-hidden="true" />
@@ -518,7 +528,7 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
               v-if="runtimeMessage"
               role="status"
               aria-live="polite"
-              class="flex items-start gap-2 rounded-lg border border-success/25 bg-success/10 p-3 text-xs leading-5 text-success"
+              class="flex items-start gap-2 rounded-none border border-success/25 bg-success/10 p-3 text-xs leading-5 text-success"
             >
               <UIcon
                 name="i-lucide-circle-check"
@@ -561,8 +571,10 @@ const snippet = `import { FormDesigner } from "@tagjs/pro/designer";
               :code="snippet"
             />
 
-            <div class="biz-panel border border-default bg-default p-4 shadow-2xs">
-              <p class="mb-2.5 text-xs font-semibold text-highlighted">集成要点</p>
+            <div class="biz-panel border border-default bg-default p-4">
+              <p class="vz-mono mb-2.5 text-11 font-medium tracking-wider text-dimmed uppercase">
+                集成要点
+              </p>
               <ul class="space-y-2 text-xs text-muted">
                 <li v-for="text in integrationPoints" :key="text" class="flex items-start gap-2">
                   <UIcon

@@ -429,22 +429,22 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
             <div class="min-w-0 lg:col-span-5">
               <span class="biz-eyebrow">Flow Designer · BPM Runtime</span>
               <h1
-                class="mt-4 text-4xl leading-[1.08] font-semibold tracking-[-0.03em] text-balance text-highlighted sm:text-5xl xl:text-6xl"
+                class="mt-5 text-4xl leading-[1.06] font-semibold tracking-[-0.045em] text-balance text-highlighted sm:text-5xl xl:text-6xl"
               >
                 可视化编排<br />
                 <span class="text-primary">审批流程</span>与规则
               </h1>
-              <p class="mt-5 max-w-xl text-base leading-7 text-pretty text-muted">
+              <p class="mt-5 max-w-xl text-base leading-[1.8] text-pretty text-muted">
                 审批、条件分支、并行网关、抄送与处理人规则自由组合。同一份 Flow JSON
                 既驱动画布设计器，也直接驱动多令牌运行态引擎。
               </p>
 
               <div class="mt-7 flex flex-wrap items-center gap-3">
-                <a href="#designer" class="biz-btn biz-btn-primary">
+                <a href="#designer" class="vz-btn vz-btn-primary">
                   立即体验流程设计
                   <UIcon name="i-lucide-arrow-right" class="size-4" aria-hidden="true" />
                 </a>
-                <a href="#runtime" class="biz-btn biz-btn-secondary">运行一个审批实例</a>
+                <a href="#runtime" class="vz-btn vz-btn-secondary">运行一个审批实例</a>
               </div>
 
               <div class="mt-8">
@@ -469,7 +469,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
               class="min-w-0 lg:px-5 lg:first:pl-0 lg:last:pr-0"
             >
               <div class="flex items-center gap-2.5">
-                <span class="biz-icon-box size-8 rounded-lg">
+                <span class="biz-icon-box size-8 rounded-none">
                   <UIcon :name="item.icon" class="size-4" aria-hidden="true" />
                 </span>
                 <p class="text-sm font-semibold text-highlighted">{{ item.title }}</p>
@@ -494,13 +494,21 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
           <UBadge
             v-if="issues.length === 0"
             color="success"
-            variant="soft"
+            variant="outline"
             size="sm"
             icon="i-lucide-circle-check"
+            class="rounded-none"
           >
             Flow 校验通过
           </UBadge>
-          <UBadge v-else color="warning" variant="soft" size="sm" icon="i-lucide-circle-alert">
+          <UBadge
+            v-else
+            color="warning"
+            variant="outline"
+            size="sm"
+            icon="i-lucide-circle-alert"
+            class="rounded-none"
+          >
             {{ issues.length }} 个问题
           </UBadge>
           <UButton
@@ -509,6 +517,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
             color="neutral"
             variant="outline"
             size="sm"
+            class="rounded-none"
             @click="reset"
           />
         </template>
@@ -542,7 +551,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
           </span>
           <a
             href="#runtime"
-            class="ml-auto inline-flex items-center gap-1 rounded-md font-medium text-primary hover:underline"
+            class="ml-auto inline-flex items-center gap-1 rounded-none font-medium text-primary hover:underline"
           >
             前往运行态验证
             <UIcon name="i-lucide-arrow-down" class="size-3.5" aria-hidden="true" />
@@ -572,6 +581,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
               max="30"
               size="sm"
               class="w-20"
+              :ui="{ base: 'rounded-none' }"
               @keyup.enter="startRuntime"
             />
           </label>
@@ -580,6 +590,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
             :label="instance ? '重新启动' : '启动流程'"
             size="sm"
             color="primary"
+            class="rounded-none"
             @click="startRuntime"
           />
         </template>
@@ -596,13 +607,15 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
           :live="isInstanceLive"
         >
           <template #meta>
-            <span class="rounded-md border border-default px-2 py-0.5 font-mono text-10 text-muted">
+            <span
+              class="rounded-none border border-default px-2 py-0.5 font-mono text-10 text-muted"
+            >
               days = {{ Number(daysInput) || 0 }}
             </span>
           </template>
 
           <div v-if="!instance" class="flex flex-col items-center py-6 text-center sm:py-8">
-            <span class="biz-icon-box size-12 rounded-xl">
+            <span class="biz-icon-box size-12 rounded-none">
               <UIcon name="i-lucide-play" class="size-5" aria-hidden="true" />
             </span>
             <h3 class="mt-4 text-base font-semibold text-highlighted">启动一个请假审批实例</h3>
@@ -610,7 +623,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
               天数大于 3
               进入人事与财务并行审批，汇聚后归档；否则直接结束。每一步处理记录都会实时写入实例历史。
             </p>
-            <button type="button" class="biz-btn biz-btn-primary mt-5" @click="startRuntime">
+            <button type="button" class="vz-btn vz-btn-primary mt-5" @click="startRuntime">
               <UIcon name="i-lucide-play" class="size-4" aria-hidden="true" />
               以 {{ daysInput || 5 }} 天请假启动流程
             </button>
@@ -618,7 +631,7 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
               <div
                 v-for="item in runtimeHints"
                 :key="item.title"
-                class="biz-panel-sm border border-default bg-muted/40 p-4"
+                class="biz-panel-sm rounded-none border border-default bg-muted/40 p-4"
               >
                 <div class="flex items-center gap-2">
                   <UIcon :name="item.icon" class="size-4 text-primary" aria-hidden="true" />
@@ -677,8 +690,10 @@ const snippet = `import { FlowDesigner } from "@tagjs/pro/flow";
               :code="snippet"
             />
 
-            <div class="biz-panel border border-default bg-default p-4 shadow-2xs">
-              <p class="mb-2.5 text-xs font-semibold text-highlighted">集成要点</p>
+            <div class="biz-panel border border-default bg-default p-4">
+              <p class="vz-mono mb-2.5 text-11 font-medium tracking-wider text-dimmed uppercase">
+                集成要点
+              </p>
               <ul class="space-y-2 text-xs text-muted">
                 <li v-for="text in integrationPoints" :key="text" class="flex items-start gap-2">
                   <UIcon

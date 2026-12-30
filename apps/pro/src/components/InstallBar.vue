@@ -35,7 +35,7 @@ onBeforeUnmount(() => {
     </div>
     <button
       type="button"
-      class="pro-code-action inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-11 transition-colors duration-normal"
+      class="pro-code-action vz-mono inline-flex shrink-0 items-center gap-1.5 rounded-none px-2.5 py-1 text-11 transition-colors duration-normal"
       :class="copyState === 'copied' ? 'is-copied' : ''"
       aria-label="复制安装命令"
       @click="copy"

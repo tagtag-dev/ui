@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed, ref } from "vue";
+import { useRouter } from "vue-router";
 import { useTagTag } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
-import { menus as seed, type MenuItem, type MenuType } from "~/data/admin";
+import { storeToRefs } from "pinia";
+import type { MenuItem, MenuType } from "~/data/admin";
+import { useAdminDemoStore } from "~/stores/admin";
+import { menuDescendants, validateMenuDraft } from "~/utils/menu";
 
 const message = useTagTag().messages;
+const router = useRouter();
+const demoStore = useAdminDemoStore();
+const { menus: rows } = storeToRefs(demoStore);
 
-definePageMeta({ layout: "admin", title: "菜单管理" });
+definePageMeta({ layout: "admin", title: "菜单管理", permission: "menu:view" });
 
 interface TreeNode extends MenuItem {
   children: string[];
@@ -17,14 +24,12 @@ interface MenuRow extends MenuItem {
   childCount: number;
 }
 
-const rows = ref<MenuItem[]>(seed.map((item) => ({ ...item })));
-
 const treeRows = computed<MenuRow[]>(() => {
   const map = new Map<string, TreeNode>();
   for (const item of rows.value) map.set(item.id, { ...item, children: [] });
 
   const byOrder = (a: string, b: string): number =>
-    (map.get(a)?.order ?? 0) - (map.get(b)?.order ?? 0);
+    (map.get(a)?.order ?? 0) - (map.get(b)?.order ?? 0) || a.localeCompare(b);
 
   const roots: string[] = [];
   for (const node of map.values()) {
@@ -36,11 +41,15 @@ const treeRows = computed<MenuRow[]>(() => {
   for (const node of map.values()) node.children.sort(byOrder);
 
   const output: MenuRow[] = [];
+  const visiting = new Set<string>();
   const walk = (id: string, depth: number): void => {
+    if (visiting.has(id)) return;
+    visiting.add(id);
     const node = map.get(id);
     if (!node) return;
     output.push({ ...node, depth, childCount: node.children.length });
     for (const child of node.children) walk(child, depth + 1);
+    visiting.delete(id);
   };
   for (const id of roots) walk(id, 0);
   return output;
@@ -69,7 +78,7 @@ function parentName(item: MenuItem): string {
 }
 
 function toggle(row: MenuItem): void {
-  // 树行是 computed 里的副本，直接改不会回到 rows，也会丢失响应式。
+  // 树行是 computed 里的副本，直接改不会回到 store，也会丢失响应式。
   const target = rows.value.find((item) => item.id === row.id);
   if (!target) return;
   target.enabled = !target.enabled;
@@ -88,31 +97,48 @@ const draft = ref({
 });
 
 const formTitle = computed(() => (editingId.value ? "编辑菜单" : "新增菜单"));
+const pathDescription = computed(() =>
+  draft.value.type === "menu"
+    ? "需对应已在 src/router.ts 注册的页面路径，侧栏才能正常跳转。"
+    : "目录作为侧栏分组、按钮作为权限点，路径留空即可。",
+);
 
-function descendants(id: string): Set<string> {
-  const result = new Set<string>([id]);
-  let changed = true;
-  while (changed) {
-    changed = false;
-    for (const item of rows.value) {
-      if (item.parentId && result.has(item.parentId) && !result.has(item.id)) {
-        result.add(item.id);
-        changed = true;
-      }
-    }
-  }
-  return result;
+function parentMatchesType(item: MenuItem, type: MenuType): boolean {
+  return type === "button" ? item.type === "menu" : item.type === "directory";
 }
 
+// Reka SelectItem 不允许空字符串 value：用哨兵值表示顶级，读写 draft.parentId 时转换。
+const ROOT_PARENT_VALUE = "__root__";
+
 const parentOptions = computed(() => {
-  const blocked = editingId.value ? descendants(editingId.value) : new Set<string>();
+  const blocked = editingId.value ? menuDescendants(rows.value, editingId.value) : new Set<string>();
   return [
-    { label: "顶级菜单", value: "" },
+    {
+      label: draft.value.type === "button" ? "请选择所属菜单" : "顶级（无上级）",
+      value: ROOT_PARENT_VALUE,
+    },
     ...rows.value
-      .filter((item) => !blocked.has(item.id))
+      .filter((item) => parentMatchesType(item, draft.value.type) && !blocked.has(item.id))
       .map((item) => ({ label: item.name, value: item.id })),
   ];
 });
+
+const parentSelect = computed<string>({
+  get: () => draft.value.parentId || ROOT_PARENT_VALUE,
+  set: (value) => {
+    draft.value.parentId = value === ROOT_PARENT_VALUE ? "" : value;
+  },
+});
+
+function onTypeChange(value: unknown): void {
+  const type = String(value) as MenuType;
+  if (type !== "directory" && type !== "menu" && type !== "button") return;
+  draft.value.type = type;
+  const parent = rows.value.find((item) => item.id === draft.value.parentId);
+  if (draft.value.parentId && (!parent || !parentMatchesType(parent, type))) {
+    draft.value.parentId = "";
+  }
+}
 
 function openCreate(parentId = ""): void {
   editingId.value = null;
@@ -141,42 +167,27 @@ function openEdit(item: MenuItem): void {
 }
 
 function save(): void {
-  const name = draft.value.name.trim();
-  const path = draft.value.path.trim();
-  if (!name) {
-    message.warning("请填写菜单名称");
+  const result = validateMenuDraft({
+    items: rows.value,
+    editingId: editingId.value,
+    draft: draft.value,
+    registeredPaths,
+  });
+  if (!result.ok) {
+    message.warning(result.message);
     return;
   }
-  // 目录可以没有独立路径，只有具体页面（menu）需要 / 开头的路由地址。
-  if (draft.value.type === "menu" && !path.startsWith("/")) {
-    message.warning("菜单路径需以 / 开头");
-    return;
-  }
-  // 下拉已过滤自身与下级，这里再兜底一次，避免数据异常时菜单树成环。
-  if (
-    editingId.value &&
-    draft.value.parentId &&
-    descendants(editingId.value).has(draft.value.parentId)
-  ) {
-    message.warning("不能把菜单挂到自己的下级");
-    return;
-  }
-  const payload = {
-    name,
-    path,
-    type: draft.value.type,
-    permission: draft.value.permission.trim(),
-    parentId: draft.value.parentId,
-    order: Number(draft.value.order) || 1,
-  };
   if (editingId.value) {
     rows.value = rows.value.map((item) =>
-      item.id === editingId.value ? { ...item, ...payload } : item,
+      item.id === editingId.value ? { ...item, ...result.value } : item,
     );
-    message.success("菜单已更新", { description: name });
+    message.success("菜单已更新，侧栏已同步", { description: result.value.name });
   } else {
-    rows.value = [...rows.value, { id: `m-${Date.now()}`, ...payload, enabled: true }];
-    message.success("菜单已创建", { description: name });
+    rows.value = [
+      ...rows.value,
+      { id: `m-${Date.now()}`, ...result.value, enabled: true },
+    ];
+    message.success("菜单已创建", { description: result.value.name });
   }
   dialogOpen.value = false;
 }
@@ -196,20 +207,53 @@ function askRemove(item: MenuItem): void {
 function confirmRemove(): void {
   if (!removing.value) return;
   rows.value = rows.value.filter((item) => item.id !== removing.value?.id);
-  message.success("菜单已删除", { description: `「${removing.value.name}」已移除` });
+  message.success("菜单已删除，侧栏已同步", { description: `「${removing.value.name}」已移除` });
   removing.value = null;
 }
+
+function resetMenus(): void {
+  demoStore.resetMenus();
+  dialogOpen.value = false;
+  removeOpen.value = false;
+  removing.value = null;
+  message.success("菜单演示数据已恢复初始状态");
+}
+
+const registeredPaths = new Set(
+  router
+    .getRoutes()
+    .filter(
+      (record) =>
+        !record.meta.public &&
+        record.name !== "login" &&
+        record.path !== "/login" &&
+        !record.path.includes(":") &&
+        !record.path.includes("*"),
+    )
+    .map((record) => record.path),
+);
 </script>
 
 <template>
-  <PageShell title="菜单管理" description="维护目录、页面与按钮权限，顺序与可见性即时生效。">
+  <PageShell title="菜单管理" description="维护目录、页面与按钮权限；名称、排序与启用状态即时同步到侧边栏。">
     <UCard>
       <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p class="font-medium text-highlighted">菜单树</p>
-          <p class="text-xs text-muted">按钮类型用于页面内的权限点，不需要独立路径。</p>
+          <p class="text-xs text-muted">
+            目录与菜单进入侧栏并按权限过滤；按钮类型维护页面内的权限点目录。
+          </p>
         </div>
-        <UButton icon="i-lucide-plus" label="新增菜单" @click="openCreate()" />
+        <div class="flex items-center gap-2">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            icon="i-lucide-rotate-ccw"
+            label="重置演示数据"
+            @click="resetMenus"
+          />
+          <UButton icon="i-lucide-plus" label="新增菜单" @click="openCreate()" />
+        </div>
       </div>
 
       <div class="mt-4 overflow-x-auto rounded-lg border border-default">
@@ -298,19 +342,29 @@ function confirmRemove(): void {
         <UFormField label="名称" name="name" required>
           <UInput v-model="draft.name" class="w-full" placeholder="用户管理" />
         </UFormField>
-        <UFormField label="上级菜单" name="parentId">
-          <USelect v-model="draft.parentId" :items="parentOptions" class="w-full" />
+        <UFormField label="上级" name="parentId" description="目录 / 页面挂在目录下，按钮挂在页面菜单下。">
+          <USelect v-model="parentSelect" :items="parentOptions" class="w-full" />
         </UFormField>
         <UFormField label="类型" name="type">
-          <USelect v-model="draft.type" :items="typeOptions" class="w-full" />
+          <USelect
+            :model-value="draft.type"
+            :items="typeOptions"
+            class="w-full"
+            @update:model-value="onTypeChange"
+          />
         </UFormField>
         <UFormField label="排序" name="order">
-          <UInput v-model="draft.order" type="number" min="1" class="w-full" />
+          <UInput v-model.number="draft.order" type="number" min="1" class="w-full" />
         </UFormField>
-        <UFormField label="路径" name="path" description="目录与按钮可留空，菜单需以 / 开头。">
-          <UInput v-model="draft.path" class="w-full" placeholder="/users" />
+        <UFormField label="路径" name="path" :description="pathDescription">
+          <UInput
+            v-model="draft.path"
+            class="w-full"
+            :disabled="draft.type === 'button'"
+            placeholder="/users"
+          />
         </UFormField>
-        <UFormField label="权限标识" name="permission">
+        <UFormField label="权限标识" name="permission" description="对应账号权限列表，留空则登录即可见。">
           <UInput v-model="draft.permission" class="w-full" placeholder="user:view" />
         </UFormField>
       </div>
@@ -321,7 +375,7 @@ function confirmRemove(): void {
       danger
       title="删除菜单"
       :subtitle="removing?.name ?? ''"
-      description="删除后对应页面或权限点将不再出现在导航中，操作不可撤销。"
+      description="删除后对应页面入口或权限点将从侧栏与菜单树移除（页面路由本身仍保留在 router.ts 中）。"
       @confirm="confirmRemove"
       @cancel="removing = null"
     />

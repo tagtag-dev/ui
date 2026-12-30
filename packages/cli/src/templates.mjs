@@ -11,7 +11,7 @@ import { blankReadme, exampleReadme, nuxtReadme, vueReadme } from "./template-re
  * <p>必须跟 core/ui 的发布版本同步，而不是跟随 `@tagjs/cli` 自身版本：
  * 只发 CLI 时若用 CLI 版本，脚手架会指向不存在的依赖版本（ETARGET）。
  */
-export const FRAMEWORK_VERSION = "^0.1.4";
+export const FRAMEWORK_VERSION = "^0.1.5";
 
 /**
  * 生成项目依赖的版本表。除下方 EXCEPTIONS 标注的项外，必须与根 pnpm-workspace.yaml
@@ -110,7 +110,8 @@ function packageJson(name, pm = "pnpm") {
           dev: "vp dev",
           build: "vp build",
           preview: "vp preview",
-          check: "vp check",
+          typecheck: "vue-tsc --noEmit",
+          check: "vue-tsc --noEmit && vp check",
         },
         dependencies: {
           "@tagjs/core": FRAMEWORK_VERSION,
@@ -128,6 +129,7 @@ function packageJson(name, pm = "pnpm") {
           typescript: VERSIONS.typescript,
           vite: VERSIONS.vite,
           "vite-plus": VERSIONS.vitePlus,
+          "vue-tsc": VERSIONS.vueTsc,
         },
         engines: { node: ">=22.22.3" },
         // 放在最后：oxfmt 会按固定顺序整理 package.json 的键。
@@ -237,6 +239,21 @@ function nuxtConfig(name) {
     },
   },
   typescript: { strict: true, typeCheck: false },
+  hooks: {
+    // Vite 8 已把 css.devSourcemap 迁移为 dev.sourcemap.css；Nuxt 4.7 仍注入旧字段触发弃用告警，提前迁移。
+    "vite:extendConfig"(config) {
+      const css = config.css;
+      if (!css || css.devSourcemap === undefined) return;
+      const sourcemap = config.dev?.sourcemap;
+      const next =
+        sourcemap && typeof sourcemap === "object"
+          ? { ...sourcemap, css: css.devSourcemap }
+          : { css: css.devSourcemap };
+      const mutable = config as { dev?: { sourcemap?: typeof next } };
+      mutable.dev = { ...config.dev, sourcemap: next };
+      delete css.devSourcemap;
+    },
+  },
 });
 `;
 }
@@ -277,7 +294,8 @@ export function examplePackageJson(kind, name, pm = "pnpm") {
           dev: "vp dev",
           build: "vp build",
           preview: "vp preview",
-          check: "vp check",
+          typecheck: "vue-tsc --noEmit",
+          check: "vue-tsc --noEmit && vp check",
         };
   const dependencies =
     kind === "nuxt"
@@ -320,6 +338,7 @@ export function examplePackageJson(kind, name, pm = "pnpm") {
           typescript: VERSIONS.typescript,
           vite: VERSIONS.vite,
           "vite-plus": VERSIONS.vitePlus,
+          "vue-tsc": VERSIONS.vueTsc,
         };
   return (
     JSON.stringify(
@@ -379,6 +398,29 @@ export default defineConfig({
   ],
   // @tagjs/ui 与宿主可能各带一份 vue/vue-router，去重避免两套路由注入。
   resolve: { dedupe: ["vue", "vue-router"] },
+  build: {
+    target: "es2022",
+    assetsInlineLimit: 4096,
+    // 按运行库边界分包，避免单个入口 chunk 超过 500 kB，同时保留浏览器并行加载与长缓存。
+    // includeDependenciesRecursively: false 防止某个分组把它的依赖包一并吞进去。
+    rolldownOptions: {
+      output: {
+        codeSplitting: {
+          includeDependenciesRecursively: false,
+          groups: [
+            {
+              name: "vue",
+              test: /[\\\\/]node_modules[\\\\/](?:@vue[\\\\/]|vue[\\\\/]|vue-router[\\\\/]|pinia[\\\\/]|@vueuse[\\\\/])/,
+            },
+            { name: "reka", test: /[\\\\/]node_modules[\\\\/]reka-ui[\\\\/]/ },
+            { name: "nuxt-ui", test: /[\\\\/]node_modules[\\\\/]@nuxt(?:js)?[\\\\/]/ },
+            { name: "tagtag", test: /[\\\\/]node_modules[\\\\/]@tagjs[\\\\/]/ },
+            { name: "vendor", test: /[\\\\/]node_modules[\\\\/]/ },
+          ],
+        },
+      },
+    },
+  },
   server: { port: 5173 },
 });
 `;
@@ -396,7 +438,7 @@ function tsconfig() {
     "skipLibCheck": true,
     "types": ["vite/client"]
   },
-  "include": ["env.d.ts", "src/**/*.ts", "src/**/*.vue"]
+  "include": ["*.d.ts", "src/**/*.ts", "src/**/*.vue"]
 }
 `;
 }
@@ -669,7 +711,16 @@ export function resolveTemplate(name) {
   return Object.hasOwn(TEMPLATES, key) ? key : undefined;
 }
 
-export function pnpmWorkspaceYaml() {
+export function pnpmWorkspaceYaml(isNuxt = false) {
+  const nuxtOverrides = isNuxt
+    ? `
+# Nuxt 4 内置 Vite 链路固定到 8.4.2：新版 Vite 会拉起更高版本的 rolldown，
+# 而 pnpm 只提升一份旧版 @rolldown/binding 原生二进制，导致 trackOutputExternalMemory 报错。
+overrides:
+  "nuxt>vite": "8.4.2"
+  "@nuxt/vite-builder>vite": "8.4.2"
+`
+    : "";
   return `# 单包项目也要写 packages，否则 pnpm 9/10 会报 "packages field missing or empty"。
 packages: []
 
@@ -681,5 +732,5 @@ allowBuilds:
 onlyBuiltDependencies:
   - vue-demi
   - esbuild
-`;
+${nuxtOverrides}`;
 }

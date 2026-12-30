@@ -2,9 +2,12 @@
 import { computed, ref } from "vue";
 import { useTagTag } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
-import { departments as seed, users, type Department } from "../data/admin";
+import { storeToRefs } from "pinia";
+import type { Department } from "../data/admin";
+import { useAdminDemoStore } from "../stores/admin";
 
 const message = useTagTag().messages;
+const { departments: rows, users } = storeToRefs(useAdminDemoStore());
 
 interface TreeNode extends Department {
   children: string[];
@@ -15,7 +18,6 @@ interface DepartmentRow extends Department {
   childCount: number;
 }
 
-const rows = ref<Department[]>(seed.map((item) => ({ ...item })));
 const selectedId = ref("root");
 
 const treeRows = computed<DepartmentRow[]>(() => {
@@ -33,7 +35,12 @@ const treeRows = computed<DepartmentRow[]>(() => {
   const walk = (id: string, depth: number): void => {
     const node = map.get(id);
     if (!node) return;
-    output.push({ ...node, depth, childCount: node.children.length });
+    output.push({
+      ...node,
+      members: subtreeMemberCount(node.id),
+      depth,
+      childCount: node.children.length,
+    });
     for (const child of node.children) walk(child, depth + 1);
   };
   for (const id of roots) walk(id, 0);
@@ -49,7 +56,18 @@ const parentName = computed(() => {
   return rows.value.find((item) => item.id === selected.value?.parentId)?.name ?? "—";
 });
 
-const members = computed(() => users.filter((user) => user.department === selected.value?.name));
+const members = computed(() =>
+  users.value.filter((user) => user.department === selected.value?.name),
+);
+
+/** 含所有下级部门成员的总人数；下级名称跟随 store 实时计算。 */
+function subtreeMemberCount(id: string): number {
+  const ids = descendants(id);
+  const names = new Set(rows.value.filter((item) => ids.has(item.id)).map((item) => item.name));
+  return users.value.filter((user) => names.has(user.department)).length;
+}
+
+const totalMembers = computed(() => (selected.value ? subtreeMemberCount(selected.value.id) : 0));
 
 const dialogOpen = ref(false);
 const editingId = ref<string | null>(null);
@@ -79,14 +97,24 @@ function descendants(id: string): Set<string> {
   return result;
 }
 
+// Reka SelectItem 不允许空字符串 value：用哨兵值表示顶级，读写 draft.parentId 时转换。
+const ROOT_PARENT_VALUE = "__root__";
+
 const parentOptions = computed(() => {
   const blocked = editingId.value ? descendants(editingId.value) : new Set<string>();
   return [
-    { label: "顶级部门", value: "" },
+    { label: "顶级部门", value: ROOT_PARENT_VALUE },
     ...rows.value
       .filter((item) => !blocked.has(item.id))
       .map((item) => ({ label: item.name, value: item.id })),
   ];
+});
+
+const parentSelect = computed<string>({
+  get: () => draft.value.parentId || ROOT_PARENT_VALUE,
+  set: (value) => {
+    draft.value.parentId = value === ROOT_PARENT_VALUE ? "" : value;
+  },
 });
 
 function openCreate(parentId = selectedId.value): void {
@@ -121,6 +149,10 @@ function save(): void {
     message.warning("请填写部门名称与编码");
     return;
   }
+  if (draft.value.parentId && !rows.value.some((item) => item.id === draft.value.parentId)) {
+    message.warning("上级部门不存在，请重新选择");
+    return;
+  }
   if (
     editingId.value &&
     draft.value.parentId &&
@@ -129,7 +161,24 @@ function save(): void {
     message.warning("不能把部门挂到自己的下级");
     return;
   }
+  if (
+    rows.value.some(
+      (item) => item.id !== editingId.value && item.name.toLowerCase() === name.toLowerCase(),
+    )
+  ) {
+    message.warning("部门名称已存在，请换一个名称");
+    return;
+  }
+  if (
+    rows.value.some(
+      (item) => item.id !== editingId.value && item.code.toLowerCase() === code.toLowerCase(),
+    )
+  ) {
+    message.warning("部门编码已存在，请换一个编码");
+    return;
+  }
   if (editingId.value) {
+    const previous = rows.value.find((item) => item.id === editingId.value);
     rows.value = rows.value.map((item) =>
       item.id === editingId.value
         ? {
@@ -142,6 +191,12 @@ function save(): void {
           }
         : item,
     );
+    // 用户通过部门名称关联部门：部门改名时同步迁移成员，避免成员从详情里凭空消失。
+    if (previous && previous.name !== name) {
+      users.value = users.value.map((user) =>
+        user.department === previous.name ? { ...user, department: name } : user,
+      );
+    }
     message.success("部门已更新", { description: name });
   } else {
     const id = `d-${Date.now()}`;
@@ -175,7 +230,7 @@ function askRemove(): void {
     message.warning("该部门仍有下级，暂不可删除");
     return;
   }
-  if (users.some((user) => user.department === selected.value?.name)) {
+  if (users.value.some((user) => user.department === selected.value?.name)) {
     message.warning("该部门仍有成员，请先转移成员");
     return;
   }
@@ -263,7 +318,7 @@ function confirmRemove(): void {
           </div>
           <div>
             <dt class="text-xs text-muted">成员总数</dt>
-            <dd class="mt-1 text-sm text-highlighted">{{ selected.members }} 人</dd>
+            <dd class="mt-1 text-sm text-highlighted">{{ totalMembers }} 人</dd>
           </div>
           <div>
             <dt class="text-xs text-muted">直属成员</dt>
@@ -327,7 +382,7 @@ function confirmRemove(): void {
           <UInput v-model="draft.leader" class="w-full" placeholder="李雷" />
         </UFormField>
         <UFormField label="上级部门" name="parentId">
-          <USelect v-model="draft.parentId" :items="parentOptions" class="w-full" />
+          <USelect v-model="parentSelect" :items="parentOptions" class="w-full" />
         </UFormField>
         <UFormField label="部门说明" name="description" class="sm:col-span-2">
           <UInput v-model="draft.description" class="w-full" placeholder="一句话描述部门职责" />

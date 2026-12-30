@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { computed, onBeforeUnmount, onMounted, shallowRef } from "vue";
 import { useRoute } from "vue-router";
+import { BrandTile } from "@tagjs/ui";
 import { useThemeStore } from "@tagjs/ui/vue";
 
 const route = useRoute();
@@ -38,60 +39,43 @@ onBeforeUnmount(() => {
 
 <template>
   <header class="pro-header sticky top-0" data-deck-header>
-    <div
-      class="mx-auto flex h-16 w-full max-w-[1400px] items-center gap-2 px-4 sm:gap-4 sm:px-6 lg:px-10"
-    >
+    <div class="vz-wrap flex h-16 items-center gap-3 px-4 sm:gap-4 sm:px-6">
       <RouterLink
         to="/"
-        class="flex shrink-0 items-center gap-2.5 rounded-lg sm:gap-3"
+        class="group flex shrink-0 items-center gap-2.5"
         aria-label="TAGTAG PRO 首页"
       >
-        <span class="pro-logo flex size-8 shrink-0 items-center justify-center">
-          <UIcon name="i-lucide-layers" class="size-4" aria-hidden="true" />
-        </span>
-        <span class="flex flex-col leading-none">
-          <span
-            class="pro-brand-name text-13 font-semibold whitespace-nowrap text-highlighted"
-            translate="no"
-            >TAGTAG PRO</span
+        <BrandTile size="sm" :lift="false" />
+        <span class="flex items-baseline gap-1.5">
+          <span class="pro-brand-name text-base font-bold text-highlighted" translate="no"
+            >TAGTAG</span
           >
-          <span class="mt-1 hidden text-10 tracking-wide text-dimmed md:block">
-            低代码表单与流程引擎
-          </span>
+          <span class="vz-mono text-xs font-medium text-muted max-[379px]:hidden">PRO</span>
         </span>
       </RouterLink>
 
       <span
-        class="pro-version-pill hidden shrink-0 px-2 py-0.5 font-mono text-10 sm:inline-block"
+        class="pro-version-pill vz-mono hidden shrink-0 px-1.5 py-0.5 text-10 font-medium sm:inline-flex"
         title="@tagjs/pro 当前版本"
       >
         {{ proVersion }}
       </span>
 
-      <nav
-        class="pro-nav ml-0 flex items-center gap-0.5 p-0.5 sm:ml-4 sm:gap-1 sm:p-1"
-        aria-label="主导航"
-      >
+      <nav class="pro-nav ml-1 sm:ml-4" aria-label="主导航">
         <RouterLink
           v-for="link in links"
           :key="link.to"
           :to="link.to"
-          class="pro-nav-link flex shrink-0 items-center gap-1.5 px-2.5 py-1.5 text-xs font-medium whitespace-nowrap sm:px-3.5 sm:text-13"
-          :class="{ 'pro-nav-link-active': activePath === link.to }"
+          class="pro-nav-link shrink-0 px-2.5 text-xs whitespace-nowrap sm:px-3 sm:text-sm"
+          :class="activePath === link.to ? 'pro-nav-link-active' : 'font-medium'"
           :aria-current="activePath === link.to ? 'page' : undefined"
         >
-          <UIcon
-            :name="link.icon"
-            class="hidden size-3.5 sm:block"
-            :class="activePath === link.to ? 'text-primary' : 'text-dimmed'"
-            aria-hidden="true"
-          />
           <span class="hidden sm:inline">{{ link.label }}</span>
           <span class="sm:hidden">{{ link.short }}</span>
         </RouterLink>
       </nav>
 
-      <div class="ml-auto flex items-center gap-1.5 sm:gap-2.5">
+      <div class="ml-auto flex items-center gap-1.5 sm:gap-2">
         <div class="pro-segmented" role="group" aria-label="主题模式">
           <button
             type="button"
@@ -119,7 +103,7 @@ onBeforeUnmount(() => {
           href="https://github.com/tagtag-dev/ui"
           target="_blank"
           rel="noreferrer"
-          class="hidden size-8 items-center justify-center rounded-lg text-muted transition-colors duration-normal hover:bg-muted hover:text-highlighted min-[420px]:flex"
+          class="hidden size-8 items-center justify-center rounded-none text-muted transition-colors duration-normal hover:bg-elevated hover:text-highlighted min-[420px]:flex"
           aria-label="GitHub 仓库（新窗口打开）"
           title="GitHub 仓库"
         >
@@ -132,7 +116,7 @@ onBeforeUnmount(() => {
 
         <a
           href="#designer"
-          class="pro-header-cta hidden h-8 items-center gap-1.5 px-3.5 text-xs font-semibold md:inline-flex"
+          class="pro-header-cta vz-btn vz-btn-primary hidden min-h-0 px-3.5 text-xs md:inline-flex"
         >
           立即体验
           <UIcon name="i-lucide-arrow-right" class="size-3.5" aria-hidden="true" />

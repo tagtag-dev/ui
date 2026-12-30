@@ -7,11 +7,12 @@
     "dev": "vp dev",
     "build": "vp build",
     "preview": "vp preview",
-    "check": "vp check"
+    "typecheck": "vue-tsc --noEmit",
+    "check": "vue-tsc --noEmit && vp check"
   },
   "dependencies": {
-    "@tagjs/core": "^0.1.4",
-    "@tagjs/ui": "^0.1.4",
+    "@tagjs/core": "^0.1.5",
+    "@tagjs/ui": "^0.1.5",
     "echarts": "^6.1.0",
     "ofetch": "^1.5.1",
     "pinia": "^4.1.1",
@@ -25,7 +26,8 @@
     "tailwindcss": "^4.3.5",
     "typescript": "^5.9.3",
     "vite": "npm:@voidzero-dev/vite-plus-core@8.4.4001",
-    "vite-plus": "1.11.1"
+    "vite-plus": "1.11.1",
+    "vue-tsc": "^3.4.3"
   },
   "engines": {
     "node": ">=22.22.3"

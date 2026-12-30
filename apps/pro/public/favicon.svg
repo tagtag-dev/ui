@@ -1,15 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title desc">
   <title id="title">TAGTAG PRO</title>
-  <desc id="desc">macOS 风格蓝色圆角应用图标，内含白色图层标识。</desc>
-  <defs>
-    <linearGradient id="app-icon" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="0" stop-color="#4cb2ff" />
-      <stop offset="0.55" stop-color="#0071e3" />
-      <stop offset="1" stop-color="#0062cc" />
-    </linearGradient>
-  </defs>
-  <rect width="64" height="64" rx="14.5" fill="url(#app-icon)" />
-  <rect x="0.5" y="0.5" width="63" height="63" rx="14" fill="none" stroke="#000" stroke-opacity="0.14" />
-  <path d="M32 15.5 49 23.2 32 30.9 15 23.2Z" fill="#fff" />
-  <path d="M49 31.2 32 38.9 15 31.2M49 39.2 32 46.9 15 39.2" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" stroke-opacity="0.92" />
+  <desc id="desc">曜石黑底香槟金直角图层标识。</desc>
+  <rect width="64" height="64" fill="#121210" />
+  <rect x="0.5" y="0.5" width="63" height="63" fill="none" stroke="#d4af37" stroke-opacity="0.4" />
+  <path d="M32 15.5 49 23.2 32 30.9 15 23.2Z" fill="#d4af37" />
+  <path d="M49 31.2 32 38.9 15 31.2M49 39.2 32 46.9 15 39.2" fill="none" stroke="#faf8f3" stroke-width="3" stroke-linecap="square" stroke-linejoin="miter" stroke-opacity="0.92" />
 </svg>

@@ -60,7 +60,7 @@ ${markdownTable(
 ${notes.length ? `\n${notes.join("\n\n")}\n` : ""}`;
 }
 
-export function vueReadme(name, pm, routesFile = "src/routes.ts") {
+export function vueReadme(name, pm, routesFile = "src/router.ts") {
   return projectReadme(
     name,
     pm,
@@ -68,23 +68,40 @@ export function vueReadme(name, pm, routesFile = "src/routes.ts") {
       [scriptCommand(pm, "dev"), "启动开发服务器"],
       [scriptCommand(pm, "build"), "生产构建"],
       [scriptCommand(pm, "preview"), "预览构建产物"],
-      [scriptCommand(pm, "check"), "类型与规范检查"],
+      [scriptCommand(pm, "typecheck"), "vue-tsc 类型检查（含 .vue）"],
+      [scriptCommand(pm, "check"), "vue-tsc 类型检查 + vp check 格式与 lint 检查"],
     ],
     [
       "## 演示账号",
-      "- 管理员：`admin` / `admin123`（全部权限）\n- 普通成员：`user` / `user123`（验证非管理员登录；轻量模板未做按钮级权限拦截）",
+      [
+        '- 管理员：`admin` / `admin123`（`["*"]` 全部权限，可见全部侧栏菜单与操作按钮）',
+        "- 普通成员：`user` / `user123`（仅有 `dashboard:view`、`user:view`：侧栏只显示概览与用户管理，直接访问其他后台路由会跳回概览，用户页只读、不显示新增/编辑/启停/删除按钮）",
+        "- 权限来源：路由 `meta.permission` 与按钮 `v-permission` 都由 `createTagTagApp` 默认装配的守卫与指令处理；菜单数据里的 `permission` 决定侧栏项是否可见。前端隐藏只做交互约束，真实接口仍须由后端鉴权。",
+      ].join("\n"),
       "## 目录",
       [
         "- `src/main.ts`：`createTagTagApp` 装配入口（配置、Pinia、主题、路由）",
-        `- \`${routesFile}\`：路由表，新增页面时在这里注册`,
-        "- `src/layouts/AdminLayout.vue`：后台外壳（侧栏 + 顶栏 + 用户菜单）",
+        `- \`${routesFile}\`：路由表，新增页面时在 children 里注册并配置 \`meta.permission\``,
+        "- `src/layouts/AdminLayout.vue`：后台外壳，侧栏按菜单数据、启用状态、排序与当前账号权限实时生成",
         "- `src/pages/`：登录、概览、用户、部门、菜单、设置页面",
-        "- `src/auth/mock.ts`：本地鉴权适配器，接入后端时删除",
-        "- `src/data/admin.ts`：用户 / 部门 / 菜单演示数据",
+        "- `src/stores/admin.ts`：共享 Pinia 演示数据（跨页面保留修改，刷新页面重置）",
+        "- `src/utils/menu.ts`：侧栏生成与菜单表单校验纯函数",
+        "- `src/auth/mock.ts`：本地鉴权适配器，接入后端时移除",
+        "- `src/data/admin.ts`：用户 / 部门 / 菜单初始演示数据",
         "- `src/styles.css`：Tailwind 与 `@tagjs/ui` 样式入口",
       ].join("\n"),
+      "## 自定义页面与侧栏",
+      "1. 在 `src/pages/` 新建页面组件，并在 `src/router.ts` 的 `AdminLayout` children 中注册（设置 `meta.title`，需要权限控制时加 `meta.permission`）。",
+      "2. 到「菜单管理」新增一条「菜单」记录，填入相同的路径与权限标识（或留空权限标识表示所有登录用户可见），保存后侧栏立即出现；也可以在 `src/data/admin.ts` 的 `menus` 种子中预置。",
+      "3. 目录记录会成为侧栏分组标题；「菜单管理」里的启用开关、排序、改名与删除都会直接反映到侧栏，按钮记录用于维护权限点目录，不会直接渲染进侧栏。",
       "## 接入后端",
-      "删除 `src/auth/mock.ts` 与 `src/main.ts` 里的 `auth`、`demo: false`，默认就走 HTTP 登录（`POST /auth/login`、`GET /auth/me`、`POST /auth/logout`）。",
+      [
+        "> 注意：框架 `demo` 配置默认是 `true`。**务必保留 `demo: false`**，只移除自定义的本地 mock 适配器，不要删掉 `demo: false`。",
+        "",
+        "1. 修改 `src/main.ts`：删除 `createMockAuthAdapter` 的 import 和 `auth: createMockAuthAdapter(),` 一行，保留 `demo: false`，并按需设置 `apiBase`（默认 `/api`）。",
+        "2. 删除 `src/auth/mock.ts`。此时自动使用默认 HTTP 鉴权适配器，请求 `${apiBase}/auth/login`（`POST`）、`${apiBase}/auth/me`（`GET`）、`${apiBase}/auth/logout`（`POST`）。",
+        "3. 登录响应需为 `{ token, user, roles, permissions }`，会话恢复响应需为 `{ user, roles, permissions }`（`user` 至少含 `id`、`username`、`displayName`）。若后端接口路径或外层包裹结构不同，向 `auth` 传入自定义 `TagTagAuthAdapter` 做字段转换，而不要打开 `demo`。",
+      ].join("\n"),
     ],
   );
 }
@@ -98,7 +115,8 @@ export function blankReadme(name, pm) {
       [scriptCommand(pm, "dev"), "启动开发服务器"],
       [scriptCommand(pm, "build"), "生产构建"],
       [scriptCommand(pm, "preview"), "预览构建产物"],
-      [scriptCommand(pm, "check"), "类型与规范检查"],
+      [scriptCommand(pm, "typecheck"), "vue-tsc 类型检查（含 .vue）"],
+      [scriptCommand(pm, "check"), "vue-tsc 类型检查 + vp check 格式与 lint 检查"],
     ],
     [
       "## 目录",
@@ -124,18 +142,20 @@ export function nuxtReadme(name, pm) {
     ],
     [
       "## 演示账号",
-      "- 管理员：`admin` / `admin123`（全部权限）\n- 普通成员：`user` / `user123`（验证非管理员登录；轻量模板未做按钮级权限拦截）",
+      '- 管理员：`admin` / `admin123`（`["*"]` 全部权限）\n- 普通成员：`user` / `user123`（仅有 `dashboard:view`、`user:view`：侧栏只显示概览与用户管理，页面权限在会话恢复后检查、按钮通过 `v-permission` 控制）',
       "## 目录",
       [
-        "- `app/pages/`：页面即路由（登录、概览、用户、部门、菜单、设置）",
-        "- `app/layouts/admin.vue`：后台外壳（侧栏 + 顶栏 + 用户菜单）",
+        "- `app/pages/`：页面即路由（`definePageMeta` 的 `permission` 控制页面权限）",
+        "- `app/layouts/admin.vue`：后台外壳，侧栏按菜单数据、启用状态、排序与当前账号权限实时生成",
         "- `app/middleware/auth.global.ts`：登录守卫，未登录跳 `/login`",
-        "- `app/auth/mock.ts`：本地鉴权适配器，接入后端时删除",
-        "- `app/data/admin.ts`：用户 / 部门 / 菜单演示数据",
+        "- `app/stores/admin.ts`：共享 Pinia 演示数据（跨页面保留修改，刷新页面重置）",
+        "- `app/utils/menu.ts`：侧栏生成与菜单表单校验纯函数",
+        "- `app/auth/mock.ts`：本地鉴权适配器，接入后端时移除",
+        "- `app/data/admin.ts`：用户 / 部门 / 菜单初始演示数据",
         "- `nuxt.config.ts` 的 `tagtag` 字段：应用名、存储前缀与业务配置",
       ].join("\n"),
       "## 接入后端",
-      "删除 `app/auth/mock.ts`，去掉 `app/app.vue` 里的适配器赋值，默认就走 HTTP 登录（`POST /auth/login`、`GET /auth/me`、`POST /auth/logout`）。",
+      "删除 `app/auth/mock.ts`，去掉 `app/app.vue` 里的适配器赋值，**保留 `nuxt.config.ts` 中的 `demo: false`**（框架 `demo` 默认为 `true`），默认走 HTTP 登录（`${apiBase}/auth/login`、`${apiBase}/auth/me`、`${apiBase}/auth/logout`，`apiBase` 默认 `/api`）。登录响应需为 `{ token, user, roles, permissions }`。",
     ],
   );
 }
@@ -148,7 +168,8 @@ function vueExampleReadme(name, pm) {
       [scriptCommand(pm, "dev"), "启动开发服务器"],
       [scriptCommand(pm, "build"), "生产构建"],
       [scriptCommand(pm, "preview"), "预览构建产物"],
-      [scriptCommand(pm, "check"), "类型与规范检查"],
+      [scriptCommand(pm, "typecheck"), "vue-tsc 类型检查（含 .vue）"],
+      [scriptCommand(pm, "check"), "vue-tsc 类型检查 + vp check 格式与 lint 检查"],
     ],
     [
       "## 目录",

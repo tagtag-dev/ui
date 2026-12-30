@@ -1,9 +1,9 @@
 /**
  * 本地演示鉴权：账号校验与会话恢复都在浏览器完成，不依赖后端。
  *
- * <p>接入真实服务时删除本文件，并在 `app/app.vue` 里去掉
- * `useTagTag().auth = createMockAuthAdapter()`：不传 `auth` 时使用默认
- * HTTP 适配器（`POST /auth/login`、`GET /auth/me`、`POST /auth/logout`），
+ * <p>接入真实服务时保持 `demo: false`（框架默认 `demo: true`，不要删掉该项），
+ * 删除本文件并在 `app/app.vue` 里去掉 `tagtag.auth = createMockAuthAdapter()`：
+ * 不传 `auth` 时默认使用 HTTP 适配器（`/auth/login`、`/auth/me`、`/auth/logout`），
  * 也可以传入自定义的 `TagTagAuthAdapter`。
  */
 import {

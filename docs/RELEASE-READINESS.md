@@ -4,8 +4,8 @@
 
 ## 1. 当前状态
 
-- **最新发布版本：`0.1.4`**（2026-12-30 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.4`；发布后 dist-tag `latest = 0.1.4`，并创建 `v0.1.4` tag 与 GitHub Release；Post-release 冒烟校验通过。
-- **本次发布内容**：`@tagjs/pro` BPM 能力升级——流程设计器新增并行分支 / 汇聚、或签 / 会签 / 依次审批、处理人规则与连线重连；运行态补齐认领 / 转办 / 委派 / 加签 / 撤回 / 超时 / 抄送已读、流程定义版本与乐观锁存储、v2 实例快照（兼容 v1 迁移）、节点表单绑定与字段权限；新增 FlowProgress / FlowTimeline / FlowTaskList / FlowApprovalPanel 运行态组件；补充移动端触控适配；Pro 演示站切换为 macOS 风格并扩容文档页；修复 Pro 样式打包与 SchemaFields 栅格间距。
+- **最新发布版本：`0.1.5`**（2026-12-30 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.5`；发布后 dist-tag `latest = 0.1.5`，并创建 `v0.1.5` tag 与 GitHub Release；Post-release 冒烟校验通过。
+- **本次发布内容**：文档站首页 Open Source 模块细节收口（详情区移至右侧、终端移动端折行、复制状态与逐包源码链接）；Pro 演示站整体迁移至 Imperial Gold 黑金工程视觉并自托管 Geist 字体；Core 修复首页自身权限不足时的路由重定向死循环；CLI 轻量 Vue / Nuxt 模板补全菜单驱动侧栏、页面 / 按钮权限、共享 Pinia 演示数据、`vue-tsc` 类型检查、Rolldown 运行库分包与 Nuxt Vite 8 兼容处理。
 - 发布门禁已全部落地：格式与 lint/类型检查、单测与覆盖率、多应用构建、发布产物校验（publint / arethetypeswrong / tarball）、体积预算、文档覆盖、API 参考与示例快照一致性、E2E 与视觉回归。
 - 版本管理已接入 Changesets：四包固定同版本，`pnpm changeset` 记录变更、`pnpm version:packages` 升版并自动同步 CLI 的 `FRAMEWORK_VERSION` 与示例依赖。
 - 仓库地址：`https://github.com/tagtag-dev/ui`；npm scope `@tagjs` 与 Secret `NPM_TOKEN` 均已配置。
@@ -59,6 +59,16 @@
 | 体积预算   | 157 个 chunk / 196.1 KB（预算 204 KB），最大 chunk 9.7 KB（`DataTable.vue.js`，预算 13 KB）                                         |
 | 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.3）、`pnpm verify:size` 通过                          |
 | 构建与校验 | `pnpm check`（含 `check:tokens` / `check:changelog` / `check:snippets`）通过                                                        |
+
+0.1.5 的本地门禁实测（2026-12-30）：
+
+| 项目       | 结果                                                                                                                           |
+| ---------- | ------------------------------------------------------------------------------------------------------------------------------ |
+| 公开组件   | 99 个（`@tagjs/ui` 99 / `@tagjs/pro` 15），`docs:check` 分类 / API / 演示 / 发版文档覆盖通过                                   |
+| 单测       | `pnpm test` 4/4 包全部通过（CLI 69 项，新增菜单导航与校验测试）                                                                |
+| 体积预算   | 157 个 chunk / 196.1 KB（预算 204 KB），最大 chunk 9.7 KB（`DataTable.vue.js`，预算 13 KB）                                    |
+| 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.5）、`pnpm verify:size` 通过                     |
+| 构建与校验 | `pnpm exec vp check --fix` 与 `pnpm check` 全部通过（0 错误 0 告警，含 `check:tokens` / `check:changelog` / `check:snippets`） |
 
 ## 2. 发布门禁设计（P0 / P1 完成明细）
 
@@ -129,6 +139,7 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 
 | 版本  | 日期       | 关键变更                                                                                                                                                                                                | 归档                                                   |
 | ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| 0.1.5 | 2026-12-30 | 文档站 Open Source 模块收口；Pro 演示站迁移 Imperial Gold 黑金工程视觉与 Geist 字体；Core 修复首页权限路由死循环；CLI 轻量模板菜单侧栏、页面 / 按钮权限、共享 Pinia 状态、`vue-tsc` 与构建分包          | [release-notes/0.1.5](./release-notes/0.1.5/README.md) |
 | 0.1.4 | 2026-12-30 | Pro BPM：并行分支 / 汇聚、或签 / 会签 / 依次审批、待办认领 / 转办 / 委派 / 加签 / 撤回 / 超时 / 抄送已读、定义版本与 v2 快照、节点表单绑定与字段权限、移动端触摸适配；Pro 演示站 macOS 风格；文档页扩容 | [release-notes/0.1.4](./release-notes/0.1.4/README.md) |
 | 0.1.3 | 2026-12-28 | 设计令牌与 Nuxt UI 主题规范收口（语义色对比度自动选档、密度 / 字体族 / 高对比度、首屏缓存、官方 `ui` 配置覆写 29 个交互组件焦点环）；DataTable / 远程下拉拆分；令牌与 Changelog 门禁                    | [release-notes/0.1.3](./release-notes/0.1.3/README.md) |
 | 0.1.2 | 2026-12-25 | DataTable 系统性增强（多级表头、单元格合并、树形异步加载与重试、结构化筛选、选择全部筛选结果、持久化与导出范围、拖拽守卫）；Core 菜单页面级缓存；日期区间窄屏宽度自适应；文档片段与宿主应用体积门禁     | [release-notes/0.1.2](./release-notes/0.1.2/README.md) |

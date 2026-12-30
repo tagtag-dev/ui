@@ -207,6 +207,32 @@ describe("createTagTagRouter · 导航守卫", () => {
     expect(allowed.router.currentRoute.value.name).toBe("role");
   });
 
+  it("首页自身权限或角色不满足时取消导航而不是循环重定向", async () => {
+    const { router } = setup({
+      adapter: sessionAdapter({ roles: ["MEMBER"], permissions: [] }),
+    });
+    await router.push("/bare");
+
+    const record = router.getRoutes().find((route) => route.name === "portal");
+    expect(record).toBeDefined();
+    record!.meta.permission = "missing";
+    try {
+      const failure = await router.push("/portal");
+      expect(failure).toBeTruthy();
+      expect(router.currentRoute.value.name).toBe("bare");
+    } finally {
+      delete record!.meta.permission;
+    }
+
+    record!.meta.roles = ["ADMIN"];
+    try {
+      await router.push("/portal");
+      expect(router.currentRoute.value.name).toBe("bare");
+    } finally {
+      delete record!.meta.roles;
+    }
+  });
+
   it("无标题路由只保留配置的后缀", async () => {
     const { router } = setup({ token: null });
     await router.push("/bare");

@@ -3,7 +3,10 @@ import { ref } from "vue";
 import { useAuthStore, useTagTag } from "@tagjs/core";
 import { PageShell } from "@tagjs/ui";
 
+import { useAdminDemoStore } from "../stores/admin";
+
 const message = useTagTag().messages;
+const demoStore = useAdminDemoStore();
 
 const config = useTagTag().config;
 const auth = useAuthStore();
@@ -29,11 +32,17 @@ const timeoutOptions = [
 function save(): void {
   // 演示：只改内存状态，接入后端后在这里提交接口。
   saved.value = true;
-  message.success("设置已保存", { description: "演示数据只作用于当前页面" });
+  message.success("设置已保存", { description: "设置项本身为演示表单，接入后端接口后持久化" });
 }
 
 function touch(): void {
   saved.value = false;
+}
+
+function resetDemoData(): void {
+  demoStore.resetAll();
+  saved.value = false;
+  message.success("演示数据已恢复初始状态");
 }
 </script>
 
@@ -152,7 +161,14 @@ function touch(): void {
             </UFormField>
             <div class="flex flex-wrap items-center gap-3">
               <UButton label="保存设置" @click="save" />
-              <span class="text-xs text-muted">演示用：数据只保存在内存，接入后端后可持久化。</span>
+              <UButton
+                color="neutral"
+                variant="ghost"
+                icon="i-lucide-rotate-ccw"
+                label="重置演示数据"
+                @click="resetDemoData"
+              />
+              <span class="text-xs text-muted">演示用：数据只保存在内存，刷新页面后重置。</span>
             </div>
           </div>
         </UCard>

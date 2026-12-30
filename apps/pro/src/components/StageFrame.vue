@@ -21,7 +21,7 @@ withDefaults(
 <template>
   <section class="pro-stage min-w-0">
     <div class="pro-stage-bar flex flex-wrap items-center gap-3 px-4 py-2.5 sm:px-5">
-      <span class="biz-icon-box size-8 rounded-lg">
+      <span class="biz-icon-box size-8 rounded-none">
         <UIcon :name="icon" class="size-4" aria-hidden="true" />
       </span>
       <div class="min-w-0">

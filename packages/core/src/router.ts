@@ -93,6 +93,9 @@ export function createTagTagRouter(options: TagTagRouterOptions): Router {
     const context = useTagTag();
     const config = context.config;
 
+    // 无权限回退首页时，若目标本身已是首页则取消本次导航，避免「跳回首页 → 仍无权限 → 再跳首页」死循环。
+    const denyToHome = () => (to.name === homeRouteName ? false : { name: homeRouteName });
+
     if (to.meta.public) {
       if (to.name === loginRouteName && context.getToken()) return { name: homeRouteName };
       return true;
@@ -109,20 +112,20 @@ export function createTagTagRouter(options: TagTagRouterOptions): Router {
     }
 
     if (to.path.startsWith(adminPrefix) && !auth.canAccessAdmin) {
-      return { name: homeRouteName };
+      return denyToHome();
     }
 
     const requiredPermission = to.meta.permission;
     if (requiredPermission) {
       const codes = Array.isArray(requiredPermission) ? requiredPermission : [requiredPermission];
       if (!codes.every((code) => auth.hasPermission(code))) {
-        return { name: homeRouteName };
+        return denyToHome();
       }
     }
 
     const requiredRoles = to.meta.roles;
     if (requiredRoles?.length && !requiredRoles.some((role) => auth.hasRole(role))) {
-      return { name: homeRouteName };
+      return denyToHome();
     }
 
     return true;

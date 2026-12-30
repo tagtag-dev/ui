@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, shallowRef } from "vue";
+import { computed, onBeforeUnmount, shallowRef, watch } from "vue";
 import { COMPONENT_CATEGORIES, SITE, TOTAL_COMPONENTS } from "@/config/site";
 import { copyText } from "@/lib/clipboard";
 
@@ -18,6 +18,7 @@ interface PackageShowcase {
   badge: string;
   summary: string;
   to: string;
+  source: string;
   stats: { value: string; label: string }[];
   install: string;
   filename: string;
@@ -34,6 +35,7 @@ const packages: PackageShowcase[] = [
     summary:
       "外壳、设计系统、声明式表单、生产级数据表、图表与反馈组件。建立在 Nuxt UI 语义令牌之上，同时服务 Vue 3 与 Nuxt 4。",
     to: "/docs/components",
+    source: `${SITE.repoUrl}/tree/main/packages/ui`,
     stats: [
       { value: `${TOTAL_COMPONENTS}`, label: "业务组件" },
       { value: `${COMPONENT_CATEGORIES.length}`, label: "组件域" },
@@ -58,6 +60,7 @@ const packages: PackageShowcase[] = [
     summary:
       "配置上下文、主题预设与持久化、请求封装、鉴权菜单、页签与多语言。只负责状态与逻辑，不绑架你的页面结构。",
     to: "/docs/theming",
+    source: `${SITE.repoUrl}/tree/main/packages/core`,
     stats: [
       { value: "Pinia", label: "状态与主题 Store" },
       { value: "zh / en", label: "内置语言包" },
@@ -82,6 +85,7 @@ const packages: PackageShowcase[] = [
     summary:
       "免费开源的拖拽设计器与运行态能力：表单设计器输出 JSON Schema，流程设计器提供画布、规则、表达式与执行引擎。",
     to: "/docs/components/pro",
+    source: `${SITE.repoUrl}/tree/main/packages/pro`,
     stats: [
       { value: "Form + Flow", label: "双设计引擎" },
       { value: "Schema", label: "可序列化契约" },
@@ -106,6 +110,7 @@ const packages: PackageShowcase[] = [
     summary:
       "一条命令生成可运行的 Vue 3 或 Nuxt 4 模板，预置路由、主题首屏脚本与示例页；doctor 命令帮助已有工程排查接入问题。",
     to: "/docs/cli",
+    source: `${SITE.repoUrl}/tree/main/packages/cli`,
     stats: [
       { value: "Vue / Nuxt", label: "轻量工程模板" },
       { value: "doctor", label: "接入体检命令" },
@@ -124,6 +129,7 @@ const packages: PackageShowcase[] = [
 ];
 
 const activeKey = shallowRef<PackageKey>("ui");
+const activeIndex = computed(() => packages.findIndex((item) => item.key === activeKey.value));
 const activePackage = computed(
   () => packages.find((item) => item.key === activeKey.value) ?? packages[0],
 );
@@ -144,6 +150,14 @@ function onTabKeydown(event: KeyboardEvent, index: number): void {
 
 const copied = shallowRef(false);
 let copyTimer: number | undefined;
+
+function resetCopied(): void {
+  copied.value = false;
+  window.clearTimeout(copyTimer);
+  copyTimer = undefined;
+}
+
+watch(activeKey, resetCopied);
 
 async function copyPackageInstall(): Promise<void> {
   if (!(await copyText(activePackage.value.install))) return;
@@ -167,21 +181,33 @@ function lineClass(kind: LineKind): string {
   <section class="vz-dark" aria-labelledby="ecosystem-title">
     <div class="vz-wrap">
       <div class="px-5 pt-16 pb-12 sm:px-8 sm:pt-20 sm:pb-14 lg:px-12 lg:pt-24 lg:pb-16">
-        <div class="flex items-center gap-2.5">
-          <span class="vz-status-dot" aria-hidden="true" />
-          <p class="vz-label">OSS / Monorepo</p>
+        <div class="flex items-center justify-between gap-3">
+          <div class="flex items-center gap-2.5">
+            <span class="vz-status-dot" aria-hidden="true" />
+            <p class="vz-label">OSS / Monorepo</p>
+          </div>
+          <p class="vz-mono hidden text-10 tracking-widest text-dimmed uppercase sm:block">
+            {{ packages.length }} packages · MIT License
+          </p>
         </div>
 
         <div class="mt-5 grid items-end gap-6 lg:grid-cols-12 lg:gap-10">
-          <h2 id="ecosystem-title" class="pkg-heading text-balance lg:col-span-6">Open Source</h2>
-          <p class="muted-copy max-w-xl text-base leading-relaxed lg:col-span-6 lg:ml-auto">
+          <h2
+            id="ecosystem-title"
+            class="text-3xl font-semibold tracking-[-0.04em] text-balance text-highlighted sm:text-4xl lg:col-span-6 lg:text-5xl"
+          >
+            Open Source
+          </h2>
+          <p
+            class="max-w-xl text-base leading-relaxed text-pretty text-muted sm:text-lg lg:col-span-6 lg:ml-auto"
+          >
             四个职责单一的包，覆盖运行时内核、组件库、低代码引擎与脚手架。可以只取其一，也可以组合成完整的企业级前端基座。
           </p>
         </div>
       </div>
 
-      <div class="pkg-grid grid lg:grid-cols-12">
-        <div class="pkg-rail lg:col-span-5">
+      <div class="pkg-grid grid grid-cols-1 xl:grid-cols-12">
+        <div class="pkg-rail min-w-0 xl:col-span-5">
           <div role="tablist" aria-orientation="vertical" aria-label="开源包列表" class="pkg-tabs">
             <button
               v-for="(pkg, index) in packages"
@@ -192,37 +218,45 @@ function lineClass(kind: LineKind): string {
               :aria-selected="activeKey === pkg.key"
               :tabindex="activeKey === pkg.key ? 0 : -1"
               aria-controls="pkg-panel"
-              class="pkg-tab relative flex w-full items-start gap-4 px-5 py-5 text-left transition-colors duration-normal sm:px-8 lg:px-10 lg:py-6"
+              class="pkg-tab relative flex w-full items-center gap-4 px-5 py-4 text-left transition-colors duration-normal sm:px-8 sm:py-5 lg:px-10 xl:py-6"
               :class="{ 'is-active': activeKey === pkg.key }"
               @click="activeKey = pkg.key"
               @keydown="onTabKeydown($event, index)"
             >
-              <span class="vz-mono mt-1 text-xs text-dimmed">0{{ index + 1 }}</span>
+              <span class="pkg-index vz-mono text-xs text-dimmed">0{{ index + 1 }}</span>
               <span class="min-w-0 flex-1">
                 <span class="flex flex-wrap items-baseline justify-between gap-2">
                   <span class="pkg-name text-lg font-semibold tracking-tight">{{ pkg.name }}</span>
-                  <span class="vz-mono text-10 tracking-widest text-dimmed">{{ pkg.badge }}</span>
+                  <span class="pkg-badge vz-mono text-10 tracking-widest text-dimmed">{{
+                    pkg.badge
+                  }}</span>
                 </span>
                 <span class="muted-copy mt-1 block text-sm">{{ pkg.tagline }}</span>
               </span>
               <UIcon
                 name="i-lucide-arrow-right"
-                class="pkg-arrow mt-1 size-4 shrink-0 text-dimmed transition-transform duration-normal"
+                class="pkg-arrow size-4 shrink-0 text-dimmed transition-transform duration-normal"
               />
             </button>
           </div>
+        </div>
 
-          <div class="pkg-detail px-5 py-7 sm:px-8 lg:px-10 lg:py-8">
-            <div class="hairline-b grid grid-cols-2 gap-6 pb-6">
+        <div
+          class="pkg-stage relative flex min-w-0 flex-col justify-start p-5 sm:p-8 lg:p-10 xl:col-span-7"
+        >
+          <div class="pointer-events-none absolute inset-0 pkg-blueprint" aria-hidden="true" />
+
+          <div class="pkg-detail relative">
+            <div class="hairline-b grid grid-cols-2 gap-6 pb-5">
               <div v-for="stat in activePackage.stats" :key="stat.label">
                 <p class="pkg-stat-value tabular-nums">{{ stat.value }}</p>
                 <p class="vz-mono mt-1.5 text-11 text-dimmed">{{ stat.label }}</p>
               </div>
             </div>
-            <p class="muted-copy mt-6 text-sm leading-relaxed sm:text-base">
+            <p class="muted-copy mt-5 max-w-2xl text-sm leading-relaxed sm:text-base">
               {{ activePackage.summary }}
             </p>
-            <div class="mt-7 flex flex-wrap items-center gap-3">
+            <div class="mt-6 flex flex-wrap items-center gap-3">
               <RouterLink :to="activePackage.to" class="vz-btn vz-btn-primary">
                 查看文档
                 <UIcon name="i-lucide-arrow-right" class="size-3.5" />
@@ -238,14 +272,20 @@ function lineClass(kind: LineKind): string {
               </a>
             </div>
           </div>
-        </div>
 
-        <div
-          class="pkg-stage relative flex flex-col justify-center p-5 sm:p-8 lg:col-span-7 lg:p-12"
-        >
-          <div class="pointer-events-none absolute inset-0 pkg-blueprint" aria-hidden="true" />
+          <div class="relative mt-8 mb-3 flex items-center justify-between gap-3">
+            <span
+              class="vz-mono flex items-center gap-2 text-10 font-medium tracking-[0.16em] text-dimmed uppercase"
+            >
+              <span class="window-square is-accent" aria-hidden="true" />
+              Terminal Preview
+            </span>
+            <span class="vz-mono text-10 tracking-widest text-dimmed tabular-nums">
+              0{{ activeIndex + 1 }} / 0{{ packages.length }}
+            </span>
+          </div>
 
-          <div class="term-card relative overflow-hidden rounded-none border">
+          <div class="term-card vz-ticks relative rounded-none border">
             <div class="term-bar flex items-center justify-between gap-3 px-4 py-3">
               <div class="flex min-w-0 items-center gap-3">
                 <div class="flex items-center gap-1.5" aria-hidden="true">
@@ -259,7 +299,8 @@ function lineClass(kind: LineKind): string {
               </div>
               <button
                 type="button"
-                class="copy-btn vz-mono inline-flex shrink-0 items-center gap-1.5 rounded-none border px-2 py-1 text-10 transition-colors duration-fast"
+                class="copy-btn vz-mono inline-flex shrink-0 items-center gap-1.5 rounded-none border px-2 py-1 text-10 tracking-wider uppercase transition-colors duration-fast"
+                :class="{ 'is-copied': copied }"
                 :aria-label="copied ? '安装命令已复制' : '复制当前包的安装命令'"
                 @click="copyPackageInstall"
               >
@@ -270,14 +311,18 @@ function lineClass(kind: LineKind): string {
 
             <div
               id="pkg-panel"
+              :key="activePackage.key"
               role="tabpanel"
+              tabindex="0"
               :aria-labelledby="`pkg-tab-${activePackage.key}`"
-              class="min-h-72 px-5 py-6 sm:px-7 sm:py-8"
+              class="term-body min-h-72 px-5 py-6 sm:px-7 sm:py-8"
             >
-              <pre class="m-0 overflow-x-auto font-mono text-xs leading-8 sm:text-13"><code><span
+              <pre
+                class="term-pre m-0 overflow-x-auto font-mono text-11 leading-7 sm:text-13 sm:leading-8"
+              ><code><span
                 v-for="(line, lineIndex) in activePackage.lines"
                 :key="`${activePackage.key}-${lineIndex}`"
-                class="block whitespace-pre"
+                class="term-line block"
                 :class="lineClass(line.kind)"
               >{{ line.text }}</span></code></pre>
             </div>
@@ -292,7 +337,19 @@ function lineClass(kind: LineKind): string {
                   {{ tag }}
                 </span>
               </div>
-              <span class="vz-mono text-10 text-dimmed">MIT · v{{ SITE.version }}</span>
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2">
+                <span class="vz-mono text-10 text-dimmed">MIT · v{{ SITE.version }}</span>
+                <a
+                  :href="activePackage.source"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  class="source-link vz-mono inline-flex items-center gap-1 text-10 tracking-wider text-dimmed uppercase transition-colors duration-fast"
+                >
+                  <UIcon name="i-lucide-github" class="size-3" />
+                  packages/{{ activePackage.key }}
+                  <UIcon name="i-lucide-arrow-up-right" class="size-3" />
+                </a>
+              </div>
             </div>
           </div>
           <span class="sr-only" aria-live="polite">{{ copied ? "安装命令已复制" : "" }}</span>
@@ -303,11 +360,14 @@ function lineClass(kind: LineKind): string {
 </template>
 
 <style scoped>
-.pkg-heading {
-  font-size: clamp(2.5rem, 5vw, 4rem);
-  font-weight: 600;
-  line-height: 1.04;
-  letter-spacing: -0.045em;
+.pkg-tab:focus-visible,
+.copy-btn:focus-visible,
+.source-link:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: -2px;
+}
+
+.source-link:hover {
   color: var(--vz-ink);
 }
 
@@ -344,6 +404,21 @@ function lineClass(kind: LineKind): string {
 .copy-btn {
   border-color: var(--vz-line-strong);
   color: var(--vz-muted);
+  transition:
+    color var(--duration-fast) var(--ease-out-expo),
+    border-color var(--duration-fast) var(--ease-out-expo),
+    background-color var(--duration-fast) var(--ease-out-expo);
+}
+
+.copy-btn:hover {
+  border-color: var(--vz-line-strong);
+  background-color: rgb(255 255 255 / 0.05);
+  color: var(--vz-ink);
+}
+
+.copy-btn.is-copied {
+  border-color: color-mix(in oklab, var(--ui-primary) 55%, transparent);
+  color: var(--ui-primary);
 }
 
 .pkg-grid {
@@ -354,7 +429,7 @@ function lineClass(kind: LineKind): string {
   border-bottom: 1px solid var(--vz-line);
 }
 
-@media (min-width: 64rem) {
+@media (min-width: 80rem) {
   .pkg-rail {
     border-right: 1px solid var(--vz-line);
     border-bottom: 0;
@@ -363,6 +438,23 @@ function lineClass(kind: LineKind): string {
 
 .pkg-tabs {
   border-bottom: 0;
+}
+
+@media (min-width: 80rem) {
+  .pkg-rail {
+    display: flex;
+    flex-direction: column;
+  }
+
+  .pkg-tabs {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+  }
+
+  .pkg-tab {
+    flex: 1;
+  }
 }
 
 .pkg-tab {
@@ -397,6 +489,20 @@ function lineClass(kind: LineKind): string {
   color: var(--vz-ink);
 }
 
+.pkg-index,
+.pkg-badge {
+  transition: color var(--duration-normal) var(--ease-out-expo);
+}
+
+.pkg-tab:hover .pkg-index {
+  color: var(--vz-ink);
+}
+
+.pkg-tab.is-active .pkg-index,
+.pkg-tab.is-active .pkg-badge {
+  color: var(--ui-primary);
+}
+
 .pkg-name {
   color: var(--vz-ink);
 }
@@ -412,6 +518,32 @@ function lineClass(kind: LineKind): string {
 
 .pkg-stage {
   background-color: #121210;
+}
+
+.term-body {
+  animation: term-in 0.24s var(--ease-out-expo);
+}
+
+.term-body:focus-visible {
+  outline: 2px solid var(--ui-primary);
+  outline-offset: -2px;
+}
+
+@keyframes term-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .term-body {
+    animation: none;
+  }
 }
 
 .pkg-blueprint {
@@ -432,6 +564,18 @@ function lineClass(kind: LineKind): string {
 
 .window-square.is-accent {
   background-color: var(--ui-primary);
+}
+
+.term-line {
+  white-space: pre;
+}
+
+@media (max-width: 40rem) {
+  .term-pre,
+  .term-line {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
 }
 
 .term-cmd {

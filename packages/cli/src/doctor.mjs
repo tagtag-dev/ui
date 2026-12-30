@@ -275,8 +275,14 @@ function checkDependencies(cwd, isNuxt, pkg, printer) {
     }
   }
 
-  if (isNuxt && !declared["vue-tsc"]) {
-    printer.dim("  Nuxt 项目建议安装 vue-tsc，pnpm check 才能做类型检查");
+  if (!declared["vue-tsc"]) {
+    printer.warn(
+      isNuxt
+        ? "未声明 vue-tsc（nuxt typecheck 依赖它做类型检查）"
+        : "未声明 vue-tsc，.vue 单文件组件类型检查会缺失",
+    );
+  } else if (!isNuxt && !(pkg.scripts?.check ?? "").includes("vue-tsc")) {
+    printer.warn("check 脚本未包含 vue-tsc，当前只做格式 / lint 检查而非完整 .vue 类型检查");
   }
 
   if (!existsSync(join(cwd, "node_modules"))) {

@@ -18,8 +18,10 @@ defineProps<{ items: StatItem[] }>();
       :key="item.label"
       class="flex min-w-0 flex-col sm:px-4 sm:first:pl-0 sm:last:pr-0"
     >
-      <dt class="order-2 mt-1 text-xs text-muted">{{ item.label }}</dt>
-      <dd class="biz-stat-value order-1 text-2xl font-semibold text-highlighted tabular-nums">
+      <dt class="vz-mono order-2 mt-1.5 text-10 font-medium tracking-wider text-dimmed uppercase">
+        {{ item.label }}
+      </dt>
+      <dd class="biz-stat-value order-1 text-3xl font-semibold text-highlighted tabular-nums">
         {{ item.value }}
       </dd>
     </div>

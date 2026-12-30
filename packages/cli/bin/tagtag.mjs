@@ -204,7 +204,7 @@ function resolvePackageManager(options) {
   return pm;
 }
 
-function writeWorkspaceConfig(target, pm, written) {
+function writeWorkspaceConfig(target, pm, written, isNuxt = false) {
   if (pm !== "pnpm") return;
   const workspaceFile = join(target, "pnpm-workspace.yaml");
   const workspaceRoot = findWorkspaceRoot(target);
@@ -215,7 +215,7 @@ function writeWorkspaceConfig(target, pm, written) {
     // 已有 workspace 时根配置就是唯一的，子包里再写一份会被 pnpm 忽略并污染目录。
     dim(`已在 workspace（${workspaceRoot}）内，跳过 pnpm-workspace.yaml`);
   } else {
-    writeFileSync(workspaceFile, pnpmWorkspaceYaml(), "utf8");
+    writeFileSync(workspaceFile, pnpmWorkspaceYaml(isNuxt), "utf8");
     written.push("pnpm-workspace.yaml");
   }
 }
@@ -272,7 +272,7 @@ async function commandInit(positionals, options) {
   let written;
   try {
     written = renderFiles(pkgName, template, target, pm);
-    writeWorkspaceConfig(target, pm, written);
+    writeWorkspaceConfig(target, pm, written, template === "nuxt");
   } catch (error) {
     // 权限不足、父级是文件等写入失败不应抛堆栈，给出路径即可。
     fail(`无法写入 ${target}：${error.message}`);
@@ -322,7 +322,7 @@ async function commandExample(positionals, options) {
   try {
     prepareExample(kind, target, { name: pkgName, pm });
     written = listFiles(target);
-    writeWorkspaceConfig(target, pm, written);
+    writeWorkspaceConfig(target, pm, written, kind === "nuxt");
   } catch (error) {
     fail(`无法写入 ${target}：${error.message}`);
   }

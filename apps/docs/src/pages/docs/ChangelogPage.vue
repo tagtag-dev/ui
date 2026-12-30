@@ -20,9 +20,43 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: "0.1.4",
+    version: "0.1.5",
     date: "2026-12-30",
     latest: true,
+    summary:
+      "文档站 Open Source 模块细节收口，Pro 演示站迁移至 Imperial Gold 黑金工程视觉并自托管 Geist 字体；修复 Core 路由守卫在首页自身无权限时的重定向死循环；CLI 轻量 Vue / Nuxt 后台模板补全菜单驱动侧栏、页面与按钮权限、共享 Pinia 演示数据、vue-tsc 类型检查与构建分包。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.5",
+    groups: [
+      {
+        title: "文档站与首页",
+        icon: "i-lucide-book-open",
+        items: [
+          "Open Source 模块：包详情（统计、简介、查看文档 / GitHub）移到右侧终端预览上方，左侧四个包标签在大屏等分撑满高度；终端新增标题、序号、复制状态重置与逐包源码链接。",
+          "窄屏下终端命令自动折行避免横向截断；标签、复制与源码链接补齐 focus-visible 焦点样式，标题比例与首页其他区块统一。",
+        ],
+      },
+      {
+        title: "Pro 演示站",
+        icon: "i-lucide-sparkles",
+        items: [
+          "整体迁移至与文档站统一的 Imperial Gold 黑金工程视觉：64px 细线吸顶头、下划线导航、直角细线按钮、蓝图窗口与代码块，移除 macOS 交通灯、蓝色光晕与卡片阴影。",
+          "自托管 Geist / Geist Mono 字体，统一设计令牌与语义色，补齐亮暗主题与窄屏适配。",
+        ],
+      },
+      {
+        title: "Core 与 CLI",
+        icon: "i-lucide-terminal",
+        items: [
+          "Core 路由守卫：首页自身权限或角色不满足时取消本次导航，避免反复跳转首页的死循环，并补充单元测试。",
+          "CLI 轻量模板：共享菜单工具按启用状态、排序、权限与已注册路由生成侧栏；菜单管理校验收敛到父级类型、成环、路由存在与路径唯一；新增 Pinia 演示状态并跨页面保留修改。",
+          "Vue 模板新增 vue-tsc 类型检查与 Rolldown 运行库分包；Nuxt 模板补充 Vite 8 css.devSourcemap 迁移钩子与 pnpm overrides；doctor 增加 vue-tsc 检查与文档说明。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.4",
+    date: "2026-12-30",
     summary:
       "Pro BPM 能力升级：流程设计器新增并行分支 / 汇聚、或签 / 会签 / 依次审批、处理人规则与连线重连，运行态补齐认领 / 转办 / 委派 / 加签 / 撤回 / 超时 / 抄送已读、流程定义版本与 v2 实例快照、节点表单绑定与字段权限；补充移动端触控适配，Pro 演示站改为 macOS 风格并扩容文档页。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.4",

@@ -1,36 +1,42 @@
 <script setup lang="ts">
+import { computed } from "vue";
 import { PageShell } from "@tagjs/ui";
 import { useAuthStore } from "@tagjs/core";
-import { departments, menus, users } from "../data/admin";
+import { storeToRefs } from "pinia";
+import { useAdminDemoStore } from "../stores/admin";
 
 const auth = useAuthStore();
+const { departments, menus, users } = storeToRefs(useAdminDemoStore());
 
-const stats = [
-  {
-    label: "用户总数",
-    value: String(users.length),
-    trend: "含 2 个停用账号",
-    icon: "i-lucide-users",
-  },
-  {
-    label: "部门数量",
-    value: String(departments.length),
-    trend: "三级组织架构",
-    icon: "i-lucide-network",
-  },
-  {
-    label: "菜单项",
-    value: String(menus.length),
-    trend: "目录 / 菜单 / 按钮",
-    icon: "i-lucide-menu",
-  },
-  {
-    label: "本周待办",
-    value: "3",
-    trend: "接入真实接口后自动统计",
-    icon: "i-lucide-list-checks",
-  },
-];
+const stats = computed(() => {
+  const disabledCount = users.value.filter((user) => user.status === "disabled").length;
+  return [
+    {
+      label: "用户总数",
+      value: String(users.value.length),
+      trend: `含 ${disabledCount} 个停用账号`,
+      icon: "i-lucide-users",
+    },
+    {
+      label: "部门数量",
+      value: String(departments.value.length),
+      trend: "含上下级组织架构",
+      icon: "i-lucide-network",
+    },
+    {
+      label: "菜单项",
+      value: String(menus.value.length),
+      trend: "目录 / 菜单 / 按钮",
+      icon: "i-lucide-menu",
+    },
+    {
+      label: "本周待办",
+      value: "3",
+      trend: "接入真实接口后自动统计",
+      icon: "i-lucide-list-checks",
+    },
+  ];
+});
 
 const activities: Array<{
   title: string;

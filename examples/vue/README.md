@@ -7,12 +7,13 @@ pnpm install
 pnpm dev
 ```
 
-| 命令           | 说明           |
-| -------------- | -------------- |
-| `pnpm dev`     | 启动开发服务器 |
-| `pnpm build`   | 生产构建       |
-| `pnpm preview` | 预览构建产物   |
-| `pnpm check`   | 类型与规范检查 |
+| 命令             | 说明                                         |
+| ---------------- | -------------------------------------------- |
+| `pnpm dev`       | 启动开发服务器                               |
+| `pnpm build`     | 生产构建                                     |
+| `pnpm preview`   | 预览构建产物                                 |
+| `pnpm typecheck` | vue-tsc 类型检查（含 .vue）                  |
+| `pnpm check`     | vue-tsc 类型检查 + vp check 格式与 lint 检查 |
 
 文档：https://ui.tagtag.cn
 

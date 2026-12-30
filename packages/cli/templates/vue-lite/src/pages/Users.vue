@@ -2,11 +2,13 @@
 import { computed, ref, watch } from "vue";
 import { useTagTag } from "@tagjs/core";
 import { ConfirmDialog, Dialog, PageShell } from "@tagjs/ui";
-import { departments, users as seed, type AdminUser } from "../data/admin";
+import { storeToRefs } from "pinia";
+import type { AdminUser } from "../data/admin";
+import { useAdminDemoStore } from "../stores/admin";
 
 const message = useTagTag().messages;
-
-const rows = ref<AdminUser[]>(seed.map((user) => ({ ...user })));
+const { users: rows, departments } = storeToRefs(useAdminDemoStore());
+const USER_ACTION_PERMISSIONS = ["user:update", "user:delete"];
 
 const keyword = ref("");
 const status = ref("all");
@@ -26,7 +28,9 @@ const departmentFilterOptions = computed(() => [
   })),
 ]);
 
-const departmentNames = departments.filter((item) => item.id !== "root").map((item) => item.name);
+const departmentNames = computed(() =>
+  departments.value.filter((item) => item.id !== "root").map((item) => item.name),
+);
 const roleOptions = ["超级管理员", "运营管理员", "审计员", "成员", "访客"];
 
 const filtered = computed(() => {
@@ -79,7 +83,13 @@ const formTitle = computed(() => (editingId.value ? "编辑用户" : "新增用�
 
 function openCreate(): void {
   editingId.value = null;
-  draft.value = { name: "", username: "", email: "", department: "平台研发", role: "成员" };
+  draft.value = {
+    name: "",
+    username: "",
+    email: "",
+    department: departmentNames.value[0] ?? "",
+    role: "成员",
+  };
   dialogOpen.value = true;
 }
 
@@ -105,6 +115,19 @@ function save(): void {
   }
   if (email && !email.includes("@")) {
     message.warning("邮箱格式不正确");
+    return;
+  }
+  if (
+    rows.value.some(
+      (user) =>
+        user.id !== editingId.value && user.username.toLowerCase() === username.toLowerCase(),
+    )
+  ) {
+    message.warning("账号已存在，请换一个账号");
+    return;
+  }
+  if (!departmentNames.value.includes(draft.value.department)) {
+    message.warning("请选择有效部门");
     return;
   }
   if (editingId.value) {
@@ -154,7 +177,10 @@ function confirmRemove(): void {
 </script>
 
 <template>
-  <PageShell title="用户管理" description="账号列表支持筛选、分页与增删改，数据保存在组件内存中。">
+  <PageShell
+    title="用户管理"
+    description="账号列表支持筛选、分页与增删改；演示数据跨页面保留，操作按钮随当前账号权限显示。"
+  >
     <UCard>
       <div class="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
         <div class="flex flex-col gap-2 sm:flex-row sm:items-center">
@@ -167,7 +193,12 @@ function confirmRemove(): void {
           <USelect v-model="status" :items="statusOptions" class="w-full sm:w-32" />
           <USelect v-model="department" :items="departmentFilterOptions" class="w-full sm:w-36" />
         </div>
-        <UButton icon="i-lucide-plus" label="新增用户" @click="openCreate" />
+        <UButton
+          v-permission="'user:create'"
+          icon="i-lucide-plus"
+          label="新增用户"
+          @click="openCreate"
+        />
       </div>
 
       <div class="mt-4 overflow-x-auto rounded-lg border border-default">
@@ -179,7 +210,9 @@ function confirmRemove(): void {
               <th class="px-3 py-2 font-medium">角色</th>
               <th class="px-3 py-2 font-medium">状态</th>
               <th class="px-3 py-2 font-medium">加入时间</th>
-              <th class="px-3 py-2 text-right font-medium">操作</th>
+              <th v-permission="USER_ACTION_PERMISSIONS" class="px-3 py-2 text-right font-medium">
+                操作
+              </th>
             </tr>
           </thead>
           <tbody class="divide-y divide-default">
@@ -209,9 +242,10 @@ function confirmRemove(): void {
                 />
               </td>
               <td class="px-3 py-2.5 text-xs text-muted">{{ user.joinedAt }}</td>
-              <td class="px-3 py-2.5">
+              <td v-permission="USER_ACTION_PERMISSIONS" class="px-3 py-2.5">
                 <div class="flex justify-end gap-1">
                   <UButton
+                    v-permission="'user:update'"
                     size="xs"
                     color="neutral"
                     variant="ghost"
@@ -220,6 +254,7 @@ function confirmRemove(): void {
                     @click="openEdit(user)"
                   />
                   <UButton
+                    v-permission="'user:update'"
                     size="xs"
                     color="neutral"
                     variant="ghost"
@@ -227,6 +262,7 @@ function confirmRemove(): void {
                     @click="toggleStatus(user)"
                   />
                   <UButton
+                    v-permission="'user:delete'"
                     size="xs"
                     color="error"
                     variant="ghost"
@@ -303,7 +339,7 @@ function confirmRemove(): void {
       danger
       title="删除用户"
       :subtitle="removing?.name ?? ''"
-      description="删除后账号将无法登录，操作不可撤销。演示数据只作用于当前页面。"
+      description="只会从用户列表移除；本地演示账号密码由 auth/mock.ts 管理，刷新页面可恢复列表。"
       @confirm="confirmRemove"
       @cancel="removing = null"
     />

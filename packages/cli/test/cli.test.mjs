@@ -111,6 +111,10 @@ describe("init", () => {
     }
     // vite-plus 必须精确锁定：它内置的 vite 是精确版本，用 ^ 可能引入第二份内核。
     assert.match(pkg.devDependencies["vite-plus"], /^\d+\.\d+\.\d+$/);
+    // check 必须真正检查 .vue 类型，而不是只跑格式与 lint。
+    assert.equal(pkg.scripts.typecheck, "vue-tsc --noEmit");
+    assert.equal(pkg.scripts.check, "vue-tsc --noEmit && vp check");
+    assert.ok(pkg.devDependencies["vue-tsc"], "devDependencies 缺少 vue-tsc");
 
     const main = readFileSync(join(dir, "src/main.ts"), "utf8");
     assert.match(main, /createTagTagApp/);
@@ -122,6 +126,7 @@ describe("init", () => {
 
     // pnpm 9/10 要求 pnpm-workspace.yaml 必须带 packages 字段，否则 install 直接报错。
     assert.match(readFileSync(join(dir, "pnpm-workspace.yaml"), "utf8"), /^packages:/m);
+    assert.doesNotMatch(readFileSync(join(dir, "pnpm-workspace.yaml"), "utf8"), /nuxt>vite/);
 
     const viteConfig = readFileSync(join(dir, "vite.config.ts"), "utf8");
     assert.match(viteConfig, /dedupe/);
@@ -160,12 +165,26 @@ describe("init", () => {
       "src/pages/Settings.vue",
       "src/auth/mock.ts",
       "src/data/admin.ts",
+      "src/stores/admin.ts",
+      "src/utils/menu.ts",
     ]) {
       assert.ok(existsSync(join(dir, file)), `缺少 ${file}`);
     }
+    const pkg = readJson(join(dir, "package.json"));
+    assert.equal(pkg.scripts.typecheck, "vue-tsc --noEmit");
+    assert.equal(pkg.scripts.check, "vue-tsc --noEmit && vp check");
+    assert.ok(pkg.devDependencies["vue-tsc"], "devDependencies 缺少 vue-tsc");
+
+    const viteConfig = readFileSync(join(dir, "vite.config.ts"), "utf8");
+    assert.match(viteConfig, /codeSplitting/);
+    assert.match(viteConfig, /includeDependenciesRecursively: false/);
+    assert.doesNotMatch(viteConfig, /chunkSizeWarningLimit/);
+
     const router = readFileSync(join(dir, "src/router.ts"), "utf8");
     assert.match(router, /RouteRecordRaw/);
     assert.match(router, /name: "login"/);
+    assert.match(router, /permission: "user:view"/);
+    assert.match(router, /permission: "menu:view"/);
     const main = readFileSync(join(dir, "src/main.ts"), "utf8");
     assert.match(main, /createTagTagApp/);
     // 轻量后台要能真实登录：关闭 demo，挂本地 mock 适配器。
@@ -178,21 +197,31 @@ describe("init", () => {
     assert.match(readFileSync(join(dir, "src/pages/Dashboard.vue"), "utf8"), /最近动态/);
     const users = readFileSync(join(dir, "src/pages/Users.vue"), "utf8");
     assert.match(users, /新增用户/);
+    assert.match(users, /v-permission/);
+    assert.match(users, /账号已存在/);
     // 删除最后一个用户后，失效的部门筛选值要回到「全部」，否则列表卡在空结果。
     assert.match(users, /watch\(departmentFilterOptions/);
     const departments = readFileSync(join(dir, "src/pages/Departments.vue"), "utf8");
     assert.match(departments, /组织架构/);
+    assert.match(departments, /部门编码已存在/);
+    assert.match(departments, /同步迁移成员|department: name/);
     // 编辑部门时不能把上级设成自己的下级。
     assert.match(departments, /descendants/);
+    const layout = readFileSync(join(dir, "src/layouts/AdminLayout.vue"), "utf8");
+    assert.match(layout, /buildMenuNavigation/);
+    assert.doesNotMatch(layout, /const nav = \[/);
     const menus = readFileSync(join(dir, "src/pages/Menus.vue"), "utf8");
     assert.match(menus, /菜单树/);
-    // 目录允许空路径，只有菜单强制 / 开头。
-    assert.match(menus, /type === "menu"/);
-    // 排序字段要真的影响树顺序；开关要改回 rows 而不是 computed 里的副本。
+    assert.match(menus, /validateMenuDraft/);
     assert.match(menus, /byOrder/);
     assert.match(menus, /rows\.value\.find/);
-    // 保存时兜底拒绝把菜单挂到自身/下级，避免树成环。
-    assert.match(menus, /不能把菜单挂到自己的下级/);
+    assert.match(menus, /重置演示数据/);
+    const menuUtils = readFileSync(join(dir, "src/utils/menu.ts"), "utf8");
+    assert.match(menuUtils, /type === "menu"/);
+    assert.match(menuUtils, /不能把菜单挂到自己的下级/);
+    const readme = readFileSync(join(dir, "README.md"), "utf8");
+    assert.match(readme, /务必保留 `demo: false`/);
+    assert.doesNotMatch(readme, /`auth`、`demo: false`/);
     assert.match(readFileSync(join(dir, "src/pages/Settings.vue"), "utf8"), /UFormField/);
   });
 
@@ -211,6 +240,8 @@ describe("init", () => {
       "app/middleware/auth.global.ts",
       "app/auth/mock.ts",
       "app/data/admin.ts",
+      "app/stores/admin.ts",
+      "app/utils/menu.ts",
       "app/pages/login.vue",
       "app/pages/index.vue",
       "app/pages/users.vue",
@@ -239,7 +270,8 @@ describe("init", () => {
     const menus = readFileSync(join(dir, "app/pages/menus.vue"), "utf8");
     assert.match(menus, /byOrder/);
     assert.match(menus, /rows\.value\.find/);
-    assert.match(menus, /不能把菜单挂到自己的下级/);
+    assert.match(menus, /validateMenuDraft/);
+    assert.match(readFileSync(join(dir, "app/utils/menu.ts"), "utf8"), /不能把菜单挂到自己的下级/);
     // Nuxt 用户页与 Vue 版保持一致：失效的部门筛选自动回到「全部」。
     assert.match(
       readFileSync(join(dir, "app/pages/users.vue"), "utf8"),
@@ -250,7 +282,12 @@ describe("init", () => {
     assert.match(styles, /@import "@tagjs\/ui\/styles\.css"/);
     const layout = readFileSync(join(dir, "app/layouts/admin.vue"), "utf8");
     assert.doesNotMatch(layout, /from "@tagjs\/core"/);
-    assert.match(readFileSync(join(dir, "README.md"), "utf8"), /演示账号/);
+    assert.match(layout, /buildMenuNavigation/);
+    assert.doesNotMatch(layout, /tagtag\.getToken/);
+    assert.match(readFileSync(join(dir, "app/pages/users.vue"), "utf8"), /v-permission/);
+    const nuxtReadme = readFileSync(join(dir, "README.md"), "utf8");
+    assert.match(nuxtReadme, /演示账号/);
+    assert.match(nuxtReadme, /保留 `nuxt\.config\.ts` 中的 `demo: false`/);
 
     const pkg = readJson(join(dir, "package.json"));
     for (const name of ["nuxt", "@pinia/nuxt", "@tagjs/core", "@tagjs/ui", "ofetch"]) {
@@ -265,6 +302,12 @@ describe("init", () => {
     assert.match(readFileSync(join(dir, "app/pages/users.vue"), "utf8"), /title: "用户管理"/);
     assert.match(readFileSync(join(dir, "app/pages/login.vue"), "utf8"), /title: "登录"/);
     assert.ok(!existsSync(join(dir, "index.html")), "nuxt 模板不应生成 index.html");
+    assert.match(
+      readFileSync(join(dir, "pnpm-workspace.yaml"), "utf8"),
+      /"nuxt>vite": "8\.4\.2"/,
+      "Nuxt 模板需固定 nuxt>vite 避免 rolldown 原生二进制错位",
+    );
+    assert.match(readFileSync(join(dir, "nuxt.config.ts"), "utf8"), /devSourcemap/);
   });
 
   it("示例默认拉取框架版本对应的发布标签", () => {
@@ -323,6 +366,9 @@ describe("init", () => {
     assert.ok(pkg.dependencies.echarts, "完整示例需要 echarts");
     // ofetch 是 @tagjs/core 的 peer，显式声明才能让 npm/yarn 也装上。
     assert.ok(pkg.dependencies.ofetch, "完整示例需要声明 ofetch");
+    assert.equal(pkg.scripts.typecheck, "vue-tsc --noEmit");
+    assert.equal(pkg.scripts.check, "vue-tsc --noEmit && vp check");
+    assert.ok(pkg.devDependencies["vue-tsc"], "完整 Vue 示例也需要 vue-tsc 做 .vue 类型检查");
     assert.match(pkg.packageManager, /^pnpm@\d+\./);
     assert.match(readFileSync(join(dir, "tsconfig.json"), "utf8"), /"@\/\*"/);
     assert.match(readFileSync(join(dir, "README.md"), "utf8"), /^# full-admin/);

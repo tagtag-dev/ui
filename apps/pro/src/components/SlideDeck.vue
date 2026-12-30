@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
     <!-- 右侧章节指示轨：仅在版心外留有充足空白的宽屏显示，避免压住卡片 -->
     <nav
       aria-label="章节导航"
-      class="biz-rail fixed top-1/2 right-4 z-sticky hidden -translate-y-1/2 flex-col items-center gap-1 rounded-xl px-1.5 py-2.5 2xl:flex"
+      class="biz-rail fixed top-1/2 right-4 z-sticky hidden -translate-y-1/2 flex-col items-center gap-0 2xl:flex"
       data-deck-rail
     >
       <button

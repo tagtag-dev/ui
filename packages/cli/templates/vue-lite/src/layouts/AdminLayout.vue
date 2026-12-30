@@ -3,32 +3,61 @@ import { computed } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import { useAuthStore, useTagTag } from "@tagjs/core";
 import { BrandMark, ShellUserMenu, ThemeSettingsButton, type DropdownMenuItem } from "@tagjs/ui";
+import { storeToRefs } from "pinia";
+import { useAdminDemoStore } from "../stores/admin";
+import { buildMenuNavigation, flattenNavLinks, type NavLink } from "../utils/menu";
 
 const tagtag = useTagTag();
 const config = tagtag.config;
 const auth = useAuthStore();
 const route = useRoute();
 const router = useRouter();
+const { menus: menuItems } = storeToRefs(useAdminDemoStore());
 
 // 令牌失效时 mock 适配器会清空 token；此时不要停在空后台，直接回登录页。
 if (!auth.isAuthenticated && !tagtag.getToken()) {
   void router.replace({ name: "login" });
 }
 
-const nav = [
-  { label: "概览", to: "/", icon: "i-lucide-layout-dashboard" },
-  { label: "用户管理", to: "/users", icon: "i-lucide-users" },
-  { label: "部门管理", to: "/departments", icon: "i-lucide-network" },
-  { label: "菜单管理", to: "/menus", icon: "i-lucide-menu" },
-  { label: "系统设置", to: "/settings", icon: "i-lucide-settings" },
-];
-
-const pageTitle = computed(() =>
-  typeof route.meta.title === "string" ? route.meta.title : "管理后台",
+// 菜单管理里只能绑定已在 src/router.ts 注册、且非公开（登录页等）的页面路由，避免点击后空白。
+const registeredMenuPaths = new Set(
+  router
+    .getRoutes()
+    .filter(
+      (record) =>
+        !record.meta.public &&
+        record.name !== "login" &&
+        record.path !== "/login" &&
+        !record.path.includes(":") &&
+        !record.path.includes("*"),
+    )
+    .map((record) => record.path),
 );
+
+const navEntries = computed(() =>
+  buildMenuNavigation(
+    menuItems.value,
+    (permission) => auth.hasPermission(permission),
+    (path) => registeredMenuPaths.has(path),
+  ),
+);
+const mobileNav = computed(() => flattenNavLinks(navEntries.value));
+
+const pageTitle = computed(() => {
+  const matched = mobileNav.value.find((item) => item.to === route.path);
+  if (matched) return matched.label;
+  return typeof route.meta.title === "string" ? route.meta.title : "管理后台";
+});
+
+const linkClass =
+  "flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-elevated hover:text-highlighted";
 
 function isActive(to: string): boolean {
   return to === "/" ? route.path === "/" : route.path.startsWith(to);
+}
+
+function linkStateClass(item: NavLink): string[] {
+  return [linkClass, isActive(item.to) ? "bg-elevated font-medium text-highlighted" : ""];
 }
 
 async function logout(): Promise<void> {
@@ -56,17 +85,27 @@ const userMenu: DropdownMenuItem[] = [
         </div>
       </div>
 
-      <nav class="flex flex-1 flex-col gap-1">
-        <RouterLink
-          v-for="item in nav"
-          :key="item.to"
-          :to="item.to"
-          class="flex items-center gap-2.5 rounded-md px-3 py-2 text-sm text-muted transition-colors hover:bg-elevated hover:text-highlighted"
-          :class="isActive(item.to) ? 'bg-elevated font-medium text-highlighted' : ''"
-        >
-          <UIcon :name="item.icon" class="size-4 shrink-0" />
-          <span class="truncate">{{ item.label }}</span>
-        </RouterLink>
+      <nav class="flex flex-1 flex-col gap-1" aria-label="主导航">
+        <template v-for="entry in navEntries" :key="entry.key">
+          <div v-if="entry.kind === 'group'" class="pt-2 first:pt-0">
+            <p class="px-3 pb-1.5 text-xs font-medium text-dimmed">{{ entry.label }}</p>
+            <div class="flex flex-col gap-1">
+              <RouterLink
+                v-for="item in entry.items"
+                :key="item.to"
+                :to="item.to"
+                :class="linkStateClass(item)"
+              >
+                <UIcon :name="item.icon" class="size-4 shrink-0" />
+                <span class="truncate">{{ item.label }}</span>
+              </RouterLink>
+            </div>
+          </div>
+          <RouterLink v-else :to="entry.item.to" :class="linkStateClass(entry.item)">
+            <UIcon :name="entry.item.icon" class="size-4 shrink-0" />
+            <span class="truncate">{{ entry.item.label }}</span>
+          </RouterLink>
+        </template>
       </nav>
 
       <div class="mt-4 border-t border-default pt-3">
@@ -104,10 +143,10 @@ const userMenu: DropdownMenuItem[] = [
 
       <nav
         class="flex gap-1 overflow-x-auto border-b border-default px-4 py-2 md:hidden"
-        aria-label="后台导航"
+        aria-label="移动端导航"
       >
         <RouterLink
-          v-for="item in nav"
+          v-for="item in mobileNav"
           :key="item.to"
           :to="item.to"
           class="shrink-0 rounded-md px-3 py-1.5 text-sm text-muted transition-colors hover:bg-elevated hover:text-highlighted"

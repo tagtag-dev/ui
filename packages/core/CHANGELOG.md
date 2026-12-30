@@ -1,5 +1,14 @@
 # @tagjs/core
 
+## 0.1.5
+
+### Patch Changes
+
+- 文档站：完善首页 Open Source 模块，详情区与操作按钮移到右侧，终端预览支持移动端折行、复制状态与逐包源码链接；统一首页标题比例与焦点样式。
+- Pro 演示站：整体迁移至 Imperial Gold 黑金工程视觉，自托管 Geist 字体，统一设计令牌、细线直角、终端与代码块配色，并适配亮暗主题与窄屏。
+- Core：修复首页自身权限或角色不满足时反复跳转首页的导航死循环，改为取消本次导航。
+- CLI：轻量 Vue / Nuxt 后台模板补全菜单驱动侧栏、页面级权限守卫与按钮权限、共享 Pinia 演示数据、菜单表单校验与说明文档；Vue 模板新增 `vue-tsc` 类型检查、Rolldown 运行库分包与 Nuxt Vite 8 兼容处理；doctor 增加 `vue-tsc` 检查。
+
 ## 0.1.4
 
 No changes in this release.

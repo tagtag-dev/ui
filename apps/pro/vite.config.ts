@@ -34,8 +34,8 @@ function createConfig(configEnv: ConfigEnv): UserConfig {
         themeBoot: { storagePrefix: "tagtag-pro" },
         ui: {
           colors: {
-            primary: env.VITE_PRIMARY_COLOR || "blue",
-            neutral: env.VITE_NEUTRAL_COLOR || "slate",
+            primary: env.VITE_PRIMARY_COLOR || "amber",
+            neutral: env.VITE_NEUTRAL_COLOR || "stone",
           } as UIColors,
         },
         icon: {

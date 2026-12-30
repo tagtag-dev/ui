@@ -213,7 +213,7 @@ export interface MenuItem {
 export const menus: MenuItem[] = [
   {
     id: "m-dashboard",
-    name: "数据看板",
+    name: "概览",
     path: "/",
     type: "menu",
     permission: "dashboard:view",
@@ -252,14 +252,24 @@ export const menus: MenuItem[] = [
     enabled: true,
   },
   {
+    id: "m-user-update",
+    name: "编辑用户",
+    path: "",
+    type: "button",
+    permission: "user:update",
+    parentId: "m-users",
+    order: 2,
+    enabled: true,
+  },
+  {
     id: "m-user-delete",
     name: "删除用户",
     path: "",
     type: "button",
     permission: "user:delete",
     parentId: "m-users",
-    order: 2,
-    enabled: false,
+    order: 3,
+    enabled: true,
   },
   {
     id: "m-departments",

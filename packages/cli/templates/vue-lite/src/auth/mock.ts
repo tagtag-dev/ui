@@ -1,9 +1,10 @@
 /**
  * 本地演示鉴权：账号校验与会话恢复都在浏览器完成，不依赖后端。
  *
- * <p>接入真实服务时删除本文件：`createTagTagApp` 不传 `auth` 即使用默认
- * HTTP 适配器（`POST /auth/login`、`GET /auth/me`、`POST /auth/logout`），
- * 也可以在 `auth` 传入自定义的 `TagTagAuthAdapter`。
+ * <p>接入真实服务时保持 `demo: false`（框架默认 `demo: true`，不要删掉该项），
+ * 删除本文件并在 `main.ts` 移除 `auth` 适配器即可使用默认 HTTP 适配器
+ * （`${apiBase}/auth/login`、`${apiBase}/auth/me`、`${apiBase}/auth/logout`），
+ * 也可以在 `auth` 传入自定义的 `TagTagAuthAdapter` 适配非标准接口格式。
  */
 import {
   useTagTag,

@@ -76,11 +76,11 @@ tagtag example nuxt my-console  # 新建目录并改写应用名 / 存储前缀
 
 ## 模板
 
-| 模板    | 内容                                                                |
-| ------- | ------------------------------------------------------------------- |
-| `blank` | 空白脚手架：欢迎页 + 三张特性卡 + 路由与主题，最小可运行            |
-| `vue`   | 轻量 Vue 3 后台：登录 + 概览 / 用户 / 部门 / 菜单 / 设置，`vp` 构建 |
-| `nuxt`  | 轻量 Nuxt 4 后台：`@tagjs/ui/nuxt` 模块接入，登录 + 五个后台模块    |
+| 模板    | 内容                                                                                                                      |
+| ------- | ------------------------------------------------------------------------------------------------------------------------- |
+| `blank` | 空白脚手架：欢迎页 + 三张特性卡 + 路由与主题，最小可运行                                                                  |
+| `vue`   | 轻量 Vue 3 后台：登录 + 概览 / 用户 / 部门 / 菜单 / 设置，侧栏与菜单联动，路由与按钮权限，`vue-tsc` + `vp` 检查与分包构建 |
+| `nuxt`  | 轻量 Nuxt 4 后台：`@tagjs/ui/nuxt` 模块接入，登录 + 五个后台模块                                                          |
 
 别名：`minimal`/`base` → `blank`，`admin`/`vue-admin` → `vue`，`nuxt-admin` → `nuxt`。
 
@@ -98,8 +98,10 @@ tagtag example nuxt my-console  # 新建目录并改写应用名 / 存储前缀
 - Nuxt 模板通过 `@tagjs/ui/nuxt` 自动完成 `@nuxt/ui`、`Tag*` 自动导入、`@tagjs/core` composables 自动导入与主题注入
 - 两个框架的样式入口都收敛为 `@import "@tagjs/ui/styles.css"`，Vue 模板默认注入 `themeBoot` 防止首屏闪烁
 - 轻量 Vue 模板在 `vite.config.ts` 配置了图标扫描，`i-lucide-*` 会在构建时打包进产物，离线可用
-- 轻量 `vue` / `nuxt` 自带可运行的后台：本地 mock 鉴权（`admin/admin123`、`user/user123`）、登录守卫、用户 / 部门 / 菜单的增删改与筛选、系统设置表单；数据集中在 `data/admin.ts`，换成接口即可
-- 接入真实后端时删掉 `auth/mock.ts` 并去掉 `auth` 与 `demo: false`，即回落到默认 HTTP 登录（`POST /auth/login`）
+- 轻量 `vue` / `nuxt` 自带可运行的后台：本地 mock 鉴权（`admin/admin123` 全部权限、`user/user123` 仅概览与用户查看权限）、登录守卫、用户 / 部门 / 菜单的增删改与筛选、系统设置表单；初始数据在 `data/admin.ts`
+- 轻量 `vue` / `nuxt` 模板的演示数据都放在 Pinia store（`stores/admin.ts`）中，跨页面切换不丢修改；侧边栏由菜单数据 + 启用状态 + 排序 + 当前账号权限实时生成，页面权限（Vue 走 `meta.permission` 守卫，Nuxt 在会话恢复后检查）与按钮 `v-permission` 默认启用；「菜单管理」校验父级类型、防树成环、路由已注册与路径唯一
+- 轻量 `vue` 模板使用 `vue-tsc --noEmit && vp check` 做完整类型与格式/lint 检查，并预置 Rolldown `codeSplitting` 运行库分包（不设高 `chunkSizeWarningLimit` 掩盖大 chunk）
+- 接入真实后端时，保留 `demo: false`（框架 `demo` 默认是 `true`，删掉会切回任意密码可登录的内置演示模式），只移除 `auth/mock.ts` 与自定义 `auth` 适配器赋值，即使用默认 HTTP 登录（`${apiBase}/auth/login`、`/auth/me`、`/auth/logout`）；接口结构不一致时传入自定义 `TagTagAuthAdapter`
 - pnpm 用户会得到 `pnpm-workspace.yaml`，放行 `vue-demi` 等依赖的安装脚本；在已有 workspace 内初始化时不再重复生成，`--force` 也不会覆盖已有配置
 - `package.json` 记录生成时的 `packageManager`，`.env` 默认被忽略，`init` 会先校验 Node 版本（≥ 22.22.3）
 - 生成的 README 使用实际包管理器的命令；git 仓库默认初始化为 `main` 分支，未配置 `user.name`/`user.email` 时跳过首次提交

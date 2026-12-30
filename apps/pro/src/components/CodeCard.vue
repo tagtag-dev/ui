@@ -88,7 +88,7 @@ onBeforeUnmount(() => {
       </span>
       <UIcon :name="icon" class="pro-code-icon size-3.5 shrink-0" aria-hidden="true" />
       <h3 class="pro-code-title min-w-0 truncate font-mono text-xs font-medium">{{ title }}</h3>
-      <span class="pro-code-chip shrink-0 rounded-md px-1.5 py-0.5 font-mono text-10">
+      <span class="pro-code-chip vz-mono shrink-0 rounded-none px-1.5 py-0.5 text-10">
         {{ language }}
       </span>
       <span class="pro-code-meta hidden shrink-0 font-mono text-10 tabular-nums md:inline">
@@ -97,7 +97,7 @@ onBeforeUnmount(() => {
       <button
         v-if="copyable"
         type="button"
-        class="pro-code-action ml-auto inline-flex shrink-0 items-center gap-1 rounded-md px-2 py-1 text-11 transition-colors duration-normal"
+        class="pro-code-action vz-mono ml-auto inline-flex shrink-0 items-center gap-1 rounded-none px-2 py-1 text-11 transition-colors duration-normal"
         :class="copyState === 'copied' ? 'is-copied' : ''"
         :aria-label="copyState === 'copied' ? '已复制代码' : `复制 ${title}`"
         @click="copy"
