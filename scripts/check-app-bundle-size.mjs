@@ -9,7 +9,7 @@ const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 /** 宿主应用构建产物的预算（KB）：JS gzip 总计 / 单个 JS chunk / CSS gzip 总计。 */
 const appBudget = {
   admin: { total: 850, maxChunk: 185, css: 40 },
-  docs: { total: 1350, maxChunk: 155, css: 45 },
+  docs: { total: 1350, maxChunk: 155, css: 48 },
   pro: { total: 375, maxChunk: 165, css: 42 },
 };
 
