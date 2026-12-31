@@ -1,5 +1,14 @@
 # @tagjs/pro
 
+## 0.1.8
+
+### Patch Changes
+
+- Vue 3.5 迁移收尾与质量加固：24 个组件 props 迁移为响应式解构、5 处模板引用迁移到 useTemplateRef；修复 Watermark 响应性；补齐 21 个边界分支测试并删除不可达死代码。
+- Updated dependencies []:
+  - @tagjs/ui@0.1.8
+  - @tagjs/core@0.1.8
+
 ## 0.1.7
 
 ### Patch Changes

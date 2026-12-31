@@ -20,9 +20,34 @@ interface Release {
 
 const releases: Release[] = [
   {
+    version: "0.1.8",
+    date: "2026-12-31",
+    latest: true,
+    summary:
+      "Vue 3.5 迁移收尾：24 个组件补迁移响应式 props 解构与 useTemplateRef，修复 Watermark 选项变更不重绘；补齐 21 个边界分支测试并清理死代码。无破坏性变更。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.8",
+    groups: [
+      {
+        title: "Vue 3.5 迁移收尾",
+        icon: "i-lucide-sparkles",
+        items: [
+          "24 个组件 props 迁移为响应式解构，5 处模板引用迁移到 useTemplateRef；修复 4 处解构变量同名遮蔽。",
+          "Watermark 修复：水印选项改为 computed 内重建，选项变更正确触发重绘；保留项补充固化注释说明保留原因。",
+        ],
+      },
+      {
+        title: "质量加固",
+        icon: "i-lucide-shield-check",
+        items: [
+          "新增 21 个边界分支测试（快捷键多选、moveMany/shiftSelection、流程 service 成败路径等），Pro 覆盖率回到门禁线以上。",
+          "删除 cloneBranch / gcd 不可达死代码；CI 体积门禁增加 2% 容差带，消除产物正常波动误报。",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.1.7",
     date: "2026-12-30",
-    latest: true,
     summary:
       "组件全面迁移到 Vue 3.5 响应式 props 解构 / useTemplateRef / defineModel 并移除旧浏览器降级；删除 Flow 旧字段与 v1 快照、表格筛选字符串 DSL 等历史兼容代码；修复 apps/pro 类型检查与设计器 UX 细节。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.7",
