@@ -1,5 +1,13 @@
 # @tagjs/ui
 
+## 0.1.9
+
+### Patch Changes
+
+- 修复独立 Vite 项目开发模式下编程式通知（`notifySuccess` 等）点击无反应的问题：`@tagjs/ui/vite` 插件会排除 `@tagjs/ui`、`@tagjs/core`、`@tagjs/pro` 的依赖预构建，避免通知队列等模块级状态同时存在于预构建产物与源码中；同时修正 `themeBoot` 插件类型声明从 `vite` 引入。
+- Updated dependencies []:
+  - @tagjs/core@0.1.9
+
 ## 0.1.8
 
 ### Patch Changes

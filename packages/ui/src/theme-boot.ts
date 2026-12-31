@@ -1,4 +1,4 @@
-import type { Plugin } from "vite-plus";
+import type { Plugin } from "vite";
 
 /**
  * 主题持久化键后缀，与 `@tagjs/core` 的 `useThemeStore` 保持一致。

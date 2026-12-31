@@ -4,8 +4,8 @@
 
 ## 1. 当前状态
 
-- **最新发布版本：`0.1.8`**（2026-12-31 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.8`；发布后 dist-tag `latest = 0.1.8`，并创建 `v0.1.8` tag 与 GitHub Release；Post-release 冒烟校验通过。
-- **本次发布内容**：Vue 3.5 迁移收尾（24 个组件补迁移响应式 props 解构、5 处 useTemplateRef，修复 4 处同名遮蔽）；修复 Watermark 水印选项变更不重绘的响应性缺陷；补齐 21 个边界分支测试（Pro 覆盖率回到门禁线以上）并清理 2 处不可达死代码；CI 体积门禁增加 2% 容差带。无破坏性变更。
+- **最新发布版本：`0.1.9`**（2026-12-31 发布）。`@tagjs/core` / `@tagjs/ui` / `@tagjs/pro` / `@tagjs/cli` 四包通过 `fixed` 配置同步升至 `0.1.9`；本地发布门禁全部通过，由 Release 工作流发布至 npm 并创建 `v0.1.9` tag 与 GitHub Release。
+- **本次发布内容**：`@tagjs/ui/vite` 插件自动排除 `@tagjs/ui`、`@tagjs/core`、`@tagjs/pro` 的依赖预构建，修复独立 Vite 项目开发模式下编程式通知（`notifySuccess` 等）无反应——通知队列等模块级状态不再在预构建产物与源码之间出现双实例；修正 `themeBoot` 插件类型声明从 `vite` 引入、`ui()` 显式返回 `Plugin[]`；补充 `ui()` 组合测试。无破坏性变更。
 - 发布门禁已全部落地：格式与 lint/类型检查、单测与覆盖率、多应用构建、发布产物校验（publint / arethetypeswrong / tarball）、体积预算、文档覆盖、API 参考与示例快照一致性、E2E 与视觉回归。
 - 版本管理已接入 Changesets：四包固定同版本，`pnpm changeset` 记录变更、`pnpm version:packages` 升版并自动同步 CLI 的 `FRAMEWORK_VERSION` 与示例依赖。
 - 仓库地址：`https://github.com/tagtag-dev/ui`；npm scope `@tagjs` 与 Secret `NPM_TOKEN` 均已配置。
@@ -59,6 +59,16 @@
 | 体积预算   | 157 个 chunk / 196.1 KB（预算 204 KB），最大 chunk 9.7 KB（`DataTable.vue.js`，预算 13 KB）                                         |
 | 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.3）、`pnpm verify:size` 通过                          |
 | 构建与校验 | `pnpm check`（含 `check:tokens` / `check:changelog` / `check:snippets`）通过                                                        |
+
+0.1.9 的本地门禁实测（2026-12-31）：
+
+| 项目       | 结果                                                                                                                                |
+| ---------- | ----------------------------------------------------------------------------------------------------------------------------------- |
+| 公开组件   | 99 个（`@tagjs/ui` 99 / `@tagjs/pro` 15），`docs:check` 分类 / API / 演示 / 发版文档覆盖通过，文档代码片段编译 5 文件 / 75 片段通过 |
+| 单测       | `pnpm test` 4/4 包全部通过（UI 168 文件 / 1395 例、Core 237 例、Pro 40 文件 / 354 例、CLI 69 例）                                   |
+| 体积预算   | `pnpm verify:size` 通过：157 个 chunk / 194.9 KB（预算 204 KB），最大 chunk 9.7 KB（`DataTable.vue.js`，预算 13 KB）                |
+| 发布产物   | `pnpm build:libs`（10/10，attw / publint 干净）、`pnpm verify:pack`（四包 0.1.9）、`pnpm verify:size` 通过                          |
+| 构建与校验 | `pnpm exec vp check --fix` 与 `pnpm check` 全部通过（0 错误 0 告警，含 `check:changelog` 最新 0.1.9）                               |
 
 0.1.8 的本地门禁实测（2026-12-31）：
 
@@ -170,6 +180,7 @@ pnpm version:packages             # changeset version + 同步 FRAMEWORK_VERSION
 
 | 版本  | 日期       | 关键变更                                                                                                                                                                                                           | 归档                                                   |
 | ----- | ---------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------ |
+| 0.1.9 | 2026-12-31 | 修复独立 Vite 项目开发模式下编程式通知无反应（`@tagjs/ui/vite` 自动排除 `@tagjs/*` 预构建，消除模块级状态双实例）；修正 `themeBoot` 类型声明依赖 `vite`；补充 `ui()` 组合测试。无破坏性变更                        | [release-notes/0.1.9](./release-notes/0.1.9/README.md) |
 | 0.1.8 | 2026-12-31 | Vue 3.5 迁移收尾（24 组件补迁移解构 props / useTemplateRef，修复同名遮蔽）；Watermark 响应性缺陷修复；补齐 21 个边界测试、清理死代码；CI 体积门禁 2% 容差带。无破坏性变更                                          | [release-notes/0.1.8](./release-notes/0.1.8/README.md) |
 | 0.1.7 | 2026-12-30 | 组件迁移 Vue 3.5 响应式 props 解构 / `useTemplateRef` / `defineModel`，移除旧浏览器降级；删除 Flow 旧字段与 v1 快照、筛选字符串 DSL 等历史兼容代码（含破坏性变更）；修复 `apps/pro` 类型检查；设计器 UX 与令牌合规 | [release-notes/0.1.7](./release-notes/0.1.7/README.md) |
 | 0.1.6 | 2026-12-30 | 修复主题设置侧栏背景预览缩略图不显示并提高渐变浓度；CLI 生成项目同步改写 `adminTitle` / `titleSuffix` 与 `.env.example` 默认值，不再残留 `TAGTAG ADMIN`；更新 CLI 使用指南与单测                                   | [release-notes/0.1.6](./release-notes/0.1.6/README.md) |

@@ -20,9 +20,34 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: "0.1.8",
+    version: "0.1.9",
     date: "2026-12-31",
     latest: true,
+    summary:
+      "修复独立 Vite 项目开发模式下编程式通知无反应的问题：@tagjs/ui/vite 自动排除 @tagjs/* 依赖预构建，避免通知队列等模块级状态出现双实例；修正 themeBoot 类型声明依赖。无破坏性变更。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.9",
+    groups: [
+      {
+        title: "缺陷修复",
+        icon: "i-lucide-bug",
+        items: [
+          "notifySuccess / notifyInfo / notifyWarning / notifyError：Vite dev 下 @tagjs/ui/vite 自动将 @tagjs/ui、@tagjs/core、@tagjs/pro 加入 optimizeDeps.exclude，修复通知队列被预构建与源码各持一份导致通知不渲染的问题。",
+          "themeBoot 插件类型改为从 vite 引入，ui() 显式标注 Plugin[]，发布类型声明不再引用未声明的 vite-plus。",
+        ],
+      },
+      {
+        title: "开发体验",
+        icon: "i-lucide-shield-check",
+        items: [
+          'exclude 通过 Vite 配置数组拼接合并，保留宿主已有排除项；apply: "serve" 仅作用于开发服务器，生产构建行为不变。',
+          "新增 ui() 组合测试（插件顺序、配置合并、scanPackages 去重、themeBoot 开关），UI 全量 1395 例通过。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.8",
+    date: "2026-12-31",
     summary:
       "Vue 3.5 迁移收尾：24 个组件补迁移响应式 props 解构与 useTemplateRef，修复 Watermark 选项变更不重绘；补齐 21 个边界分支测试并清理死代码。无破坏性变更。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.8",

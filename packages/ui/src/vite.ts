@@ -1,8 +1,10 @@
 import nuxtUi from "@nuxt/ui/vite";
 import type { NuxtUIOptions } from "@nuxt/ui/vite";
+import type { Plugin } from "vite";
 import { createTagtagResolver } from "./tagtag-resolver.ts";
 import { themeBoot as themeBootPlugin, type ThemeBootOptions } from "./theme-boot.ts";
 import { mergeUiTheme, TAGTAG_UI_THEME } from "./theme-overrides.ts";
+import { tagtagOptimizeDeps } from "./vite-optimize-deps.ts";
 
 export { vueScriptFs } from "./vue-fs.ts";
 export { createThemeBootScript, themeBoot } from "./theme-boot.ts";
@@ -29,7 +31,7 @@ export interface TagTagUIOptions extends NuxtUIOptions {
  * 解析器只认领前缀，不设置全局 `prefix`，不会影响宿主自己的组件目录；
  * 可导入范围严格等于 `@tagjs/ui` 的公开导出，并与显式 import 共用同一模块实例。
  */
-export default function ui(options: TagTagUIOptions = {}) {
+export default function ui(options: TagTagUIOptions = {}): Plugin[] {
   const {
     tagtagComponents = true,
     tagtagPrefix = "Tag",
@@ -64,8 +66,11 @@ export default function ui(options: TagTagUIOptions = {}) {
     components: nuxtComponents,
   });
 
-  if (!themeBootOption) return nuxtPlugins;
+  const depPlugin = tagtagOptimizeDeps();
+  const plugins = Array.isArray(nuxtPlugins) ? nuxtPlugins : [nuxtPlugins];
+
+  if (!themeBootOption) return [depPlugin, ...plugins];
 
   const boot = themeBootPlugin(typeof themeBootOption === "object" ? themeBootOption : {});
-  return [...(Array.isArray(nuxtPlugins) ? nuxtPlugins : [nuxtPlugins]), boot];
+  return [depPlugin, ...plugins, boot];
 }
