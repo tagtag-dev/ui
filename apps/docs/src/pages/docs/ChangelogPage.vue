@@ -20,9 +20,33 @@ interface Release {
 
 const releases: Release[] = [
   {
+    version: "0.1.10",
+    date: "2027-01-01",
+    latest: true,
+    summary:
+      "修复 DateInput 年度面板跨年后初始展示年份与选中周期不一致的问题；统一后台管理页树列表、列表主标签与设置小节标题的字号层级。无破坏性变更。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.10",
+    groups: [
+      {
+        title: "缺陷修复",
+        icon: "i-lucide-bug",
+        items: [
+          "DateInput 年度面板初始年份改为优先取已选周期年份、其次 min 年份，最后回退当前年份，避免跨年后面板停在新的一年。",
+        ],
+      },
+      {
+        title: "演示与细节规范",
+        icon: "i-lucide-sparkles",
+        items: [
+          '菜单管理 / 组织架构管理树列表移除 size="sm"，恢复默认 md 尺寸，节点文字与页面其他列表字号一致。',
+          "角色权限矩阵主标签、设置页小节标题、导航项与部门表单预览标题、用户详情安全列表项、用户表格部门列统一为 text-sm；次要说明保持 text-xs。",
+        ],
+      },
+    ],
+  },
+  {
     version: "0.1.9",
     date: "2026-12-31",
-    latest: true,
     summary:
       "修复独立 Vite 项目开发模式下编程式通知无反应的问题：@tagjs/ui/vite 自动排除 @tagjs/* 依赖预构建，避免通知队列等模块级状态出现双实例；修正 themeBoot 类型声明依赖。无破坏性变更。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.9",
