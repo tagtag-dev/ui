@@ -96,14 +96,18 @@ function setDayValue(value: unknown): void {
 /* ---------- 月 / 季 / 年粒度：年度面板 ---------- */
 
 const panelOpen = ref(false);
-const panelYear = ref(new Date().getFullYear());
 
 const period = computed(() => parsePeriod(model.value, granularity));
 const minParts = computed(() => parsePeriod(min, granularity));
 
+function resolvePanelYear(): number {
+  return period.value?.year ?? minParts.value?.year ?? new Date().getFullYear();
+}
+
+const panelYear = ref(resolvePanelYear());
+
 function syncPanelYear(): void {
-  const year = period.value?.year ?? minParts.value?.year ?? new Date().getFullYear();
-  panelYear.value = year;
+  panelYear.value = resolvePanelYear();
 }
 
 watch(panelOpen, (open) => {
