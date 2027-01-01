@@ -35,6 +35,18 @@ describe("Form", () => {
     expect(wrapper.emitted("cancel")).toHaveLength(1);
   });
 
+  it("提交事件载荷携带校验后的状态", async () => {
+    const state = reactive({ name: "张三" });
+    const wrapper = mountForm({ state });
+    await settle();
+
+    await wrapper.find("form").trigger("submit");
+    await settle(2);
+
+    const [event] = wrapper.emitted("submit")?.[0] ?? [];
+    expect((event as { data?: unknown }).data).toBe(state);
+  });
+
   it("loading 时禁用取消与提交", async () => {
     const wrapper = mountForm({ loading: true });
     await settle();
@@ -140,6 +152,10 @@ describe("Form", () => {
     await settle(3);
 
     expect(wrapper.emitted("error")).toHaveLength(1);
+    const [event] = wrapper.emitted("error")?.[0] ?? [];
+    expect((event as { errors?: unknown[] }).errors).toEqual([
+      { name: "name", message: "名称必填" },
+    ]);
     expect(wrapper.emitted("submit")).toBeUndefined();
   });
 });

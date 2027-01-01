@@ -20,9 +20,37 @@ interface Release {
 
 const releases: Release[] = [
   {
-    version: "0.1.10",
+    version: "0.1.11",
     date: "2027-01-01",
     latest: true,
+    summary:
+      "补齐表单公共类型：新增 FormSubmitEvent / FormSubmitHandler / FormErrorEvent / FormValidateHandler，FormDialog 支持 beforeClose，校验失败与提交事件类型与运行时一致；Chart click 使用 ECElementEvent。无破坏性变更。",
+    link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.11",
+    groups: [
+      {
+        title: "缺陷修复",
+        icon: "i-lucide-bug",
+        items: [
+          "新增并导出 FormSubmitEvent<TState>（Event & { data: TState }）、FormSubmitHandler<TState> 与 FormValidateHandler，可从 @tagjs/ui 与 @tagjs/ui/form 导入。",
+          "FormDialogProps.onSubmit / FormDrawerProps.onSubmit 改为 FormSubmitHandler；Form / FormDialog / FormDrawer / SchemaForm 的 submit 事件载荷改为 FormSubmitEvent，业务代码可直接读取 event.data。",
+          "新增 FormErrorEvent / FormErrorItem，Form / SchemaForm / SchemaRenderer 的 error 事件载荷由 unknown 改为带 errors 的校验失败事件。",
+          "FormDialog 补上 beforeClose 透传，与文档及 FormDrawer 对齐；validate prop 统一为 FormValidateHandler；Chart click 载荷改为 ECElementEvent。",
+          "components-manifest 补回 DataTable 公共类型导出，避免入口重新生成时丢失已有类型。",
+        ],
+      },
+      {
+        title: "测试与文档",
+        icon: "i-lucide-sparkles",
+        items: [
+          "表单组件单测补充 event.data 断言、error.errors 载荷与 FormDialog beforeClose 阻止关闭用例。",
+          "演示站、文档表单页与代码片段改为读取 event.data；重新生成 API 参考。",
+        ],
+      },
+    ],
+  },
+  {
+    version: "0.1.10",
+    date: "2027-01-01",
     summary:
       "修复 DateInput 年度面板跨年后初始展示年份与选中周期不一致的问题；统一后台管理页树列表、列表主标签与设置小节标题的字号层级。无破坏性变更。",
     link: "https://github.com/tagtag-dev/ui/tree/main/docs/release-notes/0.1.10",

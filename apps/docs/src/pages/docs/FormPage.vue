@@ -9,6 +9,7 @@ import {
   SearchForm,
   useSearchState,
   type FormFieldSchema,
+  type FormSubmitEvent,
 } from "@tagjs/ui";
 import ApiTable from "@/components/ApiTable.vue";
 import DemoCard from "@/components/DemoCard.vue";
@@ -121,11 +122,13 @@ const dialogState = reactive({ name: "", remark: "" });
 const drawerOpen = ref(false);
 const drawerState = reactive({ name: "", remark: "" });
 
-function onSubmit(): void {
+function onSubmit(event: FormSubmitEvent): void {
+  void event.data;
   dialogOpen.value = false;
 }
 
-function onDrawerSubmit(): void {
+function onDrawerSubmit(event: FormSubmitEvent): void {
+  void event.data;
   drawerOpen.value = false;
 }
 
@@ -158,7 +161,12 @@ const apiRows = [
   },
   { prop: "columns", type: "1 | 2 | 3", default: "1", description: "栅格列数，响应式收敛。" },
   { prop: "submit-label", type: "string", description: "提交按钮文案，缺省读取 uiConfig。" },
-  { prop: "submit", type: "event", description: "校验通过后触发；异步提交由宿主控制 loading。" },
+  {
+    prop: "submit",
+    type: "event",
+    description:
+      "校验通过后触发，载荷为提交事件，校验后的状态在 event.data；异步提交由宿主控制 loading。",
+  },
   {
     prop: "visible",
     type: "(state) => boolean",

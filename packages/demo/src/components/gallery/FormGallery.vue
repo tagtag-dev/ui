@@ -37,6 +37,7 @@ import {
   type DateRange,
   type DateRangePreset,
   type FormFieldSchema,
+  type FormSubmitEvent,
   type NumberRange,
   type TransferItem,
   type TransferKey,
@@ -52,11 +53,11 @@ function nowLabel(): string {
   return new Date().toLocaleTimeString("zh-CN", { hour12: false });
 }
 
-async function submitBasic(): Promise<void> {
+async function submitBasic(event: FormSubmitEvent): Promise<void> {
   basicSubmitting.value = true;
   await new Promise((resolve) => setTimeout(resolve, 300));
   basicSubmitting.value = false;
-  basicSaved.value = nowLabel();
+  basicSaved.value = `${String(event.data.name ?? "")} · ${nowLabel()}`;
 }
 
 const {
@@ -231,9 +232,9 @@ const drawerFormOpen = ref(false);
 const drawerState = reactive({ name: "林可", dept: "fe" });
 const drawerSaved = ref("");
 
-async function submitDrawerForm(): Promise<void> {
+async function submitDrawerForm(event: FormSubmitEvent): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 200));
-  drawerSaved.value = nowLabel();
+  drawerSaved.value = `${String(event.data.name ?? "")} · ${nowLabel()}`;
 }
 
 const schemaState = reactive({
@@ -329,9 +330,9 @@ const dialogOpen = ref(false);
 const dialogState = reactive({ name: "", remark: "" });
 const dialogInvited = ref("");
 
-async function submitInvite(): Promise<void> {
+async function submitInvite(event: FormSubmitEvent): Promise<void> {
   await new Promise((resolve) => setTimeout(resolve, 300));
-  dialogInvited.value = dialogState.name.trim();
+  dialogInvited.value = String(event.data.name ?? "").trim();
 }
 
 function validateName(state: Record<string, unknown>): { name: string; message: string }[] {
@@ -341,8 +342,9 @@ function validateName(state: Record<string, unknown>): { name: string; message: 
 
 const schemaResult = ref("");
 
-function onSchemaSubmit(): void {
-  schemaResult.value = `已提交 · 标题「${schemaState.title.trim() || "（空）"}」 · ${nowLabel()}`;
+function onSchemaSubmit(event: FormSubmitEvent): void {
+  const title = String(event.data.title ?? "").trim() || "（空）";
+  schemaResult.value = `已提交 · 标题「${title}」 · ${nowLabel()}`;
 }
 </script>
 

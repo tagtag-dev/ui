@@ -266,6 +266,11 @@ export type {
   DataTableProps,
   FormDialogProps,
   FormDrawerProps,
+  FormErrorEvent,
+  FormErrorItem,
+  FormSubmitEvent,
+  FormSubmitHandler,
+  FormValidateHandler,
   SearchFormProps,
 } from "./props";
 export type {

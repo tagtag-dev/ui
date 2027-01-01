@@ -48,7 +48,7 @@
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
 | `submit` | `[data: Record<string, unknown>, state: Record<string, unknown>]` | — |
-| `error` | `[event: unknown]` | — |
+| `error` | `[event: FormErrorEvent]` | — |
 | `change` | `[state: Record<string, unknown>]` | — |
 | `reset` | `[]` | — |
 

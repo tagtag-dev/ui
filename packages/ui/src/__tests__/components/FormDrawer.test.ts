@@ -29,14 +29,30 @@ describe("FormDrawer", () => {
   });
 
   it("未提供 onSubmit 时仅抛 submit，不关闭抽屉", async () => {
-    const wrapper = await openFormDrawer();
+    const state = { name: "张三" };
+    const wrapper = await openFormDrawer({ state });
 
     await clickBodyButton("保存");
     await settle(2);
 
     expect(wrapper.emitted("submit")).toHaveLength(1);
+    const [event] = wrapper.emitted("submit")?.[0] ?? [];
+    expect((event as { data?: unknown }).data).toBe(state);
     expect(wrapper.emitted("success")).toBeUndefined();
     expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("onSubmit 收到带校验后状态的提交事件", async () => {
+    const state = { name: "张三" };
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    await openFormDrawer({ onSubmit, state });
+
+    await clickBodyButton("保存");
+    await settle(3);
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const [event] = onSubmit.mock.calls[0] ?? [];
+    expect((event as { data?: unknown }).data).toBe(state);
   });
 
   it("onSubmit 成功后抛 success 并关闭抽屉", async () => {

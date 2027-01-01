@@ -21,6 +21,7 @@ import type {
   DataTableSummaryScope,
   DialogSize,
   DialogTone,
+  FieldError,
   UIProp,
 } from "./ui";
 
@@ -197,6 +198,41 @@ export interface SearchFormProps {
   class?: ClassValue;
 }
 
+/** 表单提交事件：`data` 为校验通过后的表单状态。 */
+export type FormSubmitEvent<TState = Record<string, unknown>> = Event & {
+  data: TState;
+};
+
+/** 表单提交处理函数：接收带类型化 `data` 的提交事件，支持同步或异步。 */
+export type FormSubmitHandler<TState = Record<string, unknown>> = (
+  event: FormSubmitEvent<TState>,
+) => void | Promise<void>;
+
+/** 表单校验错误条目（对齐 Nuxt UI 校验失败事件中的 `errors` 项）。 */
+export interface FormErrorItem {
+  name?: string;
+  message: string;
+  /** 关联输入控件的 id，由 Nuxt UI 运行时补充。 */
+  id?: string;
+}
+
+/**
+ * 表单校验失败事件。
+ *
+ * <p>Nuxt UI 在 {@link Form} 校验失败时以 `{ ...event, errors }` 构造错误事件，
+ * 实际可靠字段为 `errors`（以及可选的 `children` / `data`），并非完整的 `Event` 实例。
+ */
+export interface FormErrorEvent<TState = Record<string, unknown>> {
+  errors: FormErrorItem[];
+  children?: FormErrorItem[];
+  data?: TState;
+}
+
+/** 表单级自定义校验：返回字段错误列表，支持同步或异步。 */
+export type FormValidateHandler<TState = Record<string, unknown>> = (
+  state: TState,
+) => FieldError[] | undefined | void | Promise<FieldError[] | undefined | void>;
+
 export interface FormDialogProps {
   title: string;
   /** 标题下方副标题（留在 header）。 */
@@ -204,7 +240,7 @@ export interface FormDialogProps {
   description?: string;
   state: Record<string, unknown>;
   schema?: unknown;
-  validate?: (state: Record<string, unknown>) => unknown;
+  validate?: FormValidateHandler;
   validateOn?: ("blur" | "change" | "input")[];
   columns?: 1 | 2 | 3 | 4;
   size?: DialogSize;
@@ -213,9 +249,13 @@ export interface FormDialogProps {
   cancelLabel?: string;
   /** 外部可控的提交态（与内部 onSubmit 叠加）。 */
   loading?: boolean;
-  /** 提供后由 FormDialog 管理提交生命周期。 */
-  onSubmit?: (event: unknown) => void | Promise<void>;
+  /**
+   * 提供后由 FormDialog 管理提交生命周期；入参为提交事件，校验后的表单状态在 `event.data`。
+   */
+  onSubmit?: FormSubmitHandler;
   closeOnSuccess?: boolean;
+  /** 关闭前守卫：返回 false 或抛错则取消关闭。 */
+  beforeClose?: () => boolean | Promise<boolean>;
   /** 透传给弹窗壳 `Dialog` 的 `ui`。 */
   ui?: UIProp;
   /** 透传给弹窗壳 `Dialog` 的 `class`（并入弹层 content）。 */
@@ -227,8 +267,6 @@ export interface FormDialogProps {
 export interface FormDrawerProps extends FormDialogProps {
   /** 滑出方向，默认右侧。 */
   side?: "left" | "right" | "top" | "bottom";
-  /** 关闭前守卫：返回 false 或抛错则取消关闭。 */
-  beforeClose?: () => boolean | Promise<boolean>;
   /** 是否显示默认页脚，默认 true。 */
   showFooter?: boolean;
 }

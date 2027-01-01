@@ -1149,8 +1149,8 @@
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `submit` | `[event: unknown]` | — |
-| `error` | `[event: unknown]` | — |
+| `submit` | `[event: FormSubmitEvent]` | — |
+| `error` | `[event: FormErrorEvent]` | — |
 | `cancel` | `[]` | — |
 
 ### Slots
@@ -1175,7 +1175,7 @@
 | `description` | `string` | — | — |
 | `state` | `Record<string, unknown>` | — | — |
 | `schema` | `unknown` | — | — |
-| `validate` | `(state: Record<string, unknown>) => unknown` | — | — |
+| `validate` | `FormValidateHandler` | — | — |
 | `validateOn` | `("blur" \| "change" \| "input")[]` | — | — |
 | `columns` | `1 \| 2 \| 3 \| 4` | — | — |
 | `size` | `DialogSize` | — | — |
@@ -1183,8 +1183,9 @@
 | `submitLabel` | `string` | — | — |
 | `cancelLabel` | `string` | — | — |
 | `loading` | `boolean` | — | 外部可控的提交态（与内部 onSubmit 叠加）。 |
-| `onSubmit` | `(event: unknown) => void \| Promise<void>` | — | 提供后由 FormDialog 管理提交生命周期。 |
+| `onSubmit` | `FormSubmitHandler` | — | 提供后由 FormDialog 管理提交生命周期；入参为提交事件，校验后的表单状态在 `event.data`。 |
 | `closeOnSuccess` | `boolean` | — | — |
+| `beforeClose` | `() => boolean \| Promise<boolean>` | — | 关闭前守卫：返回 false 或抛错则取消关闭。 |
 | `ui` | `UIProp` | — | 透传给弹窗壳 `Dialog` 的 `ui`。 |
 | `class` | `ClassValue` | — | 透传给弹窗壳 `Dialog` 的 `class`（并入弹层 content）。 |
 | `formUi` | `UIProp` | — | 透传给内部 `Form` 的 `ui`。 |
@@ -1193,9 +1194,9 @@
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `submit` | `[event: unknown]` | — |
+| `submit` | `[event: FormSubmitEvent]` | — |
 | `success` | `[]` | — |
-| `error` | `[error: unknown]` | — |
+| `error` | `[error: unknown]` | 校验失败时载荷为 `FormErrorEvent`；`onSubmit` 抛错时为原始异常。 |
 | `cancel` | `[]` | — |
 
 ### Slots
@@ -1215,16 +1216,15 @@
 | 属性 | 类型 | 默认值 | 说明 |
 | --- | --- | --- | --- |
 | `side` | `"left" \| "right" \| "top" \| "bottom"` | — | 滑出方向，默认右侧。 |
-| `beforeClose` | `() => boolean \| Promise<boolean>` | — | 关闭前守卫：返回 false 或抛错则取消关闭。 |
 | `showFooter` | `boolean` | — | 是否显示默认页脚，默认 true。 |
 
 ### Emits
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `submit` | `[event: unknown]` | — |
+| `submit` | `[event: FormSubmitEvent]` | — |
 | `success` | `[]` | — |
-| `error` | `[error: unknown]` | — |
+| `error` | `[error: unknown]` | 校验失败时载荷为 `FormErrorEvent`；`onSubmit` 抛错时为原始异常。 |
 | `cancel` | `[]` | — |
 
 ### Slots
@@ -1940,7 +1940,7 @@
 | `state` | `Record<string, unknown>` | — | 表单数据对象（响应式），字段值按 `name` 原地读写。 |
 | `fields` | `FormFieldSchema[]` | — | 字段配置。 |
 | `schema` | `unknown` | — | Standard Schema（zod / valibot 等）。 |
-| `validate` | `(state: Record<string, unknown>) => unknown` | — | 表单级自定义校验，与字段级 `validate` 叠加。 |
+| `validate` | `FormValidateHandler` | — | 表单级自定义校验，与字段级 `validate` 叠加。 |
 | `validateOn` | `("blur" \| "change" \| "input")[]` | — | — |
 | `loading` | `boolean` | — | — |
 | `disabled` | `boolean` | — | — |
@@ -1959,8 +1959,8 @@
 
 | 事件 | 参数 | 说明 |
 | --- | --- | --- |
-| `submit` | `[event: unknown]` | — |
-| `error` | `[event: unknown]` | — |
+| `submit` | `[event: FormSubmitEvent]` | — |
+| `error` | `[event: FormErrorEvent]` | — |
 | `cancel` | `[]` | — |
 | `change` | `[name: string, value: unknown, state: Record<string, unknown>]` | — |
 

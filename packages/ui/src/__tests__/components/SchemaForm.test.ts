@@ -87,6 +87,37 @@ describe("SchemaForm", () => {
     expect(state.name).toBe("槽位值");
   });
 
+  it("提交事件载荷携带当前状态", async () => {
+    const state = reactive<Record<string, unknown>>({ name: "李四" });
+    const wrapper = mountComponent(SchemaForm, {
+      props: { state, fields: [{ name: "name", label: "姓名" }] },
+    });
+    await settle();
+
+    await wrapper.find("form").trigger("submit");
+    await settle(2);
+
+    const [event] = wrapper.emitted("submit")?.[0] ?? [];
+    expect((event as { data?: unknown }).data).toBe(state);
+  });
+
+  it("校验失败时抛带 errors 的 error 事件", async () => {
+    const state = reactive<Record<string, unknown>>({ name: "" });
+    const wrapper = mountComponent(SchemaForm, {
+      props: { state, fields: [{ name: "name", label: "姓名", required: true }] },
+    });
+    await settle();
+
+    await wrapper.find("form").trigger("submit");
+    await settle(3);
+
+    const [event] = wrapper.emitted("error")?.[0] ?? [];
+    expect((event as { errors?: { name?: string; message?: string }[] }).errors).toEqual([
+      expect.objectContaining({ name: "name", message: "此项为必填项" }),
+    ]);
+    expect(wrapper.emitted("submit")).toBeUndefined();
+  });
+
   it("columns 与 align 透传给底层 Form", async () => {
     const state = reactive<Record<string, unknown>>({ name: "" });
     const wrapper = mountComponent(SchemaForm, {

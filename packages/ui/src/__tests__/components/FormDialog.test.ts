@@ -29,14 +29,41 @@ describe("FormDialog", () => {
   });
 
   it("未提供 onSubmit 时仅抛 submit，不关闭弹窗", async () => {
-    const wrapper = await openFormDialog();
+    const state = { name: "张三" };
+    const wrapper = await openFormDialog({ state });
 
     await clickBodyButton("保存");
     await settle(2);
 
     expect(wrapper.emitted("submit")).toHaveLength(1);
+    const [event] = wrapper.emitted("submit")?.[0] ?? [];
+    expect((event as { data?: unknown }).data).toBe(state);
     expect(wrapper.emitted("success")).toBeUndefined();
     expect(wrapper.emitted("update:open")).toBeUndefined();
+  });
+
+  it("onSubmit 收到带校验后状态的提交事件", async () => {
+    const state = { name: "张三" };
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    await openFormDialog({ onSubmit, state });
+
+    await clickBodyButton("保存");
+    await settle(3);
+
+    expect(onSubmit).toHaveBeenCalledTimes(1);
+    const [event] = onSubmit.mock.calls[0] ?? [];
+    expect((event as { data?: unknown }).data).toBe(state);
+  });
+
+  it("校验失败时不调用 onSubmit", async () => {
+    const onSubmit = vi.fn().mockResolvedValue(undefined);
+    const validate = vi.fn(() => [{ name: "name", message: "名称必填" }]);
+    await openFormDialog({ onSubmit, validate });
+
+    await clickBodyButton("保存");
+    await settle(3);
+
+    expect(onSubmit).not.toHaveBeenCalled();
   });
 
   it("onSubmit 成功后抛 success 并关闭弹窗", async () => {
@@ -107,6 +134,18 @@ describe("FormDialog", () => {
 
     expect(wrapper.emitted("cancel")).toHaveLength(1);
     expect(wrapper.emitted("update:open")).toEqual([[false]]);
+  });
+
+  it("beforeClose 返回 false 时取消仍抛 cancel 但保持打开", async () => {
+    const beforeClose = vi.fn(() => false);
+    const wrapper = await openFormDialog({ beforeClose });
+
+    await clickBodyButton("取消");
+    await settle(2);
+
+    expect(beforeClose).toHaveBeenCalledTimes(1);
+    expect(wrapper.emitted("cancel")).toHaveLength(1);
+    expect(wrapper.emitted("update:open")).toBeUndefined();
   });
 
   it("支持自定义提交与取消文案", async () => {

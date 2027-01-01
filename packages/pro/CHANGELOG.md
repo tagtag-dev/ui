@@ -1,5 +1,14 @@
 # @tagjs/pro
 
+## 0.1.11
+
+### Patch Changes
+
+- `SchemaRenderer` 的 `error` 事件载荷由 `unknown` 改为 `FormErrorEvent`，与 `SchemaForm` 校验失败事件保持一致。
+- Updated dependencies []:
+  - @tagjs/ui@0.1.11
+  - @tagjs/core@0.1.11
+
 ## 0.1.10
 
 ### Patch Changes

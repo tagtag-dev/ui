@@ -6,6 +6,7 @@
  * 提交数据会自动剔除隐藏字段，避免条件分支的数据泄漏。
  */
 import { computed, reactive, ref, watch } from "vue";
+import type { FormErrorEvent } from "@tagjs/ui/form";
 import { SchemaForm } from "@tagjs/ui/form";
 import { applyFormBinding } from "../binding";
 import { toRuntimeForm, toSubmitData } from "../runtime";
@@ -44,7 +45,7 @@ const {
 
 const emit = defineEmits<{
   submit: [data: Record<string, unknown>, state: Record<string, unknown>];
-  error: [event: unknown];
+  error: [event: FormErrorEvent];
   change: [state: Record<string, unknown>];
   reset: [];
 }>();
@@ -88,7 +89,7 @@ function onSubmit(): void {
   emit("submit", toSubmitData(effectiveSchema.value, state), { ...state });
 }
 
-function onError(event: unknown): void {
+function onError(event: FormErrorEvent): void {
   emit("error", event);
 }
 

@@ -16,7 +16,7 @@ import {
   watch,
   useTemplateRef,
 } from "vue";
-import type { ECharts, EChartsOption } from "echarts";
+import type { ECharts, EChartsOption, ECElementEvent } from "echarts";
 import { resolveUi, type ClassValue, type UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 import EmptyState from "../ui/EmptyState.vue";
@@ -93,7 +93,7 @@ const {
 
 const emit = defineEmits<{
   ready: [instance: ECharts];
-  click: [params: unknown];
+  click: [params: ECElementEvent];
   finished: [];
   error: [error: unknown];
 }>();
@@ -281,7 +281,7 @@ function unbindResize(): void {
   resizeObserver = undefined;
 }
 
-function handleClick(params: unknown): void {
+function handleClick(params: ECElementEvent): void {
   emit("click", params);
 }
 

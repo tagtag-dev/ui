@@ -16,7 +16,7 @@ export const formCode = vueSfc(
   </FormItem>
 </Form>`,
   `import { reactive } from "vue";
-import { Form, FormItem } from "@tagjs/ui";
+import { Form, FormItem, type FormSubmitEvent } from "@tagjs/ui";
 
 const state = reactive({
   name: "林可",
@@ -30,8 +30,9 @@ function validate(state: Record<string, unknown>) {
   return name ? [] : [{ name: "name", message: "请输入姓名" }];
 }
 
-function save(): void {
-  // 提交由宿主接管
+function save(event: FormSubmitEvent): void {
+  // event.data 为校验通过后的表单状态
+  console.log(event.data);
 }`,
 );
 
@@ -93,7 +94,7 @@ export const dialogCode = vueSfc(
   </FormItem>
 </FormDialog>`,
   `import { reactive, ref } from "vue";
-import { FormDialog, FormItem } from "@tagjs/ui";
+import { FormDialog, FormItem, type FormSubmitEvent } from "@tagjs/ui";
 
 const open = ref(false);
 const state = reactive({ name: "", remark: "" });
@@ -103,7 +104,9 @@ function validate(state: Record<string, unknown>) {
   return name ? [] : [{ name: "name", message: "请输入姓名" }];
 }
 
-function submit(): void {
+function submit(event: FormSubmitEvent): void {
+  // event.data 为校验通过后的表单状态
+  console.log(event.data);
   open.value = false;
 }`,
 );
@@ -238,7 +241,7 @@ export const drawerCode = vueSfc(
   </FormItem>
 </FormDrawer>`,
   `import { reactive, ref } from "vue";
-import { FormDrawer, FormItem } from "@tagjs/ui";
+import { FormDrawer, FormItem, type FormSubmitEvent } from "@tagjs/ui";
 
 const open = ref(false);
 const state = reactive({ name: "", remark: "" });
@@ -248,7 +251,9 @@ function validate(state: Record<string, unknown>) {
   return name ? [] : [{ name: "name", message: "请输入姓名" }];
 }
 
-function submit(): void {
+function submit(event: FormSubmitEvent): void {
+  // event.data 为校验通过后的表单状态
+  console.log(event.data);
   open.value = false;
 }`,
 );
@@ -342,7 +347,7 @@ export const schemaCode = vueSfc(
   @submit="onSubmit"
 />`,
   `import { reactive } from "vue";
-import { SchemaForm, type FormFieldSchema } from "@tagjs/ui";
+import { SchemaForm, type FormFieldSchema, type FormSubmitEvent } from "@tagjs/ui";
 
 const state = reactive({
   title: "季度目标",
@@ -383,8 +388,9 @@ const fields: FormFieldSchema[] = [
   { name: "amount", label: "预算", widget: "amount" },
 ];
 
-function onSubmit(): void {
-  // 提交由宿主接管
+function onSubmit(event: FormSubmitEvent): void {
+  // event.data 为校验通过后的表单状态
+  console.log(event.data);
 }`,
 );
 

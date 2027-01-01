@@ -122,7 +122,7 @@ export const PRO_API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "error",
-        "type": "[event: unknown]",
+        "type": "[event: FormErrorEvent]",
         "optional": false,
         "description": ""
       },

@@ -6,7 +6,7 @@
  * 不传则仅抛出 `submit` 事件，由宿主决定后续流程。
  */
 import { computed, ref, useTemplateRef } from "vue";
-import type { FormDialogProps } from "../../props";
+import type { FormDialogProps, FormSubmitEvent } from "../../props";
 import { uiConfig } from "../../config";
 import Dialog from "../feedback/Dialog.vue";
 import Form from "./Form.vue";
@@ -32,6 +32,7 @@ const {
   loading = false,
   onSubmit,
   closeOnSuccess = true,
+  beforeClose,
   ui,
   formUi,
 } = defineProps<FormDialogProps>();
@@ -40,8 +41,9 @@ const submitText = computed(() => submitLabel ?? uiConfig.formDialog.submit);
 const cancelText = computed(() => cancelLabel ?? uiConfig.formDialog.cancel);
 
 const emit = defineEmits<{
-  submit: [event: unknown];
+  submit: [event: FormSubmitEvent];
   success: [];
+  /** 校验失败时载荷为 `FormErrorEvent`；`onSubmit` 抛错时为原始异常。 */
   error: [error: unknown];
   cancel: [];
 }>();
@@ -77,7 +79,7 @@ function submitForm(): void {
     });
 }
 
-async function handleSubmit(event: unknown): Promise<void> {
+async function handleSubmit(event: FormSubmitEvent): Promise<void> {
   // `onSubmit` 与 `submit` 事件在 Vue 里落到同一个 `onSubmit` 键：
   // 直接 emit 会顺带调用 props.onSubmit，导致消费者被调用两次。
   // 因此两条路径互斥：传了 onSubmit 只走生命周期管理，未传才抛出事件。
@@ -116,6 +118,7 @@ function handleCancel(): void {
     :confirm-label="submitText"
     :cancel-label="cancelText"
     :close-on-confirm="false"
+    :before-close="beforeClose"
     :ui="ui"
     :class="klass"
     @confirm="submitForm"

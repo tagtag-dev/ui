@@ -6,7 +6,7 @@
  * 内部自动管理提交 loading、成功关闭与异常上报。
  */
 import { computed, ref, useTemplateRef } from "vue";
-import type { FormDrawerProps } from "../../props";
+import type { FormDrawerProps, FormSubmitEvent } from "../../props";
 import { uiConfig } from "../../config";
 import Drawer from "../feedback/Drawer.vue";
 import Form from "./Form.vue";
@@ -43,8 +43,9 @@ const submitText = computed(() => submitLabel ?? uiConfig.formDialog.submit);
 const cancelText = computed(() => cancelLabel ?? uiConfig.formDialog.cancel);
 
 const emit = defineEmits<{
-  submit: [event: unknown];
+  submit: [event: FormSubmitEvent];
   success: [];
+  /** 校验失败时载荷为 `FormErrorEvent`；`onSubmit` 抛错时为原始异常。 */
   error: [error: unknown];
   cancel: [];
 }>();
@@ -80,7 +81,7 @@ function submitForm(): void {
     });
 }
 
-async function handleSubmit(event: unknown): Promise<void> {
+async function handleSubmit(event: FormSubmitEvent): Promise<void> {
   if (!onSubmit) {
     emit("submit", event);
     return;

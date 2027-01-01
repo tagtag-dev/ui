@@ -8,6 +8,7 @@
  * 不绑定任何业务字段，`state` 由宿主传入并原地读写。
  */
 import { computed, useSlots } from "vue";
+import type { FormErrorEvent, FormSubmitEvent, FormValidateHandler } from "../../props";
 import type { ClassValue, FieldError, FormFieldSchema, UIProp } from "../../ui";
 import { flattenFormFields, validateFields } from "./schema";
 import Form from "./Form.vue";
@@ -37,7 +38,7 @@ const {
   /** Standard Schema（zod / valibot 等）。 */
   schema?: unknown;
   /** 表单级自定义校验，与字段级 `validate` 叠加。 */
-  validate?: (state: Record<string, unknown>) => unknown;
+  validate?: FormValidateHandler;
   validateOn?: ("blur" | "change" | "input")[];
   loading?: boolean;
   disabled?: boolean;
@@ -54,8 +55,8 @@ const {
 }>();
 
 const emit = defineEmits<{
-  submit: [event: unknown];
-  error: [event: unknown];
+  submit: [event: FormSubmitEvent];
+  error: [event: FormErrorEvent];
   cancel: [];
   change: [name: string, value: unknown, state: Record<string, unknown>];
 }>();
@@ -74,7 +75,7 @@ const formValidate = computed(() => {
     const errors = await validateFields(fields, state);
     if (validate) {
       const extra = await validate(state);
-      if (Array.isArray(extra)) errors.push(...(extra as FieldError[]));
+      if (Array.isArray(extra)) errors.push(...extra);
     }
     return errors;
   };

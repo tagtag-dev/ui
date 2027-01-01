@@ -6,6 +6,7 @@
  * 这里只补三件事：栅格布局、统一的提交/取消按钮、以及可被外部调用的表单 API。
  */
 import { computed, useTemplateRef } from "vue";
+import type { FormErrorEvent, FormSubmitEvent, FormValidateHandler } from "../../props";
 import type { ClassValue, UIProp } from "../../ui";
 import { uiConfig } from "../../config";
 
@@ -39,7 +40,7 @@ const {
   /** Standard Schema（zod / valibot 等）或 Nuxt UI 支持的 schema。 */
   schema?: unknown;
   /** 自定义校验函数，返回 `{ name, message }[]`。 */
-  validate?: (state: Record<string, unknown>) => unknown;
+  validate?: FormValidateHandler;
   validateOn?: ("blur" | "change" | "input")[];
   loading?: boolean;
   disabled?: boolean;
@@ -60,8 +61,8 @@ const {
 }>();
 
 const emit = defineEmits<{
-  submit: [event: unknown];
-  error: [event: unknown];
+  submit: [event: FormSubmitEvent];
+  error: [event: FormErrorEvent];
   cancel: [];
 }>();
 
@@ -109,7 +110,7 @@ const alignClass = computed(() => {
   return "justify-end";
 });
 
-function handleSubmit(event: unknown): void {
+function handleSubmit(event: FormSubmitEvent): void {
   emit("submit", event);
 }
 

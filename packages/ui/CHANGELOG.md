@@ -1,5 +1,13 @@
 # @tagjs/ui
 
+## 0.1.11
+
+### Patch Changes
+
+- 修复表单相关公共类型与能力：新增并导出 `FormSubmitEvent`、`FormSubmitHandler`、`FormErrorEvent`、`FormErrorItem`、`FormValidateHandler`，将 `FormDialogProps` / `FormDrawerProps` 的 `onSubmit`、`validate` 以及 `Form` / `FormDialog` / `FormDrawer` / `SchemaForm` 的提交与校验失败事件改为类型化载荷；`FormDialog` 支持并透传 `beforeClose`；`Chart` 的 `click` 事件改为 `ECElementEvent`；同步更新表单测试、演示、文档片段与 API 参考，运行时行为不变。
+- Updated dependencies []:
+  - @tagjs/core@0.1.11
+
 ## 0.1.10
 
 ### Patch Changes

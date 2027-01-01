@@ -3669,13 +3669,13 @@ export const API_COMPONENTS: ApiComponent[] = [
     "emits": [
       {
         "name": "submit",
-        "type": "[event: unknown]",
+        "type": "[event: FormSubmitEvent]",
         "optional": false,
         "description": ""
       },
       {
         "name": "error",
-        "type": "[event: unknown]",
+        "type": "[event: FormErrorEvent]",
         "optional": false,
         "description": ""
       },
@@ -3749,7 +3749,7 @@ export const API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "validate",
-        "type": "(state: Record<string, unknown>) => unknown",
+        "type": "FormValidateHandler",
         "optional": true,
         "description": ""
       },
@@ -3797,15 +3797,21 @@ export const API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "onSubmit",
-        "type": "(event: unknown) => void | Promise<void>",
+        "type": "FormSubmitHandler",
         "optional": true,
-        "description": "提供后由 FormDialog 管理提交生命周期。"
+        "description": "提供后由 FormDialog 管理提交生命周期；入参为提交事件，校验后的表单状态在 `event.data`。"
       },
       {
         "name": "closeOnSuccess",
         "type": "boolean",
         "optional": true,
         "description": ""
+      },
+      {
+        "name": "beforeClose",
+        "type": "() => boolean | Promise<boolean>",
+        "optional": true,
+        "description": "关闭前守卫：返回 false 或抛错则取消关闭。"
       },
       {
         "name": "ui",
@@ -3829,7 +3835,7 @@ export const API_COMPONENTS: ApiComponent[] = [
     "emits": [
       {
         "name": "submit",
-        "type": "[event: unknown]",
+        "type": "[event: FormSubmitEvent]",
         "optional": false,
         "description": ""
       },
@@ -3843,7 +3849,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "error",
         "type": "[error: unknown]",
         "optional": false,
-        "description": ""
+        "description": "校验失败时载荷为 `FormErrorEvent`；`onSubmit` 抛错时为原始异常。"
       },
       {
         "name": "cancel",
@@ -3884,12 +3890,6 @@ export const API_COMPONENTS: ApiComponent[] = [
         "description": "滑出方向，默认右侧。"
       },
       {
-        "name": "beforeClose",
-        "type": "() => boolean | Promise<boolean>",
-        "optional": true,
-        "description": "关闭前守卫：返回 false 或抛错则取消关闭。"
-      },
-      {
         "name": "showFooter",
         "type": "boolean",
         "optional": true,
@@ -3899,7 +3899,7 @@ export const API_COMPONENTS: ApiComponent[] = [
     "emits": [
       {
         "name": "submit",
-        "type": "[event: unknown]",
+        "type": "[event: FormSubmitEvent]",
         "optional": false,
         "description": ""
       },
@@ -3913,7 +3913,7 @@ export const API_COMPONENTS: ApiComponent[] = [
         "name": "error",
         "type": "[error: unknown]",
         "optional": false,
-        "description": ""
+        "description": "校验失败时载荷为 `FormErrorEvent`；`onSubmit` 抛错时为原始异常。"
       },
       {
         "name": "cancel",
@@ -6534,7 +6534,7 @@ export const API_COMPONENTS: ApiComponent[] = [
       },
       {
         "name": "validate",
-        "type": "(state: Record<string, unknown>) => unknown",
+        "type": "FormValidateHandler",
         "optional": true,
         "description": "表单级自定义校验，与字段级 `validate` 叠加。"
       },
@@ -6620,13 +6620,13 @@ export const API_COMPONENTS: ApiComponent[] = [
     "emits": [
       {
         "name": "submit",
-        "type": "[event: unknown]",
+        "type": "[event: FormSubmitEvent]",
         "optional": false,
         "description": ""
       },
       {
         "name": "error",
-        "type": "[event: unknown]",
+        "type": "[event: FormErrorEvent]",
         "optional": false,
         "description": ""
       },
