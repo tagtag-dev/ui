@@ -266,7 +266,6 @@ function resetMenus(): void {
             v-model:expanded="expanded"
             :items="treeItems"
             :get-key="treeKey"
-            size="sm"
             @update:model-value="onTreeSelect"
           />
           <EmptyState

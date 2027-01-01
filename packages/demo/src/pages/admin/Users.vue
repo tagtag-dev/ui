@@ -392,7 +392,7 @@ function statusLabel(status: AdminUser["status"]): string {
       </template>
 
       <template #department-cell="{ row }">
-        <span class="text-xs text-default">{{ row.original.department }}</span>
+        <span class="text-default">{{ row.original.department }}</span>
       </template>
 
       <template #role-cell="{ row }">

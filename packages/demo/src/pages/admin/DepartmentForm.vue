@@ -234,7 +234,7 @@ function handleSubmit(): void {
             </div>
             <div class="rounded-xl bg-elevated/40 px-2 py-2.5">
               <p class="text-12 text-muted">直属上级</p>
-              <p class="mt-1 truncate text-xs font-medium text-highlighted">
+              <p class="mt-1 truncate text-sm font-medium text-highlighted">
                 {{ parentLabel }}
               </p>
             </div>

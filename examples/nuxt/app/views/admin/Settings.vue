@@ -289,7 +289,7 @@ const policyOptions = [
                 <UIcon :name="preset.icon" class="size-4" />
               </span>
               <span class="min-w-0 flex-1">
-                <span class="block truncate text-xs font-semibold text-highlighted">
+                <span class="block truncate text-sm font-semibold text-highlighted">
                   {{ preset.name }}
                 </span>
                 <span class="block truncate text-12 text-dimmed">{{ preset.subtitle }}</span>
@@ -312,7 +312,7 @@ const policyOptions = [
           <div class="space-y-4">
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-medium text-muted">主色</h3>
+                <h3 class="text-sm font-medium text-highlighted">主色</h3>
                 <span class="text-xs text-muted">
                   {{ PALETTE_LABELS[theme.settings.primary] ?? theme.settings.primary }}
                 </span>
@@ -364,7 +364,7 @@ const policyOptions = [
 
             <div class="space-y-2 border-t border-default pt-4">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-medium text-muted">中性色</h3>
+                <h3 class="text-sm font-medium text-highlighted">中性色</h3>
                 <span class="text-xs text-muted">{{ PALETTE_LABELS[theme.settings.neutral] }}</span>
               </div>
               <div class="flex flex-wrap gap-2">
@@ -402,7 +402,7 @@ const policyOptions = [
         >
           <div class="grid gap-5 sm:grid-cols-2">
             <div class="space-y-2">
-              <h3 class="text-xs font-medium text-muted">外观模式</h3>
+              <h3 class="text-sm font-medium text-highlighted">外观模式</h3>
               <div class="flex gap-0.5 rounded-lg bg-elevated p-0.5">
                 <UButton
                   v-for="mode in MODE_OPTIONS"
@@ -421,7 +421,7 @@ const policyOptions = [
 
             <div class="space-y-2">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-medium text-muted">圆角风格</h3>
+                <h3 class="text-sm font-medium text-highlighted">圆角风格</h3>
                 <span class="text-xs text-muted">{{
                   theme.radiusText(theme.settings.radius)
                 }}</span>
@@ -443,7 +443,7 @@ const policyOptions = [
 
             <div class="space-y-2 sm:col-span-2">
               <div class="flex items-center justify-between">
-                <h3 class="text-xs font-medium text-muted">字体大小</h3>
+                <h3 class="text-sm font-medium text-highlighted">字体大小</h3>
                 <span class="text-xs text-muted">正文 {{ theme.settings.fontSize }}px</span>
               </div>
               <div class="flex gap-0.5 rounded-lg bg-elevated p-0.5">

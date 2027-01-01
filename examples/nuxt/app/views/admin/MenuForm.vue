@@ -332,7 +332,7 @@ function handleSubmit(): void {
               class="flex items-center gap-2.5 rounded-lg bg-primary/10 px-2.5 py-2 text-primary"
             >
               <UIcon :name="draftIcon" class="size-4 shrink-0" />
-              <span class="min-w-0 flex-1 truncate text-xs font-medium">{{ previewTitle }}</span>
+              <span class="min-w-0 flex-1 truncate text-sm font-medium">{{ previewTitle }}</span>
               <UIcon
                 v-if="draft.type === 'MENU'"
                 name="i-lucide-chevron-right"

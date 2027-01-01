@@ -490,7 +490,7 @@ function confirmDelete(): void {
                     "
                   />
                   <span class="min-w-0">
-                    <span class="block truncate text-xs font-medium text-highlighted">
+                    <span class="block truncate text-sm font-medium text-highlighted">
                       {{ permission.label }}
                     </span>
                     <span class="block truncate text-12 text-dimmed">
